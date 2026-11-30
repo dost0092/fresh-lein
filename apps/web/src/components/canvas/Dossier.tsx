@@ -86,7 +86,7 @@ export function DossierPanel({ deal, onClose, onGenerate, onEdit, onState }: Pro
                     {mail && <span className={s.factDetail}>{mail.detail}</span>}
                   </span>
                   {d.person.linkedin && <a className={s.fact} href={d.person.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={12} /></a>}
-                  {dossier?.demo && <span className="badge badge-amber">Sample dossier</span>}
+                  {dossier?.demo && <span className="badge">Sample dossier</span>}
                 </div>
 
                 {!dossier ? (

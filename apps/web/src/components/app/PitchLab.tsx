@@ -1,6 +1,6 @@
 "use client";
 
-import { FlaskConical } from "lucide-react";
+import { CircleDashed } from "lucide-react";
 import { useMemo } from "react";
 import { useWorkspace } from "@/lib/workspace";
 import s from "./lab.module.css";
@@ -57,7 +57,7 @@ export function PitchLab() {
           <span className="label-mono">Pitch lab</span>
           <h2>This week’s fix</h2>
         </div>
-        <span className="badge badge-amber"><FlaskConical size={12} /> Sample data</span>
+        <span className="badge"><CircleDashed size={12} /> Sample data</span>
       </div>
 
       <p className={s.verdict}>

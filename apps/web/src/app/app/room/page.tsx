@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Brand } from "@/components/ui/Brand";
 import { ArrowUpRight, Check, Copy, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useProfile } from "@/components/app/useProfile";
 import { useWorkspace } from "@/lib/workspace";
@@ -92,12 +93,12 @@ export default function DealRoomBuilder() {
         <div className={s.group}>
           <h2>Sources</h2>
           <label className="field">
-            <span className="label">Stripe restricted key</span>
+            <span className="label" style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><Brand id="stripe" size={14} /> Stripe restricted key</span>
             <input className="input num" type="password" autoComplete="off" spellCheck={false} value={stripeKey} onChange={(e) => setStripeKey(e.target.value)} placeholder="rk_live_…" />
             <span className={s.help}>Stripe → Developers → API keys → <b>Create restricted key</b> → Invoices: <b>Read</b>, everything else None. Used for this one read, never stored.</span>
           </label>
           <label className="field">
-            <span className="label">GitHub repo <span className="muted">(public)</span></span>
+            <span className="label" style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><Brand id="github" size={14} /> GitHub repo <span className="muted">(public)</span></span>
             <input className="input num" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="owner/repo" spellCheck={false} />
           </label>
           <div className={s.actions}>

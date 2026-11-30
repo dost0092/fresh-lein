@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FlaskConical } from "lucide-react";
+import { CircleDashed } from "lucide-react";
 import type { CampaignStatus, Sourced } from "@/lib/types";
 import s from "./app.module.css";
 
@@ -9,7 +9,7 @@ export function DemoBanner({ show }: { show: boolean }) {
   if (!show) return null;
   return (
     <div className={s.demoBanner}>
-      <FlaskConical size={15} />
+      <CircleDashed size={15} />
       <span><b>Demo data.</b> Connect your sending provider to see live campaigns — nothing here is real.</span>
     </div>
   );

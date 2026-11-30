@@ -64,7 +64,7 @@ function PeopleCard({ people, demo }: { people: Person[]; demo: boolean }) {
     <div className={`${s.people} fade-up`}>
       <div className={s.peopleHead}>
         <span className="label-mono">Sample of who we’d reach</span>
-        {demo ? <span className="badge badge-amber">Demo data</span> : <span className="badge badge-signal">Verified</span>}
+        {demo ? <span className="badge">Demo data</span> : <span className="badge badge-signal">Verified</span>}
       </div>
       {people.map((p, i) => (
         <div key={`${p.name}-${i}`} className={s.person}>

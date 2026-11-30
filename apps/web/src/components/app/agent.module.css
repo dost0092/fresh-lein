@@ -26,7 +26,7 @@
 .user { justify-self: end; max-width: 82%; background: var(--fg); color: var(--bg); padding: 12px 16px; border-radius: 18px 18px 4px 18px; white-space: pre-wrap; font-size: 15px; }
 .assistant { display: flex; gap: 12px; align-items: flex-start; }
 .avatar { width: 26px; height: 26px; border-radius: 8px; background: var(--signal); color: var(--signal-ink); display: grid; place-items: center; flex: none; margin-top: 2px; }
-.prose { min-width: 0; font-size: 15px; line-height: 1.7; }
+.prose { min-width: 0; font-family: var(--font-serif); font-size: 16.5px; line-height: 1.7; text-wrap: pretty; max-width: 68ch; }
 .prose p { margin: 0 0 10px; }
 .prose p:last-child { margin-bottom: 0; }
 .prose ul, .prose ol { margin: 0 0 10px; padding-left: 20px; }

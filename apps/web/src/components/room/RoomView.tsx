@@ -1,4 +1,5 @@
-import { Check, CircleAlert, FlaskConical, GitCommitHorizontal, ShieldCheck } from "lucide-react";
+import { CircleAlert, CircleDashed, ShieldCheck } from "lucide-react";
+import { Brand } from "@/components/ui/Brand";
 import type { RoomPayload } from "@/lib/types";
 import s from "./room.module.css";
 
@@ -84,7 +85,7 @@ export function RoomView({ p, seal }: { p: RoomPayload; seal: Seal }) {
               Signature valid · read from source {utc(p.issuedAt)}{ageDays > 30 ? ` · ${ageDays} days old` : ""}
             </span>
           )}
-          {seal === "sample" && <span className={`${s.seal} ${s.sealWarn}`}><FlaskConical size={13} /> Sample room — not verified</span>}
+          {seal === "sample" && <span className={`${s.seal} ${s.sealWarn}`}><CircleDashed size={13} /> Sample room — not verified</span>}
         </header>
 
         <h1 className={s.title}>{p.company}</h1>
@@ -94,7 +95,7 @@ export function RoomView({ p, seal }: { p: RoomPayload; seal: Seal }) {
           <section className={s.section}>
             <div className={s.sectionHead}>
               <h2>Revenue</h2>
-              <span className={`${s.badge} ${seal === "sample" ? s.badgeWarn : s.badgeOk}`}><Check size={12} /> {seal === "sample" ? "Sample data" : "Stripe-verified revenue"}</span>
+              <span className={`${s.badge} ${seal === "sample" ? s.badgeWarn : s.badgeOk}`}><Brand id="stripe" size={12} /> {seal === "sample" ? "Sample data" : "Stripe-verified revenue"}</span>
             </div>
             <div className={s.tiles}>
               <div className={s.tile}><span>Revenue, last full month</span><b className="num">{money(st.mrr, st.currency)}</b></div>
@@ -124,7 +125,7 @@ export function RoomView({ p, seal }: { p: RoomPayload; seal: Seal }) {
           <section className={s.section}>
             <div className={s.sectionHead}>
               <h2>Engineering</h2>
-              <span className={`${s.badge} ${seal === "sample" ? s.badgeWarn : s.badgeOk}`}><GitCommitHorizontal size={12} /> {seal === "sample" ? "Sample data" : `GitHub · ${gh.repo}`}</span>
+              <span className={`${s.badge} ${seal === "sample" ? s.badgeWarn : s.badgeOk}`}><Brand id="github" size={12} /> {seal === "sample" ? "Sample data" : `GitHub · ${gh.repo}`}</span>
             </div>
             <div className={s.tiles}>
               <div className={s.tile}><span>Commits, last 12 weeks</span><b className="num">{gh.weeks.reduce((a, w) => a + w.commits, 0).toLocaleString()}</b></div>

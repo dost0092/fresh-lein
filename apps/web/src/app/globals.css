@@ -44,9 +44,10 @@
   --info-soft: var(--bg-3);
 
   /* Chart series (dataviz-validated vs #121317): slot 1 blue, slot 2 orange. Never status. */
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --grid: #24262d;
+  /* Charts are ink on paper: solid foreground for "now", dashed grey for "before". */
+  --series-1: #ededef;
+  --series-2: #7d808a;
+  --grid: #1f2127;
 
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 48px rgba(0, 0, 0, 0.5);
@@ -84,8 +85,8 @@
   --info: var(--fg-2);
   --info-soft: var(--bg-3);
 
-  --series-1: #257de0;
-  --series-2: #f47230;
+  --series-1: #0d0e11;
+  --series-2: #8a8d96;
   --grid: #ececee;
 
   --shadow: 0 1px 2px rgba(13, 14, 17, 0.05);
@@ -98,7 +99,7 @@
   --radius-sm: 7px;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-serif: var(--font-sans); /* retired: no serif in Ledger */
+  --font-serif: var(--font-source-serif), "Iowan Old Style", "Charter", Georgia, serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.4, .64, 1);
 }
@@ -119,11 +120,13 @@ body {
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
 img, svg { display: block; }
+/* Icons: 1.5px hairline strokes, like the rest of the Ledger lines. */
+svg.lucide { stroke-width: 1.5; }
 ::selection { background: var(--signal); color: var(--signal-ink); }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
 code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.serif { font-weight: inherit; font-style: normal; color: var(--muted); }
+.serif { font-family: var(--font-serif); font-weight: 400; font-style: normal; letter-spacing: -0.025em; color: var(--muted); }
 /* Retired editorial italics: emphasis in headings is a quieter tone, not a typeface. */
 :is(h1, h2, h3) em { font-style: normal; font-family: var(--font-sans) !important; font-weight: inherit !important; color: var(--muted) !important; }
 
@@ -170,7 +173,11 @@ code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 .h-section { font-size: clamp(32px, 4.8vw, 60px); line-height: 1; letter-spacing: -0.045em; font-weight: 600; margin: 0; }
 .h-section .serif { letter-spacing: -0.02em; }
 .h-card { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
-.lead { font-size: clamp(16px, 1.5vw, 19px); color: var(--muted); line-height: 1.6; margin: 0; }
+.lead { font-family: var(--font-serif); font-size: clamp(17px, 1.6vw, 20px); color: var(--fg-2); line-height: 1.6; margin: 0; text-wrap: pretty; }
+/* Writing: anything a person reads as prose — an email, a reply, a dossier, a report. */
+.prose-letter { font-family: var(--font-serif); font-size: 16.5px; line-height: 1.7; letter-spacing: -0.003em; color: var(--fg); text-wrap: pretty; hanging-punctuation: first; font-feature-settings: "kern", "liga", "onum"; }
+.prose-letter p { margin: 0 0 1em; }
+.prose-letter p:last-child { margin-bottom: 0; }
 .muted { color: var(--muted); }
 .signal { color: inherit; }
 

@@ -53,7 +53,7 @@ function RadarNode({ data }: NodeProps<Node<RadarData>>) {
       <Handle type="target" position={Position.Left} className={s.handle} />
       <div className={s.nodeHead}>
         <span className="label-mono"><Radar size={11} /> Live radar</span>
-        {b.demo ? <span className="badge badge-amber">Demo data</span> : <span className={`${s.pill} ${s.tone_ok}`}><i />Live</span>}
+        {b.demo ? <span className="badge">Demo data</span> : <span className={`${s.pill} ${s.tone_ok}`}><i />Live</span>}
       </div>
       <div className={s.radarBig}><span className="num">{first?.value ?? b.matched.toLocaleString()}</span><span>people match</span></div>
       <div className={s.readouts}>
