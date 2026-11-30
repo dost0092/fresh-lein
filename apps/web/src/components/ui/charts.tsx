@@ -138,7 +138,7 @@ export function AreaChart({
         <defs>
           {series.map((se) => (
             <linearGradient key={se.key} id={`${gid}-${se.key}`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor={se.color} stopOpacity={0.22} />
+              <stop offset="0%" stopColor={se.color} stopOpacity={0.1} />
               <stop offset="100%" stopColor={se.color} stopOpacity={0} />
             </linearGradient>
           ))}

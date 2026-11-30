@@ -139,7 +139,7 @@ export default function InboxPage() {
               </div>
               <div className={s.message}>{current.body}</div>
               <div className={s.composer}>
-                <textarea className="textarea" rows={6} placeholder="Write a reply, or let the agent draft one…" value={draft}
+                <textarea className="textarea prose-letter" style={{ fontSize: 16 }} rows={6} placeholder="Write a reply, or let the agent draft one…" value={draft}
                   onChange={(e) => { setDraft(e.target.value); if (state === "sent") setState("idle"); }} />
                 <div style={{ display: "flex", gap: 8, justifyContent: "space-between", flexWrap: "wrap", alignItems: "center" }}>
                   <button className="btn btn-ghost btn-sm" onClick={makeDraft} disabled={state === "drafting" || state === "sending"}>
