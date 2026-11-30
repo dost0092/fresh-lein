@@ -53,7 +53,7 @@ export default function CampaignsPage() {
               <Download size={14} /> CSV
             </button>
           )}
-          <Link href="/app?new=1" className="btn btn-signal btn-sm"><Plus size={14} /> New campaign</Link>
+          <Link href="/app?new=1" className="btn btn-signal btn-sm"><Plus size={14} /> New board</Link>
         </div>
       </div>
       <DemoBanner show={demo} />
@@ -77,7 +77,7 @@ export default function CampaignsPage() {
             <Megaphone size={22} />
             <h3>No campaigns yet</h3>
             <p>Tell the agent who you want to reach and approve its plan.</p>
-            <Link href="/app?new=1" className="btn btn-signal btn-sm">Start with the agent</Link>
+            <Link href="/app?new=1" className="btn btn-signal btn-sm">Drop your deck</Link>
           </div>
         ) : (
           <table className="table">

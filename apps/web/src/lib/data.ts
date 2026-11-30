@@ -104,6 +104,7 @@ export async function searchPeople(query: string, limit = 10): Promise<Sourced<P
       company: str(r.company_name ?? r.company) || undefined,
       location: str(r.location ?? r.country) || undefined,
       linkedin: str(r.linkedin_url) || undefined,
+      email: str(r.email ?? r.work_email) || undefined,
     })),
   };
 }
@@ -117,7 +118,10 @@ export function serverSendCap(): number {
   return process.env.FRESHLIEN_VERIFIED_BILLING === "on" ? PLANS.scale.sendPerCampaign : PLANS.free.sendPerCampaign;
 }
 
-export async function launchCampaign(p: Proposal, requested: number): Promise<{ campaignId: string; sending: number; demo: boolean }> {
+/** A user-approved, per-person first email from the deal canvas. */
+export type ApprovedMessage = { name: string; company?: string; email?: string; linkedin?: string; subject: string; body: string };
+
+export async function launchCampaign(p: Proposal, requested: number, messages: ApprovedMessage[] = []): Promise<{ campaignId: string; sending: number; demo: boolean }> {
   const sending = Math.max(1, Math.min(Math.floor(requested) || 1, serverSendCap()));
   const budget = Math.min(Math.max(p.dailyBudgetUsd, 1), 100);
   if (!hasExplee()) return { campaignId: `demo-${Date.now()}`, sending, demo: true };
@@ -131,6 +135,10 @@ export async function launchCampaign(p: Proposal, requested: number): Promise<{ 
     industries: p.targetIndustries,
     locations: p.locations,
     max_contacts: sending, // TODO: confirm the provider's field for a contact cap.
+    // TODO: confirm field names. Approved, per-person first emails from the canvas
+    // (capped server-side like everything else) and the verified Deal Room link.
+    ...(messages.length ? { contacts: messages.slice(0, sending).map((m) => ({ name: m.name, company: m.company, email: m.email, linkedin_url: m.linkedin, first_email: { subject: m.subject, body: m.body } })) } : {}),
+    ...(p.dealRoomUrl ? { context_links: [p.dealRoomUrl] } : {}),
   });
   await explee.startCampaign(campaign.id);
   return { campaignId: campaign.id, sending, demo: false };

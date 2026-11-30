@@ -1,4 +1,4 @@
-import { getCampaigns, launchCampaign } from "@/lib/data";
+import { getCampaigns, launchCampaign, type ApprovedMessage } from "@/lib/data";
 import type { Proposal } from "@/lib/types";
 
 export async function GET() {
@@ -12,11 +12,12 @@ export async function GET() {
 // Launch happens only here, and only with the user's explicit approval from the UI.
 // The server decides how many emails actually go out (see serverSendCap).
 export async function POST(req: Request) {
-  const { proposal, approved, volume } = (await req.json()) as { proposal: Proposal; approved: boolean; volume?: number };
+  const { proposal, approved, volume, messages } = (await req.json()) as { proposal: Proposal; approved: boolean; volume?: number; messages?: ApprovedMessage[] };
   if (approved !== true) return Response.json({ error: "Approval is required to launch." }, { status: 400 });
   if (!proposal?.name || !proposal?.searchQuery) return Response.json({ error: "Incomplete plan." }, { status: 400 });
   try {
-    return Response.json(await launchCampaign(proposal, Number(volume) || 5));
+    const approvedMessages = Array.isArray(messages) ? messages.filter((m) => m?.name && m?.subject && m?.body).slice(0, 10_000) : [];
+    return Response.json(await launchCampaign(proposal, Number(volume) || 5, approvedMessages));
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 502 });
   }

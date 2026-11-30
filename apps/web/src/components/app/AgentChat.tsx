@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, ArrowUp, Building2, Check, CircleAlert, Globe, Handshake, Home, Inbox, Loader2, Lock, Megaphone, RotateCcw, Rocket, Search, Sparkles, TrendingUp,
+  ArrowRight, ArrowUp, Building2, Check, CircleAlert, Globe, Handshake, Home, Inbox, Loader2, Lock, Megaphone, RotateCcw, Rocket, Search, SquareTerminal, TrendingUp,
 } from "lucide-react";
 import { PLANS, maxVolume, split } from "@/lib/plans";
 import { useWorkspace } from "@/lib/workspace";
@@ -34,7 +34,7 @@ const suggestions = [
 const toolIcons: Record<string, React.ReactNode> = {
   web_search: <Globe size={12} />,
   search_people: <Search size={12} />,
-  propose_campaign: <Sparkles size={12} />,
+  propose_campaign: <Check size={12} />,
   list_campaigns: <Megaphone size={12} />,
   get_inbox: <Inbox size={12} />,
 };
@@ -197,7 +197,7 @@ export function AgentChat() {
       started.current = true;
       setTimeout(() => send(prompt), 50);
     } else if (prompt) setInput(prompt);
-    if (q.toString()) router.replace("/app");
+    if (q.toString()) router.replace("/app/agent");
     box.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -337,7 +337,7 @@ export function AgentChat() {
                 case "user": return <div key={i} className={`${s.user} fade-up`}>{it.text}</div>;
                 case "text": return (
                   <div key={i} className={`${s.assistant} fade-up`}>
-                    <span className={s.avatar}><Sparkles size={13} /></span>
+                    <span className={s.avatar}><SquareTerminal size={13} /></span>
                     <Markdown text={it.text} />
                   </div>
                 );

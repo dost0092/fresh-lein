@@ -1,0 +1,167 @@
+import "server-only";
+
+import type Anthropic from "@anthropic-ai/sdk";
+import { PROPOSAL_SCHEMA } from "./agent";
+import { hasClaude, runStructured, webFetch, webSearch } from "./claude";
+import { searchPeople } from "./data";
+import type { Asset, Goal, IntakeResult, Proposal } from "./types";
+
+// "Drop & go": read a deck or a URL, configure the search, return a board-ready result.
+// No questions asked — everything the old setup wizard asked for comes from the asset.
+
+const SYSTEM = `You set up outreach from a single asset: a pitch deck, product brief or company website.
+
+Read the asset and work out, without asking the user anything:
+- the company, what it does in one line, and who it needs to reach (investors for a raise, buyers, customers, partners or hires);
+- the concrete claims the asset makes (traction, revenue, growth, customers) — quoted as stated, never improved;
+- for a deck: each slide's number and a 2–5 word title;
+- a complete campaign plan for the people they should reach.
+
+Rules:
+- Never invent numbers. If the asset doesn't state traction, leave it out of the emails.
+- Emails are short (under 120 words), specific and honest, with one clear ask.
+- searchQuery is a plain-English description of the people to find (role, firm type, focus, geography, stage).
+- Default daily budget 15 USD.
+- marketSignals: at most 3 short, factual readouts you actually found in a web search during this task (e.g. "4 seed funds announced proptech theses in 2026"). If you didn't search or found nothing, return [].
+Then call submit_brief.`;
+
+const SUBMIT: Anthropic.Beta.BetaTool = {
+  name: "submit_brief",
+  description: "Submit what you read from the asset and the campaign plan.",
+  strict: true,
+  input_schema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["company", "oneLiner", "goal", "claims", "slides", "proposal", "marketSignals"],
+    properties: {
+      company: { type: "string" },
+      oneLiner: { type: "string", description: "What the company does, under 14 words" },
+      goal: { type: "string", enum: ["investors", "buyers", "customers", "partners", "hiring"] },
+      claims: { type: "array", items: { type: "string" }, description: "Claims exactly as stated in the asset" },
+      slides: {
+        type: "array",
+        description: "Deck slides in order. Empty for a website.",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["n", "title"],
+          properties: { n: { type: "integer" }, title: { type: "string" } },
+        },
+      },
+      proposal: PROPOSAL_SCHEMA,
+      marketSignals: { type: "array", items: { type: "string" } },
+    },
+  },
+};
+
+type Brief = {
+  company: string;
+  oneLiner: string;
+  goal: Goal;
+  claims: string[];
+  slides: { n: number; title: string }[];
+  proposal: Proposal;
+  marketSignals: string[];
+};
+
+export type IntakeInput = { pdfBase64: string; fileName: string } | { url: string };
+
+export async function intake(input: IntakeInput): Promise<IntakeResult> {
+  if (!hasClaude()) return demoIntake(input);
+
+  const content: Anthropic.Beta.BetaContentBlockParam[] =
+    "pdfBase64" in input
+      ? [
+          { type: "document", source: { type: "base64", media_type: "application/pdf", data: input.pdfBase64 }, title: input.fileName },
+          { type: "text", text: "This is the pitch deck. Set up the outreach." },
+        ]
+      : [{ type: "text", text: `Company website: ${input.url}\nRead it (fetch the page) and set up the outreach.` }];
+
+  const brief = await runStructured<Brief>({
+    system: SYSTEM,
+    content,
+    submit: SUBMIT,
+    serverTools: "url" in input ? [webFetch(3), webSearch(2)] : [webSearch(2)],
+    effort: "medium",
+  });
+
+  const proposal = { ...brief.proposal, dailyBudgetUsd: Math.min(Math.max(Number(brief.proposal.dailyBudgetUsd) || 15, 1), 100) };
+  const people = await searchPeople(proposal.searchQuery, 8);
+
+  const asset: Asset = {
+    kind: "pdfBase64" in input ? "deck" : "url",
+    label: "pdfBase64" in input ? input.fileName : input.url,
+    company: brief.company,
+    oneLiner: brief.oneLiner,
+    goal: brief.goal,
+    claims: brief.claims.slice(0, 8),
+    slides: brief.slides.slice(0, 40),
+  };
+
+  return {
+    asset,
+    proposal,
+    people: people.data,
+    radar: radarFor(proposal, people.data.length, brief.marketSignals),
+    demo: people.demo,
+  };
+}
+
+function radarFor(p: Proposal, sample: number, signals: string[]): IntakeResult["radar"] {
+  return [
+    { label: "Matched", value: (p.estimatedContacts || sample).toLocaleString() },
+    { label: "Roles", value: p.targetTitles.slice(0, 3).join(" · ") || "—" },
+    { label: "Where", value: p.locations.slice(0, 3).join(" · ") || "Anywhere" },
+    ...signals.slice(0, 3).map((s) => ({ label: "Signal", value: s })),
+  ];
+}
+
+// ── Demo (no ANTHROPIC_API_KEY): clearly labelled sample, nothing inferred ──
+
+async function demoIntake(input: IntakeInput): Promise<IntakeResult> {
+  const label = "pdfBase64" in input ? input.fileName : input.url;
+  const company = "pdfBase64" in input
+    ? input.fileName.replace(/\.pdf$/i, "").replace(/[-_]+/g, " ").replace(/\b(deck|pitch|final|v\d+)\b/gi, "").trim() || "Your company"
+    : (() => { try { return new URL(input.url).hostname.replace(/^www\./, "").split(".")[0]; } catch { return "Your company"; } })();
+  const name = company.charAt(0).toUpperCase() + company.slice(1);
+
+  const proposal: Proposal = {
+    name: `Seed · ${name}`,
+    goal: "investors",
+    audienceSummary: "Partners at US seed funds and active angels backing B2B software at pre-seed and seed.",
+    targetTitles: ["Partner", "Principal", "Angel investor"],
+    targetIndustries: ["Venture capital", "B2B software"],
+    locations: ["United States"],
+    companySize: "any",
+    searchQuery: "Seed-stage VC partners and angels in the US investing in B2B software",
+    estimatedContacts: 420,
+    emailPlan: [
+      { day: 0, angle: "Specific reason they fit, one line on traction, ask for 20 minutes" },
+      { day: 3, angle: "Short bump with the Deal Room link" },
+      { day: 8, angle: "Close the loop politely" },
+    ],
+    sampleFirstEmail: {
+      subject: `${name} — seed round`,
+      body: `Hi {first_name},\n\nYou back early B2B software, so I thought ${name} might be worth 20 minutes.\n\nWe're raising our seed. Verified numbers are in the room linked below.\n\nWorth a call next week?`,
+    },
+    dailyBudgetUsd: 15,
+  };
+  const people = await searchPeople(proposal.searchQuery, 8);
+  return {
+    asset: {
+      kind: "pdfBase64" in input ? "deck" : "url",
+      label,
+      company: name,
+      oneLiner: "Sample brief — connect the agent to read your real asset.",
+      goal: "investors",
+      claims: [],
+      slides: "pdfBase64" in input
+        ? ["Title", "Problem", "Solution", "Product", "Traction", "Pricing", "Market", "Team", "The ask"].map((title, i) => ({ n: i + 1, title }))
+        : [],
+    },
+    proposal,
+    people: people.data,
+    radar: radarFor(proposal, people.data.length, []),
+    demo: true,
+  };
+}

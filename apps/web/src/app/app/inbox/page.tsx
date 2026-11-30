@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Inbox as InboxIcon, Loader2, Send, Sparkles } from "lucide-react";
+import { Inbox as InboxIcon, Loader2, PenLine, Send } from "lucide-react";
 import { DemoBanner, timeAgo, useSourced } from "@/components/app/ui";
 import { profileText, useProfile } from "@/components/app/useProfile";
 import type { Reply } from "@/lib/types";
@@ -116,7 +116,7 @@ export default function InboxPage() {
                   onChange={(e) => { setDraft(e.target.value); if (state === "sent") setState("idle"); }} />
                 <div style={{ display: "flex", gap: 8, justifyContent: "space-between", flexWrap: "wrap", alignItems: "center" }}>
                   <button className="btn btn-ghost btn-sm" onClick={makeDraft} disabled={state === "drafting" || state === "sending"}>
-                    {state === "drafting" ? <Loader2 size={13} className="spin" /> : <Sparkles size={13} />} Draft with agent
+                    {state === "drafting" ? <Loader2 size={13} className="spin" /> : <PenLine size={13} />} Draft with agent
                   </button>
                   <button className="btn btn-primary btn-sm" onClick={send} disabled={!draft.trim() || state === "sending" || state === "sent"}>
                     {state === "sending" ? <Loader2 size={13} className="spin" /> : <Send size={13} />} {state === "sent" ? "Sent" : "Send reply"}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FileText, Loader2 } from "lucide-react";
+import { PitchLab } from "@/components/app/PitchLab";
 import { DemoBanner, pct, useSourced } from "@/components/app/ui";
 import type { Analytics } from "@/lib/types";
 import s from "@/components/app/app.module.css";
@@ -25,11 +26,12 @@ export default function AnalyticsPage() {
     <div className={s.page}>
       <div className={s.pageHead}>
         <div>
-          <h1 className={s.pageTitle}>How it’s <em>going</em></h1>
-          <p className={s.pageSub}>How your outreach is performing across all campaigns.</p>
+          <h1 className={s.pageTitle}>Pitch lab</h1>
+          <p className={s.pageSub}>Outreach as an experiment: what to change in your pitch this week, then how every campaign is doing.</p>
         </div>
         <Link href="/app/report" className="btn btn-ghost btn-sm"><FileText size={14} /> PDF report</Link>
       </div>
+      <PitchLab />
       <DemoBanner show={demo} />
 
       <div className={s.stats}>
@@ -45,7 +47,7 @@ export default function AnalyticsPage() {
             <strong style={{ fontWeight: 500 }}>Last 14 days</strong>
             <div className={s.legend}>
               <span><i style={{ background: "color-mix(in srgb, var(--fg) 14%, transparent)" }} /> Emails sent</span>
-              <span><i style={{ background: "var(--accent)" }} /> Replies</span>
+              <span><i style={{ background: "var(--ok)" }} /> Replies</span>
             </div>
           </div>
           {data.daily.length ? (
