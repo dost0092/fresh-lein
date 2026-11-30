@@ -1,0 +1,390 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  ArrowRight, ArrowUp, Building2, Check, CircleAlert, Globe, Handshake, Home, Inbox, Loader2, Lock, Megaphone, RotateCcw, Rocket, Search, Sparkles, TrendingUp,
+} from "lucide-react";
+import { PLANS, maxVolume, split } from "@/lib/plans";
+import { useWorkspace } from "@/lib/workspace";
+import type { AgentEvent, Person, Proposal } from "@/lib/types";
+import { useUpgrade } from "./Upgrade";
+import { profileText, useProfile } from "./useProfile";
+import s from "./agent.module.css";
+
+type ProposalState = "pending" | "launching" | "launched" | "error";
+type Item =
+  | { kind: "user"; text: string }
+  | { kind: "text"; text: string }
+  | { kind: "tool"; id: string; name: string; label: string; done?: boolean; ok?: boolean; summary?: string }
+  | { kind: "people"; people: Person[]; demo: boolean }
+  | { kind: "proposal"; proposal: Proposal; state: ProposalState; note?: string; campaignId?: string }
+  | { kind: "error"; text: string };
+
+const STORE = "freshlien.agent.v2";
+
+const suggestions = [
+  { icon: TrendingUp, title: "Raise a round", text: "We're raising a $1.5M pre-seed for a proptech data platform. Find US angels and seed funds that back real-estate software." },
+  { icon: Home, title: "Sell a deal", text: "3-bed single-family in Tampa, 30% under ARV, closing in 21 days. Find cash buyers and small funds buying in Florida." },
+  { icon: Building2, title: "Book meetings", text: "We sell compliance software to mid-size US banks. Find heads of risk and compliance at banks with 200–2,000 staff." },
+  { icon: Handshake, title: "Find partners", text: "We're a Lisbon design studio. Find marketing directors at European boutique hotel groups who might hire us." },
+];
+
+const toolIcons: Record<string, React.ReactNode> = {
+  web_search: <Globe size={12} />,
+  search_people: <Search size={12} />,
+  propose_campaign: <Sparkles size={12} />,
+  list_campaigns: <Megaphone size={12} />,
+  get_inbox: <Inbox size={12} />,
+};
+
+// Minimal, safe markdown: paragraphs, bullet/numbered lists, **bold**.
+function Markdown({ text }: { text: string }) {
+  const inline = (line: string) =>
+    line.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+      part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>,
+    );
+  return (
+    <div className={s.prose}>
+      {text.trim().split(/\n{2,}/).map((b, i) => {
+        const lines = b.split("\n");
+        if (lines.every((l) => /^\s*[-*•]\s+/.test(l))) return <ul key={i}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\s*[-*•]\s+/, ""))}</li>)}</ul>;
+        if (lines.every((l) => /^\s*\d+[.)]\s+/.test(l))) return <ol key={i}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\s*\d+[.)]\s+/, ""))}</li>)}</ol>;
+        return <p key={i}>{lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}{inline(l.replace(/^#+\s*/, ""))}</Fragment>)}</p>;
+      })}
+    </div>
+  );
+}
+
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+
+function PeopleCard({ people, demo }: { people: Person[]; demo: boolean }) {
+  return (
+    <div className={`${s.people} fade-up`}>
+      <div className={s.peopleHead}>
+        <span className="label-mono">Sample of who we’d reach</span>
+        {demo ? <span className="badge badge-amber">Demo data</span> : <span className="badge badge-signal">Verified</span>}
+      </div>
+      {people.map((p, i) => (
+        <div key={`${p.name}-${i}`} className={s.person}>
+          <span className={s.personAvatar}>{initials(p.name)}</span>
+          <div className={s.personMeta}>
+            <div style={{ fontWeight: 500 }}>{p.name}</div>
+            <div>{[p.title, p.company, p.location].filter(Boolean).join(" · ")}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposal" }>; onLaunch: (budget: number, volume: number) => void }) {
+  const ws = useWorkspace();
+  const { openUpgrade } = useUpgrade();
+  const p = item.proposal;
+  const cap = maxVolume(ws.plan);
+  const est = Math.max(5, p.estimatedContacts || 100);
+  const ceiling = Math.max(5, Math.min(cap, ws.plan === "free" ? cap : est));
+  const [budget, setBudget] = useState(p.dailyBudgetUsd);
+  const [volume, setVolume] = useState(Math.min(ceiling, ws.plan === "free" ? 100 : Math.min(est, 500)));
+  const { send, locked } = split(ws.plan, volume);
+  const done = item.state === "launching" || item.state === "launched";
+
+  useEffect(() => { setVolume((v) => Math.min(v, ceiling)); }, [ceiling]);
+
+  return (
+    <div className={`${s.proposal} fade-up`}>
+      <div className={s.proposalHead}>
+        <div>
+          <span className="label-mono">Flight plan</span>
+          <h3>{p.name}</h3>
+          <p>{p.audienceSummary}</p>
+        </div>
+        {item.state === "launched" ? <span className="badge badge-signal"><Check size={12} /> Launched</span>
+          : item.state === "launching" ? <span className="badge badge-blue">Launching…</span>
+          : <span className="badge badge-amber">Awaiting you</span>}
+      </div>
+
+      <div className={s.proposalGrid}>
+        <div className={s.proposalCell}><span className={s.cellLabel}>Roles</span><div className={s.tags}>{p.targetTitles.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
+        <div className={s.proposalCell}><span className={s.cellLabel}>Industries</span><div className={s.tags}>{p.targetIndustries.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
+        <div className={s.proposalCell}><span className={s.cellLabel}>Where</span><div className={s.tags}>{p.locations.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
+        <div className={s.proposalCell}><span className={s.cellLabel}>Market size</span><span style={{ fontSize: 14 }}>~{est.toLocaleString()} people · {p.companySize}</span></div>
+      </div>
+
+      <div className={s.sequence}>
+        <span className={s.cellLabel}>Sequence</span>
+        {p.emailPlan.map((e, i) => (
+          <div key={i} className={s.seqRow}><span className={s.seqDay}>Day {e.day}</span><span>{e.angle}</span></div>
+        ))}
+      </div>
+
+      <div className={s.email}>
+        <div className={s.emailSubject}><span className="label-mono">Subject</span> {p.sampleFirstEmail.subject}</div>
+        <div className={s.emailBody}>{p.sampleFirstEmail.body}</div>
+      </div>
+
+      {/* Volume dial */}
+      <div className={s.dial}>
+        <div className={s.dialTop}>
+          <div>
+            <span className={s.cellLabel}>How many people?</span>
+            <div className={s.dialNum}>{volume.toLocaleString()}</div>
+          </div>
+          <label className={s.budget}>
+            <span className={s.cellLabel}>Daily budget</span>
+            <span className={s.budgetInput}>$<input type="number" min={1} max={100} value={budget} disabled={done}
+              onChange={(e) => setBudget(Math.min(100, Math.max(1, Number(e.target.value) || 1)))} /></span>
+          </label>
+        </div>
+        <input className="range" type="range" min={5} max={ceiling} step={ceiling > 500 ? 25 : 5} value={volume} disabled={done}
+          onChange={(e) => setVolume(Number(e.target.value))} aria-label="Number of people to email" />
+        <div className={s.splitBar} aria-hidden="true">
+          <span className={s.splitSend} style={{ width: `${(send / volume) * 100}%` }} />
+          <span className={s.splitLock} style={{ width: `${(locked / volume) * 100}%` }} />
+        </div>
+        <div className={s.splitLegend}>
+          <span><i className={s.lgSend} /> <b>{send}</b> emailed{ws.plan === "free" ? " free" : ""}</span>
+          {locked > 0 && <span><i className={s.lgLock} /> <b>{locked}</b> found, locked</span>}
+          {locked > 0 && (
+            <button className={s.unlock} onClick={() => openUpgrade(`Your plan emails ${send}. Unlock the other ${locked} people the agent found.`)}>
+              <Lock size={12} /> Unlock {locked}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className={s.proposalFoot}>
+        <span className="muted" style={{ fontSize: 13 }}>{PLANS[ws.plan].name} plan · nothing sends until you click</span>
+        {item.state === "launched" && item.campaignId ? (
+          <Link href={`/app/campaigns/${item.campaignId}`} className="btn btn-primary btn-sm">Open campaign <ArrowRight size={13} /></Link>
+        ) : (
+          <button className="btn btn-signal" disabled={done} onClick={() => onLaunch(budget, volume)}>
+            {item.state === "launching" ? <Loader2 size={14} className="spin" /> : <Rocket size={14} />} Approve & email {send}
+          </button>
+        )}
+      </div>
+      {item.note && <div className={s.note}>{item.note}</div>}
+    </div>
+  );
+}
+
+export function AgentChat() {
+  const router = useRouter();
+  const { profile } = useProfile();
+  const ws = useWorkspace();
+  const [items, setItems] = useState<Item[]>([]);
+  const [history, setHistory] = useState<unknown[]>([]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const bottom = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("new") === "1") {
+      try { localStorage.removeItem(STORE); } catch { /* ignore */ }
+    } else {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE) ?? "null");
+        if (saved?.items) { setItems(saved.items); setHistory(saved.history ?? []); }
+      } catch { /* ignore */ }
+    }
+    const prompt = q.get("prompt");
+    if (prompt && q.get("auto") === "1" && !started.current) {
+      started.current = true;
+      setTimeout(() => send(prompt), 50);
+    } else if (prompt) setInput(prompt);
+    if (q.toString()) router.replace("/app");
+    box.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem(STORE, JSON.stringify({ items, history })); } catch { /* ignore */ }
+  }, [items, history]);
+
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [items.length, busy]);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+  }, [input]);
+
+  async function send(text: string) {
+    const msg = text.trim();
+    if (!msg || busy) return;
+    setInput("");
+    setBusy(true);
+    setItems((x) => [...x, { kind: "user", text: msg }]);
+    const messages = [...history, { role: "user", content: msg }];
+
+    try {
+      const res = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages, profile: profileText(profile) }),
+      });
+      if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? "The agent is unavailable.");
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const e = JSON.parse(line) as AgentEvent;
+          setItems((x) => {
+            switch (e.type) {
+              case "text": return [...x, { kind: "text", text: e.text }];
+              case "tool": return [...x, { kind: "tool", id: e.id, name: e.name, label: e.label }];
+              case "tool_done": return x.map((it) => (it.kind === "tool" && it.id === e.id ? { ...it, done: true, ok: e.ok, summary: e.summary } : it));
+              case "people": return [...x, { kind: "people", people: e.people, demo: e.demo }];
+              case "proposal": return [...x, { kind: "proposal", proposal: e.proposal, state: "pending" }];
+              case "error": return [...x, { kind: "error", text: e.message }];
+              default: return x;
+            }
+          });
+          if (e.type === "done") setHistory(e.messages);
+        }
+      }
+    } catch (err) {
+      setItems((x) => [...x, { kind: "error", text: (err as Error).message }]);
+    } finally {
+      setItems((x) => x.map((it) => (it.kind === "tool" && !it.done ? { ...it, done: true, ok: false, summary: "Stopped" } : it)));
+      setBusy(false);
+    }
+  }
+
+  async function launch(index: number, budget: number, volume: number) {
+    const it = items[index];
+    if (it.kind !== "proposal") return;
+    const proposal = { ...it.proposal, dailyBudgetUsd: budget };
+    const update = (patch: Partial<Extract<Item, { kind: "proposal" }>>) =>
+      setItems((x) => x.map((y, i) => (i === index && y.kind === "proposal" ? { ...y, ...patch } : y)));
+    update({ state: "launching", note: undefined, proposal });
+    try {
+      const want = split(ws.plan, volume).send;
+      const res = await fetch("/api/campaigns", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proposal, approved: true, volume: want }),
+      });
+      const json = (await res.json()) as { campaignId?: string; sending?: number; demo?: boolean; error?: string };
+      if (!res.ok || !json.campaignId) throw new Error(json.error ?? "Launch failed.");
+      const sending = json.sending ?? want;
+      const people = [...items].reverse().find((x): x is Extract<Item, { kind: "people" }> => x.kind === "people")?.people ?? [];
+      ws.addCampaign({
+        id: json.campaignId, name: proposal.name, goal: proposal.goal, status: "launching", dailyBudgetUsd: budget,
+        contacted: 0, replies: 0, interested: 0, createdAt: new Date().toISOString(),
+        proposal, volume, sending, locked: Math.max(0, volume - sending), demo: Boolean(json.demo), people,
+      });
+      update({
+        state: "launched",
+        campaignId: json.campaignId,
+        note: json.demo
+          ? `Demo mode: nothing was sent. With sending connected, ${sending} people would be emailed now.`
+          : `${sending} people will be emailed — first emails go out within a few hours.`,
+      });
+    } catch (e) {
+      update({ state: "error", note: (e as Error).message });
+    }
+  }
+
+  function reset() {
+    setItems([]); setHistory([]); setInput("");
+    box.current?.focus();
+  }
+
+  const last = items[items.length - 1];
+  const waitingOnTool = last?.kind === "tool" && !last.done;
+  const first = profile.name ? profile.name.split(" ")[0] : "";
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.scroll}>
+        {items.length === 0 ? (
+          <div className={`${s.hello} dots`}>
+            <div className={s.helloInner}>
+              <span className="label-mono fade-up">{ws.campaigns.length === 0 ? "Your free campaign is ready" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} flying`}</span>
+              <h1 className={`${s.helloTitle} fade-up`}>{first ? <>{first}, who do you<br />need to <em>reach?</em></> : <>Who do you need<br />to <em>reach?</em></>}</h1>
+              <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Describe it in a sentence. The agent researches, finds the people and brings you a plan to approve.</p>
+              <div className={s.suggestions}>
+                {suggestions.map(({ icon: Icon, title, text }, i) => (
+                  <button key={title} className={`${s.suggestion} fade-up`} style={{ animationDelay: `${0.05 * i + 0.1}s` }} onClick={() => send(text)}>
+                    <span className={s.sugIcon}><Icon size={15} /></span>
+                    <strong>{title}</strong>
+                    <span>{text}</span>
+                    <ArrowRight size={14} className={s.sugArrow} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className={s.thread}>
+            {items.map((it, i) => {
+              switch (it.kind) {
+                case "user": return <div key={i} className={`${s.user} fade-up`}>{it.text}</div>;
+                case "text": return (
+                  <div key={i} className={`${s.assistant} fade-up`}>
+                    <span className={s.avatar}><Sparkles size={13} /></span>
+                    <Markdown text={it.text} />
+                  </div>
+                );
+                case "tool": return (
+                  <div key={i} className={`${s.tool} fade-up`}>
+                    <span className={`${s.toolIcon} ${it.done ? (it.ok ? s.toolOk : s.toolErr) : s.toolRun}`}>
+                      {!it.done ? <Loader2 size={11} className="spin" /> : it.ok ? <Check size={11} /> : <CircleAlert size={11} />}
+                    </span>
+                    <span className={s.toolLabel}>{toolIcons[it.name]}{it.label}</span>
+                    {it.summary && <span className={s.toolSum}>{it.summary}</span>}
+                  </div>
+                );
+                case "people": return <PeopleCard key={i} people={it.people} demo={it.demo} />;
+                case "proposal": return <ProposalCard key={i} item={it} onLaunch={(b, v) => launch(i, b, v)} />;
+                case "error": return <div key={i} className={`${s.error} fade-up`}>{it.text}</div>;
+              }
+            })}
+            {busy && !waitingOnTool && (
+              <div className={s.thinking}><span className={s.pulse} /><span className={s.shimmer}>Thinking</span></div>
+            )}
+            <div ref={bottom} />
+          </div>
+        )}
+      </div>
+
+      <div className={s.composerWrap}>
+        <form className={s.composer} onSubmit={(e) => { e.preventDefault(); send(input); }}>
+          <textarea
+            ref={box}
+            rows={1}
+            value={input}
+            placeholder={items.length ? "Reply to the agent…" : "e.g. Find seed investors in Europe for our fintech startup"}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
+            aria-label="Message the agent"
+          />
+          {items.length > 0 && (
+            <button type="button" className="btn btn-quiet btn-sm btn-icon" onClick={reset} title="New conversation" disabled={busy}>
+              <RotateCcw size={14} />
+            </button>
+          )}
+          <button className={s.send} type="submit" disabled={busy || !input.trim()} aria-label="Send">
+            {busy ? <Loader2 size={16} className="spin" /> : <ArrowUp size={16} />}
+          </button>
+        </form>
+        <p className={s.composerNote}><span className="kbd">↵</span> send · <span className="kbd">⇧↵</span> new line · <span className="kbd">⌘K</span> anything else</p>
+      </div>
+    </div>
+  );
+}

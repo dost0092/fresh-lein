@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
+import { solutions } from "@/lib/site";
+import { Faq } from "@/components/marketing/Faq";
+import { FreeCells } from "@/components/marketing/FreeCells";
+import s from "@/components/marketing/marketing.module.css";
+
+export function generateStaticParams() {
+  return solutions.map((x) => ({ slug: x.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const sol = solutions.find((x) => x.slug === slug);
+  return sol ? { title: sol.name, description: sol.sub } : {};
+}
+
+export default async function SolutionPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const sol = solutions.find((x) => x.slug === slug);
+  if (!sol) notFound();
+  const start = `/signup?prompt=${encodeURIComponent(sol.examplePrompt)}`;
+
+  return (
+    <>
+      <section className={s.solHero}>
+        <div className="dots dots-fade" style={{ position: "absolute", inset: 0, zIndex: -1 }} />
+        <div className="signal-glow" style={{ position: "absolute", width: 800, height: 420, right: -240, top: -200, zIndex: -1, opacity: .5 }} />
+        <div className="container">
+          <div className={s.head} style={{ maxWidth: 980 }}>
+            <span className="label-mono">Use case · {sol.name}</span>
+            <h1 className="h-display">{sol.headline}<br /><span className="serif signal">{sol.headlineSerif}</span></h1>
+            <p className="lead" style={{ maxWidth: 640 }}>{sol.sub}</p>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
+              <Link href={start} className="btn btn-signal btn-lg">Try it free <ArrowRight size={16} /></Link>
+              <Link href="/pricing" className="btn btn-ghost btn-lg">Pricing</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={s.sectionTight}>
+        <div className={`container ${s.split}`}>
+          <div>
+            <span className="label-mono">Who the agent reaches</span>
+            <h2 className="h-section" style={{ margin: "14px 0 28px" }}>The right people. <span className="serif">Not a bought list.</span></h2>
+            <ul className={s.list}>
+              {sol.audience.map((a, i) => <li key={a}><span>{a}</span><span>0{i + 1}</span></li>)}
+            </ul>
+          </div>
+          <div className={s.brief}>
+            <span className="label-mono">Example brief</span>
+            <p className={s.briefQuote}>“{sol.examplePrompt}”</p>
+            <ol className={s.briefSteps}>
+              {sol.steps.map((st, i) => (
+                <li key={st.title}><span>0{i + 1}</span><div><strong>{st.title}</strong><p>{st.body}</p></div></li>
+              ))}
+            </ol>
+            <Link href={start} className="btn btn-primary">Run this brief <ArrowRight size={15} /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className={s.sectionTight}>
+        <div className={`container ${s.free}`}>
+          <div>
+            <span className="label-mono">Start free</span>
+            <h2 className="h-section" style={{ marginTop: 14 }}>100 found. 5 sent. <span className="serif signal">Free.</span></h2>
+            <p className="lead" style={{ marginTop: 18 }}>See real replies from your first five before you pay anything.</p>
+          </div>
+          <FreeCells />
+        </div>
+      </section>
+
+      <section className={s.section}><div className="container"><Faq /></div></section>
+    </>
+  );
+}

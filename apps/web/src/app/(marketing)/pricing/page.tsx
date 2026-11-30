@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { PricingDial } from "@/components/marketing/PricingDial";
+import { Faq } from "@/components/marketing/Faq";
+import s from "@/components/marketing/marketing.module.css";
+
+export const metadata: Metadata = { title: "Pricing", description: "Start free. Pick any volume. Pay for what you send." };
+
+export default function PricingPage() {
+  return (
+    <>
+      <section className={s.solHero}>
+        <div className="dots dots-fade" style={{ position: "absolute", inset: 0, zIndex: -1 }} />
+        <div className="container">
+          <div className={s.head}>
+            <span className="label-mono">Pricing</span>
+            <h1 className="h-display">Start free.<br /><span className="serif">Scale by the dial.</span></h1>
+            <p className="lead" style={{ maxWidth: 560 }}>Your first campaign finds 100 people and emails 5 for free. When it works, turn up the volume.</p>
+          </div>
+          <PricingDial />
+        </div>
+      </section>
+      <section className={s.section}>
+        <div className="container"><Faq /></div>
+      </section>
+    </>
+  );
+}
