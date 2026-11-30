@@ -7,7 +7,10 @@ An AI agent that reaches the people you need: investors for a raise, buyers for 
 | Path | What |
 |---|---|
 | `apps/web/src/app/(marketing)` | Website: home, solutions (fundraising, real estate, sales, agencies), pricing, legal drafts |
-| `apps/web/src/app/app` | Workspace: Agent, Welcome, Campaigns (+ canvas per campaign), Inbox, Hot leads, Analytics, PDF report, Integrations, Billing, Settings |
+| `apps/web/src/app/app` | Workspace: Canvas (drop & go + deal canvas), Inbox, Campaigns, Deal Room, Pitch lab, Agent, Hot leads, PDF report, Integrations, Billing, Settings |
+| `apps/web/src/app/room/[token]` | Public Deal Room page: signed, read-only numbers from Stripe / GitHub |
+| `apps/web/src/components/canvas` | Deal canvas (React Flow), dossier sheet with source-vs-draft view, hold-to-stamp, receipts |
+| `apps/web/src/lib/intake.ts` · `dossier.ts` · `room.ts` · `verify.ts` | Deck/URL reading, per-person source + 50-word draft, Deal Room signing, MX checks |
 | `apps/web/src/app/mcp` | MCP server (read + search only), bearer `FRESHLIEN_MCP_TOKEN` |
 | `apps/web/src/lib/plans.ts` | Plans, limits and the free/locked split — one source of truth |
 | `apps/web/src/lib/agent.ts` | The agent: Claude Opus 5.5 with web search + tools (search people, propose campaign, list campaigns, read inbox) |
@@ -39,9 +42,17 @@ Without `EXPLEE_API_KEY` the workspace runs in **demo mode**: sample data, clear
 - **Pro $129 / Scale $399:** volume dial up to 2,000 / 10,000 per campaign. Checkout is Stripe (`STRIPE_PRICE_PRO`, `STRIPE_PRICE_SCALE`).
 - The server caps every campaign at 5 real emails until `FRESHLIEN_VERIFIED_BILLING=on` — set that only once Stripe webhooks verify paid plans. "Preview plan in this browser" changes the UI only.
 
-## Design ("Signal")
+## How it works
 
-Dark ink by default with a paper light mode, one signal colour (`--signal` #ff5b2e), Geist + Geist Mono + Instrument Serif italics. Tokens live in `apps/web/src/app/globals.css`. ⌘K opens the command palette everywhere in the workspace; the top bar always shows the next step.
+1. **Drop & go.** `/app` is one dropzone: a deck PDF (≤ 4 MB) or a URL. The agent reads it and configures the search — no setup wizard.
+2. **Deal canvas.** Asset → live radar → one card per person (React Flow). Click a card for the dossier: a recent public quote by that person pinned next to a ≤ 50-word draft that cites it. Words the draft borrows from the source are underlined.
+3. **Stamp.** Hold the button (or ⌘/Ctrl + Enter) to approve and dispatch the batch. Each sent email gets a receipt: approval, recipient MX lookup, citation, Deal Room link, hand-off, bounce status.
+4. **Deal Room.** `/app/room` reads Stripe (restricted key, Invoices: Read) and/or a public GitHub repo once, signs the numbers with `FRESHLIEN_ROOM_SECRET`, and returns a public `/room/<token>` link. Editing the link breaks the seal. Keys are never stored. Founder claims are shown separately as "not verified". `/room/demo` is a labelled sample.
+5. **Pitch lab.** Reply rate by angle × segment and slide-by-slide drop-off, with a computed "fix this first" verdict. **Sample data for now** — see below.
+
+## Design ("Ledger")
+
+Swiss / architectural: matte obsidian `#0D0E11` or off-white `#FAFAFA`, 1px hairlines, dot-grid canvas, Geist + Geist Mono for numbers and timestamps. No gradients, glows, serif italics or sparkle icons. Colour only reports state: **emerald** verified / dispatched, **amber** needs approval, **crimson** bounced / failed. Tokens live in `apps/web/src/app/globals.css`. No sidebar — one command bar; ⌘K everywhere.
 
 ## Safety rules (do not remove)
 
@@ -50,6 +61,10 @@ Dark ink by default with a paper light mode, one signal colour (`--signal` #ff5b
 - Customers never see the provider's name — "our sending provider".
 
 ## Not done yet
+
+- Pitch lab is sample data until (a) decks are hosted with per-slide view tracking (needs accounts + storage) and (b) the sending provider reports replies per angle.
+- Deal Rooms are snapshots, re-verified by the founder; a live room needs stored, encrypted source credentials (accounts first). GA4 / Plausible are not connected yet.
+- The `contacts` / `context_links` fields that pass approved per-person drafts and the room link to the sending provider are best guesses — confirm them.
 
 - Accounts (Supabase magic link) and saving campaigns per user — the workspace lives in the browser for now.
 - Stripe webhook that flips plans server-side (then turn on `FRESHLIEN_VERIFIED_BILLING`).

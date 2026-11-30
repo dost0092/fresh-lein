@@ -46,6 +46,7 @@ export type Person = {
   company?: string;
   location?: string;
   linkedin?: string;
+  email?: string;
 };
 
 export type Proposal = {
@@ -61,6 +62,8 @@ export type Proposal = {
   emailPlan: { day: number; angle: string }[];
   sampleFirstEmail: { subject: string; body: string };
   dailyBudgetUsd: number;
+  /** Link to the user's verified Deal Room, added to every first email when set. */
+  dealRoomUrl?: string;
 };
 
 export type Analytics = {
@@ -84,3 +87,104 @@ export type AgentEvent =
   | { type: "people"; people: Person[]; demo: boolean }
   | { type: "done"; messages: unknown[] }
   | { type: "error"; message: string };
+
+// ── Deal canvas ─────────────────────────────────────────────
+
+/** What the user dropped in: a deck or a URL, read by the agent. */
+export type Asset = {
+  kind: "deck" | "url";
+  label: string; // file name or URL
+  company: string;
+  oneLiner: string;
+  goal: Goal;
+  /** Claims the asset makes (e.g. "Growing 30% MoM"). The Deal Room can verify some. */
+  claims: string[];
+  slides: { n: number; title: string }[];
+};
+
+/** A public, dated statement by the person — what makes the email specific and checkable. */
+export type SourceSignal = {
+  found: boolean;
+  kind: "post" | "podcast" | "talk" | "article" | "interview" | "filing" | "other";
+  quote: string;
+  source: string;
+  url?: string;
+  date?: string;
+};
+
+export type Dossier = {
+  signal: SourceSignal;
+  draft: { subject: string; body: string };
+  whyFit: string;
+  demo: boolean;
+  createdAt: string;
+};
+
+export type ReceiptCheck = { label: string; state: "pass" | "fail" | "pending"; detail: string };
+
+export type Receipt = {
+  id: string;
+  campaignId: string;
+  dispatchedAt: string;
+  to: string;
+  subject: string;
+  checks: ReceiptCheck[];
+  demo: boolean;
+};
+
+/** One human on the canvas. State drives the only colours on screen. */
+export type DealState = "found" | "approval" | "dispatched" | "locked" | "bounced" | "replied";
+
+export type Deal = {
+  id: string;
+  person: Person;
+  state: DealState;
+  dossier?: Dossier;
+  receipt?: Receipt;
+};
+
+export type Board = {
+  id: string;
+  createdAt: string;
+  asset: Asset;
+  proposal: Proposal;
+  /** Total matches the search reported; deals[] is the sample on the canvas. */
+  matched: number;
+  /** Live radar readouts, each traceable to a search or a found source. */
+  radar: { label: string; value: string }[];
+  deals: Deal[];
+  demo: boolean;
+  campaignId?: string;
+};
+
+export type IntakeResult = { asset: Asset; proposal: Proposal; people: Person[]; radar: Board["radar"]; demo: boolean };
+
+// ── Deal Room ───────────────────────────────────────────────
+
+export type RoomMetrics = {
+  stripe?: {
+    currency: string;
+    months: { month: string; revenue: number; customers: number }[];
+    mrr: number;
+    momGrowth: number | null; // average of last 3 months, fraction
+    retention: { month: string; rate: number }[]; // logo retention month over month
+    payingCustomers: number;
+  };
+  github?: {
+    repo: string;
+    stars: number;
+    contributors: number;
+    weeks: { week: string; commits: number }[];
+    lastPush: string;
+  };
+};
+
+/** Signed payload behind a public Deal Room link. Any edit breaks the signature. */
+export type RoomPayload = {
+  v: 1;
+  company: string;
+  oneLiner: string;
+  claims: string[];
+  issuedAt: string;
+  metrics: RoomMetrics;
+};

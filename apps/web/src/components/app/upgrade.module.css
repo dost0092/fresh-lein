@@ -4,7 +4,7 @@
 .close { position: absolute; top: 14px; right: 14px; }
 .lockMark { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--signal); color: var(--signal-ink); margin-bottom: 18px; box-shadow: 0 8px 30px -8px var(--signal); }
 .title { font-size: 32px; letter-spacing: -0.05em; line-height: 1.05; margin: 0 0 8px; font-weight: 600; }
-.title em { font-family: var(--font-serif); font-weight: 400; color: var(--signal); letter-spacing: -0.02em; }
+.title em { font-style: normal; font-weight: inherit; color: var(--muted); }
 .picker { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .option { border: 1px solid var(--line-2); border-radius: 16px; padding: 20px; background: var(--bg); display: grid; gap: 14px; align-content: start; }
 .optionHot { border-color: var(--signal-line); box-shadow: 0 0 0 4px var(--signal-soft); }

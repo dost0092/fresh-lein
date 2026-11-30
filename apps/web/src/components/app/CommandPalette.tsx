@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CornerDownLeft, Download, Moon, Plus, Search, Sparkles, Zap, type LucideIcon } from "lucide-react";
+import { CornerDownLeft, Download, Moon, Plus, Search, ShieldCheck, SquareTerminal, Zap, type LucideIcon } from "lucide-react";
 import { allNav } from "./nav";
 import s from "./palette.module.css";
 
@@ -20,9 +20,10 @@ export function CommandPalette() {
   const commands = useMemo<Cmd[]>(() => {
     const go = (href: string) => () => router.push(href);
     return [
-      { id: "new", label: "New campaign", hint: "Ask the agent", icon: Plus, keywords: "start create launch", run: go("/app?new=1") },
-      { id: "ask-inv", label: "Find investors…", hint: "Agent", icon: Sparkles, keywords: "raise fundraising vc angel", run: go("/app?prompt=" + encodeURIComponent("Find investors for my company")) },
-      { id: "ask-buy", label: "Find buyers for a deal…", hint: "Agent", icon: Sparkles, keywords: "real estate property cash", run: go("/app?prompt=" + encodeURIComponent("Find buyers for my deal")) },
+      { id: "new", label: "New board from a deck or URL", hint: "Canvas", icon: Plus, keywords: "start create launch drop pdf campaign", run: go("/app?new=1") },
+      { id: "room", label: "Verify numbers in a Deal Room", hint: "Trust", icon: ShieldCheck, keywords: "stripe github proof", run: go("/app/room") },
+      { id: "ask-inv", label: "Find investors…", hint: "Agent", icon: SquareTerminal, keywords: "raise fundraising vc angel", run: go("/app/agent?prompt=" + encodeURIComponent("Find investors for my company")) },
+      { id: "ask-buy", label: "Find buyers for a deal…", hint: "Agent", icon: SquareTerminal, keywords: "real estate property cash", run: go("/app/agent?prompt=" + encodeURIComponent("Find buyers for my deal")) },
       ...allNav.map((n) => ({ id: n.href, label: `Go to ${n.label}`, hint: "Page", icon: n.icon, keywords: n.keywords ?? "", run: go(n.href) })),
       { id: "csv", label: "Export hot leads (CSV)", hint: "Export", icon: Download, keywords: "sheet excel spreadsheet download", run: go("/app/leads?export=csv") },
       { id: "pdf", label: "Download PDF report", hint: "Export", icon: Download, keywords: "print board client", run: go("/app/report") },

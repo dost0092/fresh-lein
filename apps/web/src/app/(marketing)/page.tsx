@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, FileSpreadsheet, FileText, Gauge, Hand, Inbox, MailCheck, PlugZap, Repeat2, Search, ShieldCheck, Sparkles, Wallet,
+  ArrowRight, ArrowUpRight, FileSpreadsheet, FileText, Gauge, Hand, Inbox, MailCheck, PlugZap, Repeat2, Search, ShieldCheck, SquareTerminal, Wallet,
 } from "lucide-react";
 import { FlightCanvas } from "@/components/marketing/FlightCanvas";
 import { FreeCells } from "@/components/marketing/FreeCells";
@@ -117,7 +117,7 @@ export default function Home() {
           </div>
           <div className={s.every}>
             <div className={`${s.tile} ${s.tileWide}`}>
-              <div className={s.tileIcon}><Sparkles size={16} /></div>
+              <div className={s.tileIcon}><SquareTerminal size={16} /></div>
               <h3 className="h-card">An agent, not a form</h3>
               <p>Talk to it like a colleague. It asks what it needs, researches the web, checks the people exist and hands you a plan you can approve in one click.</p>
               <div className={s.code}>

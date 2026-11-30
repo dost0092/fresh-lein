@@ -7,7 +7,7 @@
 .hello { flex: 1; display: grid; place-items: center; padding: 6vh 24px 32px; }
 .helloInner { width: 100%; max-width: 820px; display: grid; gap: 16px; }
 .helloTitle { font-size: clamp(38px, 6vw, 68px); font-weight: 600; letter-spacing: -0.06em; line-height: .95; margin: 0; }
-.helloTitle em { font-family: var(--font-serif); font-weight: 400; color: var(--signal); letter-spacing: -0.03em; }
+.helloTitle em { font-style: normal; font-weight: inherit; color: var(--muted); }
 .suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
 .suggestion {
   position: relative; text-align: left; border: 1px solid var(--line); background: var(--bg-2); border-radius: 14px; padding: 16px 44px 16px 16px;
@@ -81,7 +81,7 @@
 .splitLegend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 .lgSend { background: var(--signal); }
 .lgLock { background: repeating-linear-gradient(45deg, var(--bg-4) 0 3px, var(--bg-3) 3px 6px); border: 1px solid var(--line-2); }
-.unlock { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--signal-line); background: var(--signal-soft); color: var(--signal); font-size: 12px; font-weight: 600; cursor: pointer; }
+.unlock { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--signal-line); background: var(--signal-soft); color: var(--signal); font-size: 12px; font-weight: 600; cursor: pointer; }
 .unlock:hover { background: var(--signal); color: var(--signal-ink); }
 
 .proposalFoot { padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); background: var(--bg-3); }

@@ -7,8 +7,7 @@ import type { AgentEvent, Proposal } from "./types";
 type Msg = Anthropic.Beta.BetaMessageParam;
 type Emit = (e: AgentEvent) => void;
 
-const client = new Anthropic();
-const MODEL = "claude-opus-5-5";
+import { MODEL, client } from "./claude";
 const MAX_STEPS = 12;
 
 const SYSTEM = `You are Autopilot, the outreach agent inside FreshLien. You help anyone reach the people they need — investors for a raise, buyers for a deal, customers for a product, partners or hires — by planning and running email outreach campaigns.
@@ -25,11 +24,49 @@ You can also answer questions about running campaigns (list_campaigns) and repli
 Rules:
 - You never launch, send, pause or spend anything yourself. Only the user can approve a launch, by clicking the button.
 - Never claim a campaign is live unless list_campaigns shows it.
+- Only put a statistic in an email if the user gave it or it is on their verified Deal Room. Never invent traction.
 - Never name the underlying data or sending provider; say "our sending provider" if needed.
 - Emails you plan are short (under 120 words), specific, honest, with one clear ask. No hype, no fake familiarity.
 - Default daily budget: 10–20 USD unless the user says otherwise. Maximum 100.
 - If a tool says data is demo data, say so plainly when it matters.
 - Be concise. Use short paragraphs and simple words.`;
+
+/** The campaign plan shape, shared by the agent and by deck/URL intake. */
+export const PROPOSAL_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "name", "goal", "audienceSummary", "targetTitles", "targetIndustries", "locations", "companySize",
+    "searchQuery", "estimatedContacts", "emailPlan", "sampleFirstEmail", "dailyBudgetUsd",
+  ],
+  properties: {
+    name: { type: "string", description: "Short campaign name, e.g. 'Pre-seed · proptech angels'" },
+    goal: { type: "string", enum: ["investors", "buyers", "customers", "partners", "hiring"] },
+    audienceSummary: { type: "string", description: "One sentence: who we will contact and why they fit" },
+    targetTitles: { type: "array", items: { type: "string" } },
+    targetIndustries: { type: "array", items: { type: "string" } },
+    locations: { type: "array", items: { type: "string" } },
+    companySize: { type: "string", description: "e.g. '11-200 employees' or 'any'" },
+    searchQuery: { type: "string", description: "Plain-English search the sending provider will run" },
+    estimatedContacts: { type: "integer" },
+    emailPlan: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["day", "angle"],
+        properties: { day: { type: "integer" }, angle: { type: "string" } },
+      },
+    },
+    sampleFirstEmail: {
+      type: "object",
+      additionalProperties: false,
+      required: ["subject", "body"],
+      properties: { subject: { type: "string" }, body: { type: "string" } },
+    },
+    dailyBudgetUsd: { type: "number" },
+  },
+} satisfies Anthropic.Beta.BetaTool.InputSchema;
 
 const tools: Anthropic.Beta.BetaToolUnion[] = [
   { type: "web_search_20260209", name: "web_search", max_uses: 4 },
@@ -51,41 +88,7 @@ const tools: Anthropic.Beta.BetaToolUnion[] = [
     name: "propose_campaign",
     description: "Show the user a complete campaign plan to approve. This does NOT launch anything; it renders an approval card.",
     strict: true,
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "name", "goal", "audienceSummary", "targetTitles", "targetIndustries", "locations", "companySize",
-        "searchQuery", "estimatedContacts", "emailPlan", "sampleFirstEmail", "dailyBudgetUsd",
-      ],
-      properties: {
-        name: { type: "string", description: "Short campaign name, e.g. 'Pre-seed · proptech angels'" },
-        goal: { type: "string", enum: ["investors", "buyers", "customers", "partners", "hiring"] },
-        audienceSummary: { type: "string", description: "One sentence: who we will contact and why they fit" },
-        targetTitles: { type: "array", items: { type: "string" } },
-        targetIndustries: { type: "array", items: { type: "string" } },
-        locations: { type: "array", items: { type: "string" } },
-        companySize: { type: "string", description: "e.g. '11-200 employees' or 'any'" },
-        searchQuery: { type: "string", description: "Plain-English search the sending provider will run" },
-        estimatedContacts: { type: "integer" },
-        emailPlan: {
-          type: "array",
-          items: {
-            type: "object",
-            additionalProperties: false,
-            required: ["day", "angle"],
-            properties: { day: { type: "integer" }, angle: { type: "string" } },
-          },
-        },
-        sampleFirstEmail: {
-          type: "object",
-          additionalProperties: false,
-          required: ["subject", "body"],
-          properties: { subject: { type: "string" }, body: { type: "string" } },
-        },
-        dailyBudgetUsd: { type: "number" },
-      },
-    },
+    input_schema: PROPOSAL_SCHEMA,
   },
   {
     name: "list_campaigns",

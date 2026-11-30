@@ -4,7 +4,7 @@
 // plan, campaigns launched from this browser, and usage.
 import { useCallback, useEffect, useState } from "react";
 import type { PlanId } from "./plans";
-import type { Campaign, Person, Proposal } from "./types";
+import type { Board, Campaign, Deal, Person, Proposal } from "./types";
 
 export type LocalCampaign = Campaign & {
   proposal: Proposal;
@@ -20,11 +20,14 @@ type State = {
   campaigns: LocalCampaign[];
   emailsUsed: number;
   onboarded: boolean;
+  boards: Board[];
+  /** Latest Deal Room link the user generated; wrapped into every campaign. */
+  room?: { url: string; issuedAt: string; sources: string[] };
 };
 
 const KEY = "fl-workspace.v2";
 const EVENT = "fl-workspace";
-const initial: State = { plan: "free", campaigns: [], emailsUsed: 0, onboarded: false };
+const initial: State = { plan: "free", campaigns: [], emailsUsed: 0, onboarded: false, boards: [] };
 
 function read(): State {
   try {
@@ -63,6 +66,16 @@ export function useWorkspace() {
     addCampaign: (c: LocalCampaign) => update((s) => ({ ...s, campaigns: [c, ...s.campaigns], emailsUsed: s.emailsUsed + (c.demo ? 0 : c.sending) })),
     patchCampaign: (id: string, patch: Partial<LocalCampaign>) =>
       update((s) => ({ ...s, campaigns: s.campaigns.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
+    addBoard: (b: Board) => update((s) => ({ ...s, onboarded: true, boards: [b, ...s.boards.filter((x) => x.id !== b.id)] })),
+    patchBoard: (id: string, patch: Partial<Board>) =>
+      update((s) => ({ ...s, boards: s.boards.map((b) => (b.id === id ? { ...b, ...patch } : b)) })),
+    patchDeal: (boardId: string, dealId: string, patch: Partial<Deal>) =>
+      update((s) => ({
+        ...s,
+        boards: s.boards.map((b) => (b.id !== boardId ? b : { ...b, deals: b.deals.map((d) => (d.id === dealId ? { ...d, ...patch } : d)) })),
+      })),
+    removeBoard: (id: string) => update((s) => ({ ...s, boards: s.boards.filter((b) => b.id !== id) })),
+    setRoom: (room: State["room"]) => update((s) => ({ ...s, room })),
     reset: () => write(initial),
   };
 }
