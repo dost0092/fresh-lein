@@ -1,0 +1,15 @@
+.backdrop { position: fixed; inset: 0; z-index: 100; background: color-mix(in srgb, #000 45%, transparent); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; animation: fade-in .15s ease both; }
+.panel { width: 100%; max-width: 620px; border-radius: 16px; background: var(--bg-2); border: 1px solid var(--line-2); box-shadow: var(--shadow-lg); overflow: hidden; animation: pop .18s var(--ease) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+.inputRow { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 56px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.inputRow input { flex: 1; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 16px; }
+.list { max-height: 50vh; overflow-y: auto; padding: 6px; }
+.item { display: flex; align-items: center; gap: 12px; width: 100%; height: 42px; padding: 0 10px; border: 0; background: none; border-radius: 10px; cursor: pointer; text-align: left; font-size: 14px; color: var(--fg-2); }
+.itemOn { background: var(--bg-3); color: var(--fg); }
+.icon { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--bg-3); border: 1px solid var(--line-2); color: var(--muted); flex: none; }
+.itemOn .icon { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+.hint { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.enter { color: var(--muted); }
+.none { padding: 28px; text-align: center; color: var(--muted); font-size: 14px; }
+.foot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.foot > span { display: inline-flex; align-items: center; gap: 4px; }
