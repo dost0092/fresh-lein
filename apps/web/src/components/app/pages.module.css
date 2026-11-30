@@ -43,7 +43,7 @@
 .billGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
 @media (max-width: 760px) { .billGrid { grid-template-columns: 1fr; } }
 .billCard { border: 1px solid var(--line-2); border-radius: 16px; background: var(--bg-2); padding: 22px; display: grid; gap: 12px; align-content: start; }
-.billBig { font-size: 44px; letter-spacing: -0.06em; font-weight: 600; line-height: 1; }
+.billBig { font-size: 34px; letter-spacing: -0.06em; font-weight: 600; line-height: 1; }
 .billBig small { font-size: 14px; color: var(--muted); letter-spacing: 0; font-weight: 400; margin-left: 6px; }
 .banner { border: 1px solid var(--signal-line); background: var(--signal-soft); border-radius: 12px; padding: 12px 16px; font-size: 14px; margin-bottom: 20px; }
 

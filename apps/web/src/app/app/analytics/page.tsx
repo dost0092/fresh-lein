@@ -1,87 +1,172 @@
 "use client";
 
 import Link from "next/link";
-import { FileText, Loader2 } from "lucide-react";
+import { Suspense, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, FileText, Megaphone } from "lucide-react";
 import { PitchLab } from "@/components/app/PitchLab";
-import { DemoBanner, pct, useSourced } from "@/components/app/ui";
-import type { Analytics } from "@/lib/types";
+import { DemoBanner, useSourced } from "@/components/app/ui";
+import { AreaChart, BarList, Legend, type Row, type Series } from "@/components/ui/charts";
+import { Card, Empty, Segmented, Skeleton, Stat, StatRow } from "@/components/ui/kit";
+import type { Analytics, Campaign } from "@/lib/types";
 import s from "@/components/app/app.module.css";
 
-export default function AnalyticsPage() {
-  const { data, demo, error, loading } = useSourced<Analytics>("/api/analytics");
+type Range = "7" | "14" | "30";
+type Metric = "sent" | "replies" | "rate";
 
-  if (loading) return <div className={s.page}><div className={s.empty}><Loader2 size={18} className="spin" /></div></div>;
-  if (error || !data) return <div className={s.page}><div className={s.empty}><h3>Couldn’t load analytics</h3><p>{error}</p></div></div>;
+const fmtDay = (iso: string, long = false) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", long ? { weekday: "short", month: "short", day: "numeric" } : { month: "short", day: "numeric" });
+const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+const change = (cur: number, prev: number | null) => (prev === null || prev === 0 ? null : cur / prev - 1);
+const pctStr = (n: number) => `${(n * 100).toFixed(1)}%`;
 
-  const max = Math.max(1, ...data.daily.map((d) => d.sent));
-  const funnel = [
-    { label: "Contacted", value: data.contacted },
-    { label: "Delivered", value: data.delivered },
-    { label: "Opened", value: data.opened },
-    { label: "Replied", value: data.replied },
-    { label: "Interested", value: data.interested },
-  ];
+export default function Page() {
+  return <Suspense><AnalyticsPage /></Suspense>;
+}
+
+function AnalyticsPage() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const view = params.get("view") === "lab" ? "lab" : "perf";
+  const setView = (v: string) => router.replace(v === "lab" ? "/app/analytics?view=lab" : "/app/analytics", { scroll: false });
 
   return (
     <div className={s.page}>
       <div className={s.pageHead}>
         <div>
           <h1 className={s.pageTitle}>Pitch lab</h1>
-          <p className={s.pageSub}>Outreach as an experiment: what to change in your pitch this week, then how every campaign is doing.</p>
+          <p className={s.pageSub}>How outreach is performing, and what to change in your pitch next.</p>
         </div>
-        <Link href="/app/report" className="btn btn-ghost btn-sm"><FileText size={14} /> PDF report</Link>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <Segmented label="View" value={view} onChange={setView} options={[{ value: "perf", label: "Performance" }, { value: "lab", label: "Experiments" }]} />
+          <Link href="/app/report" className="btn btn-ghost btn-sm"><FileText size={14} /> Report</Link>
+        </div>
       </div>
-      <PitchLab />
+      {view === "lab" ? <PitchLab /> : <Performance />}
+    </div>
+  );
+}
+
+function Performance() {
+  const { data, demo, error, loading } = useSourced<Analytics>("/api/analytics");
+  const camps = useSourced<Campaign[]>("/api/campaigns");
+  const [range, setRange] = useState<Range>("14");
+  const [metric, setMetric] = useState<Metric>("sent");
+  const [mode, setMode] = useState<"chart" | "table">("chart");
+
+  const calc = useMemo(() => {
+    const daily = data?.daily ?? [];
+    const r = Math.min(Number(range), daily.length);
+    const cur = daily.slice(-r);
+    const prevRaw = daily.length >= r * 2 ? daily.slice(-r * 2, -r) : null;
+    const tot = (rows: typeof daily) => ({ sent: sum(rows.map((d) => d.sent)), replies: sum(rows.map((d) => d.replies)) });
+    const c = tot(cur);
+    const p = prevRaw ? tot(prevRaw) : null;
+    const rateOf = (d: { sent: number; replies: number }) => (d.sent ? d.replies / d.sent : 0);
+    const val = (d: { sent: number; replies: number }, m: Metric) => (m === "rate" ? rateOf(d) : d[m]);
+    const rows: Row[] = cur.map((d, i) => ({
+      x: d.date, label: fmtDay(d.date), tip: fmtDay(d.date, true),
+      cur: val(d, metric),
+      prev: prevRaw ? val(prevRaw[i], metric) : null,
+    }));
+    return { cur, c, p, rows, rateOf, hasPrev: !!prevRaw };
+  }, [data, range, metric]);
+
+  if (loading) return <PerfSkeleton />;
+  if (error || !data) return <Card><Empty title="Couldn’t load analytics">{error}</Empty></Card>;
+
+  const { c, p, rows, cur, rateOf, hasPrev } = calc;
+  const metricLabel = { sent: "Emails sent", replies: "Replies", rate: "Reply rate" }[metric];
+  const fmt = metric === "rate" ? pctStr : (n: number) => n.toLocaleString();
+  const series: Series[] = [
+    { key: "cur", label: `${metricLabel} · last ${range}d`, color: "var(--series-1)" },
+    ...(hasPrev ? [{ key: "prev", label: `Previous ${range}d`, color: "var(--series-2)", dashed: true }] : []),
+  ];
+
+  const funnel = [
+    { key: "c", label: "Contacted", value: data.contacted },
+    { key: "d", label: "Delivered", value: data.delivered },
+    { key: "o", label: "Opened", value: data.opened },
+    { key: "r", label: "Replied", value: data.replied },
+    { key: "i", label: "Interested", value: data.interested },
+  ];
+  const campaigns = (camps.data ?? []).filter((x) => x.contacted > 0).sort((a, b) => b.replies / b.contacted - a.replies / a.contacted).slice(0, 6);
+
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
       <DemoBanner show={demo} />
-
-      <div className={s.stats}>
-        <div className={`card ${s.stat}`}><span className={s.statLabel}>Contacted</span><span className={s.statValue}>{data.contacted.toLocaleString()}</span><span className={s.statHint}>{pct(data.delivered, data.contacted)} delivered</span></div>
-        <div className={`card ${s.stat}`}><span className={s.statLabel}>Reply rate</span><span className={s.statValue}>{pct(data.replied, data.contacted)}</span><span className={s.statHint}>{data.replied} replies</span></div>
-        <div className={`card ${s.stat}`}><span className={s.statLabel}>Interested</span><span className={s.statValue}>{data.interested}</span><span className={s.statHint}>{pct(data.interested, data.replied)} of replies</span></div>
-        <div className={`card ${s.stat}`}><span className={s.statLabel}>Sending spend</span><span className={s.statValue}>${data.spendUsd.toLocaleString()}</span><span className={s.statHint}>{data.interested ? `$${(data.spendUsd / data.interested).toFixed(0)} per interested reply` : "—"}</span></div>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: 16 }} className="analytics-grid">
-        <div className="card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 20px 0", flexWrap: "wrap", gap: 8 }}>
-            <strong style={{ fontWeight: 500 }}>Last 14 days</strong>
-            <div className={s.legend}>
-              <span><i style={{ background: "color-mix(in srgb, var(--fg) 14%, transparent)" }} /> Emails sent</span>
-              <span><i style={{ background: "var(--ok)" }} /> Replies</span>
+      <Card
+        pad={false}
+        title="Outreach"
+        sub={`${fmtDay(cur[0]?.date ?? new Date().toISOString().slice(0, 10))} – ${fmtDay(cur[cur.length - 1]?.date ?? new Date().toISOString().slice(0, 10))}${hasPrev ? ` · compared with the previous ${range} days` : ""}`}
+        actions={<Segmented label="Range" value={range} onChange={setRange} options={[{ value: "7", label: "7d" }, { value: "14", label: "14d" }, { value: "30", label: "30d" }]} />}
+      >
+        <StatRow>
+          <Stat label="Emails sent" value={c.sent.toLocaleString()} delta={change(c.sent, p?.sent ?? null)} spark={cur.map((d) => d.sent)} on={metric === "sent"} onClick={() => setMetric("sent")} />
+          <Stat label="Replies" value={c.replies.toLocaleString()} delta={change(c.replies, p?.replies ?? null)} spark={cur.map((d) => d.replies)} on={metric === "replies"} onClick={() => setMetric("replies")} />
+          <Stat label="Reply rate" value={pctStr(rateOf(c))} delta={p ? change(rateOf(c), rateOf(p)) : null} spark={cur.map(rateOf)} on={metric === "rate"} onClick={() => setMetric("rate")} />
+          <Stat label="Interested" value={data.interested.toLocaleString()} sub={`${data.replied ? pctStr(data.interested / data.replied) : "—"} of all replies`} />
+        </StatRow>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "14px 16px 0", flexWrap: "wrap" }}>
+          <Legend series={series} />
+          <Segmented label="Display" value={mode} onChange={setMode} options={[{ value: "chart", label: "Chart" }, { value: "table", label: "Table" }]} />
+        </div>
+        <div style={{ padding: "8px 16px 14px" }}>
+          {!rows.length ? (
+            <Empty title="No sending yet">Daily numbers appear after your first day of sending.</Empty>
+          ) : mode === "chart" ? (
+            <AreaChart data={rows} series={series} height={260} format={fmt} yFormat={metric === "rate" ? (n) => `${Math.round(n * 100)}%` : undefined} ariaLabel={`${metricLabel} per day, last ${range} days`} />
+          ) : (
+            <div className="table-wrap" style={{ maxHeight: 280, overflowY: "auto" }}>
+              <table className="table" style={{ minWidth: 0 }}>
+                <thead><tr><th>Day</th><th className="r">Sent</th><th className="r">Replies</th><th className="r">Reply rate</th></tr></thead>
+                <tbody>
+                  {[...cur].reverse().map((d) => (
+                    <tr key={d.date}><td>{fmtDay(d.date, true)}</td><td className="r">{d.sent}</td><td className="r">{d.replies}</td><td className="r">{pctStr(rateOf(d))}</td></tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
-          {data.daily.length ? (
-            <>
-              <div className={s.chart}>
-                {data.daily.map((d) => (
-                  <div key={d.date} className={s.chartCol} title={`${d.date}: ${d.sent} sent, ${d.replies} replies`}>
-                    <div className={s.chartBar} style={{ height: `${(d.sent / max) * 100}%` }}>
-                      <div className={s.chartReply} style={{ height: `${Math.max(4, (d.replies / d.sent) * 100)}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className={s.chartLabels}>
-                {data.daily.map((d, i) => <span key={d.date}>{i % 2 === 0 ? d.date.slice(5).replace("-", "/") : ""}</span>)}
-              </div>
-            </>
-          ) : <div className={s.empty}><p>Daily numbers appear after your first day of sending.</p></div>}
+          )}
         </div>
+      </Card>
 
-        <div className="card">
-          <div style={{ padding: "18px 20px 0" }}><strong style={{ fontWeight: 500 }}>Funnel</strong></div>
-          <div className={s.funnel}>
-            {funnel.map((f) => (
-              <div key={f.label} className={s.funnelRow}>
-                <span className="muted">{f.label}</span>
-                <div className={s.funnelTrack}><span style={{ width: `${data.contacted ? (f.value / data.contacted) * 100 : 0}%` }} /></div>
-                <b>{f.value.toLocaleString()}</b>
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="grid-2">
+        <Card title="Funnel" sub="All time, every campaign" footer={<><span>Open tracking is approximate</span><span className="num">{data.contacted ? pctStr(data.interested / data.contacted) : "—"} end to end</span></>}>
+          <BarList head={["Stage", "People"]} max={data.contacted} items={funnel.map((f, i) => ({
+            key: f.key, label: f.label, value: f.value,
+            hint: i === 0 ? "" : funnel[i - 1].value ? pctStr(f.value / funnel[i - 1].value) : "—",
+          }))} />
+        </Card>
+        <Card title="Campaigns" sub="Ranked by reply rate" footer={<><span>{camps.data?.length ?? 0} total</span><Link href="/app/campaigns">All campaigns <ArrowRight size={12} /></Link></>}>
+          {camps.loading ? <div style={{ display: "grid", gap: 8 }}>{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={28} />)}</div>
+            : !campaigns.length ? <Empty icon={<Megaphone size={18} />} title="No campaigns sending yet" />
+            : <BarList head={["Campaign", "Reply rate"]} max={Math.max(...campaigns.map((x) => x.replies / x.contacted))} items={campaigns.map((x) => ({
+                key: x.id, href: `/app/campaigns/${x.id}`, label: x.name, value: x.replies / x.contacted,
+                display: pctStr(x.replies / x.contacted), hint: `${x.replies}/${x.contacted.toLocaleString()}`,
+              }))} />}
+        </Card>
       </div>
-      <style>{`@media (max-width: 860px) { .analytics-grid { grid-template-columns: 1fr !important; } }`}</style>
+
+      <Card pad={false} title="Spend" sub="Sending cost across all campaigns">
+        <StatRow cols={3}>
+          <Stat label="Total spend" value={`$${data.spendUsd.toLocaleString()}`} />
+          <Stat label="Cost per reply" value={data.replied ? `$${(data.spendUsd / data.replied).toFixed(2)}` : "—"} />
+          <Stat label="Cost per interested" value={data.interested ? `$${(data.spendUsd / data.interested).toFixed(2)}` : "—"} />
+        </StatRow>
+      </Card>
+    </div>
+  );
+}
+
+function PerfSkeleton() {
+  return (
+    <div style={{ display: "grid", gap: 16 }} aria-busy>
+      <Card pad={false} title={<Skeleton w={90} />}>
+        <StatRow>{[0, 1, 2, 3].map((i) => <div key={i} style={{ padding: 16, display: "grid", gap: 10 }}><Skeleton w={80} h={12} /><Skeleton w={110} h={26} /><Skeleton h={22} /></div>)}</StatRow>
+        <div style={{ padding: 16 }}><Skeleton h={250} /></div>
+      </Card>
+      <div className="grid-2">{[0, 1].map((i) => <Card key={i} title={<Skeleton w={80} />}><div style={{ display: "grid", gap: 8 }}>{[0, 1, 2, 3, 4].map((j) => <Skeleton key={j} h={28} />)}</div></Card>)}</div>
     </div>
   );
 }

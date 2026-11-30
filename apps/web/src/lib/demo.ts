@@ -50,9 +50,9 @@ export const demoLeads: Lead[] = demoReplies
 
 export const demoAnalytics: Analytics = {
   contacted: 1238, delivered: 1201, opened: 702, replied: 100, interested: 28, spendUsd: 384,
-  daily: Array.from({ length: 14 }, (_, i) => {
-    const d = new Date(Date.now() - (13 - i) * 86400_000);
-    const sent = 60 + Math.round(30 * Math.sin(i / 2) + i * 3);
+  daily: Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(Date.now() - (29 - i) * 86400_000);
+    const sent = 40 + Math.round(26 * Math.sin(i / 2.3) + i * 2.4 + ((i * 7) % 5));
     return { date: d.toISOString().slice(0, 10), sent, replies: Math.max(2, Math.round(sent * 0.08 + (i % 3))) };
   }),
 };

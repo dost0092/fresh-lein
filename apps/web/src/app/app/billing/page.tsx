@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { PlanPicker } from "@/components/app/Upgrade";
 import { PLANS, type PlanId } from "@/lib/plans";
+import { Card, Meter } from "@/components/ui/kit";
 import { useWorkspace } from "@/lib/workspace";
 import a from "@/components/app/app.module.css";
 import s from "@/components/app/pages.module.css";
@@ -20,36 +21,44 @@ export default function Billing() {
   const used = ws.emailsUsed;
   const allowance = plan.monthlyEmails;
   const locked = ws.campaigns.reduce((n, c) => n + (c.locked ?? 0), 0);
+  const activeCampaigns = ws.campaigns.filter((c) => c.status === "active" || c.status === "launching").length;
+  const ratio = allowance ? used / allowance : 0;
+  const now = new Date();
+  const resets = new Date(now.getFullYear(), now.getMonth() + 1, 1).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
   return (
     <div className={a.page}>
       <div className={a.pageHead}>
         <div>
-          <h1 className={a.pageTitle}>Plan & <em>usage</em></h1>
+          <h1 className={a.pageTitle}>Billing</h1>
           <p className={a.pageSub}>What you’re on, what you’ve used, and what’s waiting.</p>
         </div>
       </div>
       {upgraded && <div className={s.banner}>You’re on {PLANS[upgraded].name}. Your campaigns can now reach everyone they found.</div>}
 
       <div className={s.billGrid}>
-        <div className={s.billCard}>
-          <span className="label-mono">Current plan</span>
-          <div className={s.billBig}>{plan.name}<small>{plan.price ? `$${plan.price}/mo` : "free forever"}</small></div>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>{plan.tagline}</p>
-        </div>
-        <div className={s.billCard}>
-          <span className="label-mono">Emails this month</span>
-          <div className={s.billBig}>{used.toLocaleString()}<small>of {allowance.toLocaleString()}</small></div>
-          <div className={a.meter} style={{ height: 8 }}><span style={{ width: `${Math.min(100, (used / Math.max(allowance, 1)) * 100)}%` }} /></div>
-          <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-            {locked > 0 ? `${locked.toLocaleString()} people found across your campaigns are waiting to be emailed.` : "Extra volume beyond your allowance is $25 per 1,000 emails."}
-          </p>
-        </div>
+        <Card title="Current plan" actions={plan.price ? <span className="badge badge-green">Active</span> : <span className="badge">Free</span>}
+          footer={<><span>Resets on {resets}</span>{ws.plan !== "scale" && <a href="#upgrade">Compare plans</a>}</>}>
+          <div style={{ display: "grid", gap: 8 }}>
+            <div className={s.billBig}>{plan.name}<small>{plan.price ? `$${plan.price} / month` : "free forever"}</small></div>
+            <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>{plan.tagline}</p>
+          </div>
+        </Card>
+        <Card title="Usage this month" sub="Updates as the agent sends" footer={<><span>Extra volume: $25 per 1,000 emails</span><span className="num">{Math.round(ratio * 100)}% used</span></>}>
+          <div style={{ display: "grid", gap: 18 }}>
+            <UsageRow label="Emails sent" used={used} max={allowance} />
+            <UsageRow label="Active campaigns" used={activeCampaigns} max={plan.campaigns} />
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5 }}>
+              <span className="muted">People waiting to be emailed</span>
+              <span className="num">{locked.toLocaleString()}</span>
+            </div>
+          </div>
+        </Card>
       </div>
 
       {ws.plan !== "scale" && (
         <>
-          <h2 className="label-mono" style={{ margin: "0 0 12px" }}>Upgrade</h2>
+          <h2 id="upgrade" className="label-mono" style={{ margin: "8px 0 12px", scrollMarginTop: 80 }}>Upgrade</h2>
           <PlanPicker />
         </>
       )}
@@ -59,6 +68,19 @@ export default function Billing() {
           <button className="btn btn-quiet btn-sm" onClick={() => ws.setPlan("free")}>Switch back to Free</button>
         </p>
       )}
+    </div>
+  );
+}
+
+function UsageRow({ label, used, max }: { label: string; used: number; max: number }) {
+  const unlimited = !isFinite(max);
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, gap: 12 }}>
+        <span className="muted">{label}</span>
+        <span className="num">{used.toLocaleString()} <span className="muted">/ {unlimited ? "∞" : max.toLocaleString()}</span></span>
+      </div>
+      <Meter value={used} max={unlimited ? Math.max(used, 1) * 4 : max} />
     </div>
   );
 }
