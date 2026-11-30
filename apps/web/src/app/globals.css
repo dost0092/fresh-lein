@@ -43,6 +43,11 @@
   --info: var(--fg-2);
   --info-soft: var(--bg-3);
 
+  /* Chart series (dataviz-validated vs #121317): slot 1 blue, slot 2 orange. Never status. */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --grid: #24262d;
+
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 48px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
@@ -78,6 +83,10 @@
   --danger-line: rgba(190, 18, 60, 0.3);
   --info: var(--fg-2);
   --info-soft: var(--bg-3);
+
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --grid: #ececee;
 
   --shadow: 0 1px 2px rgba(13, 14, 17, 0.05);
   --shadow-lg: 0 2px 4px rgba(13, 14, 17, 0.04), 0 16px 40px rgba(13, 14, 17, 0.08);
@@ -228,15 +237,32 @@ input[type="range"].range::-moz-range-thumb { width: 16px; height: 16px; border-
 .grid-bg { background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 20px 20px; }
 
 
+/* ── Scrollbars & skeletons ─────────────────────────────── */
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 99px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--faint); }
+::-webkit-scrollbar-track { background: transparent; }
+.skel { position: relative; overflow: hidden; background: var(--bg-3); border-radius: 5px; }
+.skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 5%, transparent), transparent); animation: shimmer 1.4s infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+.tnum { font-variant-numeric: tabular-nums; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
 /* ── Tables ──────────────────────────────────────────────── */
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th { text-align: left; font-family: var(--font-mono); font-weight: 400; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .table td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .table tr:last-child td { border-bottom: 0; }
 .table tbody tr { transition: background .12s; }
-.table tbody tr:hover td { background: var(--bg-3); }
+.table tbody tr:hover td { background: color-mix(in srgb, var(--bg-3) 70%, transparent); }
+.table td.r, .table th.r { text-align: right; }
+.table td { font-variant-numeric: tabular-nums; }
 .table-wrap { overflow-x: auto; }
 .table-wrap .table { min-width: 760px; }
+.table td:first-child { min-width: 200px; }
+@media (max-width: 760px) { .table-wrap .table td { white-space: nowrap; } }
 
 /* ── Motion ──────────────────────────────────────────────── */
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

@@ -2,24 +2,26 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { CircleDot } from "lucide-react";
+import { ui, useToast } from "@/components/ui/kit";
 import { useProfile, type Profile } from "@/components/app/useProfile";
 import s from "@/components/app/app.module.css";
 
 export default function SettingsPage() {
   const { profile, save } = useProfile();
   const [form, setForm] = useState<Profile>(profile);
-  const [saved, setSaved] = useState(false);
+  const toast = useToast();
+  const dirty = JSON.stringify(form) !== JSON.stringify(profile);
 
   useEffect(() => setForm(profile), [profile]);
 
-  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => { setForm((f) => ({ ...f, [k]: v })); setSaved(false); };
+  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => { setForm((f) => ({ ...f, [k]: v })); };
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const maxBudget = Math.min(100, Math.max(1, form.maxBudget));
     save({ ...form, maxBudget, defaultBudget: Math.min(maxBudget, Math.max(1, form.defaultBudget)) });
-    setSaved(true);
+    toast({ tone: "ok", title: "Settings saved", body: "The agent uses these from the next draft." });
   }
 
   return (
@@ -67,10 +69,15 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <div className={s.settingsFoot}>
-          {saved && <span className="muted" style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 13 }}><Check size={14} /> Saved</span>}
-          <button className="btn btn-primary" type="submit">Save changes</button>
-        </div>
+        {dirty && (
+          <div className={ui.saveBar} role="region" aria-label="Unsaved changes">
+            <span><CircleDot size={14} style={{ color: "var(--warn)" }} /> Unsaved changes</span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button type="button" className="btn btn-quiet btn-sm" onClick={() => setForm(profile)}>Discard</button>
+              <button className="btn btn-primary btn-sm" type="submit">Save changes</button>
+            </div>
+          </div>
+        )}
       </form>
     </div>
   );
