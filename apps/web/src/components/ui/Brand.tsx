@@ -2,7 +2,7 @@ import {
   siAnthropic, siCaldotcom, siCalendly, siClaude, siCursor, siGithub, siGmail, siGooglesheets,
   siHubspot, siModelcontextprotocol, siNotion, siStripe, siZapier,
 } from "simple-icons";
-import { Cloud, FileText, Hash, KanbanSquare, Mail, Webhook, type LucideIcon } from "lucide-react";
+import { Icon, type IconName } from "@/components/Icon";
 
 // Real brand marks (Simple Icons, CC0), drawn in the current text colour so they sit
 // in the monochrome UI the way Vercel's and Linear's integration lists do.
@@ -14,23 +14,31 @@ const LOGOS = {
   claude: siClaude, cursor: siCursor, mcp: siModelcontextprotocol,
 } as const;
 
-const GLYPHS: Record<string, LucideIcon> = {
-  salesforce: Cloud, pipedrive: KanbanSquare, slack: Hash, outlook: Mail, webhooks: Webhook, pdf: FileText,
+const GLYPHS: Record<string, IconName> = {
+  salesforce: "cloud", pipedrive: "kanban", slack: "hash", outlook: "mail", webhooks: "webhook", pdf: "file",
 };
 
 export type BrandId = keyof typeof LOGOS | keyof typeof GLYPHS;
+
+/** The brand's own colour, for hover states. Near-black brands return null (use the text colour). */
+export function brandColor(id: string): string | null {
+  const logo = LOGOS[id as keyof typeof LOGOS];
+  if (!logo) return null;
+  const n = parseInt(logo.hex, 16);
+  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  return lum < 40 ? null : `#${logo.hex}`;
+}
 
 export function Brand({ id, size = 16, title }: { id: BrandId | string; size?: number; title?: string }) {
   const logo = LOGOS[id as keyof typeof LOGOS];
   if (logo) {
     return (
-      <svg role="img" aria-label={title ?? logo.title} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ flex: "none" }}>
+      <svg role={title === "" ? undefined : "img"} aria-hidden={title === "" ? true : undefined} aria-label={title === "" ? undefined : title ?? logo.title} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ flex: "none" }}>
         <path d={logo.path} />
       </svg>
     );
   }
-  const Glyph = GLYPHS[id] ?? FileText;
-  return <Glyph size={size} aria-label={title} style={{ flex: "none" }} />;
+  return <Icon name={GLYPHS[id] ?? "file"} size={size >= 20 ? "lg" : size >= 16 ? "md" : "sm"} label={title} />;
 }
 
 /** Maps an integration's display name to its mark. */

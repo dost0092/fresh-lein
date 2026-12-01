@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CircleDot } from "lucide-react";
-import { ui, useToast } from "@/components/ui/kit";
+import { Icon, IconTile } from "@/components/Icon";
+import { Skeleton, Tag, ui, useToast } from "@/components/ui/kit";
 import { useProfile, type Profile } from "@/components/app/useProfile";
 import s from "@/components/app/app.module.css";
 
@@ -14,6 +14,12 @@ export default function SettingsPage() {
   const dirty = JSON.stringify(form) !== JSON.stringify(profile);
 
   useEffect(() => setForm(profile), [profile]);
+
+  // The campaigns endpoint reports demo: true until a sending provider is configured.
+  const [sending, setSending] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch("/api/campaigns").then((r) => r.json()).then((j) => setSending(j?.demo === false)).catch(() => setSending(false));
+  }, []);
 
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => { setForm((f) => ({ ...f, [k]: v })); };
 
@@ -59,6 +65,27 @@ export default function SettingsPage() {
           </div>
         </section>
 
+        <section id="sending" className={`card ${s.settingsCard}`}>
+          <div><h3>Sending provider</h3><p>Where your emails actually go out from.</p></div>
+          <div className={s.settingsFields}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                <IconTile name="send" />
+                <div>
+                  <strong style={{ fontWeight: 500 }}>Outbound email</strong>
+                  <div className="muted" style={{ fontSize: 13 }}>
+                    {sending === null ? "Checking…" : sending ? "Connected. Approved campaigns send for real." : "Not connected yet. Campaigns run in demo mode and nothing is sent."}
+                  </div>
+                </div>
+              </div>
+              {sending === null ? <Skeleton w={84} h={20} r={6} /> : <Tag tone={sending ? "ok" : "warn"}>{sending ? "Connected" : "Demo mode"}</Tag>}
+            </div>
+            {sending === false && (
+              <p className="field-help"><Icon name="info" size="sm" />During the preview the FreshLien team connects sending for each workspace. <a className="link" href="mailto:hello@freshlien.com?subject=Connect%20sending">Ask to be connected</a></p>
+            )}
+          </div>
+        </section>
+
         <section className={`card ${s.settingsCard}`}>
           <div><h3>Plan & billing</h3><p>Your subscription and sending spend.</p></div>
           <div className={s.settingsFields}>
@@ -71,7 +98,7 @@ export default function SettingsPage() {
 
         {dirty && (
           <div className={ui.saveBar} role="region" aria-label="Unsaved changes">
-            <span><CircleDot size={14} style={{ color: "var(--warn)" }} /> Unsaved changes</span>
+            <span><Icon name="unsaved" size="sm" style={{ color: "var(--warn)" }} /> Unsaved changes</span>
             <div style={{ display: "flex", gap: 8 }}>
               <button type="button" className="btn btn-quiet btn-sm" onClick={() => setForm(profile)}>Discard</button>
               <button className="btn btn-primary btn-sm" type="submit">Save changes</button>

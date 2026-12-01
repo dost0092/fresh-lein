@@ -3,20 +3,28 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./marketing.module.css";
 
-// 100 squares = 100 people found. The best 5 light up when scrolled into view.
-const LIT = new Set([3, 17, 42, 66, 88]);
+// 100 squares = 100 people found. On scroll-in they fill, then the best 5 turn ink one
+// after another and a label points at them.
+const LIT = [3, 17, 66, 88, 42]; // in the order they light up; the label points at the last
+const ORDER = new Map(LIT.map((n, k) => [n, k]));
 
 export function FreeCells() {
   const ref = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
+  const [picked, setPicked] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setStep(100); setPicked(true); return; }
     let timer: ReturnType<typeof setInterval> | undefined;
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !timer) {
-        timer = setInterval(() => setStep((s) => (s >= 105 ? s : s + 3)), 30);
+        io.disconnect();
+        timer = setInterval(() => setStep((s) => {
+          if (s >= 100) { clearInterval(timer); setPicked(true); return 100; }
+          return s + 4;
+        }), 24);
       }
     }, { threshold: 0.4 });
     io.observe(el);
@@ -25,10 +33,20 @@ export function FreeCells() {
 
   return (
     <div ref={ref}>
-      <div className={styles.cells} role="img" aria-label="100 people found, 5 emailed for free">
-        {Array.from({ length: 100 }, (_, i) => (
-          <span key={i} className={`${styles.cell} ${i < step ? (LIT.has(i) && step > 100 ? styles.cellLit : styles.cellFound) : ""}`} />
-        ))}
+      <div className={styles.cells} role="img" aria-label="100 people found, 5 emailed for free" data-picked={picked || undefined}>
+        {Array.from({ length: 100 }, (_, i) => {
+          const k = ORDER.get(i);
+          const lit = k !== undefined && picked;
+          return (
+            <span
+              key={i}
+              className={`${styles.cell} ${i < step ? styles.cellFound : ""} ${lit ? styles.cellLit : ""}`}
+              style={k !== undefined ? { transitionDelay: picked ? `${k * 140}ms` : "0ms" } : undefined}
+            >
+              {k === LIT.length - 1 && <span className={styles.cellTip} aria-hidden="true">5 emailed · free</span>}
+            </span>
+          );
+        })}
       </div>
       <div className={styles.cellsLegend}>
         <span><i style={{ background: "var(--signal)" }} /> Emailed free</span>

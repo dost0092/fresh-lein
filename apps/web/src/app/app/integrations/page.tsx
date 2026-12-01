@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bell, Check, Copy } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { integrations } from "@/lib/site";
 import { Brand, brandFor } from "@/components/ui/Brand";
 import a from "@/components/app/app.module.css";
@@ -56,7 +56,7 @@ export default function Integrations() {
         </div>
         <pre className={s.code}>
           <button className={`btn btn-ghost btn-sm ${s.copy}`} onClick={() => { navigator.clipboard?.writeText(config); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
-            {copied ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy</>}
+            {copied ? <><Icon name="check" size="sm" /> Copied</> : <><Icon name="copy" size="sm" /> Copy</>}
           </button>
           {config}
         </pre>
@@ -81,7 +81,7 @@ export default function Integrations() {
               <div className={s.intTop}><span className={s.intMark}><Brand id={brandFor(i.name)} size={18} title={i.name} /></span><span className="badge">{i.category}</span></div>
               <h3>{i.name}</h3><p>{i.body}</p>
               <button className={`btn btn-sm ${on ? "btn-ghost" : "btn-quiet"}`} style={{ justifySelf: "start" }} onClick={() => toggle(i.name)}>
-                {on ? <><Check size={13} /> On your list</> : <><Bell size={13} /> Want this</>}
+                {on ? <><Icon name="check" size="sm" /> On your list</> : <><Icon name="notify" size="sm" /> Want this</>}
               </button>
             </div>
           );

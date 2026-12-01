@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { ANNOUNCEMENT } from "@/lib/announce";
+import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
@@ -10,9 +11,14 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", style: ["normal", "italic"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "FreshLien — Say who. We handle the rest.", template: "%s · FreshLien" },
-  description:
-    "An outreach agent for founders, dealmakers and sellers. Describe who you need to reach; FreshLien finds them, writes to them, follows up and brings you the replies.",
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { type: "website", siteName: SITE_NAME, title: "FreshLien — Say who. We handle the rest.", description: DEFAULT_DESCRIPTION, locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "FreshLien — Say who. We handle the rest.", description: DEFAULT_DESCRIPTION },
+  appleWebApp: { title: SITE_NAME, statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

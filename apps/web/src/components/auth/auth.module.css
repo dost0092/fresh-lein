@@ -10,12 +10,16 @@
 .foot { font-size: 12px; color: var(--muted); }
 .foot a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 
-.right { position: relative; overflow: hidden; border-left: 1px solid var(--line); background: var(--bg-2); display: grid; place-items: center; padding: 40px; }
-.rightGlow { position: absolute; width: 620px; height: 620px; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: .5; }
+.right { position: relative; overflow: hidden; border-left: 1px solid var(--line); background: var(--bg-2); display: grid; place-items: center; padding: 40px; isolation: isolate; }
+.right > .rightDots { z-index: -1; }
+.rightDots { position: absolute; inset: 0; }
+.tilt { position: relative; width: 100%; max-width: 440px; perspective: 1000px; --rx: 0deg; --ry: 0deg; }
+.passShadow { position: absolute; left: 12%; right: 12%; bottom: -34px; height: 28px; border-radius: 50%; background: radial-gradient(closest-side, rgba(13, 14, 17, .22), transparent); filter: blur(6px); z-index: -1; transform: translateX(calc(var(--ry) * -2)); transition: transform var(--dur-slow) var(--ease-out); }
+:global([data-theme="dark"]) .passShadow { background: radial-gradient(closest-side, rgba(0, 0, 0, .7), transparent); }
 
 /* Boarding pass */
-.pass { position: relative; width: 100%; max-width: 440px; border-radius: 22px; background: var(--bg); border: 1px solid var(--line-2); box-shadow: var(--shadow-lg); overflow: hidden; transform: rotate(-2deg); transition: transform .5s var(--ease); }
-.pass:hover { transform: rotate(0deg) translateY(-4px); }
+.pass { position: relative; width: 100%; max-width: 440px; border-radius: 22px; background: var(--bg); border: 1px solid var(--line-2); box-shadow: var(--shadow-lg); overflow: hidden; transform: rotateX(var(--rx)) rotateY(var(--ry)) rotate(-2deg); transform-style: preserve-3d; transition: transform var(--dur-slow) var(--ease-out); will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .pass { transform: rotate(-2deg); } }
 .passHead { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; background: var(--signal); color: var(--signal-ink); }
 .passHead span { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 .passBody { padding: 22px; display: grid; gap: 18px; }

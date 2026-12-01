@@ -11,3 +11,8 @@
 .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .err { color: var(--danger); font-size: 13px; }
 @media (max-width: 860px) { .form { grid-template-columns: 1fr; } .link { flex-wrap: wrap; } .link code { flex-basis: 100%; } }
+.steps { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); font-size: 13px; color: var(--fg-2); }
+.steps li { display: flex; align-items: center; gap: 10px; }
+.steps li[data-done="true"] { color: var(--fg); }
+.stepIcon { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); color: var(--muted); flex: none; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+li[data-done="true"] .stepIcon { background: var(--fg); border-color: var(--fg); color: var(--bg); }

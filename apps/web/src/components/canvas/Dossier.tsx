@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Check, CircleAlert, Loader2, RotateCcw, X } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import type { Deal, ReceiptCheck } from "@/lib/types";
 import { Receipt } from "./Receipt";
 import { STATE, draftWords, fmtDate, initials } from "./state";
@@ -76,23 +76,23 @@ export function DossierPanel({ deal, onClose, onGenerate, onEdit, onState }: Pro
                     <div className={s.sheetSub}>{[d.person.title, d.person.company, d.person.location].filter(Boolean).join(" · ")}</div>
                   </div>
                   <span className={`${s.pill} ${s[`tone_${STATE[d.state].tone}`]}`}><i />{STATE[d.state].label}</span>
-                  <Dialog.Close className="btn btn-quiet btn-sm btn-icon" aria-label="Close"><X size={15} /></Dialog.Close>
+                  <Dialog.Close className="btn btn-quiet btn-sm btn-icon" aria-label="Close"><Icon name="x" size="md" /></Dialog.Close>
                 </header>
 
                 <div className={s.facts}>
                   <span className={`${s.fact} ${mail?.state === "pass" ? s.factOk : mail?.state === "fail" ? s.factBad : ""}`}>
-                    {mail?.state === "pass" ? <Check size={12} /> : mail?.state === "fail" ? <CircleAlert size={12} /> : null}
+                    {mail?.state === "pass" ? <Icon name="check" size="xs" /> : mail?.state === "fail" ? <Icon name="alert" size="xs" /> : null}
                     {d.person.email ? <span className="num">{d.person.email}</span> : "Email found at send"}
                     {mail && <span className={s.factDetail}>{mail.detail}</span>}
                   </span>
-                  {d.person.linkedin && <a className={s.fact} href={d.person.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={12} /></a>}
+                  {d.person.linkedin && <a className={s.fact} href={d.person.linkedin} target="_blank" rel="noreferrer">LinkedIn <Icon name="arrow-up-right" size="xs" /></a>}
                   {dossier?.demo && <span className="badge">Sample dossier</span>}
                 </div>
 
                 {!dossier ? (
                   <div className={s.emptyDossier}>
                     <p>No dossier yet. The agent looks for one recent public statement by {d.person.name.split(" ")[0]} and writes a 50-word email that cites it.</p>
-                    <button className="btn btn-primary" onClick={generate} disabled={busy}>{busy ? <><Loader2 size={14} className="spin" /> Researching…</> : "Build dossier"}</button>
+                    <button className="btn btn-primary" onClick={generate} disabled={busy}>{busy ? <><Icon name="loader" size="sm" className="spin" /> Researching…</> : "Build dossier"}</button>
                     {err && <p className={s.err}>{err}</p>}
                   </div>
                 ) : (
@@ -106,12 +106,12 @@ export function DossierPanel({ deal, onClose, onGenerate, onEdit, onState }: Pro
                             <blockquote className={s.quote}><Highlighted quote={dossier.signal.quote} draft={dossier.draft.body} /></blockquote>
                             <div className={s.cite}>
                               <span>{dossier.signal.source}</span>
-                              {dossier.signal.url && <a href={dossier.signal.url} target="_blank" rel="noreferrer">Open <ArrowUpRight size={12} /></a>}
+                              {dossier.signal.url && <a href={dossier.signal.url} target="_blank" rel="noreferrer">Open <Icon name="arrow-up-right" size="xs" /></a>}
                             </div>
                             <p className={s.hint}>Highlighted words are the ones the draft uses. Check them against the source before you stamp.</p>
                           </>
                         ) : (
-                          <div className={s.noSource}><CircleAlert size={14} /><span>No public statement found. This draft cites nothing specific — read it twice before approving.</span></div>
+                          <div className={s.noSource}><Icon name="alert" size="sm" /><span>No public statement found. This draft cites nothing specific — read it twice before approving.</span></div>
                         )}
                       </section>
                       <section className={s.draft}>
@@ -130,7 +130,7 @@ export function DossierPanel({ deal, onClose, onGenerate, onEdit, onState }: Pro
 
                 {editable && dossier && (
                   <footer className={s.sheetFoot}>
-                    <button className="btn btn-quiet btn-sm" onClick={generate} disabled={busy}>{busy ? <Loader2 size={13} className="spin" /> : <RotateCcw size={13} />} Research again</button>
+                    <button className="btn btn-quiet btn-sm" onClick={generate} disabled={busy}>{busy ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="retry" size="sm" />} Research again</button>
                     {d.state === "approval" ? (
                       <button className="btn btn-ghost btn-sm" onClick={() => onState(d, "found")}>Take out of batch</button>
                     ) : (

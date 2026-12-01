@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Icon } from "@/components/Icon";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 export function useTheme() {
   const [theme, setTheme] = useState<"light" | "dark">("dark");
@@ -20,8 +21,10 @@ export function useTheme() {
 export function ThemeToggle({ className = "btn btn-quiet btn-sm btn-icon" }: { className?: string }) {
   const { theme, toggle } = useTheme();
   return (
-    <button className={className} onClick={toggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} title="Toggle theme">
-      {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-    </button>
+    <Tooltip label={theme === "dark" ? "Light mode" : "Dark mode"} side="bottom" align="end">
+      <button className={className} onClick={toggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>
+        {theme === "dark" ? <Icon name="sun" size="md" /> : <Icon name="moon" size="md" />}
+      </button>
+    </Tooltip>
   );
 }

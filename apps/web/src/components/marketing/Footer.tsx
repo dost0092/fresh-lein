@@ -14,25 +14,25 @@ export function Footer() {
           </p>
         </div>
         <div>
-          <h4 className="label-mono">Use cases</h4>
+          <h2 className="label-mono">Use cases</h2>
           {solutions.map((s) => <Link key={s.slug} href={`/solutions/${s.slug}`}>{s.name}</Link>)}
         </div>
         <div>
-          <h4 className="label-mono">Product</h4>
+          <h2 className="label-mono">Product</h2>
           <Link href="/#how">How it works</Link>
           <Link href="/#everything">Integrations & MCP</Link>
           <Link href="/pricing">Pricing</Link>
           <Link href="/app">Open the app</Link>
         </div>
         <div>
-          <h4 className="label-mono">Company</h4>
+          <h2 className="label-mono">Company</h2>
           <a href="mailto:hello@freshlien.com">Contact</a>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
         </div>
       </div>
       <div className="container">
-        <p className={styles.footerWord} aria-hidden="true">Fresh<em>lien</em></p>
+        <div className={styles.footerWord} aria-hidden="true" />
         <div className={styles.footerBottom}>
           <span>© {new Date().getFullYear()} FreshLien</span>
           <span className="mono" style={{ fontSize: 12 }}>Nothing sends without your approval.</span>

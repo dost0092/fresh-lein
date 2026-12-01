@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import s from "./auth.module.css";
@@ -40,6 +41,18 @@ export function BoardingPass({ goal, name }: { goal: string; name: string }) {
 }
 
 export function AuthShell({ children, goal, name }: { children: React.ReactNode; goal: string; name: string }) {
+  // The pass tilts gently toward the cursor (max 4°). Off for reduced motion and touch.
+  const tilt = useRef<HTMLDivElement>(null);
+  const move = (e: React.PointerEvent<HTMLElement>) => {
+    const el = tilt.current;
+    if (!el || e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--ry", `${(x * 8).toFixed(2)}deg`);
+    el.style.setProperty("--rx", `${(-y * 8).toFixed(2)}deg`);
+  };
+  const leave = () => { tilt.current?.style.setProperty("--ry", "0deg"); tilt.current?.style.setProperty("--rx", "0deg"); };
   return (
     <main className={s.shell}>
       <section className={s.left}>
@@ -50,9 +63,12 @@ export function AuthShell({ children, goal, name }: { children: React.ReactNode;
         <div className={s.formWrap}>{children}</div>
         <p className={s.foot}>By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy policy</Link>.</p>
       </section>
-      <aside className={`${s.right} dots`}>
-        <div className={`${s.rightGlow} signal-glow`} />
-        <BoardingPass goal={goal} name={name} />
+      <aside className={s.right} onPointerMove={move} onPointerLeave={leave}>
+        <div className={`${s.rightDots} dots dots-fade`} aria-hidden="true" />
+        <div className={s.tilt} ref={tilt}>
+          <BoardingPass goal={goal} name={name} />
+          <div className={s.passShadow} aria-hidden="true" />
+        </div>
       </aside>
     </main>
   );

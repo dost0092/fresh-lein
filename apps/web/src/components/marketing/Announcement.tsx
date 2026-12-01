@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { ANNOUNCEMENT } from "@/lib/announce";
 import s from "./marketing.module.css";
@@ -27,7 +27,7 @@ export function Announcement() {
             <Link href={ANNOUNCEMENT.href} className={s.announceLink}>{ANNOUNCEMENT.cta} <ArrowIcon /></Link>
           </p>
           <button type="button" className={s.announceClose} onClick={dismiss} aria-label="Dismiss announcement">
-            <X size={14} />
+            <Icon name="x" size="sm" />
           </button>
         </div>
       </div>

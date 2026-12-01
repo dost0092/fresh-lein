@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { RollingNumber } from "./RollingNumber";
 import { OVERAGE_PER_1000, PLAN_ORDER, PLANS, quote } from "@/lib/plans";
 import styles from "./marketing.module.css";
 
 // Log-ish scale so the dial feels good from 5 to 25,000.
+// The plan we'd point most people to. Not a popularity claim: there's no usage data to back one yet.
+const RECOMMENDED = "pro";
+
 const STEPS = [5, 100, 250, 500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 25000];
 
 export function PricingDial() {
@@ -39,10 +42,13 @@ export function PricingDial() {
           const p = PLANS[id];
           const on = q.plan.id === id;
           return (
-            <div key={id} className={`${styles.plan} ${on ? styles.planOn : ""}`}>
+            <div key={id} className={`${styles.plan} ${on ? styles.planOn : ""} ${id === RECOMMENDED ? styles.planRec : ""}`}>
               <div className={styles.planTop}>
                 <span className="label-mono">{p.name}</span>
-                {on && <span className="badge badge-signal">Fits {volume.toLocaleString()}/mo</span>}
+                <span className={styles.planBadges}>
+                  {on && <span className="badge badge-signal">Fits {volume.toLocaleString()}/mo</span>}
+                  {id === RECOMMENDED && <span className={styles.recPill}>Recommended</span>}
+                </span>
               </div>
               <div className={styles.price}><b>${p.price}</b><small>/ month</small></div>
               <p className="muted" style={{ margin: "0 0 20px", fontSize: 14 }}>{p.tagline}</p>
@@ -50,7 +56,7 @@ export function PricingDial() {
                 {id === "free" ? "Start free" : `Choose ${p.name}`} <ArrowIcon />
               </Link>
               <ul className={styles.planList}>
-                {p.features.map((f) => <li key={f}><Check size={14} /> {f}</li>)}
+                {p.features.map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}
               </ul>
             </div>
           );

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, CircleAlert, CircleCheck, Info, Minus, Search as SearchIcon, X } from "lucide-react";
+import { Icon, IconTile, type IconName } from "@/components/Icon";
 import { Sparkline } from "./charts";
 import s from "./ui.module.css";
 
@@ -32,10 +32,10 @@ export function Delta({ value, invert = false }: { value: number | null; invert?
   const flat = Math.abs(value) < 0.005;
   const good = invert ? value < 0 : value > 0;
   const cls = flat ? s.deltaFlat : good ? s.deltaUp : s.deltaDown;
-  const Icon = flat ? Minus : value > 0 ? ArrowUpRight : ArrowDownRight;
+  const glyph = flat ? "minus" : value > 0 ? "arrow-up-right" : "arrow-down-right";
   return (
     <span className={`${s.delta} ${cls}`} title="vs previous period">
-      <Icon size={11} />{value > 0 ? "+" : ""}{(value * 100).toFixed(Math.abs(value) < 0.1 ? 1 : 0)}%
+      <Icon name={glyph} size="xs" />{value > 0 ? "+" : ""}{(value * 100).toFixed(Math.abs(value) < 0.1 ? 1 : 0)}%
     </span>
   );
 }
@@ -94,20 +94,44 @@ export function Skeleton({ w = "100%", h = 14, r }: { w?: number | string; h?: n
   return <div className="skel" style={{ width: w, height: h, borderRadius: r }} />;
 }
 
-export function Empty({ icon, title, children, action }: { icon?: React.ReactNode; title: string; children?: React.ReactNode; action?: React.ReactNode }) {
+export function Empty({ icon, title, children, action }: { icon?: IconName | React.ReactNode; title: string; children?: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className={s.empty}>
-      {icon && <div className={s.emptyIcon}>{icon}</div>}
+      {typeof icon === "string" ? <IconTile name={icon as IconName} size="lg" className={s.emptyTile} /> : icon && <div className={s.emptyIcon}>{icon}</div>}
       <h3>{title}</h3>
       {children && <p>{children}</p>}
-      {action}
+      {action && <div className={s.emptyAction}>{action}</div>}
     </div>
   );
 }
 
-export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
+/** Inline error: red text with an icon, and an optional retry. */
+export function InlineError({ title = "Something went wrong", children, onRetry }: { title?: string; children?: React.ReactNode; onRetry?: () => void }) {
+  return (
+    <div className={s.inlineError} role="alert">
+      <Icon name="alert" size="md" />
+      <div><b>{title}</b>{children && <p>{children}</p>}</div>
+      {onRetry && <button type="button" className="btn btn-ghost btn-xs" onClick={onRetry}><Icon name="retry" size="sm" /> Try again</button>}
+    </div>
+  );
+}
+
+export type TagTone = "ok" | "warn" | "danger" | "neutral";
+/** One status tag everywhere: a 6px dot + ink text, 20px tall. */
+export function Tag({ tone = "neutral", live, children }: { tone?: TagTone; live?: boolean; children: React.ReactNode }) {
+  return <span className={`tag tag-${tone} ${live ? "tag-live" : ""}`}><i aria-hidden="true" />{children}</span>;
+}
+
+// Six quiet neutrals so people are told apart without breaking the monochrome palette.
+function tintFor(name: string) {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 6;
+}
+
+export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
-  return <span className={s.avatar} style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }} aria-hidden>{ini}</span>;
+  return <span className={s.avatar} data-tint={tintFor(name)} style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden>{ini}</span>;
 }
 
 /** Search field; "/" focuses it from anywhere on the page. */
@@ -123,7 +147,7 @@ export function Search({ value, onChange, placeholder = "Search…" }: { value: 
   }, []);
   return (
     <label className={s.search}>
-      <SearchIcon size={14} />
+      <Icon name="search" size="sm" />
       <input ref={ref} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} onKeyDown={(e) => { if (e.key === "Escape") { onChange(""); ref.current?.blur(); } }} />
       {!value && <span className="kbd">/</span>}
     </label>
@@ -132,7 +156,7 @@ export function Search({ value, onChange, placeholder = "Search…" }: { value: 
 
 // ── Toasts ────────────────────────────────────────────────
 
-type Toast = { id: number; title: string; body?: string; tone: "ok" | "info" | "danger" };
+type Toast = { id: number; title: string; body?: string; tone: "ok" | "info" | "danger"; action?: { label: string; onClick: () => void } };
 const ToastCtx = createContext<(t: Omit<Toast, "id">) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
 
@@ -142,7 +166,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const push = useCallback((t: Omit<Toast, "id">) => {
     const id = Date.now() + Math.random();
     setItems((l) => [...l.slice(-2), { ...t, id }]);
-    setTimeout(() => close(id), 4200);
+    setTimeout(() => close(id), 4000);
   }, [close]);
   return (
     <ToastCtx.Provider value={push}>
@@ -151,10 +175,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {items.map((t) => (
           <div key={t.id} className={s.toast}>
             <span className={s.toastIcon} style={{ color: t.tone === "ok" ? "var(--ok)" : t.tone === "danger" ? "var(--danger)" : "var(--muted)" }}>
-              {t.tone === "ok" ? <CircleCheck size={16} /> : t.tone === "danger" ? <CircleAlert size={16} /> : <Info size={16} />}
+              {t.tone === "ok" ? <Icon name="success" size="md" /> : t.tone === "danger" ? <Icon name="alert" size="md" /> : <Icon name="info" size="md" />}
             </span>
             <div><b>{t.title}</b>{t.body && <p>{t.body}</p>}</div>
-            <button className={s.toastClose} onClick={() => close(t.id)} aria-label="Dismiss"><X size={14} /></button>
+            {t.action && <button type="button" className={s.toastAction} onClick={() => { t.action!.onClick(); close(t.id); }}>{t.action.label}</button>}
+            <button className={s.toastClose} onClick={() => close(t.id)} aria-label="Dismiss"><Icon name="x" size="sm" /></button>
           </div>
         ))}
       </div>

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Copy, Download, Users } from "lucide-react";
+import { Icon } from "@/components/Icon";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { useEffect, useState } from "react";
 import { DemoBanner, downloadFile, timeAgo, toCsv, useSourced } from "@/components/app/ui";
-import { Avatar, Card, Empty, Search, Skeleton, StatusDot, ui, useToast } from "@/components/ui/kit";
+import { Avatar, Card, Empty, InlineError, Search, Skeleton, StatusDot, ui, useToast } from "@/components/ui/kit";
 import type { Lead } from "@/lib/types";
 import s from "@/components/app/app.module.css";
 
@@ -43,7 +44,7 @@ export default function LeadsPage() {
           <h1 className={s.pageTitle}>Hot leads</h1>
           <p className={s.pageSub}>People who said yes or asked a question. Call these first.</p>
         </div>
-        <button className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={!data?.length}><Download size={14} /> Export CSV</button>
+        <button className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={!data?.length}><Icon name="export" size="sm" /> Export CSV</button>
       </div>
       <DemoBanner show={demo} />
 
@@ -53,9 +54,9 @@ export default function LeadsPage() {
           <Search value={q} onChange={setQ} placeholder="Search people, companies" />
         </div>
         <div className="table-wrap">
-          {error ? <Empty title="Couldn’t load leads">{error}</Empty>
+          {error ? <div style={{ padding: 16 }}><InlineError title="Couldn’t load leads">{error}</InlineError></div>
             : !loading && !data?.length ? (
-              <Empty icon={<Users size={18} />} title="No hot leads yet">Interested replies will show up here automatically.</Empty>
+              <Empty icon="leads" title="No hot leads yet" action={<Link href="/app?new=1" className="btn btn-signal btn-sm">Start a campaign</Link>}>Everyone who replies “interested” lands here, ready to export.</Empty>
             ) : (
               <table className="table">
                 <thead><tr><th>Person</th><th>Company</th><th>Campaign</th><th>Status</th><th className="r">Last activity</th><th /></tr></thead>
@@ -63,7 +64,7 @@ export default function LeadsPage() {
                   {loading ? [0, 1, 2, 3].map((i) => (
                     <tr key={i}><td><div style={{ display: "flex", gap: 10, alignItems: "center" }}><Skeleton w={30} h={30} r={7} /><Skeleton w={140} /></div></td><td><Skeleton w={90} /></td><td><Skeleton w={120} /></td><td><Skeleton w={70} /></td><td><Skeleton w={40} /></td><td /></tr>
                   )) : !shown.length ? (
-                    <tr><td colSpan={6}><Empty title="Nothing matches">Try another search.</Empty></td></tr>
+                    <tr><td colSpan={6}><Empty icon="search" title="Nothing matches">Try another search.</Empty></td></tr>
                   ) : shown.map((l) => (
                     <tr key={l.id}>
                       <td>
@@ -78,7 +79,7 @@ export default function LeadsPage() {
                       <td className={`r ${s.cellSub}`}>{timeAgo(l.lastActivity)} ago</td>
                       <td>
                         <div className={s.rowActions}>
-                          {l.email && <button className="btn btn-quiet btn-sm btn-icon" onClick={() => copy(l.email!)} aria-label={`Copy ${l.name}'s email`} title="Copy email"><Copy size={13} /></button>}
+                          {l.email && <Tooltip label="Copy email" align="end"><button className="btn btn-quiet btn-sm btn-icon" onClick={() => copy(l.email!)} aria-label={`Copy ${l.name}'s email`}><Icon name="copy" size="sm" /></button></Tooltip>}
                           <Link href="/app/inbox" className="btn btn-ghost btn-sm">Open</Link>
                         </div>
                       </td>

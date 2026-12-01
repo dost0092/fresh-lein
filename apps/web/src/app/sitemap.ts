@@ -1,0 +1,17 @@
+import type { MetadataRoute } from "next";
+import { solutions } from "@/lib/site";
+import { SITE_URL } from "@/lib/seo";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+  const page = (path: string, priority: number): MetadataRoute.Sitemap[number] => ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency: "weekly", priority });
+  return [
+    page("/", 1),
+    page("/pricing", 0.9),
+    ...solutions.map((s) => page(`/solutions/${s.slug}`, 0.8)),
+    page("/signup", 0.6),
+    page("/login", 0.3),
+    page("/terms", 0.2),
+    page("/privacy", 0.2),
+  ];
+}

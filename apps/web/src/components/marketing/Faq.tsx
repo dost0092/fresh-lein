@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Plus } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { faqs } from "@/lib/site";
 import styles from "./marketing.module.css";
 
@@ -32,7 +32,7 @@ export function Faq() {
                   aria-controls={`${uid}-a${i}`}
                   onClick={() => setOpen(on ? null : i)}
                 >
-                  {f.q}<Plus size={17} className={styles.faqIcon} aria-hidden="true" />
+                  {f.q}<Icon name="plus" size="md" className={styles.faqIcon} />
                 </button>
               </h3>
               <div id={`${uid}-a${i}`} role="region" aria-labelledby={`${uid}-q${i}`} className={`${styles.faqA} ${on ? styles.faqAOpen : ""}`}>

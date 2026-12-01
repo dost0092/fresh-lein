@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -231,7 +231,7 @@ export function Nav() {
             aria-controls="mobile-sheet"
             onClick={() => setSheet((v) => !v)}
           >
-            {sheet ? <X size={20} /> : <Menu size={20} />}
+            {sheet ? <Icon name="x" size="lg" /> : <Icon name="menu" size="lg" />}
           </button>
         </div>
       </header>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Printer } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
 import { pct, useSourced } from "@/components/app/ui";
 import { useWorkspace } from "@/lib/workspace";
@@ -25,8 +25,8 @@ export default function Report() {
   return (
     <div className={s.report}>
       <div className={`${s.toolbar} no-print`} style={{ justifyContent: "space-between", marginBottom: 24 }}>
-        <Link href="/app/analytics" className="btn btn-quiet btn-sm"><ArrowLeft size={14} /> Analytics</Link>
-        <button className="btn btn-primary btn-sm" onClick={() => window.print()}><Printer size={14} /> Save as PDF</button>
+        <Link href="/app/analytics" className="btn btn-quiet btn-sm"><Icon name="arrow-left" size="sm" /> Analytics</Link>
+        <button className="btn btn-primary btn-sm" onClick={() => window.print()}><Icon name="print" size="sm" /> Save as PDF</button>
       </div>
 
       <header className={s.repHead}>

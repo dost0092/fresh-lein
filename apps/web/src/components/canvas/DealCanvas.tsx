@@ -4,7 +4,7 @@ import "@xyflow/react/dist/base.css";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Background, BackgroundVariant, Handle, Position, ReactFlow, useNodesState, type Edge, type Node, type NodeProps } from "@xyflow/react";
-import { ArrowRight, FileText, Globe, Loader2, Plus, Radar, ShieldCheck, ShieldAlert } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { useUpgrade } from "@/components/app/Upgrade";
 import { split } from "@/lib/plans";
 import { useWorkspace } from "@/lib/workspace";
@@ -26,16 +26,16 @@ function AssetNode({ data }: NodeProps<Node<AssetData>>) {
   return (
     <div className={`${s.node} ${s.assetNode}`}>
       <div className={s.nodeHead}>
-        <span className="label-mono">{a.kind === "deck" ? <><FileText size={11} /> Deck</> : <><Globe size={11} /> Site</>}</span>
+        <span className="label-mono">{a.kind === "deck" ? <><Icon name="file" size="xs" /> Deck</> : <><Icon name="research" size="xs" /> Site</>}</span>
         <span className={`num ${s.nodeMeta}`}>{a.label.length > 26 ? `${a.label.slice(0, 24)}…` : a.label}</span>
       </div>
       <h3 className={s.assetTitle}>{a.company}</h3>
       <p className={s.assetLine}>{a.oneLiner}</p>
       <div className={s.health}>
         {room ? (
-          <Link href="/app/room" className={`${s.pill} ${s.tone_ok}`}><ShieldCheck size={11} />{room.sources.join(" + ")} verified</Link>
+          <Link href="/app/room" className={`${s.pill} ${s.tone_ok}`}><Icon name="shield" size="xs" />{room.sources.join(" + ")} verified</Link>
         ) : (
-          <Link href="/app/room" className={`${s.pill} ${s.tone_warn}`}><ShieldAlert size={11} />Numbers unverified</Link>
+          <Link href="/app/room" className={`${s.pill} ${s.tone_warn}`}><Icon name="shield-alert" size="xs" />Numbers unverified</Link>
         )}
         {a.slides.length > 0 && <span className={s.pill}>{a.slides.length} slides</span>}
         <span className={s.pill}>{a.claims.length} {a.claims.length === 1 ? "claim" : "claims"}</span>
@@ -52,7 +52,7 @@ function RadarNode({ data }: NodeProps<Node<RadarData>>) {
     <div className={`${s.node} ${s.radarNode}`}>
       <Handle type="target" position={Position.Left} className={s.handle} />
       <div className={s.nodeHead}>
-        <span className="label-mono"><Radar size={11} /> Live radar</span>
+        <span className="label-mono"><Icon name="radar" size="xs" /> Live radar</span>
         {b.demo ? <span className="badge">Demo data</span> : <span className={`${s.pill} ${s.tone_ok}`}><i />Live</span>}
       </div>
       <div className={s.radarBig}><span className="num">{first?.value ?? b.matched.toLocaleString()}</span><span>people match</span></div>
@@ -76,7 +76,7 @@ function DealNode({ data }: NodeProps<Node<DealData>>) {
         <span>{[deal.person.title, deal.person.company].filter(Boolean).join(" · ")}</span>
       </div>
       <span className={`${s.pill} ${s[`tone_${st.tone}`]}`}>
-        {drafting ? <><Loader2 size={10} className="spin" />Researching</> : <><i />{st.label}</>}
+        {drafting ? <><Icon name="loader" size="xs" className="spin" />Researching</> : <><i />{st.label}</>}
       </span>
     </div>
   );
@@ -229,21 +229,21 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
           {boards.slice(0, 4).map((b) => (
             <button key={b.id} className={`${s.boardTab} ${b.id === board.id ? s.boardOn : ""}`} onClick={() => onSwitch(b.id)}>{b.asset.company}</button>
           ))}
-          <Link href="/app?new=1" className={s.boardTab} aria-label="New board"><Plus size={13} /></Link>
+          <Link href="/app?new=1" className={s.boardTab} aria-label="New board"><Icon name="plus" size="sm" /></Link>
         </div>
         <div className={s.tally} aria-label="Batch status">
           <span><i className={s.dotWarn} /><span className="num">{counts.approval ?? 0}</span> need approval</span>
           <span><i className={s.dotOk} /><span className="num">{(counts.dispatched ?? 0) + (counts.replied ?? 0)}</span> dispatched</span>
           {(counts.locked ?? 0) > 0 && (
             <button className={s.tallyBtn} onClick={() => openUpgrade(`${counts.locked} drafts are approved and waiting. Upgrade to send them.`)}>
-              <i className={s.dotNone} /><span className="num">{counts.locked}</span> locked <ArrowRight size={12} />
+              <i className={s.dotNone} /><span className="num">{counts.locked}</span> locked <Icon name="arrow-right" size="xs" />
             </button>
           )}
         </div>
         <div className={s.toolbarRight}>
           {undrafted.length > 0 && (
             <button className="btn btn-ghost btn-sm" onClick={draftAll} disabled={drafting.size > 0}>
-              {drafting.size > 0 ? <><Loader2 size={13} className="spin" /> Researching {drafting.size}…</> : <>Draft {undrafted.length} dossiers</>}
+              {drafting.size > 0 ? <><Icon name="loader" size="sm" className="spin" /> Researching {drafting.size}…</> : <>Draft {undrafted.length} dossiers</>}
             </button>
           )}
           <HoldToStamp count={batch.length} busy={busy} onStamp={stamp} />

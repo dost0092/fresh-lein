@@ -1,4 +1,4 @@
-import { Check, Circle, X } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import type { Receipt as R } from "@/lib/types";
 import s from "./deal.module.css";
 
@@ -17,7 +17,7 @@ export function Receipt({ r }: { r: R }) {
       {r.checks.map((c) => (
         <div key={c.label} className={s.rcCheck}>
           <span className={`${s.rcIcon} ${c.state === "pass" ? s.ok : c.state === "fail" ? s.bad : ""}`}>
-            {c.state === "pass" ? <Check size={11} /> : c.state === "fail" ? <X size={11} /> : <Circle size={9} />}
+            {c.state === "pass" ? <Icon name="check" size="xs" /> : c.state === "fail" ? <Icon name="x" size="xs" /> : <Icon name="circle" size="xs" />}
           </span>
           <span>{c.label}</span>
           <span className="num">{c.detail}</span>

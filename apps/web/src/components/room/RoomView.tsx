@@ -1,4 +1,4 @@
-import { CircleAlert, CircleDashed, ShieldCheck } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { Brand } from "@/components/ui/Brand";
 import type { RoomPayload } from "@/lib/types";
 import s from "./room.module.css";
@@ -81,11 +81,11 @@ export function RoomView({ p, seal }: { p: RoomPayload; seal: Seal }) {
           <span className="label-mono">Deal room</span>
           {seal === "valid" && (
             <span className={`${s.seal} ${ageDays > 30 ? s.sealWarn : s.sealOk}`}>
-              {ageDays > 30 ? <CircleAlert size={13} /> : <ShieldCheck size={13} />}
+              {ageDays > 30 ? <Icon name="alert" size="sm" /> : <Icon name="shield" size="sm" />}
               Signature valid · read from source {utc(p.issuedAt)}{ageDays > 30 ? ` · ${ageDays} days old` : ""}
             </span>
           )}
-          {seal === "sample" && <span className={`${s.seal} ${s.sealWarn}`}><CircleDashed size={13} /> Sample room — not verified</span>}
+          {seal === "sample" && <span className={`${s.seal} ${s.sealWarn}`}><Icon name="sample" size="sm" /> Sample room — not verified</span>}
         </header>
 
         <h1 className={s.title}>{p.company}</h1>
@@ -164,7 +164,7 @@ export function BrokenRoom({ reason }: { reason: "tampered" | "malformed" | "dis
       <div className={s.wrap}>
         <header className={s.head}><span className="label-mono">Deal room</span></header>
         <div className={s.broken}>
-          <CircleAlert size={18} />
+          <Icon name="alert" size="lg" />
           <h1>{reason === "tampered" ? "This room's seal is broken" : reason === "disabled" ? "Deal rooms aren't enabled here" : "This link is incomplete"}</h1>
           <p>{reason === "tampered"
             ? "The numbers in this link were changed after they were read from the source. Don't rely on them — ask the sender for a fresh link."
