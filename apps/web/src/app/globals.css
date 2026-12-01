@@ -68,7 +68,7 @@
   --dot: #d9dade;
 
   --signal: #0d0e11;
-  --signal-2: #25272d;
+  --signal-2: #2a2c33;
   --signal-ink: #fafafa;
   --signal-soft: rgba(13, 14, 17, 0.04);
   --signal-line: rgba(13, 14, 17, 0.14);
@@ -102,10 +102,46 @@
   --font-serif: var(--font-source-serif), "Iowan Old Style", "Charter", Georgia, serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.4, .64, 1);
+
+  /* Motion: every hover and transition uses these. */
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);      /* buttons, links */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);  /* panels, banners, dropdown height */
+  --dur-fast: 150ms;
+  --dur: 240ms;
+  --dur-slow: 400ms;
+
+  /* Card radius scale and section rhythm. */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --section-y: 120px;
+}
+@media (max-width: 640px) { :root { --section-y: 80px; } }
+
+/* Per-theme detail tokens. */
+:root, :root[data-theme="dark"] {
+  --line-3: #3a3d46;
+  --hover-tint: rgba(237, 237, 239, 0.05);
+  --ring-soft: rgba(237, 237, 239, 0.08);
+  --nav-glass: rgba(13, 14, 17, 0.8);
+  --announce-bg: #1c1e24;
+  --announce-fg: #ededef;
+  --shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+}
+:root[data-theme="light"] {
+  --line-3: #b8bac2;
+  --hover-tint: rgba(13, 14, 17, 0.04);
+  --ring-soft: rgba(13, 14, 17, 0.06);
+  --nav-glass: rgba(250, 250, 250, 0.8);
+  --announce-bg: #0d0e11;
+  --announce-fg: #fafafa;
+  --shadow-hover: 0 1px 2px rgba(13, 14, 17, 0.04), 0 8px 24px -12px rgba(13, 14, 17, 0.12);
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+[id] { scroll-margin-top: 88px; }
 body {
   margin: 0;
   background: var(--bg);
@@ -123,7 +159,9 @@ img, svg { display: block; }
 /* Icons: 1.5px hairline strokes, like the rest of the Ledger lines. */
 svg.lucide { stroke-width: 1.5; }
 ::selection { background: var(--signal); color: var(--signal-ink); }
-:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
+/* One focus ring for everything interactive: ink in light, paper in dark, keyboard only. */
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+:where(a, button, [tabindex]):focus-visible { border-radius: 6px; }
 code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .serif { font-family: var(--font-serif); font-weight: 400; font-style: normal; letter-spacing: -0.025em; color: var(--muted); }
@@ -139,21 +177,41 @@ code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   height: 36px; padding: 0 14px; border-radius: 7px;
   font-size: 14px; font-weight: 500; white-space: nowrap; letter-spacing: -0.005em;
   border: 1px solid transparent; cursor: pointer;
-  transition: background .15s, border-color .15s, color .15s, transform .12s var(--ease), box-shadow .15s, opacity .15s;
+  transition:
+    background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out),
+    opacity var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out), outline-color var(--dur-fast) var(--ease-out);
 }
-.btn:active { transform: scale(.98); }
-.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn:not(:disabled):active { transform: translateY(0.5px); }
+/* Disabled reads as deliberate: faded, no hover, no press. */
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .btn-signal, .btn-accent { background: var(--signal); color: var(--signal-ink); }
-.btn-signal:hover, .btn-accent:hover { background: var(--signal-2); }
+.btn-signal:not(:disabled):hover, .btn-accent:not(:disabled):hover { background: var(--signal-2); }
 .btn-primary { background: var(--fg); color: var(--bg); }
-.btn-primary:hover { opacity: .88; }
+.btn-primary:not(:disabled):hover { background: var(--signal-2); }
 .btn-ghost { background: var(--bg-2); border-color: var(--line-2); color: var(--fg); }
-.btn-ghost:hover { background: var(--bg-3); border-color: var(--faint); }
+.btn-ghost:not(:disabled):hover { background: var(--bg-3); border-color: var(--line-3); }
+/* Secondary action next to a primary CTA. */
+.btn-outline { background: color-mix(in srgb, var(--bg-2) 65%, transparent); border-color: var(--line-2); color: var(--fg); }
+.btn-outline:not(:disabled):hover { border-color: var(--line-3); }
 .btn-quiet { background: transparent; color: var(--muted); }
-.btn-quiet:hover { color: var(--fg); background: var(--bg-3); }
+.btn-quiet:not(:disabled):hover { color: var(--fg); background: var(--bg-3); }
 .btn-sm { height: 30px; padding: 0 11px; font-size: 13px; border-radius: 6px; }
-.btn-lg { height: 46px; padding: 0 20px; font-size: 15px; border-radius: 8px; }
+.btn-lg { height: 44px; padding: 0 18px; font-size: 15px; border-radius: 7px; }
 .btn-icon { width: 32px; padding: 0; }
+
+/* Stripe's hover arrow: a chevron at rest, a shaft fades in and the head slides 3px. */
+.arrow-icon { flex: none; overflow: visible; }
+.arrow-icon path { transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+.arrow-icon .arrow-shaft { opacity: 0; }
+:is(a, button, .arrow-host):is(:hover, :focus-visible):not(:disabled) .arrow-icon .arrow-shaft { opacity: 1; }
+:is(a, button, .arrow-host):is(:hover, :focus-visible):not(:disabled) .arrow-icon .arrow-head { transform: translateX(3px); }
+
+/* Text links: no underline at rest, a 1px underline on hover. */
+.link { color: var(--fg); text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out); }
+.link:hover { text-decoration-color: currentColor; }
+.link-muted { color: var(--muted); }
+.link-muted:hover { color: var(--fg); }
 
 .kbd {
   display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px;
@@ -163,7 +221,7 @@ code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 
 /* ── Type ────────────────────────────────────────────────── */
 .label-mono {
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
 }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; }
 .h-display {
@@ -190,7 +248,9 @@ code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 .pill {
   display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 6px;
   border: 1px solid var(--line-2); background: var(--bg-2); font-size: 13px; color: var(--fg-2);
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
+a.pill:hover { border-color: var(--line-3); background: var(--bg-2); color: var(--fg); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); flex: none; }
 .dot-ok { background: var(--ok); }
 .dot-live { background: var(--ok); animation: pulse 2s infinite; }
@@ -272,8 +332,15 @@ input[type="range"].range::-moz-range-thumb { width: 16px; height: 16px; border-
 @media (max-width: 760px) { .table-wrap .table td { white-space: nowrap; } }
 
 /* ── Motion ──────────────────────────────────────────────── */
-@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.fade-up { animation: fade-up .55s var(--ease) both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up 600ms var(--ease-out) both; }
+
+/* Scroll-in: content is visible without JS. The head script adds .fl-js before paint;
+   RevealObserver adds .is-in once per element. Groups stagger children by 60ms. */
+html.fl-js:not(.fl-reveal-all) [data-reveal]:not(.is-in),
+html.fl-js:not(.fl-reveal-all) [data-reveal-group]:not(.is-in) > * { opacity: 0; transform: translateY(12px); }
+[data-reveal].is-in, [data-reveal-group].is-in > * { animation: reveal 600ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes reveal { from { opacity: 0; transform: translateY(12px); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .fade-in { animation: fade-in .3s var(--ease) both; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -283,6 +350,7 @@ input[type="range"].range::-moz-range-thumb { width: 16px; height: 16px; border-
 .caret { display: inline-block; width: 8px; height: 1em; background: var(--signal); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  html.fl-js [data-reveal], html.fl-js [data-reveal-group] > * { opacity: 1 !important; transform: none !important; }
 }
 
 /* ── Print (PDF reports) ─────────────────────────────────── */

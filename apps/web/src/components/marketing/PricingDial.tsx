@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { ArrowIcon } from "@/components/ArrowIcon";
+import { RollingNumber } from "./RollingNumber";
 import { OVERAGE_PER_1000, PLAN_ORDER, PLANS, quote } from "@/lib/plans";
 import styles from "./marketing.module.css";
 
@@ -20,11 +22,11 @@ export function PricingDial() {
         <div className={styles.dialTop}>
           <div>
             <div className="label-mono" style={{ marginBottom: 10 }}>Emails per month</div>
-            <div className={styles.dialNum}>{volume.toLocaleString()}<small>emails</small></div>
+            <div className={styles.dialNum}><RollingNumber value={volume.toLocaleString()} rank={i} /><small>emails</small></div>
           </div>
           <div className={styles.dialQuote}>
             <div className="label-mono" style={{ marginBottom: 8 }}>{q.plan.name}{q.overage ? ` + ${((volume - q.plan.monthlyEmails) / 1000).toFixed(1)}k extra` : ""}</div>
-            <b>{q.total === 0 ? "Free" : `$${q.total.toLocaleString()}`}</b>{q.total > 0 && <span className="muted"> / month</span>}
+            <b><RollingNumber value={q.total === 0 ? "Free" : `$${q.total.toLocaleString()}`} rank={q.total} /></b>{q.total > 0 && <span className="muted"> / month</span>}
           </div>
         </div>
         <input className="range" type="range" min={0} max={STEPS.length - 1} value={i} onChange={(e) => setI(Number(e.target.value))} aria-label="Emails per month" />
@@ -32,7 +34,7 @@ export function PricingDial() {
         <p className="muted" style={{ margin: 0, fontSize: 13 }}>Extra volume beyond your plan is ${OVERAGE_PER_1000} per 1,000 emails. Change it any time — per campaign.</p>
       </div>
 
-      <div className={styles.plans}>
+      <div className={styles.plans} data-reveal-group>
         {PLAN_ORDER.map((id) => {
           const p = PLANS[id];
           const on = q.plan.id === id;
@@ -45,7 +47,7 @@ export function PricingDial() {
               <div className={styles.price}><b>${p.price}</b><small>/ month</small></div>
               <p className="muted" style={{ margin: "0 0 20px", fontSize: 14 }}>{p.tagline}</p>
               <Link href={id === "free" ? "/signup" : `/signup?plan=${id}`} className={`btn ${on ? "btn-signal" : "btn-ghost"}`} style={{ width: "100%", marginBottom: 22 }}>
-                {id === "free" ? "Start free" : `Choose ${p.name}`}
+                {id === "free" ? "Start free" : `Choose ${p.name}`} <ArrowIcon />
               </Link>
               <ul className={styles.planList}>
                 {p.features.map((f) => <li key={f}><Check size={14} /> {f}</li>)}
