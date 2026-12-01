@@ -113,7 +113,7 @@
 .thread { padding: 28px; display: flex; flex-direction: column; gap: 20px; min-width: 0; background: var(--bg); }
 .message { border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; white-space: pre-wrap; background: var(--bg-2); font-family: var(--font-serif); font-size: 16.5px; line-height: 1.7; text-wrap: pretty; max-width: 68ch; }
 .composer { display: grid; gap: 10px; margin-top: auto; }
-.chip { border: 1px solid var(--line-2); background: transparent; border-radius: 6px; padding: 4px 11px; font-size: 12px; cursor: pointer; color: var(--muted); transition: all .12s; }
+.chip { border: 1px solid var(--line-2); background: transparent; border-radius: 6px; padding: 4px 11px; font-size: 12px; cursor: pointer; color: var(--muted); transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
 .chip:hover { color: var(--fg); }
 .chipActive { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 @media (max-width: 960px) { .inbox { grid-template-columns: 1fr; } .inboxList { border-right: 0; max-height: none; } }

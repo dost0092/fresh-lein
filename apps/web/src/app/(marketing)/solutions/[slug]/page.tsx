@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
+import { ArrowIcon } from "@/components/ArrowIcon";
 import { solutions } from "@/lib/site";
 import { Faq } from "@/components/marketing/Faq";
 import { FreeCells } from "@/components/marketing/FreeCells";
@@ -34,8 +34,8 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
             <h1 className="h-display">{sol.headline}<br /><span className="serif signal">{sol.headlineSerif}</span></h1>
             <p className="lead" style={{ maxWidth: 640 }}>{sol.sub}</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
-              <Link href={start} className="btn btn-signal btn-lg">Try it free <ArrowRight size={16} /></Link>
-              <Link href="/pricing" className="btn btn-ghost btn-lg">Pricing</Link>
+              <Link href={start} className="btn btn-signal btn-lg">Try it free <ArrowIcon size={11} /></Link>
+              <Link href="/pricing" className="btn btn-outline btn-lg">Pricing</Link>
             </div>
           </div>
         </div>
@@ -45,12 +45,12 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         <div className={`container ${s.split}`}>
           <div>
             <span className="label-mono">Who the agent reaches</span>
-            <h2 className="h-section" style={{ margin: "14px 0 28px" }}>The right people. <span className="serif">Not a bought list.</span></h2>
-            <ul className={s.list}>
+            <h2 className="h-section" style={{ margin: "16px 0 28px" }}>The right people. <span className="serif">Not a bought list.</span></h2>
+            <ul className={s.list} data-reveal-group>
               {sol.audience.map((a, i) => <li key={a}><span>{a}</span><span>0{i + 1}</span></li>)}
             </ul>
           </div>
-          <div className={s.brief}>
+          <div className={s.brief} data-reveal>
             <span className="label-mono">Example brief</span>
             <p className={s.briefQuote}>“{sol.examplePrompt}”</p>
             <ol className={s.briefSteps}>
@@ -58,7 +58,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
                 <li key={st.title}><span>0{i + 1}</span><div><strong>{st.title}</strong><p>{st.body}</p></div></li>
               ))}
             </ol>
-            <Link href={start} className="btn btn-primary">Run this brief <ArrowRight size={15} /></Link>
+            <Link href={start} className="btn btn-primary">Run this brief <ArrowIcon /></Link>
           </div>
         </div>
       </section>
@@ -67,7 +67,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         <div className={`container ${s.free}`}>
           <div>
             <span className="label-mono">Start free</span>
-            <h2 className="h-section" style={{ marginTop: 14 }}>100 found. 5 sent. <span className="serif signal">Free.</span></h2>
+            <h2 className="h-section" style={{ marginTop: 16 }}>100 found. 5 sent. <span className="serif signal">Free.</span></h2>
             <p className="lead" style={{ marginTop: 18 }}>See real replies from your first five before you pay anything.</p>
           </div>
           <FreeCells />

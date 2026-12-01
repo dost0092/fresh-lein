@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, FileSpreadsheet, FileText, Gauge, Hand, Inbox, MailCheck, PlugZap, Repeat2, Search, ShieldCheck, SquareTerminal, Wallet,
+  ArrowUpRight, FileSpreadsheet, FileText, Gauge, Hand, Inbox, MailCheck, PlugZap, Repeat2, Search, ShieldCheck, SquareTerminal, Wallet,
 } from "lucide-react";
+import { ArrowIcon } from "@/components/ArrowIcon";
+import { PromptMarquee } from "@/components/marketing/PromptMarquee";
 import { FlightCanvas } from "@/components/marketing/FlightCanvas";
 import { FreeCells } from "@/components/marketing/FreeCells";
 import { HeroAsk } from "@/components/marketing/HeroAsk";
@@ -27,35 +29,31 @@ export default function Home() {
         <div className={`container ${s.heroGrid}`}>
           <div className={s.heroCopy}>
             <Link href="/solutions/fundraising" className="pill fade-up">
-              <span className="dot dot-live" /> Free: 100 people found, 5 emailed <ArrowRight size={13} />
+              <span className="dot dot-live" /> Free: 100 people found, 5 emailed <ArrowIcon />
             </Link>
-            <h1 className={`${s.heroTitle} fade-up`} style={{ animationDelay: ".05s" }}>
+            <h1 className={`${s.heroTitle} fade-up`} style={{ animationDelay: "60ms" }}>
               Say <em>who.</em><br />We handle<br />the rest.
             </h1>
-            <p className="lead fade-up" style={{ maxWidth: 520, animationDelay: ".1s" }}>
+            <p className="lead fade-up" style={{ maxWidth: 520, animationDelay: "120ms" }}>
               FreshLien is an outreach agent for founders, dealmakers and sellers. It finds the right people,
               writes to them, follows up — and hands you the replies.
             </p>
-            <div className="fade-up" style={{ width: "100%", animationDelay: ".15s" }}><HeroAsk /></div>
+            <div className="fade-up" style={{ width: "100%", animationDelay: "180ms" }}><HeroAsk /></div>
           </div>
-          <div className="fade-up" style={{ animationDelay: ".2s" }}><FlightCanvas /></div>
+          <div className="fade-up" style={{ animationDelay: "240ms" }}><FlightCanvas /></div>
         </div>
 
-        <div className={s.marquee} aria-hidden="true">
-          <div className={s.marqueeTrack}>
-            {[...examplePrompts, ...examplePrompts].map((p, i) => <span key={i} className={s.marqueeItem}>{p}</span>)}
-          </div>
-        </div>
+        <PromptMarquee prompts={examplePrompts} />
       </section>
 
       {/* ─── How ─── */}
       <section id="how" className={s.section}>
         <div className="container">
-          <div className={s.head}>
+          <div className={s.head} data-reveal>
             <span className="label-mono">The flight path</span>
             <h2 className="h-section">One sentence in.<br /><span className="serif">Conversations out.</span></h2>
           </div>
-          <div className={s.path}>
+          <div className={s.path} data-reveal-group>
             {path.map((p) => (
               <div key={p.n} className={s.pathStep}>
                 <span className={s.pathNum}>{p.n}</span>
@@ -72,7 +70,7 @@ export default function Home() {
         <div className={`container ${s.free}`}>
           <div>
             <span className="label-mono">Start free</span>
-            <h2 className="h-section" style={{ marginTop: 14 }}>100 found.<br />5 sent. <span className="serif signal">Free.</span></h2>
+            <h2 className="h-section" style={{ marginTop: 16 }}>100 found.<br />5 sent. <span className="serif signal">Free.</span></h2>
             <p className="lead" style={{ marginTop: 20, maxWidth: 480 }}>
               Your first campaign is on us. The agent finds 100 people who fit and emails the best five — for real.
               See genuine replies before you spend anything. The other 95 wait on your list.
@@ -82,7 +80,7 @@ export default function Home() {
               <div><b className="signal">5</b><span>emailed, free</span></div>
               <div><b>95</b><span>ready to unlock</span></div>
             </div>
-            <Link href="/signup" className="btn btn-signal btn-lg" style={{ marginTop: 32 }}>Run my free campaign <ArrowRight size={16} /></Link>
+            <Link href="/signup" className="btn btn-signal btn-lg" style={{ marginTop: 32 }}>Run my free campaign <ArrowIcon size={11} /></Link>
           </div>
           <FreeCells />
         </div>
@@ -91,11 +89,11 @@ export default function Home() {
       {/* ─── Use cases ─── */}
       <section className={s.section}>
         <div className="container">
-          <div className={s.head}>
+          <div className={s.head} data-reveal>
             <span className="label-mono">Built for</span>
             <h2 className="h-section">Anyone who needs <span className="serif">a yes.</span></h2>
           </div>
-          <div className={s.index}>
+          <div className={s.index} data-reveal-group>
             {solutions.map((sol, i) => (
               <Link key={sol.slug} href={`/solutions/${sol.slug}`} className={s.indexRow}>
                 <span className={s.indexNum}>0{i + 1}</span>
@@ -111,11 +109,11 @@ export default function Home() {
       {/* ─── Everything ─── */}
       <section id="everything" className={s.section} style={{ paddingTop: 40 }}>
         <div className="container">
-          <div className={s.head}>
+          <div className={s.head} data-reveal>
             <span className="label-mono">Everything in one place</span>
             <h2 className="h-section">No tabs to juggle.<br /><span className="serif">It's all here.</span></h2>
           </div>
-          <div className={s.every}>
+          <div className={s.every} data-reveal-group>
             <div className={`${s.tile} ${s.tileWide}`}>
               <div className={s.tileIcon}><SquareTerminal size={16} /></div>
               <h3 className="h-card">An agent, not a form</h3>
@@ -157,7 +155,7 @@ export default function Home() {
                 <span className={s.file}><FileSpreadsheet size={14} /> Replies <em>SHEET</em></span>
               </div>
             </div>
-            <div className={`${s.tile} ${s.tileHalf}`}>
+            <div id="integrations" className={`${s.tile} ${s.tileHalf}`}>
               <div className={s.tileIcon}><PlugZap size={16} /></div>
               <h3 className="h-card">MCP & integrations</h3>
               <p>Ask Claude or Cursor “how are my campaigns?” — FreshLien answers. CRMs and Slack next.</p>
@@ -174,11 +172,11 @@ export default function Home() {
       {/* ─── Control ─── */}
       <section className={s.sectionTight}>
         <div className="container">
-          <div className={s.head}>
+          <div className={s.head} data-reveal>
             <span className="label-mono">You fly it</span>
             <h2 className="h-section">Autopilot. <span className="serif">Your hand on the switch.</span></h2>
           </div>
-          <div className={s.control}>
+          <div className={s.control} data-reveal-group>
             <div className={s.controlItem}><Hand size={20} /><h3 className="h-card">Nothing sends without you</h3><p>The agent plans freely. Launching is always your click.</p></div>
             <div className={s.controlItem}><Wallet size={20} /><h3 className="h-card">Hard budget caps</h3><p>Daily limits per campaign the agent cannot exceed. Pause any time.</p></div>
             <div className={s.controlItem}><ShieldCheck size={20} /><h3 className="h-card">Clean sending</h3><p>Real sender, one-click opt-out, unsubscribes honoured everywhere.</p></div>
@@ -189,7 +187,7 @@ export default function Home() {
       {/* ─── Pricing ─── */}
       <section id="pricing" className={s.section}>
         <div className="container">
-          <div className={`${s.head} ${s.headCenter}`}>
+          <div className={`${s.head} ${s.headCenter}`} data-reveal>
             <span className="label-mono">Pricing</span>
             <h2 className="h-section">Turn the dial. <span className="serif">See the price.</span></h2>
           </div>
@@ -204,12 +202,12 @@ export default function Home() {
 
       {/* ─── CTA ─── */}
       <section className="container" style={{ marginTop: 40 }}>
-        <div className={`${s.cta} grain`}>
+        <div className={`${s.cta} grain`} data-reveal>
           <div className={`${s.ctaGlow} signal-glow`} />
           <div className="dots dots-fade" style={{ position: "absolute", inset: 0, zIndex: 0 }} />
           <span className="label-mono" style={{ position: "relative" }}><MailCheck size={12} style={{ display: "inline", verticalAlign: -1 }} /> Your first 5 emails are free</span>
           <h2 className={s.ctaTitle} style={{ position: "relative" }}>Who do you<br />need to <em>reach?</em></h2>
-          <Link href="/signup" className="btn btn-signal btn-lg" style={{ position: "relative" }}>Start free <ArrowRight size={16} /></Link>
+          <Link href="/signup" className="btn btn-signal btn-lg" style={{ position: "relative" }}>Start free <ArrowIcon size={11} /></Link>
         </div>
       </section>
     </>
