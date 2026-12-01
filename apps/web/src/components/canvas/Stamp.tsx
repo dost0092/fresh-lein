@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, Stamp as StampIcon } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import s from "./deal.module.css";
 
 const HOLD_MS = 700;
@@ -75,7 +75,7 @@ export function HoldToStamp({ count, busy, onStamp }: { count: number; busy: boo
     >
       <span className={s.holdFill} style={{ transform: `scaleX(${p})` }} />
       <span className={s.holdLabel}>
-        {busy ? <Loader2 size={14} className="spin" /> : <StampIcon size={14} />}
+        {busy ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="approve" size="sm" />}
         {busy ? "Dispatching…" : count ? `Hold to stamp ${count}` : "Nothing to stamp"}
         {!busy && count > 0 && <span className={s.holdKbd}>⌘↵</span>}
       </span>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { use, useState } from "react";
-import { ArrowLeft, Download, FileText, Lock, Mail, MessageSquare, Pause, Play, Send, Target, Users } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { useUpgrade } from "@/components/app/Upgrade";
 import { DemoBanner, StatusBadge, downloadFile, pct, toCsv, useSourced } from "@/components/app/ui";
 import { useWorkspace } from "@/lib/workspace";
@@ -32,7 +32,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
       <div className={s.missing}>
         <h2 style={{ margin: 0, letterSpacing: "-0.04em" }}>Campaign not found</h2>
         <p className="muted" style={{ margin: 0 }}>It may have been launched from another browser.</p>
-        <Link href="/app/campaigns" className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> All campaigns</Link>
+        <Link href="/app/campaigns" className="btn btn-ghost btn-sm"><Icon name="arrow-left" size="sm" /> All campaigns</Link>
       </div>
     );
   }
@@ -64,11 +64,11 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   const unlock = () => openUpgrade(`${locked} people in “${c!.name}” are found and waiting. Upgrade to email them too.`);
 
   const nodes: { id: NodeId; name: string; icon: React.ReactNode; value: string; hint: string }[] = [
-    { id: "brief", name: "Brief", icon: <Target size={14} />, value: p ? p.goal[0].toUpperCase() + p.goal.slice(1) : "Outreach", hint: "What you asked for" },
-    { id: "audience", name: "Audience", icon: <Users size={14} />, value: volume.toLocaleString(), hint: locked ? `${locked} locked` : "people found" },
-    { id: "emails", name: "Emails", icon: <Mail size={14} />, value: String(p?.emailPlan.length ?? 3), hint: "step sequence" },
-    { id: "sending", name: "Sending", icon: <Send size={14} />, value: `${c.contacted}/${sending}`, hint: c.status === "paused" ? "paused" : "emailed so far" },
-    { id: "replies", name: "Replies", icon: <MessageSquare size={14} />, value: String(c.replies), hint: `${pct(c.replies, c.contacted)} reply rate` },
+    { id: "brief", name: "Brief", icon: <Icon name="target" size="sm" />, value: p ? p.goal[0].toUpperCase() + p.goal.slice(1) : "Outreach", hint: "What you asked for" },
+    { id: "audience", name: "Audience", icon: <Icon name="people" size="sm" />, value: volume.toLocaleString(), hint: locked ? `${locked} locked` : "people found" },
+    { id: "emails", name: "Emails", icon: <Icon name="mail" size="sm" />, value: String(p?.emailPlan.length ?? 3), hint: "step sequence" },
+    { id: "sending", name: "Sending", icon: <Icon name="send" size="sm" />, value: `${c.contacted}/${sending}`, hint: c.status === "paused" ? "paused" : "emailed so far" },
+    { id: "replies", name: "Replies", icon: <Icon name="reply" size="sm" />, value: String(c.replies), hint: `${pct(c.replies, c.contacted)} reply rate` },
   ];
 
   const cells = Math.min(volume, 200);
@@ -80,7 +80,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
       <section className={`${s.board} dots`}>
         <div className={s.head}>
           <div>
-            <Link href="/app/campaigns" className="label-mono" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><ArrowLeft size={12} /> Campaigns</Link>
+            <Link href="/app/campaigns" className="label-mono" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Icon name="arrow-left" size="xs" /> Campaigns</Link>
             <h1 className={s.title}>{c.name}</h1>
             <p className={s.sub}>{p?.audienceSummary ?? "Running on autopilot. Replies land in your inbox."}</p>
           </div>
@@ -88,10 +88,10 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             <StatusBadge status={c.status} />
             {(c.status === "active" || c.status === "paused" || c.status === "launching") && (
               <button className="btn btn-ghost btn-sm" onClick={toggle} disabled={busy}>
-                {c.status === "paused" ? <><Play size={13} /> Resume</> : <><Pause size={13} /> Pause</>}
+                {c.status === "paused" ? <><Icon name="play" size="sm" /> Resume</> : <><Icon name="pause" size="sm" /> Pause</>}
               </button>
             )}
-            <Link href="/app/report" className="btn btn-ghost btn-sm"><FileText size={13} /> PDF</Link>
+            <Link href="/app/report" className="btn btn-ghost btn-sm"><Icon name="file" size="sm" /> PDF</Link>
           </div>
         </div>
         {local?.demo && <DemoBanner show />}
@@ -111,7 +111,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
         <div className={s.strip}>
           <div className={s.stripTop}>
             <span>Every square is a person. <b>{sending}</b> emailed{locked ? <>, <b>{locked}</b> waiting</> : null}{c.replies ? <>, <b>{c.replies}</b> replied</> : null}.</span>
-            {locked > 0 && <button className="btn btn-signal btn-sm" onClick={unlock}><Lock size={13} /> Unlock {locked}</button>}
+            {locked > 0 && <button className="btn btn-signal btn-sm" onClick={unlock}><Icon name="lock" size="sm" /> Unlock {locked}</button>}
           </div>
           <div className={s.cells} aria-hidden="true">
             {Array.from({ length: cells }, (_, i) => (
@@ -141,7 +141,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
               <div><span className="label-mono">02 · Audience</span><h2 className={s.panelTitle}>{volume.toLocaleString()} people found</h2></div>
-              {people.length > 0 && <button className="btn btn-ghost btn-sm" onClick={exportPeople}><Download size={13} /> CSV</button>}
+              {people.length > 0 && <button className="btn btn-ghost btn-sm" onClick={exportPeople}><Icon name="export" size="sm" /> CSV</button>}
             </div>
             {people.length > 0 ? (
               <div className={s.list}>
@@ -163,7 +163,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                   </div>
                 ))}
                 <div className={s.lockedOverlay}>
-                  <Lock size={18} />
+                  <Icon name="lock" size="lg" />
                   <strong>{locked} more people, waiting</strong>
                   <p>They match your brief. Upgrade and the agent emails them on the same sequence.</p>
                   <button className="btn btn-signal btn-sm" onClick={unlock}>Unlock {locked}</button>
@@ -196,7 +196,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
               <div className={s.kvRow}><span>Status</span><StatusBadge status={c.status} /></div>
             </div>
             <p className={s.note}>Emails go out gradually during working hours in each person’s time zone, so they look like a person wrote them — because the agent did.</p>
-            {locked > 0 && <button className="btn btn-signal" onClick={unlock}><Lock size={14} /> Send to the other {locked}</button>}
+            {locked > 0 && <button className="btn btn-signal" onClick={unlock}><Icon name="lock" size="sm" /> Send to the other {locked}</button>}
           </>
         )}
 
@@ -204,7 +204,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           <>
             <div><span className="label-mono">05 · Replies</span><h2 className={s.panelTitle}>{c.replies} replies · {c.interested} interested</h2></div>
             <p className={s.note}>{c.replies ? "Replies are sorted by intent in your inbox. The agent drafts an answer; you press send." : "Nothing yet. Replies usually start 2–4 days after the first email."}</p>
-            <Link href="/app/inbox" className="btn btn-primary btn-sm" style={{ justifySelf: "start" }}><MessageSquare size={13} /> Open inbox</Link>
+            <Link href="/app/inbox" className="btn btn-primary btn-sm" style={{ justifySelf: "start" }}><Icon name="reply" size="sm" /> Open inbox</Link>
           </>
         )}
       </aside>

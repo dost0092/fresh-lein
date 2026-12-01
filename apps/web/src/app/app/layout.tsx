@@ -5,7 +5,7 @@ import { CommandBar, MobileTabs } from "@/components/app/Shell";
 import { ToastProvider } from "@/components/ui/kit";
 import s from "@/components/app/app.module.css";
 
-export const metadata: Metadata = { title: "Canvas" };
+export const metadata: Metadata = { title: "Canvas", robots: { index: false, follow: false } };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (

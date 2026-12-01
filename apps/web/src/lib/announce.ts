@@ -4,6 +4,6 @@ export const ANNOUNCEMENT = {
   key: "fl-announce-v1",
   lead: "New: Integrations & MCP.",
   body: "Run FreshLien from Claude or your own tools.",
-  cta: "Learn more",
+  cta: "See integrations",
   href: "/#integrations",
 } as const;

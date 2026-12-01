@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { PricingDial } from "@/components/marketing/PricingDial";
 import { Faq } from "@/components/marketing/Faq";
 import s from "@/components/marketing/marketing.module.css";
 
-export const metadata: Metadata = { title: "Pricing", description: "Start free. Pick any volume. Pay for what you send." };
+export const metadata: Metadata = pageMeta({ title: "Pricing", description: "Start free: 100 people found and 5 emailed. Then pick any volume from 5 to 25,000 emails a month and pay for what you send.", path: "/pricing" });
 
 export default function PricingPage() {
   return (

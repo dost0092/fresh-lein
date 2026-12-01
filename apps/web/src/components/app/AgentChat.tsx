@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
-import {
-  ArrowRight, ArrowUp, Building2, Check, CircleAlert, Globe, Handshake, Home, Inbox, Loader2, Lock, Megaphone, RotateCcw, Rocket, Search, SquareTerminal, TrendingUp,
-} from "lucide-react";
+import { Icon } from "@/components/Icon";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { PLANS, maxVolume, split } from "@/lib/plans";
 import { useWorkspace } from "@/lib/workspace";
 import type { AgentEvent, Person, Proposal } from "@/lib/types";
@@ -25,18 +24,18 @@ type Item =
 const STORE = "freshlien.agent.v2";
 
 const suggestions = [
-  { icon: TrendingUp, title: "Raise a round", text: "We're raising a $1.5M pre-seed for a proptech data platform. Find US angels and seed funds that back real-estate software." },
-  { icon: Home, title: "Sell a deal", text: "3-bed single-family in Tampa, 30% under ARV, closing in 21 days. Find cash buyers and small funds buying in Florida." },
-  { icon: Building2, title: "Book meetings", text: "We sell compliance software to mid-size US banks. Find heads of risk and compliance at banks with 200–2,000 staff." },
-  { icon: Handshake, title: "Find partners", text: "We're a Lisbon design studio. Find marketing directors at European boutique hotel groups who might hire us." },
+  { icon: "raise" as const, title: "Raise a round", text: "We're raising a $1.5M pre-seed for a proptech data platform. Find US angels and seed funds that back real-estate software." },
+  { icon: "home" as const, title: "Sell a deal", text: "3-bed single-family in Tampa, 30% under ARV, closing in 21 days. Find cash buyers and small funds buying in Florida." },
+  { icon: "company" as const, title: "Book meetings", text: "We sell compliance software to mid-size US banks. Find heads of risk and compliance at banks with 200–2,000 staff." },
+  { icon: "partners" as const, title: "Find partners", text: "We're a Lisbon design studio. Find marketing directors at European boutique hotel groups who might hire us." },
 ];
 
 const toolIcons: Record<string, React.ReactNode> = {
-  web_search: <Globe size={12} />,
-  search_people: <Search size={12} />,
-  propose_campaign: <Check size={12} />,
-  list_campaigns: <Megaphone size={12} />,
-  get_inbox: <Inbox size={12} />,
+  web_search: <Icon name="research" size="xs" />,
+  search_people: <Icon name="search" size="xs" />,
+  propose_campaign: <Icon name="check" size="xs" />,
+  list_campaigns: <Icon name="campaign" size="xs" />,
+  get_inbox: <Icon name="inbox" size="xs" />,
 };
 
 // Minimal, safe markdown: paragraphs, bullet/numbered lists, **bold**.
@@ -101,7 +100,7 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
           <h3>{p.name}</h3>
           <p>{p.audienceSummary}</p>
         </div>
-        {item.state === "launched" ? <span className="badge badge-signal"><Check size={12} /> Launched</span>
+        {item.state === "launched" ? <span className="badge badge-signal"><Icon name="check" size="xs" /> Launched</span>
           : item.state === "launching" ? <span className="badge badge-blue">Launching…</span>
           : <span className="badge badge-amber">Awaiting you</span>}
       </div>
@@ -149,7 +148,7 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
           {locked > 0 && <span><i className={s.lgLock} /> <b>{locked}</b> found, locked</span>}
           {locked > 0 && (
             <button className={s.unlock} onClick={() => openUpgrade(`Your plan emails ${send}. Unlock the other ${locked} people the agent found.`)}>
-              <Lock size={12} /> Unlock {locked}
+              <Icon name="lock" size="xs" /> Unlock {locked}
             </button>
           )}
         </div>
@@ -158,10 +157,10 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
       <div className={s.proposalFoot}>
         <span className="muted" style={{ fontSize: 13 }}>{PLANS[ws.plan].name} plan · nothing sends until you click</span>
         {item.state === "launched" && item.campaignId ? (
-          <Link href={`/app/campaigns/${item.campaignId}`} className="btn btn-primary btn-sm">Open campaign <ArrowRight size={13} /></Link>
+          <Link href={`/app/campaigns/${item.campaignId}`} className="btn btn-primary btn-sm">Open campaign <Icon name="arrow-right" size="sm" /></Link>
         ) : (
           <button className="btn btn-signal" disabled={done} onClick={() => onLaunch(budget, volume)}>
-            {item.state === "launching" ? <Loader2 size={14} className="spin" /> : <Rocket size={14} />} Approve & email {send}
+            {item.state === "launching" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="launch" size="sm" />} Approve & email {send}
           </button>
         )}
       </div>
@@ -319,12 +318,12 @@ export function AgentChat() {
               <h1 className={`${s.helloTitle} fade-up`}>{first ? <>{first}, who do you<br />need to <em>reach?</em></> : <>Who do you need<br />to <em>reach?</em></>}</h1>
               <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Describe it in a sentence. The agent researches, finds the people and brings you a plan to approve.</p>
               <div className={s.suggestions}>
-                {suggestions.map(({ icon: Icon, title, text }, i) => (
+                {suggestions.map(({ icon, title, text }, i) => (
                   <button key={title} className={`${s.suggestion} fade-up`} style={{ animationDelay: `${0.05 * i + 0.1}s` }} onClick={() => send(text)}>
-                    <span className={s.sugIcon}><Icon size={15} /></span>
+                    <span className={s.sugIcon}><Icon name={icon} size="md" /></span>
                     <strong>{title}</strong>
                     <span>{text}</span>
-                    <ArrowRight size={14} className={s.sugArrow} />
+                    <Icon name="arrow-right" size="sm" className={s.sugArrow} />
                   </button>
                 ))}
               </div>
@@ -337,14 +336,14 @@ export function AgentChat() {
                 case "user": return <div key={i} className={`${s.user} fade-up`}>{it.text}</div>;
                 case "text": return (
                   <div key={i} className={`${s.assistant} fade-up`}>
-                    <span className={s.avatar}><SquareTerminal size={13} /></span>
+                    <span className={s.avatar}><Icon name="agent" size="sm" /></span>
                     <Markdown text={it.text} />
                   </div>
                 );
                 case "tool": return (
                   <div key={i} className={`${s.tool} fade-up`}>
                     <span className={`${s.toolIcon} ${it.done ? (it.ok ? s.toolOk : s.toolErr) : s.toolRun}`}>
-                      {!it.done ? <Loader2 size={11} className="spin" /> : it.ok ? <Check size={11} /> : <CircleAlert size={11} />}
+                      {!it.done ? <Icon name="loader" size="xs" className="spin" /> : it.ok ? <Icon name="check" size="xs" /> : <Icon name="alert" size="xs" />}
                     </span>
                     <span className={s.toolLabel}>{toolIcons[it.name]}{it.label}</span>
                     {it.summary && <span className={s.toolSum}>{it.summary}</span>}
@@ -375,12 +374,14 @@ export function AgentChat() {
             aria-label="Message the agent"
           />
           {items.length > 0 && (
-            <button type="button" className="btn btn-quiet btn-sm btn-icon" onClick={reset} title="New conversation" disabled={busy}>
-              <RotateCcw size={14} />
-            </button>
+            <Tooltip label="New conversation">
+              <button type="button" className="btn btn-quiet btn-sm btn-icon" onClick={reset} aria-label="New conversation" disabled={busy}>
+                <Icon name="retry" size="sm" />
+              </button>
+            </Tooltip>
           )}
           <button className={s.send} type="submit" disabled={busy || !input.trim()} aria-label="Send">
-            {busy ? <Loader2 size={16} className="spin" /> : <ArrowUp size={16} />}
+            {busy ? <Icon name="loader" size="md" className="spin" /> : <Icon name="arrow-up" size="md" />}
           </button>
         </form>
         <p className={s.composerNote}><span className="kbd">↵</span> send · <span className="kbd">⇧↵</span> new line · <span className="kbd">⌘K</span> anything else</p>

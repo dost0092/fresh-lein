@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Check, Loader2, Lock, X, Zap } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { PLANS, type PlanId } from "@/lib/plans";
 import { useWorkspace } from "@/lib/workspace";
 import s from "./upgrade.module.css";
@@ -46,13 +46,13 @@ export function PlanPicker({ onDone }: { onDone?: () => void }) {
             </div>
             <div className={s.optPrice}><b>${p.price}</b><span>/ month</span></div>
             <ul className={s.optList}>
-              {p.features.slice(0, 4).map((f) => <li key={f}><Check size={13} /> {f}</li>)}
+              {p.features.slice(0, 4).map((f) => <li key={f}><Icon name="check" size="sm" /> {f}</li>)}
             </ul>
             {current ? (
               <span className="btn btn-ghost" style={{ width: "100%" }}>Current plan</span>
             ) : (
               <button className={`btn ${id === "pro" ? "btn-signal" : "btn-ghost"}`} style={{ width: "100%" }} onClick={() => choose(id)} disabled={busy !== null}>
-                {busy === id ? <Loader2 size={14} className="spin" /> : <Zap size={14} />} Choose {p.name}
+                {busy === id ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="upgrade" size="sm" />} Choose {p.name}
               </button>
             )}
             {canPreview && !current && (
@@ -86,8 +86,8 @@ export function UpgradeProvider({ children }: { children: React.ReactNode }) {
       {open && (
         <div className={s.backdrop} onMouseDown={() => setOpen(false)}>
           <div className={s.sheet} role="dialog" aria-label="Unlock more" onMouseDown={(e) => e.stopPropagation()}>
-            <button className={`btn btn-quiet btn-sm btn-icon ${s.close}`} onClick={() => setOpen(false)} aria-label="Close"><X size={16} /></button>
-            <div className={s.lockMark}><Lock size={18} /></div>
+            <button className={`btn btn-quiet btn-sm btn-icon ${s.close}`} onClick={() => setOpen(false)} aria-label="Close"><Icon name="x" size="md" /></button>
+            <div className={s.lockMark}><Icon name="lock" size="lg" /></div>
             <h2 className={s.title}>Unlock the <em>rest of the list.</em></h2>
             <p className="muted" style={{ margin: "0 0 22px" }}>{reason || "Send to every person the agent found, run more campaigns, and export everything."}</p>
             <PlanPicker onDone={() => setOpen(false)} />

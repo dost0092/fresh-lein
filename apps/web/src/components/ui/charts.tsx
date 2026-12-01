@@ -152,10 +152,18 @@ export function AreaChart({
         {data.map((d, i) => (n - 1 - i) % every === 0 && (
           <text key={d.x} className={s.axis} x={x(i)} y={height - 6} textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"}>{d.label ?? d.x}</text>
         ))}
-        {paths.map(({ se, area }) => se.area !== false && !se.dashed && area && <path key={`a-${se.key}`} d={area} fill={`url(#${gid}-${se.key})`} />)}
+        {paths.map(({ se, area }) => se.area !== false && !se.dashed && area && <path key={`a-${se.key}`} className={s.areaIn} d={area} fill={`url(#${gid}-${se.key})`} />)}
         {paths.map(({ se, line }) => (
-          <path key={`l-${se.key}`} d={line} fill="none" stroke={se.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={se.dashed ? "4 4" : undefined} opacity={se.dashed ? 0.75 : 1} />
+          // Solid lines draw in from the left on load; dashed comparison lines fade in.
+          <path key={`l-${se.key}-${n}`} className={se.dashed ? s.areaIn : s.drawIn} pathLength={se.dashed ? undefined : 1} d={line} fill="none" stroke={se.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={se.dashed ? "4 4" : undefined} opacity={se.dashed ? 0.75 : 1} />
         ))}
+        {hover === null && paths.map(({ se }) => {
+          // End-of-line dot on the latest value of each solid series.
+          let last = -1;
+          for (let k = n - 1; k >= 0; k--) { const v = data[k][se.key]; if (v !== null && v !== undefined) { last = k; break; } }
+          if (last < 0 || se.dashed) return null;
+          return <circle key={`end-${se.key}`} className={s.areaIn} cx={x(last)} cy={y(Number(data[last][se.key]))} r={3.5} fill={se.color} stroke="var(--bg-2)" strokeWidth={2} />;
+        })}
         {hover !== null && (
           <g>
             <line className={s.cross} x1={Math.round(x(hover)) + 0.5} x2={Math.round(x(hover)) + 0.5} y1={pad.t} y2={pad.t + ih} />

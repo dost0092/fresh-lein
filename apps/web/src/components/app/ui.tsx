@@ -1,31 +1,35 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CircleDashed } from "lucide-react";
+import Link from "next/link";
+import { Icon, IconTile } from "@/components/Icon";
+import { Tag, type TagTone } from "@/components/ui/kit";
 import type { CampaignStatus, Sourced } from "@/lib/types";
 import s from "./app.module.css";
 
 export function DemoBanner({ show }: { show: boolean }) {
   if (!show) return null;
   return (
-    <div className={s.demoBanner}>
-      <CircleDashed size={15} />
-      <span><b>Demo data.</b> Connect your sending provider to see live campaigns — nothing here is real.</span>
+    <div className={s.demoBanner} role="note">
+      <IconTile name="info" size="sm" />
+      <span><b>Demo data.</b> Nothing here is real until a sending provider is connected.</span>
+      <Link href="/app/settings#sending" className="btn btn-ghost btn-xs">Connect sending provider <Icon name="arrow-right" size="sm" /></Link>
     </div>
   );
 }
 
+const STATUS: Record<CampaignStatus, [TagTone, string]> = {
+  active: ["ok", "Live"],
+  launching: ["neutral", "Launching"],
+  paused: ["neutral", "Paused"],
+  stopped: ["neutral", "Stopped"],
+  failed: ["danger", "Needs attention"],
+  draft: ["warn", "Draft"],
+};
+
 export function StatusBadge({ status }: { status: CampaignStatus }) {
-  const map: Record<CampaignStatus, [string, string]> = {
-    active: ["badge-signal", "Live"],
-    launching: ["badge-blue", "Launching"],
-    paused: ["", "Paused"],
-    stopped: ["", "Stopped"],
-    failed: ["badge-red", "Needs attention"],
-    draft: ["badge-amber", "Draft"],
-  };
-  const [cls, label] = map[status];
-  return <span className={`badge ${cls}`}>{status === "active" && <span className="dot dot-live" />}{label}</span>;
+  const [tone, label] = STATUS[status];
+  return <Tag tone={tone} live={status === "active"}>{label}</Tag>;
 }
 
 export function useSourced<T>(url: string) {
@@ -51,6 +55,11 @@ export function useSourced<T>(url: string) {
 
   useEffect(() => { load(); }, [load]);
   return { data, demo, error, loading, reload: load, setData };
+}
+
+/** Full date for a title tooltip next to a relative time. */
+export function fullDate(iso: string) {
+  return new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
 export function timeAgo(iso: string) {

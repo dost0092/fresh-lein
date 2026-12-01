@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CornerDownLeft, FileUp, Loader2 } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { useWorkspace } from "@/lib/workspace";
 import type { IntakeResult } from "@/lib/types";
 import { boardFromIntake } from "./state";
@@ -67,7 +67,7 @@ export function DropZone({ onReady }: { onReady: (boardId: string) => void }) {
 
         {working ? (
           <div className={s.dropInner} aria-live="polite">
-            <Loader2 size={20} className="spin" />
+            <Icon name="loader" size="lg" className="spin" />
             <h1 className={s.dropTitle}>Reading {working.length > 40 ? `${working.slice(0, 38)}…` : working}</h1>
             <p className={s.dropSub}>Reading the asset, configuring the search, matching people. Usually 30–90 seconds.</p>
             <span className={`num ${s.timer}`}>{mmss}</span>
@@ -77,12 +77,12 @@ export function DropZone({ onReady }: { onReady: (boardId: string) => void }) {
             <span className="label-mono">New board</span>
             <h1 className={s.dropTitle}>Drop your pitch deck</h1>
             <p className={s.dropSub}>PDF, up to 4 MB. FreshLien reads it, sets up the search and puts real matches on your canvas.</p>
-            <button className="btn btn-primary" onClick={() => input.current?.click()}><FileUp size={15} /> Choose PDF</button>
+            <button className="btn btn-primary" onClick={() => input.current?.click()}><Icon name="file-up" size="md" /> Choose PDF</button>
             <input ref={input} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => file(e.target.files?.[0])} />
             <div className={s.or}><span>or paste your startup URL</span></div>
             <form className={s.urlRow} onSubmit={(e) => { e.preventDefault(); if (url.trim()) run(JSON.stringify({ url: url.trim() }), url.trim(), true); }}>
               <input className={s.urlInput} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="acme.com" aria-label="Startup URL" inputMode="url" autoComplete="url" />
-              <button className="btn btn-ghost btn-sm" type="submit" disabled={!url.trim()}><CornerDownLeft size={13} /> Go</button>
+              <button className="btn btn-ghost btn-sm" type="submit" disabled={!url.trim()}><Icon name="enter" size="sm" /> Go</button>
             </form>
           </div>
         )}
@@ -91,8 +91,8 @@ export function DropZone({ onReady }: { onReady: (boardId: string) => void }) {
 
       <div className={s.dropFoot}>
         <span>Nothing sends until you stamp a batch.</span>
-        <Link href="/app/agent">Rather describe it? Ask the agent <ArrowRight size={12} /></Link>
-        {ws.boards.length > 0 && <Link href="/app">Back to canvas <ArrowRight size={12} /></Link>}
+        <Link href="/app/agent">Rather describe it? Ask the agent <Icon name="arrow-right" size="xs" /></Link>
+        {ws.boards.length > 0 && <Link href="/app">Back to canvas <Icon name="arrow-right" size="xs" /></Link>}
       </div>
     </div>
   );

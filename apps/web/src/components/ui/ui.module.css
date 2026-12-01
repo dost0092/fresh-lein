@@ -23,9 +23,9 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .statValue { font-size: 26px; font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .statSub { font-size: 12px; color: var(--muted); }
 .statSpark { height: 28px; margin-top: 2px; color: var(--muted); min-width: 0; overflow: hidden; }
-.delta { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 5px; border-radius: 4px; font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
-.deltaUp { color: var(--ok); background: transparent; box-shadow: inset 0 0 0 1px var(--ok-line); }
-.deltaDown { color: var(--danger); background: transparent; box-shadow: inset 0 0 0 1px var(--danger-line); }
+.delta { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 6px 0 4px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.deltaUp { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.deltaDown { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
 .deltaFlat { color: var(--muted); background: var(--bg-3); }
 @media (max-width: 760px) {
   .stats { grid-template-columns: 1fr 1fr; }
@@ -37,8 +37,11 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .chartWrap { position: relative; width: 100%; outline: none; touch-action: pan-y; }
 .chartWrap:focus-visible { box-shadow: inset 0 0 0 2px var(--fg-2); border-radius: 6px; }
 .chartWrap svg { overflow: visible; }
-.axis { font-family: var(--font-mono); font-size: 10.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-.gridLine { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.axis { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.gridLine { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; shape-rendering: crispEdges; }
+.drawIn { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw-in 900ms var(--ease-out) both; }
+@keyframes draw-in { from { stroke-dashoffset: 1; } }
+.areaIn { animation: fade-in 600ms var(--ease-out) 300ms both; }
 .baseline { stroke: var(--line-2); stroke-width: 1; shape-rendering: crispEdges; }
 .cross { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3; shape-rendering: crispEdges; }
 .tip {
@@ -90,19 +93,27 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .empty { display: grid; justify-items: center; gap: 8px; padding: 48px 20px; text-align: center; color: var(--muted); font-size: 13.5px; }
 .empty h3 { margin: 0; font-size: 15px; font-weight: 500; color: var(--fg); }
 .empty p { margin: 0; max-width: 340px; }
+.emptyTile { margin-bottom: 6px; }
+.emptyAction { margin-top: 8px; display: flex; gap: 8px; }
+.inlineError { display: grid; grid-template-columns: 16px 1fr auto; gap: 10px; align-items: start; padding: 12px 14px; border-radius: var(--r-sm); background: var(--danger-soft); border: 1px solid var(--danger-line); color: var(--danger); font-size: 13.5px; }
+.inlineError b { font-weight: 500; }
+.inlineError p { margin: 2px 0 0; color: var(--fg-2); }
+.inlineError .icon { margin-top: 2px; }
 .emptyIcon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line-2); background: var(--bg-3); color: var(--fg-2); margin-bottom: 4px; }
 
 /* ── Toasts ──────────────────────────────────────────────── */
 .toasts { position: fixed; right: 16px; bottom: 16px; z-index: 80; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); }
 @media (max-width: 900px) { .toasts { bottom: 78px; } }
 .toast {
-  display: grid; grid-template-columns: 16px 1fr auto; align-items: start; gap: 10px; padding: 12px 12px 12px 14px;
+  display: grid; grid-template-columns: 16px 1fr auto auto; align-items: start; gap: 10px; padding: 12px 12px 12px 14px;
   background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 9px; box-shadow: var(--shadow-lg); font-size: 13.5px;
   animation: toastIn .22s var(--spring) both;
 }
 .toast p { margin: 0; color: var(--muted); font-size: 12.5px; }
 .toast b { font-weight: 500; }
 .toastIcon { margin-top: 2px; }
+.toastAction { align-self: center; height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--fg); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.toastAction:hover { background: var(--bg-3); border-color: var(--line-3); }
 .toastClose { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px; border-radius: 4px; }
 .toastClose:hover { color: var(--fg); background: var(--bg-3); }
 @keyframes toastIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -117,7 +128,20 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .saveBar span { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-2); }
 
 /* ── Avatar / search / toolbar ───────────────────────────── */
-.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 7px; background: var(--bg-4); color: var(--fg-2); font-weight: 600; letter-spacing: -0.01em; box-shadow: inset 0 0 0 1px var(--line-2); }
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--av-bg, var(--bg-4)); color: var(--av-fg, var(--fg-2)); font-weight: 600; letter-spacing: -0.01em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 8%, transparent); }
+/* Six neutral tints (warm → cool greys), picked from the name so a person keeps theirs. */
+:global([data-theme="light"]) .avatar[data-tint="0"] { --av-bg: #ecebe8; --av-fg: #4a4740; }
+:global([data-theme="light"]) .avatar[data-tint="1"] { --av-bg: #e6e8ec; --av-fg: #3f4652; }
+:global([data-theme="light"]) .avatar[data-tint="2"] { --av-bg: #e9e6ea; --av-fg: #4b4350; }
+:global([data-theme="light"]) .avatar[data-tint="3"] { --av-bg: #e4e9e7; --av-fg: #3d4a45; }
+:global([data-theme="light"]) .avatar[data-tint="4"] { --av-bg: #efeae4; --av-fg: #54493c; }
+:global([data-theme="light"]) .avatar[data-tint="5"] { --av-bg: #e3e5ea; --av-fg: #393e4a; }
+:global([data-theme="dark"]) .avatar[data-tint="0"] { --av-bg: #2a2925; --av-fg: #d4d0c6; }
+:global([data-theme="dark"]) .avatar[data-tint="1"] { --av-bg: #232831; --av-fg: #c5ccd8; }
+:global([data-theme="dark"]) .avatar[data-tint="2"] { --av-bg: #29252c; --av-fg: #d1c8d6; }
+:global([data-theme="dark"]) .avatar[data-tint="3"] { --av-bg: #222a27; --av-fg: #c4d1cb; }
+:global([data-theme="dark"]) .avatar[data-tint="4"] { --av-bg: #2c2822; --av-fg: #d9cfc1; }
+:global([data-theme="dark"]) .avatar[data-tint="5"] { --av-bg: #22252d; --av-fg: #c2c7d3; }
 .search { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--bg-2); color: var(--muted); min-width: 220px; transition: border-color .15s, box-shadow .15s; }
 .search:focus-within { border-color: var(--fg-2); box-shadow: 0 0 0 3px var(--signal-soft); }
 .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--fg); font: inherit; font-size: 13.5px; }
@@ -126,7 +150,12 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 @media (max-width: 560px) { .search { min-width: 0; flex: 1 1 100%; } .toolbar > .seg { max-width: 100%; overflow-x: auto; } }
 .rate { display: grid; grid-template-columns: 48px 56px; align-items: center; gap: 10px; justify-content: end; }
-.rateTrack { height: 4px; border-radius: 99px; background: var(--bg-4); overflow: hidden; }
+.rateTrack { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .rateTrack span { display: block; height: 100%; background: var(--series-1); border-radius: 99px; }
 .rowLink { position: relative; }
 .rowLink a::after { content: ""; position: absolute; inset: 0; }
+
+/* Sticky table header inside a scrolling card; whole-row hover. */
+.stickyHead thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-2); }
+.rowLink { cursor: pointer; }
+.rowLink:hover td { background: var(--hover-tint) !important; }

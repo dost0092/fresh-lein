@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { solutions } from "@/lib/site";
 import { Faq } from "@/components/marketing/Faq";
@@ -14,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const sol = solutions.find((x) => x.slug === slug);
-  return sol ? { title: sol.name, description: sol.sub } : {};
+  return sol ? pageMeta({ title: `${sol.name}: ${sol.headline} ${sol.headlineSerif}`, description: sol.sub, path: `/solutions/${sol.slug}` }) : {};
 }
 
 export default async function SolutionPage({ params }: { params: Promise<{ slug: string }> }) {

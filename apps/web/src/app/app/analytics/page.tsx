@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, FileText, Megaphone } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { PitchLab } from "@/components/app/PitchLab";
 import { DemoBanner, useSourced } from "@/components/app/ui";
 import { AreaChart, BarList, Legend, type Row, type Series } from "@/components/ui/charts";
-import { Card, Empty, Segmented, Skeleton, Stat, StatRow } from "@/components/ui/kit";
+import { Card, Empty, InlineError, Segmented, Skeleton, Stat, StatRow } from "@/components/ui/kit";
 import type { Analytics, Campaign } from "@/lib/types";
 import s from "@/components/app/app.module.css";
 
@@ -39,7 +39,7 @@ function AnalyticsPage() {
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <Segmented label="View" value={view} onChange={setView} options={[{ value: "perf", label: "Performance" }, { value: "lab", label: "Experiments" }]} />
-          <Link href="/app/report" className="btn btn-ghost btn-sm"><FileText size={14} /> Report</Link>
+          <Link href="/app/report" className="btn btn-ghost btn-sm"><Icon name="file" size="sm" /> Report</Link>
         </div>
       </div>
       {view === "lab" ? <PitchLab /> : <Performance />}
@@ -73,7 +73,7 @@ function Performance() {
   }, [data, range, metric]);
 
   if (loading) return <PerfSkeleton />;
-  if (error || !data) return <Card><Empty title="Couldn’t load analytics">{error}</Empty></Card>;
+  if (error || !data) return <Card><div style={{ padding: 16 }}><InlineError title="Couldn’t load analytics">{error}</InlineError></div></Card>;
 
   const { c, p, rows, cur, rateOf, hasPrev } = calc;
   const metricLabel = { sent: "Emails sent", replies: "Replies", rate: "Reply rate" }[metric];
@@ -113,7 +113,7 @@ function Performance() {
         </div>
         <div style={{ padding: "8px 16px 14px" }}>
           {!rows.length ? (
-            <Empty title="No sending yet">Daily numbers appear after your first day of sending.</Empty>
+            <Empty icon="pitch-lab" title="No sending yet" action={<Link href="/app?new=1" className="btn btn-signal btn-sm">Drop your pitch deck</Link>}>Daily numbers appear after your first day of sending.</Empty>
           ) : mode === "chart" ? (
             <AreaChart data={rows} series={series} height={260} format={fmt} yFormat={metric === "rate" ? (n) => `${Math.round(n * 100)}%` : undefined} ariaLabel={`${metricLabel} per day, last ${range} days`} />
           ) : (
@@ -138,9 +138,9 @@ function Performance() {
             hint: i === 0 ? "" : funnel[i - 1].value ? pctStr(f.value / funnel[i - 1].value) : "—",
           }))} />
         </Card>
-        <Card title="Campaigns" sub="Ranked by reply rate" footer={<><span>{camps.data?.length ?? 0} total</span><Link href="/app/campaigns">All campaigns <ArrowRight size={12} /></Link></>}>
+        <Card title="Campaigns" sub="Ranked by reply rate" footer={<><span>{camps.data?.length ?? 0} total</span><Link href="/app/campaigns">All campaigns <Icon name="arrow-right" size="xs" /></Link></>}>
           {camps.loading ? <div style={{ display: "grid", gap: 8 }}>{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={28} />)}</div>
-            : !campaigns.length ? <Empty icon={<Megaphone size={18} />} title="No campaigns sending yet" />
+            : !campaigns.length ? <Empty icon="campaign" title="No campaigns sending yet" action={<Link href="/app?new=1" className="btn btn-ghost btn-sm">Start a campaign</Link>} />
             : <BarList head={["Campaign", "Reply rate"]} max={Math.max(...campaigns.map((x) => x.replies / x.contacted))} items={campaigns.map((x) => ({
                 key: x.id, href: `/app/campaigns/${x.id}`, label: x.name, value: x.replies / x.contacted,
                 display: pctStr(x.replies / x.contacted), hint: `${x.replies}/${x.contacted.toLocaleString()}`,
