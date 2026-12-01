@@ -6,6 +6,7 @@ import styles from "./marketing.module.css";
 // customer list: CRMs, Slack and mail clients join the row when they ship, and real
 // partner or customer logos go here only once there's permission to show them.
 export const WORKS_WITH = [
+  { id: "anthropic", name: "Anthropic", how: "Powers the agent", href: "/#everything" },
   { id: "claude", name: "Claude", how: "MCP server", href: "/app/integrations#mcp" },
   { id: "cursor", name: "Cursor", how: "MCP server", href: "/app/integrations#mcp" },
   { id: "stripe", name: "Stripe", how: "Revenue, read-only", href: "/app/room" },
@@ -23,10 +24,10 @@ export function WorksWith() {
       <div className={`container ${styles.partnersHead}`}>
         <span className="label-mono">Works with</span>
         <h2 id="works-title" className={styles.partnersTitle}>
-          Plugs into the tools <span className="serif">you already run.</span>
+          Working with <span className="serif">industry leaders.</span>
         </h2>
         <p className={styles.partnersSub}>
-          Drive it from Claude or Cursor over MCP, verify revenue with Stripe and GitHub, and send every lead to Sheets.
+          FreshLien runs on Anthropic&rsquo;s Claude, connects to Stripe and GitHub, and plugs into the tools your team already uses.
         </p>
       </div>
 

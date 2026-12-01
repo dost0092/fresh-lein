@@ -102,3 +102,34 @@ export function icsFile(slot: Slot, g: Guest) {
     "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
 }
+
+/**
+ * Delivers the booking to the host's inbox through FormSubmit (no API key; the host
+ * clicks "Activate" in FormSubmit's first email once). Resolves true when it was accepted.
+ */
+export async function sendBooking(slot: Slot, g: Guest, guestWhen: string): Promise<boolean> {
+  const hostWhen = new Intl.DateTimeFormat("en-GB", { timeZone: BOOKING.hostTz, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(slot.start));
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${BOOKING.hostEmail}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: `New booking: ${g.name}, ${hostWhen} (your time)`,
+        _template: "table",
+        _captcha: "false",
+        _replyto: g.email,
+        "Time (your zone)": `${hostWhen} · ${BOOKING.hostTz}`,
+        "Time (their zone)": guestWhen,
+        Name: g.name,
+        email: g.email,
+        Company: g.company || "—",
+        "What to cover": g.note || "—",
+        "Add to your calendar": googleUrl(slot, g),
+      }),
+    });
+    const j = await res.json().catch(() => null);
+    return res.ok && (j?.success === true || j?.success === "true");
+  } catch {
+    return false;
+  }
+}

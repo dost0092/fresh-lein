@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
-import { BOOKING, googleUrl, icsFile, localKey, mailtoUrl, openSlots, type Guest, type Slot } from "@/lib/booking";
+import { BOOKING, googleUrl, icsFile, localKey, mailtoUrl, openSlots, sendBooking, type Guest, type Slot } from "@/lib/booking";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "./booking.module.css";
 
@@ -25,6 +25,8 @@ export function Booking() {
   const [step, setStep] = useState<Step>("pick");
   const [guest, setGuest] = useState<Guest>({ name: "", email: "", company: "", note: "" });
   const [tried, setTried] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const top = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -82,14 +84,17 @@ export function Booking() {
 
   const choose = (sl: Slot) => { setSlot(sl); setStep("details"); requestAnimationFrame(() => top.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
 
-  const confirm = (e: React.FormEvent) => {
+  const confirm = async (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (!slot || !valid) return;
-    const g = { ...guest, name: guest.name.trim(), email: guest.email.trim() };
-    window.open(googleUrl(slot, g), "_blank", "noopener");
+    if (!slot || !valid || sending) return;
+    const g = { ...guest, name: guest.name.trim(), email: guest.email.trim(), company: guest.company.trim(), note: guest.note.trim() };
     setGuest(g);
-    setStep("done");
+    setSending(true);
+    setFailed(false);
+    const ok = await sendBooking(slot, g, `${when} (${tz})`);
+    setSending(false);
+    if (ok) setStep("done"); else setFailed(true);
   };
 
   const downloadIcs = () => {
@@ -201,10 +206,16 @@ export function Booking() {
             <textarea className={`textarea ${s.textarea}`} rows={3} value={guest.note} onChange={(e) => setGuest({ ...guest, note: e.target.value })}
               placeholder="We're raising a seed round and want to reach 200 fintech angels." />
           </label>
-          <p className={s.fine}><Icon name="calendar" size="xs" />Confirming opens Google Calendar with the invite ready. Save it and the founder gets the invite.</p>
+          {failed && slot ? (
+            <p className="field-error" role="alert">Couldn't send the booking. <a href={mailtoUrl(slot, guest, when)} style={{ color: "inherit", textDecoration: "underline" }}>Email it instead</a> and we'll confirm.</p>
+          ) : (
+            <p className={s.fine}><Icon name="mail-check" size="xs" />The founder gets your booking right away and confirms by email.</p>
+          )}
           <div className={s.formActions}>
             <button type="button" className="btn btn-quiet" onClick={() => setStep("pick")}><Icon name="arrow-left" size="sm" />Back</button>
-            <button type="submit" className="btn btn-signal">Confirm and send invite</button>
+            <button type="submit" className="btn btn-signal" disabled={sending} aria-busy={sending}>
+              {sending ? <><Icon name="loader" size="sm" className="spin" />Booking…</> : "Confirm booking"}
+            </button>
           </div>
         </form>
       )}
@@ -213,14 +224,13 @@ export function Booking() {
       {step === "done" && slot && (
         <div className={s.done} role="status">
           <span className={s.doneTile}><Icon name="check" size="lg" /></span>
-          <h3>One step left.</h3>
-          <p>Save the event in the Google Calendar tab we just opened. That sends the invite for <b>{when}</b>. Not on Google Calendar? Use one of these instead.</p>
+          <h3>You're booked.</h3>
+          <p><b>{when}</b>. The founder has your details and will confirm at <b>{guest.email}</b>. Add it to your calendar so it doesn't slip.</p>
           <div className={s.doneActions}>
-            <a className="btn btn-signal" href={googleUrl(slot, guest)} target="_blank" rel="noopener noreferrer"><Icon name="calendar" size="sm" />Open Google Calendar</a>
-            <button type="button" className="btn btn-outline" onClick={downloadIcs}><Icon name="export" size="sm" />Download .ics</button>
-            <a className="btn btn-outline" href={mailtoUrl(slot, guest, when)}><Icon name="mail" size="sm" />Send by email</a>
+            <a className="btn btn-signal" href={googleUrl(slot, guest)} target="_blank" rel="noopener noreferrer"><Icon name="calendar" size="sm" />Google Calendar</a>
+            <button type="button" className="btn btn-outline" onClick={downloadIcs}><Icon name="export" size="sm" />Apple / Outlook (.ics)</button>
           </div>
-          <button type="button" className={s.restart} onClick={() => { setStep("pick"); setSlot(null); setTried(false); }}>Pick a different time</button>
+          <button type="button" className={s.restart} onClick={() => { setStep("pick"); setSlot(null); setTried(false); }}>Book another time</button>
         </div>
       )}
     </div>
