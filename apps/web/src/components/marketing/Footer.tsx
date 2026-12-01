@@ -26,6 +26,7 @@ export function Footer() {
         </div>
         <div>
           <h2 className="label-mono">Company</h2>
+          <Link href="/book">Book a call</Link>
           <a href="mailto:hello@freshlien.com">Contact</a>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>

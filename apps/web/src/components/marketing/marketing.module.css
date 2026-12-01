@@ -175,18 +175,61 @@
   .marqueeDup { display: none; }
 }
 
-/* ── Works with (logo bar) ─────────────────────────────── */
-.works { display: flex; align-items: center; gap: 32px; padding-top: 28px; padding-bottom: 4px; }
-.works > :global(.label-mono) { flex: none; }
-.worksList { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
-.worksItem {
-  display: inline-flex; align-items: center; gap: 8px; height: 28px; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; color: var(--fg);
-  filter: grayscale(1); opacity: .7; transition: opacity var(--dur) var(--ease-out), filter var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+/* ── Works with (partner band) ─────────────────────────── */
+/* Its own band: one step off the page colour, hairlines top and bottom. */
+.partners { position: relative; background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 64px 0; }
+.partnersHead { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; margin-bottom: 40px; }
+.partnersTitle { font-size: clamp(26px, 3vw, 36px); line-height: 1.1; letter-spacing: -0.035em; font-weight: 600; margin: 0; text-wrap: balance; }
+.partnersTitle :global(.serif) { font-weight: 400; letter-spacing: -0.02em; }
+.partnersSub { font-family: var(--font-serif); font-size: 17px; line-height: 1.55; color: var(--fg-2); max-width: 650px; margin: 0; text-wrap: pretty; }
+
+.pmRow { position: relative; overflow: hidden; padding: 12px 0; }
+.pmTrack { display: flex; width: max-content; animation: partnersMarquee 40s linear infinite; will-change: transform; }
+.pmRow:hover .pmTrack, .pmRow:focus-within .pmTrack { animation-play-state: paused; }
+/* Each copy carries its own trailing gap, so -25% is exactly one copy and the loop never jumps. */
+.pmSet { list-style: none; margin: 0; padding: 0 48px 0 0; display: flex; align-items: center; gap: 48px; flex-shrink: 0; }
+.pmSet li { flex-shrink: 0; }
+@keyframes partnersMarquee { from { transform: translateX(0); } to { transform: translateX(-25%); } }
+
+.partnerCard {
+  width: 160px; height: 80px; padding: 0 16px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg);
+  color: var(--fg); text-decoration: none; cursor: pointer; opacity: .85;
+  transition: opacity .3s ease, transform .3s ease, border-color .3s ease, box-shadow .3s ease;
 }
-.worksItem svg { transition: color var(--dur) var(--ease-out); }
-.worksItem:hover { filter: none; opacity: 1; }
-.worksItem:hover svg { color: var(--brand); }
-@media (max-width: 760px) { .works { flex-direction: column; align-items: flex-start; gap: 14px; } .worksList { gap: 10px 22px; } .worksItem { font-size: 13px; } }
+.partnerMark { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.partnerMark b { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partnerMark svg { color: var(--fg); filter: grayscale(1); transition: color .3s ease; }
+.partnerHow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .02em; color: var(--muted); white-space: nowrap; }
+.partnerCard:hover, .partnerCard:focus-visible { opacity: 1; transform: scale(1.05); border-color: var(--line-3); box-shadow: var(--shadow-hover); }
+.partnerCard:hover .partnerMark svg { color: var(--brand); filter: none; }
+
+.pmFade { position: absolute; top: 0; bottom: 0; width: 96px; z-index: 10; pointer-events: none; }
+.pmFadeL { left: 0; background: linear-gradient(to right, var(--bg-2), transparent); }
+.pmFadeR { right: 0; background: linear-gradient(to left, var(--bg-2), transparent); }
+
+/* Reduced motion: one still, centred row instead of a moving one. */
+@media (prefers-reduced-motion: reduce) {
+  .pmTrack { animation: none; width: auto; justify-content: center; }
+  .pmSet { flex-wrap: wrap; justify-content: center; padding: 0 16px; gap: 16px; }
+  .pmSet[aria-hidden] { display: none; }
+  .pmFade { display: none; }
+}
+
+@media (max-width: 767px) {
+  .partners { padding: 48px 0; }
+  .partnersHead { gap: 10px; margin-bottom: 28px; }
+  .partnersTitle { font-size: 24px; }
+  .partnersSub { font-size: 15.5px; }
+  .pmSet { gap: 32px; padding-right: 32px; }
+  .partnerCard { width: 120px; height: 64px; padding: 0 12px; gap: 4px; }
+  .partnerMark { flex-direction: column; gap: 4px; }
+  .partnerMark b { font-size: 12px; }
+  .partnerMark svg { width: 18px; height: 18px; }
+  .partnerHow { display: none; }
+  .pmFade { width: 48px; }
+}
 
 /* ── Sections ────────────────────────────────────────────── */
 /* One rhythm: each section pads half the token top and bottom, so any two sit --section-y apart. */

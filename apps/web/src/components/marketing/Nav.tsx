@@ -220,6 +220,7 @@ export function Nav() {
           <div className={s.navCta}>
             <ThemeToggle className={`btn btn-quiet ${s.iconBtn}`} />
             <Link href="/login" className="btn btn-quiet btn-sm">Log in</Link>
+            <Link href="/book" className="btn btn-outline btn-sm"><Icon name="calendar" size="sm" />Book a call</Link>
             <Link href="/signup" className="btn btn-signal btn-sm">Start free <ArrowIcon /></Link>
           </div>
           <button
@@ -246,6 +247,7 @@ export function Nav() {
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} className={s.sheetRow} onClick={close}>{l.label} <ArrowIcon size={11} /></Link>
         ))}
+        <Link href="/book" className={s.sheetRow} onClick={close}>Book a call <ArrowIcon size={11} /></Link>
         <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>
         <div className={s.sheetFoot}>
           <Link href="/signup" className="btn btn-signal btn-lg" style={{ flex: 1 }} onClick={close}>Start free <ArrowIcon size={12} /></Link>

@@ -1,28 +1,59 @@
+import Link from "next/link";
 import { Brand, brandColor } from "@/components/ui/Brand";
 import styles from "./marketing.module.css";
 
-// Only tools FreshLien works with today. CRMs, Slack and mail clients join this row when they ship.
+// Only tools FreshLien works with today, each linking to where it's used. This is not a
+// customer list: CRMs, Slack and mail clients join the row when they ship, and real
+// partner or customer logos go here only once there's permission to show them.
 export const WORKS_WITH = [
-  { id: "claude", name: "Claude", how: "MCP server" },
-  { id: "cursor", name: "Cursor", how: "MCP server" },
-  { id: "mcp", name: "Any MCP client", how: "MCP server" },
-  { id: "stripe", name: "Stripe", how: "Deal Room, read-only" },
-  { id: "github", name: "GitHub", how: "Deal Room, public repos" },
-  { id: "sheets", name: "Google Sheets", how: "CSV export" },
+  { id: "claude", name: "Claude", how: "MCP server", href: "/app/integrations#mcp" },
+  { id: "cursor", name: "Cursor", how: "MCP server", href: "/app/integrations#mcp" },
+  { id: "stripe", name: "Stripe", how: "Revenue, read-only", href: "/app/room" },
+  { id: "github", name: "GitHub", how: "Shipping cadence", href: "/app/room" },
+  { id: "sheets", name: "Google Sheets", how: "CSV export", href: "/app/leads" },
+  { id: "mcp", name: "MCP", how: "Any client", href: "/app/integrations#mcp" },
 ];
+
+// Four copies make the track long enough to loop; -25% moves exactly one copy.
+const COPIES = 4;
 
 export function WorksWith() {
   return (
-    <div className={`container ${styles.works}`}>
-      <span className="label-mono">Works with</span>
-      <ul className={styles.worksList}>
-        {WORKS_WITH.map((b) => (
-          <li key={b.id} className={styles.worksItem} style={{ ["--brand" as string]: brandColor(b.id) ?? "var(--fg)" }} title={`${b.name} · ${b.how}`}>
-            <Brand id={b.id} size={20} title="" />
-            <span>{b.name}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <section className={styles.partners} aria-labelledby="works-title">
+      <div className={`container ${styles.partnersHead}`}>
+        <span className="label-mono">Works with</span>
+        <h2 id="works-title" className={styles.partnersTitle}>
+          Plugs into the tools <span className="serif">you already run.</span>
+        </h2>
+        <p className={styles.partnersSub}>
+          Drive it from Claude or Cursor over MCP, verify revenue with Stripe and GitHub, and send every lead to Sheets.
+        </p>
+      </div>
+
+      <div className={styles.pmRow}>
+        <div className={styles.pmTrack}>
+          {Array.from({ length: COPIES }, (_, copy) => (
+            <ul key={copy} className={styles.pmSet} aria-hidden={copy > 0 || undefined}>
+              {WORKS_WITH.map((b) => (
+                <li key={b.id}>
+                  <Link
+                    href={b.href}
+                    className={styles.partnerCard}
+                    tabIndex={copy > 0 ? -1 : undefined}
+                    style={{ ["--brand" as string]: brandColor(b.id) ?? "var(--fg)" }}
+                    aria-label={`${b.name}: ${b.how}`}
+                  >
+                    <span className={styles.partnerMark}><Brand id={b.id} size={20} title="" /><b>{b.name}</b></span>
+                    <span className={styles.partnerHow}>{b.how}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+        <span className={`${styles.pmFade} ${styles.pmFadeL}`} aria-hidden="true" />
+        <span className={`${styles.pmFade} ${styles.pmFadeR}`} aria-hidden="true" />
+      </div>
+    </section>
   );
 }

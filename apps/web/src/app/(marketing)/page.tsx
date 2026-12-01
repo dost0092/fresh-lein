@@ -58,8 +58,9 @@ export default function Home() {
         </div>
 
         <PromptMarquee prompts={examplePrompts} />
-        <WorksWith />
       </section>
+
+      <WorksWith />
 
       {/* ─── How ─── */}
       <section id="how" className={s.section}>
@@ -221,7 +222,7 @@ export default function Home() {
             <h2 className={s.ctaTitle}>Who do you<br />need to <em>reach?</em></h2>
             <div className={s.ctaActions}>
               <Link href="/signup" className={`btn btn-lg ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
-              <Link href="/pricing" className={`btn btn-lg ${s.ctaGhost}`}>See pricing</Link>
+              <Link href="/book" className={`btn btn-lg ${s.ctaGhost}`}><Icon name="calendar" size="sm" />Book a 30-min call</Link>
             </div>
           </div>
         </div>

@@ -2,7 +2,7 @@
 // "inbox" is the same glyph in the nav, on the landing page and in empty states.
 // This is the only file that imports lucide-react; everything else uses <Icon name="…" />.
 import {
-  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BarChart3, Bell, Building2, Check, ChevronDown, ChevronRight,
+  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BarChart3, Bell, Building2, CalendarDays, Clock3, Video, ChevronLeft, Check, ChevronDown, ChevronRight,
   Circle, CircleAlert, CircleCheck, CircleDashed, CircleDot, Cloud, Command, Copy, CornerDownLeft, CreditCard, Download,
   FileSpreadsheet, FileText, FileUp, Flame, Gauge, Globe, Hand, Handshake, Hash, Home, Inbox, Info, KanbanSquare, KeyRound,
   Loader2, Lock, Mail, MailCheck, Maximize2, Megaphone, Menu, MessageSquare, Minus, Moon, Pause, PenLine, Play, PlugZap, Plus,
@@ -79,6 +79,10 @@ export const icons = {
   "mail-check": MailCheck,
   "chevron-down": ChevronDown,
   "chevron-right": ChevronRight,
+  "chevron-left": ChevronLeft,
+  calendar: CalendarDays,
+  clock: Clock3,
+  video: Video,
   "arrow-right": ArrowRight,
   "arrow-left": ArrowLeft,
   "arrow-up": ArrowUp,
