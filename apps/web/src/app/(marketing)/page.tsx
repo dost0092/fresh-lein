@@ -3,9 +3,8 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { CornerAction, Icon, IconTile, type IconName } from "@/components/Icon";
 import { PromptMarquee } from "@/components/marketing/PromptMarquee";
-import { AgentRun } from "@/components/marketing/AgentRun";
 import { FreeCells } from "@/components/marketing/FreeCells";
-import { HeroAsk } from "@/components/marketing/HeroAsk";
+import { DropZone } from "@/components/canvas/DropZone";
 import { PricingDial } from "@/components/marketing/PricingDial";
 import { Faq } from "@/components/marketing/Faq";
 import { WorksWith } from "@/components/marketing/WorksWith";
@@ -38,25 +37,9 @@ export default function Home() {
   return (
     <>
       {/* ─── Hero ─── */}
-      <section className={s.hero}>
-        <div className={`${s.heroDots} dots dots-fade`} />
-        <div className={`container ${s.heroGrid}`}>
-          <div className={s.heroCopy}>
-            <Link href="/solutions/fundraising" className="pill fade-up">
-              <span className="dot dot-live" /> Free: 100 people found, 5 emailed <ArrowIcon />
-            </Link>
-            <h1 className={`${s.heroTitle} rise`} style={{ animationDelay: "60ms" }}>
-              Say <em>who.</em><br />We handle<br />the rest.
-            </h1>
-            <p className="lead rise" style={{ maxWidth: 520, animationDelay: "120ms" }}>
-              FreshLien is an outreach agent for founders, dealmakers and sellers. It finds the right people,
-              writes to them, follows up — and hands you the replies.
-            </p>
-            <div className="fade-up" style={{ width: "100%", animationDelay: "180ms" }}><HeroAsk /></div>
-          </div>
-          <div className="fade-up" style={{ animationDelay: "240ms" }}><AgentRun /></div>
-        </div>
+      <DropZone landing />
 
+      <section className={s.promptBand} aria-label="Or start from a sentence">
         <PromptMarquee prompts={examplePrompts} />
       </section>
 

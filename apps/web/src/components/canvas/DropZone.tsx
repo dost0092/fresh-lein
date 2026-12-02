@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useWorkspace } from "@/lib/workspace";
@@ -10,9 +11,16 @@ import s from "./deal.module.css";
 
 const MAX = 4 * 1024 * 1024;
 
-/** Screen 1: one dropzone. No wizard — the deck or URL answers every setup question. */
-export function DropZone({ onReady }: { onReady: (boardId: string) => void }) {
+/** Which board the canvas opens on. */
+export const ACTIVE_BOARD = "fl-active-board";
+
+/**
+ * Screen 1: one dropzone. No wizard — the deck or URL answers every setup question.
+ * The same panel is the front page's hero: there it reads the deck, then opens the app on it.
+ */
+export function DropZone({ onReady, landing = false }: { onReady?: (boardId: string) => void; landing?: boolean }) {
   const ws = useWorkspace();
+  const router = useRouter();
   const [over, setOver] = useState(false);
   const [url, setUrl] = useState("");
   const [working, setWorking] = useState<string | null>(null);
@@ -36,7 +44,11 @@ export function DropZone({ onReady }: { onReady: (boardId: string) => void }) {
       if (!res.ok) throw new Error(out.error ?? "Couldn't read that.");
       const board = boardFromIntake(out);
       ws.addBoard(board);
-      onReady(board.id);
+      if (onReady) onReady(board.id);
+      else {
+        try { localStorage.setItem(ACTIVE_BOARD, board.id); } catch { /* storage unavailable */ }
+        router.push("/app");
+      }
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -56,7 +68,7 @@ export function DropZone({ onReady }: { onReady: (boardId: string) => void }) {
   const mmss = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
 
   return (
-    <div className={`${s.dropPage} dots`}>
+    <div className={`${s.dropPage} ${landing ? s.dropLanding : ""} dots`}>
       <div
         className={`${s.drop} ${over ? s.dropOver : ""} ${working ? s.dropBusy : ""}`}
         onDragOver={(e) => { e.preventDefault(); if (!working) setOver(true); }}
@@ -74,7 +86,7 @@ export function DropZone({ onReady }: { onReady: (boardId: string) => void }) {
           </div>
         ) : (
           <div className={s.dropInner}>
-            <span className="label-mono">New board</span>
+            <span className="label-mono">{landing ? "Free · 100 people found, 5 emailed" : "New board"}</span>
             <h1 className={s.dropTitle}>Drop your pitch deck</h1>
             <p className={s.dropSub}>PDF, up to 4 MB. FreshLien reads it, sets up the search and puts real matches on your canvas.</p>
             <button className="btn btn-primary" onClick={() => input.current?.click()}><Icon name="file-up" size="md" /> Choose PDF</button>
@@ -90,9 +102,9 @@ export function DropZone({ onReady }: { onReady: (boardId: string) => void }) {
       </div>
 
       <div className={s.dropFoot}>
-        <span>Nothing sends until you stamp a batch.</span>
+        <span>{landing ? "Nothing sends until you approve." : "Nothing sends until you stamp a batch."}</span>
         <Link href="/app/agent">Rather describe it? Ask the agent <Icon name="arrow-right" size="xs" /></Link>
-        {ws.boards.length > 0 && <Link href="/app">Back to canvas <Icon name="arrow-right" size="xs" /></Link>}
+        {ws.boards.length > 0 && <Link href="/app">{landing ? "Open your canvas" : "Back to canvas"} <Icon name="arrow-right" size="xs" /></Link>}
       </div>
     </div>
   );
