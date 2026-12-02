@@ -23,7 +23,9 @@
 @media (max-width: 640px) { .suggestions { grid-template-columns: 1fr; } }
 
 /* Messages */
-.user { justify-self: end; max-width: 82%; background: var(--fg); color: var(--bg); padding: 12px 16px; border-radius: 18px 18px 4px 18px; white-space: pre-wrap; font-size: 15px; }
+.userWrap { justify-self: end; max-width: 82%; display: grid; justify-items: end; gap: 6px; }
+.userScope { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.user { justify-self: end; background: var(--fg); color: var(--bg); padding: 12px 16px; border-radius: 18px 18px 4px 18px; white-space: pre-wrap; font-size: 15px; }
 .assistant { display: flex; gap: 12px; align-items: flex-start; }
 .avatar { width: 26px; height: 26px; border-radius: 8px; background: var(--signal); color: var(--signal-ink); display: grid; place-items: center; flex: none; margin-top: 2px; }
 .prose { min-width: 0; font-family: var(--font-serif); font-size: 16.5px; line-height: 1.7; text-wrap: pretty; max-width: 68ch; }
@@ -129,12 +131,17 @@
 .composerWrap { position: sticky; bottom: 0; padding: 24px 24px 18px; background: linear-gradient(to top, var(--bg) 62%, transparent); pointer-events: none; }
 .composerWrap > * { pointer-events: auto; }
 @media (max-width: 960px) { .composerWrap { padding: 16px 16px 12px; bottom: 64px; } }
-.composer { max-width: 800px; margin: 0 auto; border: 1px solid var(--line-2); border-radius: 18px; background: var(--bg-2); box-shadow: var(--shadow-lg); padding: 10px 10px 10px 18px; display: flex; align-items: flex-end; gap: 8px; transition: border-color .15s, box-shadow .15s; }
+.composer { max-width: 800px; margin: 0 auto; border: 1px solid var(--line-2); border-radius: 18px; background: var(--bg-2); box-shadow: var(--shadow-lg); padding: 12px 10px 10px 16px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; transition: border-color .15s, box-shadow .15s; }
 .composer:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 4px var(--signal-soft), var(--shadow-lg); }
-.composer textarea { flex: 1; border: 0; outline: none; resize: none; background: transparent; color: var(--fg); font: inherit; font-size: 15px; line-height: 1.5; max-height: 200px; padding: 6px 0; }
+.composer textarea { width: 100%; padding-right: 6px; border: 0; outline: none; resize: none; background: transparent; color: var(--fg); font: inherit; font-size: 15px; line-height: 1.5; max-height: 200px; padding: 6px 0; }
 .composer textarea::placeholder { color: var(--faint); }
+.composerBar { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.barSpacer { flex: 1; }
+@media (max-width: 480px) { .composerBar { gap: 4px; } .composerBar > :not(button) { flex-shrink: 1; } }
 .send { width: 36px; height: 36px; border-radius: 11px; border: 0; background: var(--signal); color: var(--signal-ink); display: grid; place-items: center; cursor: pointer; flex: none; transition: opacity .15s, transform .12s; }
 .send:active { transform: scale(.94); }
 .send:disabled { opacity: .3; cursor: not-allowed; }
 .composerNote { max-width: 800px; margin: 10px auto 0; display: flex; justify-content: center; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 @media (max-width: 640px) { .composerNote { display: none; } }
+.emailNote { margin: 16px 22px; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px dashed var(--line-2); border-radius: 12px; font-size: 13.5px; line-height: 1.5; color: var(--fg-2); }
+.emailNote :global(.icon) { margin-top: 2px; color: var(--muted); }

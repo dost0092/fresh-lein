@@ -10,11 +10,13 @@ import { useWorkspace } from "@/lib/workspace";
 import type { AgentEvent, Person, Proposal } from "@/lib/types";
 import { useUpgrade } from "./Upgrade";
 import { profileText, useProfile } from "./useProfile";
+import { ScopePicker, type Group, type Option } from "./ScopePicker";
+import { MORE_INDUSTRIES, REGIONS, TOP_INDUSTRIES, allCountries, topMarkets } from "@/lib/markets";
 import s from "./agent.module.css";
 
 type ProposalState = "pending" | "launching" | "launched" | "error";
 type Item =
-  | { kind: "user"; text: string }
+  | { kind: "user"; text: string; scope?: string }
   | { kind: "text"; text: string }
   | { kind: "tool"; id: string; name: string; label: string; done?: boolean; ok?: boolean; summary?: string; t0?: number; t1?: number }
   | { kind: "people"; people: Person[]; demo: boolean }
@@ -24,6 +26,18 @@ type Item =
 type ToolItem = Extract<Item, { kind: "tool" }>;
 
 const STORE = "freshlien.agent.v2";
+const SCOPE_STORE = "freshlien.agent.scope.v1";
+
+// Every market and industry the agent can search; the important ones first.
+const MARKET_GROUPS: Group[] = [
+  { label: "Top markets", options: topMarkets().map((m) => ({ id: m.id, label: m.label })) },
+  { label: "Regions", options: REGIONS.filter((r) => r.id !== "worldwide").map((r) => ({ id: r.id, label: r.label, hint: `${r.countries.length} countries` })) },
+  { label: "All countries", options: allCountries().map((m) => ({ id: m.id, label: m.label })) },
+];
+const INDUSTRY_GROUPS: Group[] = [
+  { label: "Most requested", options: TOP_INDUSTRIES.map((i) => ({ id: i.id, label: i.label })) },
+  { label: "All industries", options: MORE_INDUSTRIES.map((i) => ({ id: i.id, label: i.label })) },
+];
 
 const suggestions = [
   { icon: "raise" as const, title: "Raise a round", text: "We're raising a $1.5M pre-seed for a proptech data platform. Find US angels and seed funds that back real-estate software." },
@@ -159,10 +173,17 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
         ))}
       </div>
 
-      <div className={s.email}>
-        <div className={s.emailSubject}><span className="label-mono">Subject</span> {p.sampleFirstEmail.subject}</div>
-        <div className={s.emailBody}>{p.sampleFirstEmail.body}</div>
-      </div>
+      {p.sampleFirstEmail ? (
+        <div className={s.email}>
+          <div className={s.emailSubject}><span className="label-mono">Subject</span> {p.sampleFirstEmail.subject}</div>
+          <div className={s.emailBody}>{p.sampleFirstEmail.body}</div>
+        </div>
+      ) : (
+        <div className={s.emailNote}>
+          <Icon name="draft" size="sm" />
+          <span>Each first email is written for the person from their role and company. You'll read them, with the full lead list, before anything sends.</span>
+        </div>
+      )}
 
       {/* Volume dial */}
       <div className={s.dial}>
@@ -200,7 +221,7 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
           <Link href={`/app/campaigns/${item.campaignId}`} className="btn btn-primary btn-sm">Open campaign <Icon name="arrow-right" size="sm" /></Link>
         ) : (
           <button className="btn btn-signal" disabled={done} onClick={() => onLaunch(budget, volume)}>
-            {item.state === "launching" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="launch" size="sm" />} Approve & email {send}
+            {item.state === "launching" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="launch" size="sm" />} Approve plan
           </button>
         )}
       </div>
@@ -223,6 +244,20 @@ export function AgentChat() {
   const abort = useRef<AbortController | null>(null);
   const busySince = useRef(0);
   const [, tick] = useState(0);
+  const [market, setMarket] = useState<Option | null>(null);
+  const [industry, setIndustry] = useState<Option | null>(null);
+
+  // Remember the last market and industry on this device.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SCOPE_STORE) ?? "null");
+      if (saved?.market) setMarket(saved.market);
+      if (saved?.industry) setIndustry(saved.industry);
+    } catch { /* ignore */ }
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem(SCOPE_STORE, JSON.stringify({ market, industry })); } catch { /* ignore */ }
+  }, [market, industry]);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -262,7 +297,8 @@ export function AgentChat() {
     if (!msg || busy) return;
     setInput("");
     setBusy(true);
-    setItems((x) => [...x, { kind: "user", text: msg }]);
+    const scopeLabel = [market?.label, industry?.label].filter(Boolean).join(" · ") || undefined;
+    setItems((x) => [...x, { kind: "user", text: msg, scope: scopeLabel }]);
     const messages = [...history, { role: "user", content: msg }];
     const ctl = new AbortController();
     abort.current = ctl;
@@ -272,7 +308,7 @@ export function AgentChat() {
       const res = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages, profile: profileText(profile) }),
+        body: JSON.stringify({ messages, profile: profileText(profile), scope: { market: market?.id, industry: industry?.id } }),
         signal: ctl.signal,
       });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? "The agent is unavailable.");
@@ -341,7 +377,7 @@ export function AgentChat() {
         campaignId: json.campaignId,
         note: json.demo
           ? `Demo mode: nothing was sent. With sending connected, ${sending} people would be emailed now.`
-          : `${sending} people will be emailed — first emails go out within a few hours.`,
+          : "Finding your leads now. You'll review them, with each first email, on the campaign page before anything sends.",
       });
     } catch (e) {
       update({ state: "error", note: (e as Error).message });
@@ -387,7 +423,7 @@ export function AgentChat() {
             <div className={s.helloInner}>
               <span className="label-mono fade-up">{ws.campaigns.length === 0 ? "Your free campaign is ready" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} flying`}</span>
               <h1 className={`${s.helloTitle} fade-up`}>{first ? <>{first}, who do you<br />need to <em>reach?</em></> : <>Who do you need<br />to <em>reach?</em></>}</h1>
-              <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Describe it in a sentence. The agent researches, finds the people and brings you a plan to approve.</p>
+              <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Describe it in a sentence. The agent searches every country and industry, finds the people and brings you a plan to approve.</p>
               <div className={s.suggestions}>
                 {suggestions.map(({ icon, title, text }, i) => (
                   <button key={title} className={`${s.suggestion} fade-up`} style={{ animationDelay: `${0.05 * i + 0.1}s` }} onClick={() => send(text)}>
@@ -406,7 +442,12 @@ export function AgentChat() {
               if ("tools" in b) return <ToolGroup key={b.key} tools={b.tools} />;
               const it = b.item, i = b.key;
               switch (it.kind) {
-                case "user": return <div key={i} className={`${s.user} fade-up`}>{it.text}</div>;
+                case "user": return (
+                  <div key={i} className={`${s.userWrap} fade-up`}>
+                    <div className={s.user}>{it.text}</div>
+                    {it.scope && <span className={s.userScope}><Icon name="research" size="xs" />{it.scope}</span>}
+                  </div>
+                );
                 case "text": return (
                   <div key={i} className={`${s.assistant} fade-up`}>
                     <span className={s.avatar}><Icon name="agent" size="sm" /></span>
@@ -443,6 +484,10 @@ export function AgentChat() {
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             aria-label="Message the agent"
           />
+          <div className={s.composerBar}>
+            <ScopePicker icon="research" placeholder="Any market" anyLabel="Worldwide" groups={MARKET_GROUPS} value={market} onChange={setMarket} search="Search 240+ countries and regions" />
+            <ScopePicker icon="company" placeholder="Any industry" anyLabel="Any industry" groups={INDUSTRY_GROUPS} value={industry} onChange={setIndustry} search="Search industries" />
+            <span className={s.barSpacer} />
           {items.length > 0 && (
             <Tooltip label="New conversation">
               <button type="button" className="btn btn-quiet btn-sm btn-icon" onClick={reset} aria-label="New conversation" disabled={busy}>
@@ -459,6 +504,7 @@ export function AgentChat() {
               <Icon name="arrow-up" size="md" />
             </button>
           )}
+          </div>
         </form>
         <p className={s.composerNote}><span className="kbd">↵</span> send · <span className="kbd">⇧↵</span> new line · <span className="kbd">⌘K</span> anything else</p>
       </div>

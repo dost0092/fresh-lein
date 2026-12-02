@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useUpgrade } from "@/components/app/Upgrade";
+import { ReviewPanel } from "@/components/app/ReviewPanel";
 import { DemoBanner, StatusBadge, downloadFile, pct, toCsv, useSourced } from "@/components/app/ui";
 import { useWorkspace } from "@/lib/workspace";
 import type { Campaign } from "@/lib/types";
@@ -95,6 +96,13 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           </div>
         </div>
         {local?.demo && <DemoBanner show />}
+        {c.status === "review" && (
+          <ReviewPanel id={id} onApproved={(demo) => {
+            ws.patchCampaign(id, { status: "active" });
+            remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, status: "active" } : x)) ?? null);
+            setNote(demo ? "Demo mode: approval is only shown here." : "Approved. The first emails go out within the day.");
+          }} />
+        )}
         {note && <p className={s.note} style={{ marginBottom: 12 }}>{note}</p>}
 
         <div className={s.flow}>
@@ -179,7 +187,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             {p ? (
               <>
                 <div className={s.seq}>{p.emailPlan.map((e, i) => <div key={i} className={s.seqRow}><span className={s.seqDay}>Day {e.day}</span><span>{e.angle}</span></div>)}</div>
-                <div className={s.mail}><div className={s.mailHead}>{p.sampleFirstEmail.subject}</div><div className={s.mailBody}>{p.sampleFirstEmail.body}</div></div>
+                {p.sampleFirstEmail && <div className={s.mail}><div className={s.mailHead}>{p.sampleFirstEmail.subject}</div><div className={s.mailBody}>{p.sampleFirstEmail.body}</div></div>}
                 <p className={s.note}>Each email is personalised per person. Follow-ups stop the moment someone replies.</p>
               </>
             ) : <p className={s.note}>Sequence details live with the provider for this campaign.</p>}

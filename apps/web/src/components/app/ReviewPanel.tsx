@@ -1,0 +1,87 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Icon } from "@/components/Icon";
+import { Avatar } from "@/components/ui/kit";
+import type { Person, Sourced } from "@/lib/types";
+import s from "./review.module.css";
+
+type Review = { people: Person[]; emails: { to: string; subject: string; body: string }[] };
+
+/**
+ * The approval gate for a campaign in review: the leads it found and the first emails
+ * exactly as they'll go out. Nothing sends until Approve.
+ */
+export function ReviewPanel({ id, onApproved }: { id: string; onApproved: (demo: boolean) => void }) {
+  const [data, setData] = useState<Review | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [mail, setMail] = useState(0);
+
+  useEffect(() => {
+    fetch(`/api/campaigns/${id}`).then(async (r) => {
+      const j = (await r.json()) as Sourced<Review> & { error?: string };
+      if (!r.ok) throw new Error(j.error ?? "Couldn't load the lead list.");
+      setData(j.data);
+    }).catch((e) => setError((e as Error).message));
+  }, [id]);
+
+  async function approve() {
+    setBusy(true); setError("");
+    try {
+      const r = await fetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "approve" }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error ?? "Couldn't approve.");
+      onApproved(Boolean(j.demo));
+    } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  }
+
+  const e = data?.emails[mail];
+  return (
+    <section className={s.panel} aria-labelledby="review-title">
+      <header className={s.head}>
+        <div>
+          <span className={s.eyebrow}><span className="dot dot-live" />Leads found · waiting for you</span>
+          <h2 id="review-title">Review before anything sends</h2>
+          <p>These are the people this campaign will email, best match first, with their first emails as they'll arrive.</p>
+        </div>
+        <button className="btn btn-signal" onClick={approve} disabled={busy || !data}>
+          {busy ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="approve" size="sm" />}Approve & start sending
+        </button>
+      </header>
+
+      {error && <p className="field-error" role="alert" style={{ padding: "0 20px" }}>{error}</p>}
+
+      <div className={s.grid}>
+        <div className={s.people}>
+          <span className="label-mono">{data ? `${data.people.length} best matches` : "Loading leads"}</span>
+          <ul>
+            {!data && Array.from({ length: 5 }, (_, i) => <li key={i} className={s.skel} />)}
+            {data?.people.slice(0, 12).map((p, i) => (
+              <li key={`${p.name}-${i}`}>
+                <Avatar name={p.name} size={28} />
+                <div><b>{p.name}</b><span>{[p.title, p.company, p.location].filter(Boolean).join(" · ")}</span></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={s.mail}>
+          <div className={s.mailTabs} role="tablist" aria-label="First email previews">
+            <span className="label-mono">First email</span>
+            {data?.emails.map((m, i) => (
+              <button key={i} role="tab" aria-selected={i === mail} className={s.mailTab} onClick={() => setMail(i)}>{m.to.split(",")[0] || `Lead ${i + 1}`}</button>
+            ))}
+          </div>
+          {e ? (
+            <article className={s.mailBody}>
+              <div className={s.subject}>{e.subject}</div>
+              <p>{e.body}</p>
+            </article>
+          ) : (
+            <p className={s.mailEmpty}>{data ? "Previews are being written. They appear here in a moment; you can approve now or come back." : "Loading previews…"}</p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

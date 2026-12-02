@@ -1,7 +1,8 @@
 import { demoPeople } from "./demo";
+import { findIndustry, findMarket, type Scope } from "./markets";
 import type { AgentEvent, Goal, Person, Proposal } from "./types";
 
-// When the live agent isn't connected (no Anthropic key), the workspace still works end
+// When sending isn't connected yet (no provider key), the workspace still works end
 // to end: the same tool steps run on sample data and the plan can be approved in demo
 // mode. Every answer says it's a preview, so nobody mistakes sample people for real ones.
 
@@ -32,19 +33,36 @@ function kindFor(text: string): Kind {
     subject: "A quick idea for {company}",
     body: "Hi {first},\n\nWe worked with groups like yours on {recent_project}. I had one idea for {company} worth showing you.\n\nOpen to a short call?\n\n{sender}",
   };
-  return {
+  if (/bank|credit union|compliance|risk/.test(q)) return {
     goal: "customers", name: "Heads of risk · US banks", audience: "Risk and compliance leaders at US banks with 200–2,000 staff.",
     titles: ["Head of Compliance", "Chief Risk Officer", "Director of Risk"], industries: ["Banking", "Credit unions"], locations: ["United States"],
     size: "200–2,000 staff", contacts: 1250,
     subject: "Exam prep at {company}",
     body: "Hi {first},\n\nMost banks your size spend weeks pulling evidence before an exam. We cut that to a day, and {peer_bank} uses it today.\n\nWorth a look?\n\n{sender}",
   };
+  // Anything else: a plan shaped by the brief and the chosen scope, not a canned vertical.
+  return {
+    goal: "customers", name: "Decision makers", audience: "The people who own this problem at companies that match your brief.",
+    titles: ["Head of Operations", "Director", "VP"], industries: ["B2B"], locations: ["United States"],
+    size: "50–2,000 staff", contacts: 1100,
+    subject: "A faster way for {company}",
+    body: "Hi {first},\n\nTeams like yours at {company} usually lose hours to this every week. We fix that, and {peer_company} already runs on it.\n\nWorth a short look?\n\n{sender}",
+  };
 }
 
-export async function runPreviewAgent(messages: { role: string; content: unknown }[], emit: (e: AgentEvent) => void) {
+export async function runPreviewAgent(messages: { role: string; content: unknown }[], emit: (e: AgentEvent) => void, scope: Scope = {}) {
   const last = [...messages].reverse().find((m) => m.role === "user");
   const text = typeof last?.content === "string" ? last.content : "";
   const k = kindFor(text);
+  const market = scope.market ? findMarket(scope.market) : undefined;
+  const industry = scope.industry ? findIndustry(scope.industry) : undefined;
+  if (market) k.locations = [market.label];
+  if (industry) k.industries = [industry.label, ...k.industries.filter((x) => x !== industry.label && x !== "B2B")].slice(0, 3);
+  if (market || industry) {
+    const where = [industry?.label, market?.label].filter(Boolean).join(" · ");
+    k.name = `${k.name.split(" · ")[0]} · ${where}`;
+    k.audience = `${k.audience.replace(/\.$/, "")}, focused on ${where}.`;
+  }
   const people: Person[] = k.goal === "partners"
     ? [
         { name: "Inês Duarte", title: "Marketing Director", company: "Casa Atlântica Hotels", location: "Lisbon, PT" },
