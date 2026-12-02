@@ -33,13 +33,38 @@
 .prose li { margin: 2px 0; }
 .prose strong { font-weight: 600; }
 
-.tool { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin-left: 38px; flex-wrap: wrap; }
+/* Work log: consecutive tool calls, one block. */
+.work { margin-left: 38px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); overflow: hidden; }
+.workHead {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 0; background: transparent;
+  font: inherit; font-size: 13px; font-weight: 500; color: var(--fg-2); text-align: left; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.workHead:disabled { cursor: default; }
+.workHead:not(:disabled):hover { background: var(--hover-tint); }
+.workChev { margin-left: auto; color: var(--muted); transition: transform var(--dur) var(--ease-out); }
+.work[data-open="true"] .workChev { transform: rotate(180deg); }
+.workLog { list-style: none; margin: 0; padding: 4px 14px 10px 14px; border-top: 1px solid var(--line); display: grid; gap: 0; position: relative; }
+.workLog::before { content: ""; position: absolute; left: 22px; top: 16px; bottom: 18px; width: 1px; background: var(--line); }
+.tool { position: relative; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); padding: 6px 0; min-width: 0; }
+.toolDot { position: relative; z-index: 1; width: 17px; height: 17px; flex: none; display: grid; place-items: center; }
+.toolDot::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--bg-2); border: 1.5px solid var(--muted); }
+.tool[data-state="ok"] .toolDot::after { background: var(--fg); border-color: var(--fg); }
+.tool[data-state="err"] .toolDot::after { background: var(--warn); border-color: var(--warn); }
+.tool[data-state="run"] .toolDot::after { border-color: var(--fg); animation: pulse 1.4s infinite; }
 .toolIcon { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; flex: none; }
 .toolRun { background: var(--bg-3); color: var(--fg-2); }
-.toolOk { background: var(--signal-soft); color: var(--signal); }
+.toolOk { background: var(--fg); color: var(--bg); }
 .toolErr { background: var(--warn-soft); color: var(--warn); }
-.toolLabel { color: var(--fg-2); font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
-.toolSum { font-family: var(--font-mono); font-size: 12px; }
+.toolLabel { color: var(--fg); font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.toolLabel :global(.icon) { color: var(--muted); }
+.toolSum { font-family: var(--font-mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.toolName { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--faint); flex: none; }
+.stopped { margin-left: 38px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+
+/* Live status above the composer while the agent works. */
+.status { max-width: 800px; margin: 0 auto 10px; display: flex; align-items: center; gap: 8px; padding: 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.statusMeta { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 
 .people { margin-left: 38px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); overflow: hidden; }
 .peopleHead { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
@@ -89,14 +114,14 @@
 @media (max-width: 640px) {
   .proposalGrid { grid-template-columns: 1fr; }
   .proposalCell:nth-child(odd) { border-right: 0; }
-  .proposal, .people, .tool { margin-left: 0; }
+  .proposal, .people, .work, .stopped { margin-left: 0; }
+  .toolName { display: none; }
   .dialTop { flex-direction: column; align-items: flex-start; }
   .budget { justify-items: start; }
 }
 
 .error { margin-left: 38px; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-size: 14px; border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent); }
-.thinking { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin-left: 38px; }
-.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); animation: pulse 1.4s infinite; }
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; animation: pulse 1.4s infinite; }
 .shimmer { background: linear-gradient(90deg, var(--muted) 0%, var(--fg) 50%, var(--muted) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 1.6s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 

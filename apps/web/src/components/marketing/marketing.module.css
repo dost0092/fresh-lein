@@ -128,30 +128,6 @@
 .askChip:hover { color: var(--fg); border-color: var(--line-3); }
 .askChip[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
 
-/* ── Flight canvas (hero visual) ─────────────────────────── */
-.canvas { position: relative; height: 520px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); overflow: hidden; box-shadow: var(--shadow-lg); }
-.canvasTop { position: absolute; top: 0; left: 0; right: 0; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg-2) 88%, transparent); z-index: 2; font-size: 12px; }
-.canvasField { position: absolute; inset: 44px 0 0 0; }
-.wires { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wire { fill: none; stroke: var(--line-2); stroke-width: 1.5; }
-.wireLive { fill: none; stroke: var(--signal); stroke-width: 1.5; stroke-dasharray: 4 8; animation: dash 1s linear infinite; }
-/* Every few seconds a short bright segment runs down each wire: data moving. */
-.wirePulse { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 8 120; stroke-dashoffset: 128; opacity: 0; animation: wire-pulse 4.2s var(--ease-in-out) infinite; }
-@keyframes wire-pulse { 0% { stroke-dashoffset: 128; opacity: 0; } 4% { opacity: .9; } 32% { stroke-dashoffset: 0; opacity: .9; } 36%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-.liveLabel { display: inline-flex; align-items: center; gap: 8px; }
-.node {
-  position: absolute; width: 196px; padding: 12px 14px; border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--line-2);
-  box-shadow: var(--shadow); font-size: 13px;
-  transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), transform 300ms var(--ease-out);
-}
-.nodeLit { border-color: var(--signal-line); box-shadow: 0 0 0 4px var(--signal-soft), var(--shadow); }
-.nodeHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.nodeName { display: flex; align-items: center; gap: 8px; font-weight: 500; }
-.nodeMeta { color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
-.nodeBar { height: 4px; border-radius: 99px; background: var(--bg-3); margin-top: 10px; overflow: hidden; }
-.nodeBar span { display: block; height: 100%; background: var(--signal); border-radius: 99px; transition: width 600ms var(--ease-out); }
-@media (max-width: 560px) { .canvas { height: 470px; } .node { width: 160px; padding: 10px 12px; } }
-
 /* ── Marquee ─────────────────────────────────────────────── */
 .marquee {
   position: relative; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; margin-top: 64px;

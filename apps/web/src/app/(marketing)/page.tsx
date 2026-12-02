@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { CornerAction, Icon, IconTile, type IconName } from "@/components/Icon";
 import { PromptMarquee } from "@/components/marketing/PromptMarquee";
-import { FlightCanvas } from "@/components/marketing/FlightCanvas";
+import { AgentRun } from "@/components/marketing/AgentRun";
 import { FreeCells } from "@/components/marketing/FreeCells";
 import { HeroAsk } from "@/components/marketing/HeroAsk";
 import { PricingDial } from "@/components/marketing/PricingDial";
@@ -54,7 +54,7 @@ export default function Home() {
             </p>
             <div className="fade-up" style={{ width: "100%", animationDelay: "180ms" }}><HeroAsk /></div>
           </div>
-          <div className="fade-up" style={{ animationDelay: "240ms" }}><FlightCanvas /></div>
+          <div className="fade-up" style={{ animationDelay: "240ms" }}><AgentRun /></div>
         </div>
 
         <PromptMarquee prompts={examplePrompts} />

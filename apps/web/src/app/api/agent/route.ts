@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { runAgent } from "@/lib/agent";
+import { runPreviewAgent } from "@/lib/previewAgent";
 import type { AgentEvent } from "@/lib/types";
 
 export const maxDuration = 300;
@@ -15,10 +16,13 @@ export async function POST(req: Request) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
-      const emit = (e: AgentEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
+      // The visitor can stop the run; writes after that are dropped instead of throwing.
+      const emit = (e: AgentEvent) => { try { controller.enqueue(encoder.encode(JSON.stringify(e) + "\n")); } catch { /* stream closed */ } };
       try {
+        // No key yet: run the same steps on sample data instead of showing an error.
         if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
-          throw new Error("The agent isn't connected yet. Add ANTHROPIC_API_KEY to apps/web/.env.local and restart.");
+          emit({ type: "done", messages: await runPreviewAgent(messages as { role: string; content: unknown }[], emit) });
+          return;
         }
         const history = await runAgent([...messages], profile, emit);
         emit({ type: "done", messages: history });
@@ -28,7 +32,7 @@ export async function POST(req: Request) {
         else if (e instanceof Anthropic.AuthenticationError) message = "The agent's API key is invalid.";
         emit({ type: "error", message });
       } finally {
-        controller.close();
+        try { controller.close(); } catch { /* already closed */ }
       }
     },
   });
