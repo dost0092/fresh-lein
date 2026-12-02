@@ -1,6 +1,7 @@
 export type Goal = "investors" | "buyers" | "customers" | "partners" | "hiring";
 
-export type CampaignStatus = "draft" | "launching" | "active" | "paused" | "stopped" | "failed";
+/** `review`: leads are found and wait for your approval before anything sends. */
+export type CampaignStatus = "draft" | "launching" | "review" | "active" | "paused" | "stopped" | "failed";
 
 export type Campaign = {
   id: string;
@@ -58,9 +59,12 @@ export type Proposal = {
   locations: string[];
   companySize?: string;
   searchQuery: string;
+  /** What the user offers this audience, in their words. */
+  offer?: string;
   estimatedContacts?: number;
   emailPlan: { day: number; angle: string }[];
-  sampleFirstEmail: { subject: string; body: string };
+  /** Only when a sample exists; on the live path each email is written per person after approval. */
+  sampleFirstEmail?: { subject: string; body: string };
   dailyBudgetUsd: number;
   /** Link to the user's verified Deal Room, added to every first email when set. */
   dealRoomUrl?: string;
@@ -79,8 +83,20 @@ export type Analytics = {
 export type Sourced<T> = { data: T; demo: boolean };
 
 // Events streamed from /api/agent to the browser (NDJSON).
+/** A row in an agent result card: a company, a contact, a campaign, a lead. */
+export type ResultRow = { title: string; sub?: string; meta?: string; href?: string; tone?: "good" | "warn" | "bad" };
+export type AgentResult = {
+  title: string;
+  icon?: "company" | "at-sign" | "phone" | "campaign" | "leads" | "block" | "billing";
+  stats?: { label: string; value: string }[];
+  rows?: ResultRow[];
+  action?: { label: string; href: string };
+  demo: boolean;
+};
+
 export type AgentEvent =
   | { type: "text"; text: string }
+  | { type: "result"; result: AgentResult }
   | { type: "tool"; id: string; name: string; label: string }
   | { type: "tool_done"; id: string; summary: string; ok: boolean }
   | { type: "proposal"; proposal: Proposal }

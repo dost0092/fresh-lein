@@ -3,6 +3,7 @@
 // Browser-side workspace state until accounts are connected:
 // plan, campaigns launched from this browser, and usage.
 import { useCallback, useEffect, useState } from "react";
+import { WS_EVENT, WS_KEY, pullAccount, pushWorkspace } from "./accountSync";
 import type { PlanId } from "./plans";
 import type { Board, Campaign, Deal, Person, Proposal } from "./types";
 
@@ -25,8 +26,8 @@ type State = {
   room?: { url: string; issuedAt: string; sources: string[] };
 };
 
-const KEY = "fl-workspace.v2";
-const EVENT = "fl-workspace";
+const KEY = WS_KEY;
+const EVENT = WS_EVENT;
 const initial: State = { plan: "free", campaigns: [], emailsUsed: 0, onboarded: false, boards: [] };
 
 function read(): State {
@@ -41,6 +42,7 @@ function read(): State {
 function write(s: State) {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage unavailable */ }
   window.dispatchEvent(new Event(EVENT));
+  pushWorkspace(s);
 }
 
 export function useWorkspace() {
@@ -51,6 +53,7 @@ export function useWorkspace() {
     const sync = () => setState(read());
     sync();
     setReady(true);
+    void pullAccount();
     window.addEventListener(EVENT, sync);
     window.addEventListener("storage", sync);
     return () => { window.removeEventListener(EVENT, sync); window.removeEventListener("storage", sync); };

@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useUpgrade } from "@/components/app/Upgrade";
+import { ReviewPanel } from "@/components/app/ReviewPanel";
+import { CopyEditor, StepPerformanceTable } from "@/components/app/CampaignInsights";
 import { DemoBanner, StatusBadge, downloadFile, pct, toCsv, useSourced } from "@/components/app/ui";
 import { useWorkspace } from "@/lib/workspace";
 import type { Campaign } from "@/lib/types";
@@ -21,6 +24,8 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   const [open, setOpen] = useState<NodeId>("audience");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const router = useRouter();
 
   const local = ws.campaigns.find((c) => c.id === id);
   const server = remote.data?.find((c) => c.id === id);
@@ -54,6 +59,18 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
       remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, status: action === "pause" ? "paused" : "active" } : x)) ?? null);
       if (json.demo) setNote("Demo mode: the change is only shown here.");
     } catch (e) { setNote((e as Error).message); } finally { setBusy(false); }
+  }
+
+  async function archive() {
+    if (!confirmArchive) { setConfirmArchive(true); window.setTimeout(() => setConfirmArchive(false), 4000); return; }
+    setBusy(true); setNote("");
+    try {
+      const res = await fetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "archive" }) });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Couldn't archive.");
+      ws.patchCampaign(id, { status: "stopped" });
+      router.push("/app/campaigns");
+    } catch (e) { setNote((e as Error).message); setBusy(false); }
   }
 
   function exportPeople() {
@@ -92,9 +109,19 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
               </button>
             )}
             <Link href="/app/report" className="btn btn-ghost btn-sm"><Icon name="file" size="sm" /> PDF</Link>
+            <button className="btn btn-quiet btn-sm" onClick={archive} disabled={busy} aria-live="polite">
+              <Icon name="archive" size="sm" />{confirmArchive ? "Click again to archive" : "Archive"}
+            </button>
           </div>
         </div>
         {local?.demo && <DemoBanner show />}
+        {c.status === "review" && (
+          <ReviewPanel id={id} onApproved={(demo) => {
+            ws.patchCampaign(id, { status: "active" });
+            remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, status: "active" } : x)) ?? null);
+            setNote(demo ? "Demo mode: approval is only shown here." : "Approved. The first emails go out within the day.");
+          }} />
+        )}
         {note && <p className={s.note} style={{ marginBottom: 12 }}>{note}</p>}
 
         <div className={s.flow}>
@@ -179,10 +206,11 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             {p ? (
               <>
                 <div className={s.seq}>{p.emailPlan.map((e, i) => <div key={i} className={s.seqRow}><span className={s.seqDay}>Day {e.day}</span><span>{e.angle}</span></div>)}</div>
-                <div className={s.mail}><div className={s.mailHead}>{p.sampleFirstEmail.subject}</div><div className={s.mailBody}>{p.sampleFirstEmail.body}</div></div>
+                {p.sampleFirstEmail && <div className={s.mail}><div className={s.mailHead}>{p.sampleFirstEmail.subject}</div><div className={s.mailBody}>{p.sampleFirstEmail.body}</div></div>}
                 <p className={s.note}>Each email is personalised per person. Follow-ups stop the moment someone replies.</p>
               </>
-            ) : <p className={s.note}>Sequence details live with the provider for this campaign.</p>}
+            ) : <p className={s.note}>Every email is written for the person it goes to. Follow-ups stop the moment someone replies.</p>}
+            <CopyEditor id={id} />
           </>
         )}
 
@@ -203,6 +231,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
         {open === "replies" && (
           <>
             <div><span className="label-mono">05 · Replies</span><h2 className={s.panelTitle}>{c.replies} replies · {c.interested} interested</h2></div>
+            <StepPerformanceTable id={id} />
             <p className={s.note}>{c.replies ? "Replies are sorted by intent in your inbox. The agent drafts an answer; you press send." : "Nothing yet. Replies usually start 2–4 days after the first email."}</p>
             <Link href="/app/inbox" className="btn btn-primary btn-sm" style={{ justifySelf: "start" }}><Icon name="reply" size="sm" /> Open inbox</Link>
           </>

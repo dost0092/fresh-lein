@@ -163,3 +163,16 @@
 .drafting { position: relative; overflow: hidden; }
 .drafting::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 6%, transparent), transparent); transform: translateX(-100%); animation: shimmer 1.4s infinite; pointer-events: none; }
 .draftSkel { display: grid; gap: 10px; padding: 14px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--bg-2); min-height: 150px; align-content: start; }
+
+/* ── Sending ── */
+.stack { display: grid; gap: 16px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.blockForm { display: flex; gap: 8px; padding: 16px; border-bottom: 1px solid var(--line); }
+.blockForm .input { flex: 1; min-width: 0; }
+.blockList { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
+.blockList li { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; min-width: 0; }
+.blockList li:last-child { border-bottom: 0; }
+.blockList li :global(.icon) { color: var(--muted); flex: none; }
+.blockList li .cellMain { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.blockList li .cellSub { margin-left: auto; flex: none; }

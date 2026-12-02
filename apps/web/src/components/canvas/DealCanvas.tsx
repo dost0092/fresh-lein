@@ -156,7 +156,7 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
           campaignId: json.campaignId!,
           dispatchedAt: at,
           to: d.person.email ?? `${d.person.name} (address resolved at send)`,
-          subject: d.dossier?.draft.subject ?? board.proposal.sampleFirstEmail.subject,
+          subject: d.dossier?.draft.subject ?? board.proposal.sampleFirstEmail?.subject ?? board.proposal.name,
           demo: Boolean(json.demo),
           checks: [
             { label: "Approved by you", state: "pass", detail: "hold-to-stamp" },

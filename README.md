@@ -13,7 +13,8 @@ An AI agent that reaches the people you need: investors for a raise, buyers for 
 | `apps/web/src/lib/intake.ts` · `dossier.ts` · `room.ts` · `verify.ts` | Deck/URL reading, per-person source + 50-word draft, Deal Room signing, MX checks |
 | `apps/web/src/app/mcp` | MCP server (read + search only), bearer `FRESHLIEN_MCP_TOKEN` |
 | `apps/web/src/lib/plans.ts` | Plans, limits and the free/locked split — one source of truth |
-| `apps/web/src/lib/agent.ts` | The agent: Claude Opus 5.5 with web search + tools (search people, propose campaign, list campaigns, read inbox) |
+| `apps/web/src/lib/expleeAgent.ts` | The agent: reads the brief into search filters, finds people in any market, proposes the campaign |
+| `apps/web/src/lib/markets.ts` | Every country, region and industry the agent can target, most important first |
 | `apps/web/src/lib/explee.ts` | Sending-provider client (Explee Auto-GTM API) |
 | `apps/web/src/lib/data.ts` | Data layer — real provider data when connected, labelled demo data otherwise |
 | `apps/desktop` | Electron app: opens the workspace, notifies on new hot leads |
@@ -23,7 +24,7 @@ An AI agent that reaches the people you need: investors for a raise, buyers for 
 
 ```bash
 npm install
-cp .env.example apps/web/.env.local   # add ANTHROPIC_API_KEY (agent) and EXPLEE_API_KEY (real data/sending)
+cp .env.example apps/web/.env.local   # add EXPLEE_API_KEY: the one key that runs everything
 npm run dev                            # http://localhost:3000
 npm run desktop                        # desktop app, while web is running
 ```
@@ -34,7 +35,10 @@ Without `EXPLEE_API_KEY` the workspace runs in **demo mode**: sample data, clear
 
 1. Push to GitHub.
 2. Vercel → New Project → import the repo → Root Directory `apps/web` → add env vars.
-3. Supabase → SQL editor → run `supabase/migrations/001_init.sql` (once accounts are wired).
+3. Supabase → SQL editor → run `supabase/migrations/001_init.sql` (safe to run again).
+4. Supabase → Authentication → URL Configuration: set the Site URL to your domain and add `https://<your-domain>/auth/callback` to Redirect URLs.
+5. Vercel env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `FRESHLIEN_ADMIN_EMAILS`, `EXPLEE_API_KEY`.
+6. In the app: Sending → **Connect live events**, so replies and hot leads are saved the moment they arrive.
 
 ## Plans and the free tier
 

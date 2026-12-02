@@ -15,6 +15,7 @@ export const secondaryNav: NavItem[] = [
   { href: "/app/agent", label: "Agent", icon: "agent", keywords: "chat ask plan campaign" },
   { href: "/app/leads", label: "Hot leads", icon: "leads", keywords: "interested contacts csv export" },
   { href: "/app/report", label: "PDF report", icon: "report", keywords: "pdf print export report board client" },
+  { href: "/app/sending", label: "Sending", icon: "send", keywords: "balance credits spend mailboxes sender name do not contact block suppress live events webhook deliverability" },
   { href: "/app/integrations", label: "Integrations", icon: "integrations", keywords: "mcp crm hubspot slack sheets webhook api zapier" },
 ];
 

@@ -8,6 +8,8 @@ import { LogoMark } from "@/components/Logo";
 import { useTheme } from "@/components/ThemeToggle";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { PLANS } from "@/lib/plans";
+import { clearLocalAccount } from "@/lib/accountSync";
+import { hasSupabase } from "@/lib/supabase/config";
 import { useWorkspace } from "@/lib/workspace";
 import { openPalette } from "./CommandPalette";
 import { accountItems, isActive, primaryNav, secondaryNav } from "./nav";
@@ -131,7 +133,13 @@ function AccountMenu({ initials, name, company }: { initials: string; name: stri
           <Icon name={theme === "dark" ? "sun" : "moon"} size="md" />{theme === "dark" ? "Light mode" : "Dark mode"}
         </button>
         <div className={s.menuSep} role="separator" />
-        <p className={s.menuNote}>Accounts are in preview. This workspace is saved in this browser.</p>
+        {hasSupabase ? (
+          <form action="/auth/signout" method="post" onSubmit={clearLocalAccount}>
+            <button type="submit" role="menuitem" tabIndex={-1} className={s.menuItem}><Icon name="logout" size="md" />Sign out</button>
+          </form>
+        ) : (
+          <p className={s.menuNote}>This workspace is saved in this browser. Accounts sync it everywhere once connected.</p>
+        )}
       </div>
     </div>
   );
