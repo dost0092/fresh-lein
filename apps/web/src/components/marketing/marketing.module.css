@@ -96,6 +96,8 @@
 @media (max-width: 900px) { .navLinks, .navCta { display: none; } .burger { display: grid; } }
 
 /* ── Hero ────────────────────────────────────────────────── */
+.promptBand { padding: 0 0 24px; }
+.promptBand > [role=region] { margin-top: 0; }
 .hero { position: relative; padding: 64px 0 24px; overflow: hidden; }
 .heroDots { position: absolute; inset: 0; z-index: -1; }
 .heroGrid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; }
@@ -139,7 +141,7 @@
 .marqueeSet { display: flex; gap: 14px; padding-right: 14px; }
 .promptCard {
   display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 272px; min-height: 128px; padding: 16px 18px;
-  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-2); color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-2); color: var(--fg); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .promptCard:hover, .promptCard:focus-visible { border-color: var(--line-3); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
