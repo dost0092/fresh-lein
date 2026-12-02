@@ -20,7 +20,8 @@ export function DemoBanner({ show }: { show: boolean }) {
 
 const STATUS: Record<CampaignStatus, [TagTone, string]> = {
   active: ["ok", "Live"],
-  launching: ["neutral", "Launching"],
+  launching: ["neutral", "Finding leads"],
+  review: ["warn", "Needs your approval"],
   paused: ["neutral", "Paused"],
   stopped: ["neutral", "Stopped"],
   failed: ["danger", "Needs attention"],

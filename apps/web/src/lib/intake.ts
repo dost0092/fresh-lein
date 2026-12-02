@@ -1,10 +1,48 @@
 import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
-import { PROPOSAL_SCHEMA } from "./agent";
 import { hasClaude, runStructured, webFetch, webSearch } from "./claude";
 import { searchPeople } from "./data";
+import { explee, hasExplee } from "./explee";
+import { countryName } from "./markets";
 import type { Asset, Goal, IntakeResult, Proposal } from "./types";
+
+// The plan shape the deck reader fills in (optional; used only when a reader model is configured).
+const PROPOSAL_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "name", "goal", "audienceSummary", "targetTitles", "targetIndustries", "locations", "companySize",
+    "searchQuery", "estimatedContacts", "emailPlan", "sampleFirstEmail", "dailyBudgetUsd",
+  ],
+  properties: {
+    name: { type: "string", description: "Short campaign name, e.g. 'Pre-seed · proptech angels'" },
+    goal: { type: "string", enum: ["investors", "buyers", "customers", "partners", "hiring"] },
+    audienceSummary: { type: "string", description: "One sentence: who we will contact and why they fit" },
+    targetTitles: { type: "array", items: { type: "string" } },
+    targetIndustries: { type: "array", items: { type: "string" } },
+    locations: { type: "array", items: { type: "string" } },
+    companySize: { type: "string", description: "e.g. '11-200 employees' or 'any'" },
+    searchQuery: { type: "string", description: "Plain-English search the sending provider will run" },
+    estimatedContacts: { type: "integer" },
+    emailPlan: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["day", "angle"],
+        properties: { day: { type: "integer" }, angle: { type: "string" } },
+      },
+    },
+    sampleFirstEmail: {
+      type: "object",
+      additionalProperties: false,
+      required: ["subject", "body"],
+      properties: { subject: { type: "string" }, body: { type: "string" } },
+    },
+    dailyBudgetUsd: { type: "number" },
+  },
+} satisfies Anthropic.Beta.BetaTool.InputSchema;
 
 // "Drop & go": read a deck or a URL, configure the search, return a board-ready result.
 // No questions asked — everything the old setup wizard asked for comes from the asset.
@@ -67,7 +105,7 @@ type Brief = {
 export type IntakeInput = { pdfBase64: string; fileName: string } | { url: string };
 
 export async function intake(input: IntakeInput): Promise<IntakeResult> {
-  if (!hasClaude()) return demoIntake(input);
+  if (!hasClaude()) return "url" in input && hasExplee() ? websiteIntake(input.url) : demoIntake(input);
 
   const content: Anthropic.Beta.BetaContentBlockParam[] =
     "pdfBase64" in input
@@ -116,7 +154,47 @@ function radarFor(p: Proposal, sample: number, signals: string[]): IntakeResult[
   ];
 }
 
-// ── Demo (no ANTHROPIC_API_KEY): clearly labelled sample, nothing inferred ──
+// ── Website, read by the sending provider: the company profile behind the domain ──
+
+async function websiteIntake(url: string): Promise<IntakeResult> {
+  const domain = (() => { try { return new URL(/^https?:/i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, ""); } catch { return url.trim(); } })();
+  const { companies } = await explee.companiesByDomains([domain]);
+  const co = companies?.[0];
+  if (!co) return demoIntake({ url });
+
+  const name = co.name || domain;
+  const what = (co.description || co.industry || "software").split(/[.;]/)[0].slice(0, 140);
+  const sector = co.industry || "B2B software";
+  const where = co.geo ? countryName(co.geo) : "United States";
+  const searchQuery = `Partners and angel investors at funds investing in ${sector.toLowerCase()} startups in ${where}`;
+  const proposal: Proposal = {
+    name: `Investors · ${name}`,
+    goal: "investors",
+    audienceSummary: `Partners at seed and early-stage funds and active angels backing ${sector.toLowerCase()} in ${where}.`,
+    targetTitles: ["Partner", "Principal", "Angel Investor"],
+    targetIndustries: ["Venture capital", sector],
+    locations: [where],
+    companySize: "any",
+    searchQuery,
+    offer: `${name}: ${what}`,
+    emailPlan: [
+      { day: 0, angle: "Why they fit, one line on traction, ask for 20 minutes" },
+      { day: 3, angle: "Short bump with the Deal Room link" },
+      { day: 8, angle: "Close the loop politely" },
+    ],
+    dailyBudgetUsd: 15,
+  };
+  const people = await searchPeople(searchQuery, 8);
+  return {
+    asset: { kind: "url", label: url, company: name, oneLiner: what, goal: "investors", claims: [], slides: [] },
+    proposal,
+    people: people.data,
+    radar: radarFor(proposal, people.data.length, [sector, where].filter(Boolean)),
+    demo: people.demo,
+  };
+}
+
+// ── Demo (nothing connected): clearly labelled sample, nothing inferred ──
 
 async function demoIntake(input: IntakeInput): Promise<IntakeResult> {
   const label = "pdfBase64" in input ? input.fileName : input.url;

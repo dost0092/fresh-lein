@@ -1,6 +1,9 @@
 import { getCampaigns, launchCampaign, type ApprovedMessage } from "@/lib/data";
 import type { Proposal } from "@/lib/types";
 
+// Launching may wait for the sending workspace to finish setting up (up to ~2 minutes).
+export const maxDuration = 300;
+
 export async function GET() {
   try {
     return Response.json(await getCampaigns());
