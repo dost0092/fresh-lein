@@ -145,3 +145,43 @@
 @media (max-width: 640px) { .composerNote { display: none; } }
 .emailNote { margin: 16px 22px; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px dashed var(--line-2); border-radius: 12px; font-size: 13.5px; line-height: 1.5; color: var(--fg-2); }
 .emailNote :global(.icon) { margin-top: 2px; color: var(--muted); }
+
+/* ── Skill results: one card per tool answer ── */
+.result { margin-left: 38px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); overflow: hidden; }
+.resultTitle { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; min-width: 0; }
+.resultTitle :global(.icon) { color: var(--muted); flex: none; }
+.resultStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin: 0; border-bottom: 1px solid var(--line); }
+.resultStats > div { padding: 12px 16px; border-right: 1px solid var(--line); min-width: 0; }
+.resultStats > div:last-child { border-right: 0; }
+.resultStats dt { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.resultStats dd { margin: 4px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.resultRow { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--fg); text-decoration: none; min-width: 0; }
+.resultRow:last-child { border-bottom: 0; }
+a.resultRow { transition: background-color var(--dur-fast) var(--ease-out); }
+a.resultRow:hover { background: var(--bg-3); }
+.resultMain { display: grid; min-width: 0; flex: 1; }
+.resultMain b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resultMain span { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resultMeta { flex: none; font-size: 12.5px; color: var(--muted); white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+.resultGo { flex: none; color: var(--faint); }
+a.resultRow:hover .resultGo { color: var(--fg); }
+.resultDot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--faint); }
+.resultDot[data-tone="good"] { background: var(--ok); }
+.resultDot[data-tone="warn"] { background: var(--warn); }
+.resultDot[data-tone="bad"] { background: var(--danger); }
+.resultAction { display: flex; align-items: center; gap: 6px; padding: 11px 16px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--fg); text-decoration: none; background: var(--bg); transition: background-color var(--dur-fast) var(--ease-out); }
+.resultAction:hover { background: var(--bg-3); }
+
+.skills { display: grid; gap: 10px; margin-top: 10px; }
+.skillRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.skill {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg-2); color: var(--fg-2); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.skill:hover { border-color: var(--line-3); color: var(--fg); background: var(--bg-3); }
+.skill :global(.icon) { color: var(--muted); flex: none; }
+@media (max-width: 640px) {
+  .result { margin-left: 0; }
+  .resultMeta { display: none; }
+}

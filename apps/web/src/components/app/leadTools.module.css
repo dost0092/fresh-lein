@@ -1,0 +1,16 @@
+.tools { display: grid; gap: 8px; }
+.bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.stage {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 10px; border-radius: 8px;
+  border: 1px solid var(--line-2); background: var(--bg-2); color: var(--fg-2); font-size: 13px;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.stage:hover, .stage:focus-within { border-color: var(--line-3); }
+.stage :global(.icon) { color: var(--muted); }
+.stage select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--fg); font: inherit; padding: 0 14px 0 0; cursor: pointer; outline: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 4px center, right 0 center; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
+.stage select option { color: #0d0e11; }
+.noteWrap { position: relative; }
+.noteWrap textarea { width: 100%; resize: vertical; min-height: 56px; font-family: inherit; line-height: 1.5; background: var(--warn-soft); border-color: var(--warn-line); }
+.noteState { position: absolute; right: 10px; bottom: 8px; font-size: 11.5px; color: var(--muted); pointer-events: none; }

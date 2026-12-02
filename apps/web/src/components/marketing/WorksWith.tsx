@@ -1,17 +1,16 @@
 import Link from "next/link";
-import { Brand, brandColor } from "@/components/ui/Brand";
+import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
 import styles from "./marketing.module.css";
 
-// Only tools FreshLien works with today, each linking to where it's used. This is not a
-// customer list: CRMs, Slack and mail clients join the row when they ship, and real
-// partner or customer logos go here only once there's permission to show them.
-export const WORKS_WITH = [
-  { id: "claude", name: "Claude", how: "MCP server", href: "/app/integrations#mcp" },
-  { id: "cursor", name: "Cursor", how: "MCP server", href: "/app/integrations#mcp" },
-  { id: "stripe", name: "Stripe", how: "Revenue, read-only", href: "/app/room" },
-  { id: "github", name: "GitHub", how: "Shipping cadence", href: "/app/room" },
-  { id: "sheets", name: "Google Sheets", how: "CSV export", href: "/app/leads" },
-  { id: "mcp", name: "MCP", how: "Any client", href: "/app/integrations#mcp" },
+// Who FreshLien is built for, each card opening the page that shows how it works for them.
+export const BUILT_FOR: { id: string; icon: IconName; who: string; line: string; tag: string; href: string }[] = [
+  { id: "fundraising", icon: "raise", who: "Founders raising", line: "Angels and seed funds that already back your space.", tag: "Fundraising", href: "/solutions/fundraising" },
+  { id: "real-estate", icon: "home", who: "Real estate investors", line: "Cash buyers and small funds for the deal you need to move.", tag: "Real estate", href: "/solutions/real-estate" },
+  { id: "new-founders", icon: "launch", who: "New founders", line: "Your first ten customers, before you hire anyone in sales.", tag: "First customers", href: "/solutions/sales" },
+  { id: "lenders", icon: "company", who: "Brokers & lenders", line: "Borrowers, buyers and partners in the markets you serve.", tag: "Lending", href: "/solutions/real-estate" },
+  { id: "sales", icon: "target", who: "Sales teams", line: "Meetings with the accounts you name, in every market.", tag: "Pipeline", href: "/solutions/sales" },
+  { id: "agencies", icon: "partners", who: "Agencies & studios", line: "Clients who hire partners like you, one workspace each.", tag: "New clients", href: "/solutions/agencies" },
 ];
 
 // Four copies make the track long enough to loop; -25% moves exactly one copy.
@@ -21,12 +20,12 @@ export function WorksWith() {
   return (
     <section className={styles.partners} aria-labelledby="works-title">
       <div className={`container ${styles.partnersHead}`}>
-        <span className="label-mono">Works with</span>
+        <span className="label-mono">Built for</span>
         <h2 id="works-title" className={styles.partnersTitle}>
-          Working with <span className="serif">industry leaders.</span>
+          Made for the people who <span className="serif">close deals.</span>
         </h2>
         <p className={styles.partnersSub}>
-          Run it from Claude or Cursor, verify revenue with Stripe and GitHub, and send every lead to the tools your team already uses.
+          Raising a round, moving a property or landing your first customers: one agent finds who to talk to, writes to them, and brings you the replies.
         </p>
       </div>
 
@@ -34,17 +33,16 @@ export function WorksWith() {
         <div className={styles.pmTrack}>
           {Array.from({ length: COPIES }, (_, copy) => (
             <ul key={copy} className={styles.pmSet} aria-hidden={copy > 0 || undefined}>
-              {WORKS_WITH.map((b) => (
+              {BUILT_FOR.map((b) => (
                 <li key={b.id}>
-                  <Link
-                    href={b.href}
-                    className={styles.partnerCard}
-                    tabIndex={copy > 0 ? -1 : undefined}
-                    style={{ ["--brand" as string]: brandColor(b.id) ?? "var(--fg)" }}
-                    aria-label={`${b.name}: ${b.how}`}
-                  >
-                    <span className={styles.partnerMark}><Brand id={b.id} size={20} title="" /><b>{b.name}</b></span>
-                    <span className={styles.partnerHow}>{b.how}</span>
+                  <Link href={b.href} className={styles.forCard} tabIndex={copy > 0 ? -1 : undefined}>
+                    <span className={styles.forTop}>
+                      <span className={styles.forIcon}><Icon name={b.icon} size="sm" /></span>
+                      <span className={styles.forTag}>{b.tag}</span>
+                    </span>
+                    <b className={styles.forWho}>{b.who}</b>
+                    <span className={styles.forLine}>{b.line}</span>
+                    <span className={styles.forMore}>See how <Icon name="arrow-right" size="xs" /></span>
                   </Link>
                 </li>
               ))}

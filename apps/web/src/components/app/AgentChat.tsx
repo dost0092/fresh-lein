@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { PLANS, maxVolume, split } from "@/lib/plans";
 import { useWorkspace } from "@/lib/workspace";
-import type { AgentEvent, Person, Proposal } from "@/lib/types";
+import type { AgentEvent, AgentResult, Person, Proposal } from "@/lib/types";
 import { useUpgrade } from "./Upgrade";
 import { profileText, useProfile } from "./useProfile";
 import { ScopePicker, type Group, type Option } from "./ScopePicker";
@@ -20,6 +20,7 @@ type Item =
   | { kind: "text"; text: string }
   | { kind: "tool"; id: string; name: string; label: string; done?: boolean; ok?: boolean; summary?: string; t0?: number; t1?: number }
   | { kind: "people"; people: Person[]; demo: boolean }
+  | { kind: "result"; result: AgentResult }
   | { kind: "proposal"; proposal: Proposal; state: ProposalState; note?: string; campaignId?: string }
   | { kind: "error"; text: string }
   | { kind: "stopped" };
@@ -52,7 +53,26 @@ const toolIcons: Record<string, React.ReactNode> = {
   propose_campaign: <Icon name="check" size="xs" />,
   list_campaigns: <Icon name="campaign" size="xs" />,
   get_inbox: <Icon name="inbox" size="xs" />,
+  understand_brief: <Icon name="research" size="xs" />,
+  search_companies: <Icon name="company" size="xs" />,
+  find_email: <Icon name="at-sign" size="xs" />,
+  find_phone: <Icon name="phone" size="xs" />,
+  suppress: <Icon name="block" size="xs" />,
+  pause_campaign: <Icon name="pause" size="xs" />,
+  resume_campaign: <Icon name="play" size="xs" />,
+  get_hot_leads: <Icon name="leads" size="xs" />,
+  get_balance: <Icon name="billing" size="xs" />,
 };
+
+// Jobs the agent does directly, besides planning a campaign.
+const skills = [
+  { icon: "company" as const, text: "Find fintech startups in Germany with 50–200 staff" },
+  { icon: "at-sign" as const, text: "Find the email of Jane Doe at acme.com" },
+  { icon: "campaign" as const, text: "How are my campaigns doing?" },
+  { icon: "leads" as const, text: "Who replied and is interested?" },
+  { icon: "block" as const, text: "Don't contact competitor.com" },
+  { icon: "pause" as const, text: "Pause my investor campaign" },
+];
 
 // Minimal, safe markdown: paragraphs, bullet/numbered lists, **bold**.
 function Markdown({ text }: { text: string }) {
@@ -90,6 +110,37 @@ function PeopleCard({ people, demo }: { people: Person[]; demo: boolean }) {
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+function ResultCard({ r }: { r: AgentResult }) {
+  return (
+    <div className={`${s.result} fade-up`}>
+      <div className={s.peopleHead}>
+        <span className={s.resultTitle}>{r.icon && <Icon name={r.icon} size="sm" />}{r.title}</span>
+        {r.demo && <span className="badge">Sample</span>}
+      </div>
+      {r.stats && r.stats.length > 0 && (
+        <dl className={s.resultStats}>
+          {r.stats.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
+        </dl>
+      )}
+      {r.rows?.map((row, i) => {
+        const body = (
+          <>
+            {row.tone && <span className={s.resultDot} data-tone={row.tone} />}
+            <span className={s.resultMain}><b>{row.title}</b>{row.sub && <span>{row.sub}</span>}</span>
+            {row.meta && <span className={s.resultMeta}>{row.meta}</span>}
+            {row.href && <Icon name={row.href.startsWith("/") ? "chevron-right" : "arrow-up-right"} size="sm" className={s.resultGo} />}
+          </>
+        );
+        if (!row.href) return <div key={i} className={s.resultRow}>{body}</div>;
+        return row.href.startsWith("/")
+          ? <Link key={i} href={row.href} className={s.resultRow}>{body}</Link>
+          : <a key={i} href={row.href} target="_blank" rel="noopener noreferrer" className={s.resultRow}>{body}</a>;
+      })}
+      {r.action && <Link href={r.action.href} className={s.resultAction}>{r.action.label}<Icon name="arrow-right" size="xs" /></Link>}
     </div>
   );
 }
@@ -331,6 +382,7 @@ export function AgentChat() {
               case "tool": return [...x, { kind: "tool", id: e.id, name: e.name, label: e.label, t0: Date.now() }];
               case "tool_done": return x.map((it) => (it.kind === "tool" && it.id === e.id ? { ...it, done: true, ok: e.ok, summary: e.summary, t1: Date.now() } : it));
               case "people": return [...x, { kind: "people", people: e.people, demo: e.demo }];
+              case "result": return [...x, { kind: "result", result: e.result }];
               case "proposal": return [...x, { kind: "proposal", proposal: e.proposal, state: "pending" }];
               case "error": return [...x, { kind: "error", text: e.message }];
               default: return x;
@@ -434,6 +486,16 @@ export function AgentChat() {
                   </button>
                 ))}
               </div>
+              <div className={`${s.skills} fade-up`} style={{ animationDelay: "0.35s" }}>
+                <span className="label-mono">Or ask it to</span>
+                <div className={s.skillRow}>
+                  {skills.map((k) => (
+                    <button key={k.text} type="button" className={s.skill} onClick={() => send(k.text)}>
+                      <Icon name={k.icon} size="xs" />{k.text}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         ) : (
@@ -455,6 +517,7 @@ export function AgentChat() {
                   </div>
                 );
                 case "people": return <PeopleCard key={i} people={it.people} demo={it.demo} />;
+                case "result": return <ResultCard key={i} r={it.result} />;
                 case "proposal": return <ProposalCard key={i} item={it} onLaunch={(bud, v) => launch(i, bud, v)} />;
                 case "error": return <div key={i} className={`${s.error} fade-up`}>{it.text}</div>;
                 case "stopped": return <div key={i} className={`${s.stopped} fade-up`}><Icon name="stop" size="xs" />Stopped. Send a message to pick up where it left off.</div>;

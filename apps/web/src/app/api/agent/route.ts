@@ -1,3 +1,5 @@
+import { isOperator, owner } from "@/lib/account";
+import { runSkill } from "@/lib/agentSkills";
 import { hasExplee } from "@/lib/explee";
 import { runExpleeAgent } from "@/lib/expleeAgent";
 import type { Scope } from "@/lib/markets";
@@ -14,6 +16,9 @@ export async function POST(req: Request) {
   if (!Array.isArray(messages) || messages.length === 0) {
     return Response.json({ error: "No message." }, { status: 400 });
   }
+  const o = await owner();
+  if (o === "signed-out") return Response.json({ error: "Sign in to use the agent." }, { status: 401 });
+  const operator = await isOperator();
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -21,11 +26,22 @@ export async function POST(req: Request) {
       // The visitor can stop the run; writes after that are dropped instead of throwing.
       const emit = (e: AgentEvent) => { try { controller.enqueue(encoder.encode(JSON.stringify(e) + "\n")); } catch { /* stream closed */ } };
       try {
-        // Live: the sending provider reads the brief, searches and plans. Not connected yet:
-        // the same steps on sample data, clearly labelled as a preview.
-        const history = hasExplee()
-          ? await runExpleeAgent(messages, profile, scope, emit)
-          : await runPreviewAgent(messages, emit, scope);
+        const live = hasExplee();
+        const last = [...messages].reverse().find((m) => m.role === "user");
+        const text = typeof last?.content === "string" ? last.content.trim() : "";
+
+        // A specific job (find an email, report, pause, block, balance, companies) runs its
+        // tool directly; anything else is a new campaign to plan.
+        const answer = await runSkill(text, { live, owner: o, operator, scope, emit });
+        let history: unknown[];
+        if (answer !== null) {
+          emit({ type: "text", text: answer });
+          history = [...messages, { role: "assistant", content: answer }];
+        } else {
+          // Live: the sending provider reads the brief, searches and plans. Not connected yet:
+          // the same steps on sample data, clearly labelled as a preview.
+          history = live ? await runExpleeAgent(messages, profile, scope, emit) : await runPreviewAgent(messages, emit, scope);
+        }
         emit({ type: "done", messages: history });
       } catch (e) {
         emit({ type: "error", message: (e as Error).message || "Something went wrong. Try again." });

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, fullDate, timeAgo, useSourced } from "@/components/app/ui";
 import { profileText, useProfile } from "@/components/app/useProfile";
+import { LeadTools } from "@/components/app/LeadTools";
 import type { Reply } from "@/lib/types";
 import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } from "@/components/ui/kit";
 import s from "@/components/app/app.module.css";
@@ -143,6 +144,7 @@ export default function InboxPage() {
                 </div>
                 <time className="muted num" style={{ marginLeft: "auto", fontSize: 12 }} dateTime={current.receivedAt} title={fullDate(current.receivedAt)}>{timeAgo(current.receivedAt)} ago</time>
               </div>
+              <LeadTools reply={current} />
               <div className={s.message}>{current.body}</div>
               <div className={s.composer}>
                 {state === "drafting" ? (

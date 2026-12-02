@@ -85,6 +85,20 @@ export type CampaignCreate = {
   target_geography?: string | null; target_company_size?: string | null; positive_criteria?: string[] | null; example_clients?: string[] | null;
 };
 
+export type ExpleeCompany = {
+  domain?: string | null; name?: string | null; description?: string | null; industry?: string | null; geo?: string | null; geo_city?: string | null;
+  size?: string | null; founded?: number | null; funding_last_round_stage?: string | null; linkedin_url?: string | null; url?: string | null;
+};
+export type Billing = { billing_mode: string; balance_usd: number; prepaid_balance_usd: number; send_status: "ok" | "no_card" | "no_funds"; email_price_usd: number; spent_today_usd: number; daily_budget_usd: number };
+export type UsageDay = { date: string; emails_sent: number; linkedin_touches: number; spend_usd: number };
+export type Usage = { days: UsageDay[]; total_emails_sent: number; total_spend_usd: number };
+export type StepPerformance = { step: number; emails_sent: number; replies: number; hot_replies: number; reply_rate_pct?: number | null };
+export type Copy = { mode: "instructions" | "my_copy"; subject: string; body: string; warnings?: string[] | null; source: "project" | "campaign" };
+export type Mailbox = { email: string; domain: string; kind: "own" | "shared"; status: string; from_name?: string | null; daily_limit?: number | null; emails_sent_14d?: number | null; ready_on?: string | null };
+export type Mailboxes = { project_id: number; sender_name: string; shared: { days: number; mailboxes?: number | null; domains?: number | null; emails_sent?: number | null; capped: boolean }; data: Mailbox[] };
+export type Webhook = { id: string; project_id: number; url: string; events: string[]; created_at: string; secret?: string };
+export const LEAD_STATUSES = ["Hot", "Demo", "Call booked", "Won", "Lost", "Unqualified"] as const;
+
 // ── Endpoints ───────────────────────────────────────────────
 
 export const explee = {
@@ -92,14 +106,26 @@ export const explee = {
   companiesByDomains: (domains: string[]) =>
     call<{ companies: { domain?: string | null; name?: string | null; description?: string | null; industry?: string | null; geo?: string | null; size?: string | null; funding_last_round_stage?: string | null }[] }>("POST", "/search/companies-by-domains", { domains }),
   nlToFilters: (query: string) => call<NlFilters>("POST", "/search/nl-to-filters", { query }),
+  searchCompanies: (filters: CompaniesFilters, page_size = 10) =>
+    call<{ companies: ExpleeCompany[]; meta: SearchMeta }>("POST", "/search/companies", { filters, page_size }),
   searchPeople: (payload: { people_filters?: PeopleFilters | null; company_filters?: CompaniesFilters | null; page?: number; page_size?: number }) =>
     call<{ people: ExpleePerson[]; meta: SearchMeta }>("POST", "/search/people", payload),
+
+  // Enrichment
+  findEmail: (first_name: string, last_name: string, company_domain: string) =>
+    call<{ email?: string | null; email_status?: string | null; meta: { credits_charged: number; remaining_balance: number } }>("POST", "/enrich/email", { first_name, last_name, company_domain }),
+  findPhone: (linkedin_url: string) =>
+    call<{ phone?: string | null; meta: { credits_charged: number; remaining_balance: number } }>("POST", "/enrich/phone", { linkedin_url }),
 
   // Projects
   listProjects: () => call<{ projects: ExpleeProject[] }>("GET", "/autogtm/projects"),
   getProject: (id: number) => call<ExpleeProject>("GET", `/autogtm/projects/${id}`),
   createProject: (payload: { domain?: string; no_website?: { business: string; customer?: string; geo?: string }; sender_name?: string }) =>
     call<ExpleeProject>("POST", "/autogtm/projects", payload),
+
+  senderName: (projectId: number) => call<{ sender_name: string }>("GET", `/autogtm/projects/${projectId}/sender-name`),
+  setSenderName: (projectId: number, sender_name: string) => call<{ sender_name: string }>("PUT", `/autogtm/projects/${projectId}/sender-name`, { sender_name }),
+  mailboxes: (projectId: number) => call<Mailboxes>("GET", `/autogtm/projects/${projectId}/mailboxes`),
 
   // Campaigns
   listCampaigns: () => call<{ campaigns: ExpleeCampaign[] }>("GET", "/autogtm/campaigns"),
@@ -111,6 +137,11 @@ export const explee = {
   setCampaignBudget: (id: string | number, dailyUsd: number) => call<unknown>("PATCH", `/autogtm/campaigns/${id}/budget`, { daily_limit_usd: dailyUsd }),
   campaignAnalytics: (id: string | number, period: "today" | "7d" | "30d" | "all" = "all") =>
     call<CampaignAnalytics>("GET", `/autogtm/campaigns/${id}/analytics?period=${period}`),
+  archiveCampaign: (id: string | number) => call<{ accepted: boolean }>("POST", `/autogtm/campaigns/${id}/archive`),
+  emailPerformance: (id: string | number, period: "today" | "7d" | "30d" | "all" = "all") =>
+    call<{ steps: StepPerformance[] }>("GET", `/autogtm/campaigns/${id}/emails/performance?period=${period}`),
+  getCopy: (id: string | number) => call<Copy>("GET", `/autogtm/campaigns/${id}/my-copy`),
+  updateCopy: (id: string | number, copy: { subject?: string; body?: string; mode?: "instructions" | "my_copy" }) => call<Copy>("PATCH", `/autogtm/campaigns/${id}/my-copy`, copy),
   previewEmail: (id: string | number) => call<{ emails: PreviewEmail[] }>("GET", `/autogtm/campaigns/${id}/my-copy/preview`),
   collectedLeads: (id: string | number, limit = 20) => call<{ data: CollectedLead[] }>("GET", `/autogtm/campaigns/${id}/collected-leads?limit=${limit}`),
 
@@ -119,7 +150,28 @@ export const explee = {
   thread: (campaignId: string | number, personId: string) => call<Thread>("GET", `/autogtm/campaigns/${campaignId}/inbox/${encodeURIComponent(personId)}`),
   reply: (campaignId: string | number, personId: string, bodyText: string) =>
     call<{ ok: boolean }>("POST", `/autogtm/campaigns/${campaignId}/inbox/${encodeURIComponent(personId)}/reply`, { body_text: bodyText }),
+  leadNote: (campaignId: string | number, personId: string) => call<{ note?: string | null }>("GET", `/autogtm/campaigns/${campaignId}/inbox/${encodeURIComponent(personId)}/note`),
+  setLeadNote: (campaignId: string | number, personId: string, note: string) =>
+    call<{ note?: string | null }>("POST", `/autogtm/campaigns/${campaignId}/inbox/${encodeURIComponent(personId)}/note`, { note }),
+  setLeadStatus: (campaignId: string | number, personId: string, status: string | null) =>
+    call<{ status?: string | null }>("POST", `/autogtm/campaigns/${campaignId}/inbox/${encodeURIComponent(personId)}/status`, { status }),
+  markReplied: (campaignId: string | number, personId: string) =>
+    call<unknown>("POST", `/autogtm/campaigns/${campaignId}/inbox/${encodeURIComponent(personId)}/mark-replied`),
   hotLeads: (limit = 100) => call<{ leads: HotLead[] }>("GET", `/autogtm/hot-leads?limit=${limit}`),
+
+  // Do-not-contact
+  suppressPeople: (people: { email?: string; first_name?: string; last_name?: string; linkedin_url?: string; company_domain?: string }[]) =>
+    call<{ list: string; added: number; skipped: number }>("POST", "/autogtm/suppress-list/people", { people, list: "FreshLien" }),
+  suppressCompanies: (domains: string[]) =>
+    call<{ list: string; added: number; skipped: number }>("POST", "/autogtm/suppress-list/companies", { domains, list: "FreshLien" }),
+
+  // Balance and spend
+  billing: () => call<Billing>("GET", "/autogtm/billing"),
+  usage: (days = 30) => call<Usage>("GET", `/autogtm/billing/usage?days=${days}`),
+
+  // Live events
+  listWebhooks: (projectId: number) => call<{ webhooks: Webhook[] }>("GET", `/autogtm/webhooks?project_id=${projectId}`),
+  addWebhook: (project_id: number, url: string, events: string[]) => call<Webhook & { secret: string }>("POST", "/autogtm/webhooks", { project_id, url, events }),
 };
 
 export const str = (v: unknown, fallback = "") => (typeof v === "string" ? v : typeof v === "number" ? String(v) : fallback);

@@ -109,6 +109,11 @@ export function icsFile(slot: Slot, g: Guest) {
  */
 export async function sendBooking(slot: Slot, g: Guest, guestWhen: string): Promise<boolean> {
   const hostWhen = new Intl.DateTimeFormat("en-GB", { timeZone: BOOKING.hostTz, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(slot.start));
+  // Also saved to the database when accounts are connected; the email is what must succeed.
+  void fetch("/api/bookings", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: g.name, email: g.email, company: g.company, topic: g.note, startsAt: new Date(slot.start).toISOString(), timezone: guestWhen }),
+  }).catch(() => {});
   try {
     const res = await fetch(`https://formsubmit.co/ajax/${BOOKING.hostEmail}`, {
       method: "POST",

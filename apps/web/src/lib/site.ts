@@ -127,13 +127,15 @@ export const faqs = [
   },
 ];
 
-export const examplePrompts = [
-  "Find 40 seed funds in Berlin that back climate software",
-  "Cash buyers for a duplex in Atlanta, 25% under ARV",
-  "Heads of procurement at UK hospital groups",
-  "Angels who invested in pet-care startups",
-  "Boutique hotel groups in Portugal that hire design studios",
-  "Family offices in Dubai investing in real estate debt",
-  "CTOs at Series B fintechs in New York",
-  "Hard-money lenders active in Phoenix",
+export type ExamplePrompt = { kind: "Investors" | "Buyers" | "Customers" | "Partners" | "Lenders"; text: string };
+
+export const examplePrompts: ExamplePrompt[] = [
+  { kind: "Investors", text: "Find 40 seed funds in Berlin that back climate software" },
+  { kind: "Buyers", text: "Cash buyers for a duplex in Atlanta, 25% under ARV" },
+  { kind: "Customers", text: "Heads of procurement at UK hospital groups" },
+  { kind: "Investors", text: "Angels who invested in pet-care startups" },
+  { kind: "Partners", text: "Boutique hotel groups in Portugal that hire design studios" },
+  { kind: "Investors", text: "Family offices in Dubai investing in real estate debt" },
+  { kind: "Customers", text: "CTOs at Series B fintechs in New York" },
+  { kind: "Lenders", text: "Hard-money lenders active in Phoenix" },
 ];

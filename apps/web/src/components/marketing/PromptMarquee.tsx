@@ -1,12 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
+import type { ExamplePrompt } from "@/lib/site";
 import { PREFILL_EVENT } from "./HeroAsk";
 import s from "./marketing.module.css";
 
-// The moving strip of example requests. Each one is a button: it drops the prompt into the
-// hero box and scrolls back up. Pauses on hover and focus; static for reduced motion.
-export function PromptMarquee({ prompts }: { prompts: string[] }) {
+const KIND_ICON: Record<ExamplePrompt["kind"], IconName> = {
+  Investors: "raise", Buyers: "home", Customers: "target", Partners: "partners", Lenders: "company",
+};
+
+// The moving row of example requests, as cards. Each drops its prompt into the hero box
+// and scrolls back up. Pauses on hover and focus; a still, scrollable row for reduced motion.
+export function PromptMarquee({ prompts }: { prompts: ExamplePrompt[] }) {
   const router = useRouter();
 
   function pick(text: string) {
@@ -23,7 +30,11 @@ export function PromptMarquee({ prompts }: { prompts: string[] }) {
         {[0, 1].map((copy) => (
           <div key={copy} className={`${s.marqueeSet} ${copy ? s.marqueeDup : ""}`} aria-hidden={copy ? true : undefined}>
             {prompts.map((p) => (
-              <button key={p} type="button" className={s.marqueeItem} tabIndex={copy ? -1 : undefined} onClick={() => pick(p)}>{p}</button>
+              <button key={p.text} type="button" className={s.promptCard} tabIndex={copy ? -1 : undefined} onClick={() => pick(p.text)}>
+                <span className={s.promptKind}><Icon name={KIND_ICON[p.kind]} size="xs" />{p.kind}</span>
+                <span className={s.promptText}>{p.text}</span>
+                <span className={s.promptTry}>Try it <Icon name="arrow-up-right" size="xs" /></span>
+              </button>
             ))}
           </div>
         ))}

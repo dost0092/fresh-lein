@@ -35,7 +35,10 @@ Without `EXPLEE_API_KEY` the workspace runs in **demo mode**: sample data, clear
 
 1. Push to GitHub.
 2. Vercel → New Project → import the repo → Root Directory `apps/web` → add env vars.
-3. Supabase → SQL editor → run `supabase/migrations/001_init.sql` (once accounts are wired).
+3. Supabase → SQL editor → run `supabase/migrations/001_init.sql` (safe to run again).
+4. Supabase → Authentication → URL Configuration: set the Site URL to your domain and add `https://<your-domain>/auth/callback` to Redirect URLs.
+5. Vercel env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `FRESHLIEN_ADMIN_EMAILS`, `EXPLEE_API_KEY`.
+6. In the app: Sending → **Connect live events**, so replies and hot leads are saved the moment they arrive.
 
 ## Plans and the free tier
 

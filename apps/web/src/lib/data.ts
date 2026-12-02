@@ -1,6 +1,7 @@
 import "server-only";
 
 import { explee, hasExplee, type ExpleeCampaign, type ExpleePerson, type InboxContact } from "./explee";
+import { mine, type Owner } from "./account";
 import { countryName } from "./markets";
 import { demoAnalytics, demoCampaigns, demoLeads, demoPeople, demoReplies } from "./demo";
 import { PLANS } from "./plans";
@@ -8,6 +9,12 @@ import type { Analytics, Campaign, CampaignStatus, Lead, Person, Proposal, Reply
 
 // Every getter returns real data from the sending provider when it's connected,
 // and labelled demo data otherwise.
+
+/** The caller's campaigns on the sending account (all of them when accounts aren't connected). */
+async function myCampaigns(o: Owner): Promise<ExpleeCampaign[]> {
+  const { campaigns } = await explee.listCampaigns();
+  return mine(o, campaigns ?? [], (c) => c.id);
+}
 
 /** Provider lifecycle → FreshLien status. `review` = leads found, waiting for your approval. */
 function toStatus(raw: string): CampaignStatus {
@@ -34,10 +41,10 @@ async function campaignRow(c: ExpleeCampaign): Promise<Campaign> {
   };
 }
 
-export async function getCampaigns(): Promise<Sourced<Campaign[]>> {
+export async function getCampaigns(o: Owner = null): Promise<Sourced<Campaign[]>> {
   if (!hasExplee()) return { data: demoCampaigns, demo: true };
-  const { campaigns } = await explee.listCampaigns();
-  return { demo: false, data: await Promise.all((campaigns ?? []).map(campaignRow)) };
+  const campaigns = await myCampaigns(o);
+  return { demo: false, data: await Promise.all(campaigns.map(campaignRow)) };
 }
 
 function sentimentOf(intent: string | null | undefined, needsReply: boolean): Reply["sentiment"] {
@@ -49,10 +56,10 @@ function sentimentOf(intent: string | null | undefined, needsReply: boolean): Re
   return "other";
 }
 
-export async function getReplies(): Promise<Sourced<Reply[]>> {
+export async function getReplies(o: Owner = null): Promise<Sourced<Reply[]>> {
   if (!hasExplee()) return { data: demoReplies, demo: true };
-  const { campaigns } = await explee.listCampaigns();
-  const live = (campaigns ?? []).filter((c) => c.status !== "discovery");
+  const campaigns = await myCampaigns(o);
+  const live = campaigns.filter((c) => c.status !== "discovery");
   const inboxes = await Promise.all(live.map(async (c) => ({ c, contacts: (await explee.campaignInbox(c.id).catch(() => ({ contacts: [] as InboxContact[] }))).contacts ?? [] })));
   const replied = inboxes
     .flatMap(({ c, contacts }) => contacts.filter((x) => x.reply_count > 0 && x.person_id && !x.erased).map((x) => ({ c, x })))
@@ -81,13 +88,13 @@ export async function getReplies(): Promise<Sourced<Reply[]>> {
   return { data: all, demo: false };
 }
 
-export async function getLeads(): Promise<Sourced<Lead[]>> {
+export async function getLeads(o: Owner = null): Promise<Sourced<Lead[]>> {
   if (!hasExplee()) return { data: demoLeads, demo: true };
-  const [{ leads }, { campaigns }] = await Promise.all([explee.hotLeads(), explee.listCampaigns()]);
-  const names = new Map((campaigns ?? []).map((c) => [c.id, c.name || "Campaign"]));
+  const [{ leads }, campaigns] = await Promise.all([explee.hotLeads(), myCampaigns(o)]);
+  const names = new Map(campaigns.map((c) => [c.id, c.name || "Campaign"]));
   return {
     demo: false,
-    data: (leads ?? []).filter((l) => !l.erased).map((l) => ({
+    data: mine(o, leads ?? [], (l) => l.campaign_id).filter((l) => !l.erased).map((l) => ({
       id: `${l.campaign_id}-${l.person_id}`,
       name: l.name || "Unknown",
       title: l.job_title || undefined,
@@ -100,10 +107,10 @@ export async function getLeads(): Promise<Sourced<Lead[]>> {
   };
 }
 
-export async function getAnalytics(): Promise<Sourced<Analytics>> {
+export async function getAnalytics(o: Owner = null): Promise<Sourced<Analytics>> {
   if (!hasExplee()) return { data: demoAnalytics, demo: true };
-  const { campaigns } = await explee.listCampaigns();
-  const rows = await Promise.all((campaigns ?? []).map((c) => explee.campaignAnalytics(c.id).catch(() => null)));
+  const campaigns = await myCampaigns(o);
+  const rows = await Promise.all(campaigns.map((c) => explee.campaignAnalytics(c.id).catch(() => null)));
   const sum = (f: (a: NonNullable<(typeof rows)[number]>) => number) => rows.reduce((n, a) => n + (a ? f(a) : 0), 0);
   const contacted = sum((a) => a.emails_sent);
   return {
@@ -149,12 +156,17 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * first ready project is used, and if there's none, one is created from the plan and we
  * wait for the provider to finish setting it up (about 1–2 minutes).
  */
-async function sendingProject(p: Proposal): Promise<number> {
+/** The project campaigns send from, if one is set up already (never creates one). */
+export async function currentProjectId(): Promise<number | null> {
   const pinned = Number(process.env.FRESHLIEN_PROJECT_ID);
   if (pinned) return pinned;
   const { projects } = await explee.listProjects();
-  const ready = (projects ?? []).find((x) => x.status === "ready" && !x.paused_for_review);
-  if (ready) return ready.id;
+  return (projects ?? []).find((x) => x.status === "ready" && !x.paused_for_review)?.id ?? null;
+}
+
+async function sendingProject(p: Proposal): Promise<number> {
+  const existing = await currentProjectId();
+  if (existing) return existing;
   const domain = process.env.FRESHLIEN_SENDER_DOMAIN;
   const created = await explee.createProject(domain
     ? { domain }

@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { PROFILE_EVENT, PROFILE_KEY, pullAccount, pushProfile } from "@/lib/accountSync";
 
-// Company profile kept in this browser until accounts are connected.
+// Company profile: kept in this browser and synced to the account when signed in.
 export type Profile = {
   name: string;
   email: string;
@@ -14,8 +15,8 @@ export type Profile = {
   maxBudget: number;
 };
 
-const KEY = "freshlien.profile.v1";
-const EVENT = "fl-profile";
+const KEY = PROFILE_KEY;
+const EVENT = PROFILE_EVENT;
 const empty: Profile = { name: "", email: "", company: "", website: "", offer: "", signature: "", defaultBudget: 15, maxBudget: 50 };
 
 function read(): Profile {
@@ -32,6 +33,7 @@ export function useProfile() {
   useEffect(() => {
     const sync = () => setProfile(read());
     sync();
+    void pullAccount();
     window.addEventListener(EVENT, sync);
     return () => window.removeEventListener(EVENT, sync);
   }, []);
@@ -40,6 +42,7 @@ export function useProfile() {
     setProfile(p);
     try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage unavailable */ }
     window.dispatchEvent(new Event(EVENT));
+    pushProfile(p);
   }, []);
 
   return { profile, save };

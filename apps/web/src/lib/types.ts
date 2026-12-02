@@ -83,8 +83,20 @@ export type Analytics = {
 export type Sourced<T> = { data: T; demo: boolean };
 
 // Events streamed from /api/agent to the browser (NDJSON).
+/** A row in an agent result card: a company, a contact, a campaign, a lead. */
+export type ResultRow = { title: string; sub?: string; meta?: string; href?: string; tone?: "good" | "warn" | "bad" };
+export type AgentResult = {
+  title: string;
+  icon?: "company" | "at-sign" | "phone" | "campaign" | "leads" | "block" | "billing";
+  stats?: { label: string; value: string }[];
+  rows?: ResultRow[];
+  action?: { label: string; href: string };
+  demo: boolean;
+};
+
 export type AgentEvent =
   | { type: "text"; text: string }
+  | { type: "result"; result: AgentResult }
   | { type: "tool"; id: string; name: string; label: string }
   | { type: "tool_done"; id: string; summary: string; ok: boolean }
   | { type: "proposal"; proposal: Proposal }
