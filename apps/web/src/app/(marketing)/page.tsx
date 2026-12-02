@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { CornerAction, Icon, IconTile, type IconName } from "@/components/Icon";
 import { PromptMarquee } from "@/components/marketing/PromptMarquee";
-import { FlightCanvas } from "@/components/marketing/FlightCanvas";
+import { AgentRun } from "@/components/marketing/AgentRun";
 import { FreeCells } from "@/components/marketing/FreeCells";
 import { HeroAsk } from "@/components/marketing/HeroAsk";
 import { PricingDial } from "@/components/marketing/PricingDial";
@@ -54,12 +54,13 @@ export default function Home() {
             </p>
             <div className="fade-up" style={{ width: "100%", animationDelay: "180ms" }}><HeroAsk /></div>
           </div>
-          <div className="fade-up" style={{ animationDelay: "240ms" }}><FlightCanvas /></div>
+          <div className="fade-up" style={{ animationDelay: "240ms" }}><AgentRun /></div>
         </div>
 
         <PromptMarquee prompts={examplePrompts} />
-        <WorksWith />
       </section>
+
+      <WorksWith />
 
       {/* ─── How ─── */}
       <section id="how" className={s.section}>
@@ -221,7 +222,7 @@ export default function Home() {
             <h2 className={s.ctaTitle}>Who do you<br />need to <em>reach?</em></h2>
             <div className={s.ctaActions}>
               <Link href="/signup" className={`btn btn-lg ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
-              <Link href="/pricing" className={`btn btn-lg ${s.ctaGhost}`}>See pricing</Link>
+              <Link href="/book" className={`btn btn-lg ${s.ctaGhost}`}><Icon name="calendar" size="sm" />Book a 30-min call</Link>
             </div>
           </div>
         </div>

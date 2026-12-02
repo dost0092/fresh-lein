@@ -16,10 +16,12 @@ type ProposalState = "pending" | "launching" | "launched" | "error";
 type Item =
   | { kind: "user"; text: string }
   | { kind: "text"; text: string }
-  | { kind: "tool"; id: string; name: string; label: string; done?: boolean; ok?: boolean; summary?: string }
+  | { kind: "tool"; id: string; name: string; label: string; done?: boolean; ok?: boolean; summary?: string; t0?: number; t1?: number }
   | { kind: "people"; people: Person[]; demo: boolean }
   | { kind: "proposal"; proposal: Proposal; state: ProposalState; note?: string; campaignId?: string }
-  | { kind: "error"; text: string };
+  | { kind: "error"; text: string }
+  | { kind: "stopped" };
+type ToolItem = Extract<Item, { kind: "tool" }>;
 
 const STORE = "freshlien.agent.v2";
 
@@ -74,6 +76,44 @@ function PeopleCard({ people, demo }: { people: Person[]; demo: boolean }) {
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+const secs = (ms: number) => (ms < 10_000 ? (ms / 1000).toFixed(1) : Math.round(ms / 1000).toString());
+
+/** Consecutive tool calls as one work log: live while running, folds to a summary when done. */
+function ToolGroup({ tools }: { tools: ToolItem[] }) {
+  const running = tools.some((x) => !x.done);
+  const [open, setOpen] = useState(running);
+  useEffect(() => { setOpen(running); }, [running]);
+  const failed = tools.filter((x) => x.done && !x.ok).length;
+  const start = tools[0].t0, end = tools[tools.length - 1].t1;
+  const took = start && end ? ` · ${secs(end - start)}s` : "";
+  const current = tools.find((x) => !x.done);
+  return (
+    <div className={`${s.work} fade-up`} data-open={open}>
+      <button type="button" className={s.workHead} onClick={() => setOpen((v) => !v)} aria-expanded={open} disabled={running}>
+        <span className={`${s.toolIcon} ${running ? s.toolRun : failed ? s.toolErr : s.toolOk}`}>
+          {running ? <Icon name="loader" size="xs" className="spin" /> : failed ? <Icon name="alert" size="xs" /> : <Icon name="check" size="xs" />}
+        </span>
+        {running
+          ? <span className={s.shimmer}>{current?.label ?? "Working"}</span>
+          : <span>Used {tools.length} {tools.length === 1 ? "tool" : "tools"}{took}{failed ? ` · ${failed} stopped` : ""}</span>}
+        {!running && <Icon name="chevron-down" size="sm" className={s.workChev} />}
+      </button>
+      {open && (
+        <ol className={s.workLog}>
+          {tools.map((it) => (
+            <li key={it.id} className={s.tool} data-state={!it.done ? "run" : it.ok ? "ok" : "err"}>
+              <span className={s.toolDot} />
+              <span className={s.toolLabel}>{toolIcons[it.name]}{it.label}</span>
+              {it.summary && <span className={s.toolSum}>{it.summary}</span>}
+              <code className={s.toolName}>{it.name}</code>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
@@ -180,6 +220,9 @@ export function AgentChat() {
   const bottom = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const started = useRef(false);
+  const abort = useRef<AbortController | null>(null);
+  const busySince = useRef(0);
+  const [, tick] = useState(0);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -221,12 +264,16 @@ export function AgentChat() {
     setBusy(true);
     setItems((x) => [...x, { kind: "user", text: msg }]);
     const messages = [...history, { role: "user", content: msg }];
+    const ctl = new AbortController();
+    abort.current = ctl;
+    busySince.current = Date.now();
 
     try {
       const res = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages, profile: profileText(profile) }),
+        signal: ctl.signal,
       });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? "The agent is unavailable.");
 
@@ -245,8 +292,8 @@ export function AgentChat() {
           setItems((x) => {
             switch (e.type) {
               case "text": return [...x, { kind: "text", text: e.text }];
-              case "tool": return [...x, { kind: "tool", id: e.id, name: e.name, label: e.label }];
-              case "tool_done": return x.map((it) => (it.kind === "tool" && it.id === e.id ? { ...it, done: true, ok: e.ok, summary: e.summary } : it));
+              case "tool": return [...x, { kind: "tool", id: e.id, name: e.name, label: e.label, t0: Date.now() }];
+              case "tool_done": return x.map((it) => (it.kind === "tool" && it.id === e.id ? { ...it, done: true, ok: e.ok, summary: e.summary, t1: Date.now() } : it));
               case "people": return [...x, { kind: "people", people: e.people, demo: e.demo }];
               case "proposal": return [...x, { kind: "proposal", proposal: e.proposal, state: "pending" }];
               case "error": return [...x, { kind: "error", text: e.message }];
@@ -257,9 +304,11 @@ export function AgentChat() {
         }
       }
     } catch (err) {
-      setItems((x) => [...x, { kind: "error", text: (err as Error).message }]);
+      if (ctl.signal.aborted) setItems((x) => [...x, { kind: "stopped" }]);
+      else setItems((x) => [...x, { kind: "error", text: (err as Error).message }]);
     } finally {
-      setItems((x) => x.map((it) => (it.kind === "tool" && !it.done ? { ...it, done: true, ok: false, summary: "Stopped" } : it)));
+      setItems((x) => x.map((it) => (it.kind === "tool" && !it.done ? { ...it, done: true, ok: false, summary: "Stopped", t1: Date.now() } : it)));
+      abort.current = null;
       setBusy(false);
     }
   }
@@ -299,13 +348,35 @@ export function AgentChat() {
     }
   }
 
+  const stop = () => abort.current?.abort();
+
+  // While the agent works: tick the status clock, and Esc stops it.
+  useEffect(() => {
+    if (!busy) return;
+    const id = window.setInterval(() => tick((n) => n + 1), 200);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("[role=dialog]")) abort.current?.abort(); };
+    document.addEventListener("keydown", onKey);
+    return () => { clearInterval(id); document.removeEventListener("keydown", onKey); };
+  }, [busy]);
+
   function reset() {
     setItems([]); setHistory([]); setInput("");
     box.current?.focus();
   }
 
-  const last = items[items.length - 1];
-  const waitingOnTool = last?.kind === "tool" && !last.done;
+  const runningTool = [...items].reverse().find((x): x is ToolItem => x.kind === "tool" && !x.done);
+  const statusLabel = runningTool?.label ?? "Thinking";
+
+  // Consecutive tool calls render as one work log.
+  type Block = { key: number; item: Item } | { key: number; tools: ToolItem[] };
+  const blocks: Block[] = [];
+  items.forEach((it, i) => {
+    const prev = blocks[blocks.length - 1];
+    if (it.kind === "tool") {
+      if (prev && "tools" in prev) prev.tools.push(it);
+      else blocks.push({ key: i, tools: [it] });
+    } else blocks.push({ key: i, item: it });
+  });
   const first = profile.name ? profile.name.split(" ")[0] : "";
 
   return (
@@ -331,7 +402,9 @@ export function AgentChat() {
           </div>
         ) : (
           <div className={s.thread}>
-            {items.map((it, i) => {
+            {blocks.map((b) => {
+              if ("tools" in b) return <ToolGroup key={b.key} tools={b.tools} />;
+              const it = b.item, i = b.key;
               switch (it.kind) {
                 case "user": return <div key={i} className={`${s.user} fade-up`}>{it.text}</div>;
                 case "text": return (
@@ -340,29 +413,26 @@ export function AgentChat() {
                     <Markdown text={it.text} />
                   </div>
                 );
-                case "tool": return (
-                  <div key={i} className={`${s.tool} fade-up`}>
-                    <span className={`${s.toolIcon} ${it.done ? (it.ok ? s.toolOk : s.toolErr) : s.toolRun}`}>
-                      {!it.done ? <Icon name="loader" size="xs" className="spin" /> : it.ok ? <Icon name="check" size="xs" /> : <Icon name="alert" size="xs" />}
-                    </span>
-                    <span className={s.toolLabel}>{toolIcons[it.name]}{it.label}</span>
-                    {it.summary && <span className={s.toolSum}>{it.summary}</span>}
-                  </div>
-                );
                 case "people": return <PeopleCard key={i} people={it.people} demo={it.demo} />;
-                case "proposal": return <ProposalCard key={i} item={it} onLaunch={(b, v) => launch(i, b, v)} />;
+                case "proposal": return <ProposalCard key={i} item={it} onLaunch={(bud, v) => launch(i, bud, v)} />;
                 case "error": return <div key={i} className={`${s.error} fade-up`}>{it.text}</div>;
+                case "stopped": return <div key={i} className={`${s.stopped} fade-up`}><Icon name="stop" size="xs" />Stopped. Send a message to pick up where it left off.</div>;
+                default: return null;
               }
             })}
-            {busy && !waitingOnTool && (
-              <div className={s.thinking}><span className={s.pulse} /><span className={s.shimmer}>Thinking</span></div>
-            )}
             <div ref={bottom} />
           </div>
         )}
       </div>
 
       <div className={s.composerWrap}>
+        {busy && (
+          <div className={s.status} role="status">
+            <span className={s.pulse} />
+            <span className={s.shimmer}>{statusLabel}…</span>
+            <span className={s.statusMeta}>{secs(Date.now() - busySince.current)}s · <kbd className="kbd">esc</kbd> to stop</span>
+          </div>
+        )}
         <form className={s.composer} onSubmit={(e) => { e.preventDefault(); send(input); }}>
           <textarea
             ref={box}
@@ -380,9 +450,15 @@ export function AgentChat() {
               </button>
             </Tooltip>
           )}
-          <button className={s.send} type="submit" disabled={busy || !input.trim()} aria-label="Send">
-            {busy ? <Icon name="loader" size="md" className="spin" /> : <Icon name="arrow-up" size="md" />}
-          </button>
+          {busy ? (
+            <button className={s.send} type="button" onClick={() => abort.current?.abort()} aria-label="Stop the agent">
+              <Icon name="stop" size="sm" />
+            </button>
+          ) : (
+            <button className={s.send} type="submit" disabled={!input.trim()} aria-label="Send">
+              <Icon name="arrow-up" size="md" />
+            </button>
+          )}
         </form>
         <p className={s.composerNote}><span className="kbd">↵</span> send · <span className="kbd">⇧↵</span> new line · <span className="kbd">⌘K</span> anything else</p>
       </div>

@@ -128,30 +128,6 @@
 .askChip:hover { color: var(--fg); border-color: var(--line-3); }
 .askChip[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
 
-/* ── Flight canvas (hero visual) ─────────────────────────── */
-.canvas { position: relative; height: 520px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); overflow: hidden; box-shadow: var(--shadow-lg); }
-.canvasTop { position: absolute; top: 0; left: 0; right: 0; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg-2) 88%, transparent); z-index: 2; font-size: 12px; }
-.canvasField { position: absolute; inset: 44px 0 0 0; }
-.wires { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wire { fill: none; stroke: var(--line-2); stroke-width: 1.5; }
-.wireLive { fill: none; stroke: var(--signal); stroke-width: 1.5; stroke-dasharray: 4 8; animation: dash 1s linear infinite; }
-/* Every few seconds a short bright segment runs down each wire: data moving. */
-.wirePulse { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 8 120; stroke-dashoffset: 128; opacity: 0; animation: wire-pulse 4.2s var(--ease-in-out) infinite; }
-@keyframes wire-pulse { 0% { stroke-dashoffset: 128; opacity: 0; } 4% { opacity: .9; } 32% { stroke-dashoffset: 0; opacity: .9; } 36%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-.liveLabel { display: inline-flex; align-items: center; gap: 8px; }
-.node {
-  position: absolute; width: 196px; padding: 12px 14px; border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--line-2);
-  box-shadow: var(--shadow); font-size: 13px;
-  transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), transform 300ms var(--ease-out);
-}
-.nodeLit { border-color: var(--signal-line); box-shadow: 0 0 0 4px var(--signal-soft), var(--shadow); }
-.nodeHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.nodeName { display: flex; align-items: center; gap: 8px; font-weight: 500; }
-.nodeMeta { color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
-.nodeBar { height: 4px; border-radius: 99px; background: var(--bg-3); margin-top: 10px; overflow: hidden; }
-.nodeBar span { display: block; height: 100%; background: var(--signal); border-radius: 99px; transition: width 600ms var(--ease-out); }
-@media (max-width: 560px) { .canvas { height: 470px; } .node { width: 160px; padding: 10px 12px; } }
-
 /* ── Marquee ─────────────────────────────────────────────── */
 .marquee {
   position: relative; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; margin-top: 64px;
@@ -175,18 +151,61 @@
   .marqueeDup { display: none; }
 }
 
-/* ── Works with (logo bar) ─────────────────────────────── */
-.works { display: flex; align-items: center; gap: 32px; padding-top: 28px; padding-bottom: 4px; }
-.works > :global(.label-mono) { flex: none; }
-.worksList { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
-.worksItem {
-  display: inline-flex; align-items: center; gap: 8px; height: 28px; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; color: var(--fg);
-  filter: grayscale(1); opacity: .7; transition: opacity var(--dur) var(--ease-out), filter var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+/* ── Works with (partner band) ─────────────────────────── */
+/* Its own band: one step off the page colour, hairlines top and bottom. */
+.partners { position: relative; background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 64px 0; }
+.partnersHead { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; margin-bottom: 40px; }
+.partnersTitle { font-size: clamp(26px, 3vw, 36px); line-height: 1.1; letter-spacing: -0.035em; font-weight: 600; margin: 0; text-wrap: balance; }
+.partnersTitle :global(.serif) { font-weight: 400; letter-spacing: -0.02em; }
+.partnersSub { font-family: var(--font-serif); font-size: 17px; line-height: 1.55; color: var(--fg-2); max-width: 650px; margin: 0; text-wrap: pretty; }
+
+.pmRow { position: relative; overflow: hidden; padding: 12px 0; }
+.pmTrack { display: flex; width: max-content; animation: partnersMarquee 40s linear infinite; will-change: transform; }
+.pmRow:hover .pmTrack, .pmRow:focus-within .pmTrack { animation-play-state: paused; }
+/* Each copy carries its own trailing gap, so -25% is exactly one copy and the loop never jumps. */
+.pmSet { list-style: none; margin: 0; padding: 0 48px 0 0; display: flex; align-items: center; gap: 48px; flex-shrink: 0; }
+.pmSet li { flex-shrink: 0; }
+@keyframes partnersMarquee { from { transform: translateX(0); } to { transform: translateX(-25%); } }
+
+.partnerCard {
+  width: 160px; height: 80px; padding: 0 16px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg);
+  color: var(--fg); text-decoration: none; cursor: pointer; opacity: .85;
+  transition: opacity .3s ease, transform .3s ease, border-color .3s ease, box-shadow .3s ease;
 }
-.worksItem svg { transition: color var(--dur) var(--ease-out); }
-.worksItem:hover { filter: none; opacity: 1; }
-.worksItem:hover svg { color: var(--brand); }
-@media (max-width: 760px) { .works { flex-direction: column; align-items: flex-start; gap: 14px; } .worksList { gap: 10px 22px; } .worksItem { font-size: 13px; } }
+.partnerMark { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.partnerMark b { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partnerMark svg { color: var(--fg); filter: grayscale(1); transition: color .3s ease; }
+.partnerHow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .02em; color: var(--muted); white-space: nowrap; }
+.partnerCard:hover, .partnerCard:focus-visible { opacity: 1; transform: scale(1.05); border-color: var(--line-3); box-shadow: var(--shadow-hover); }
+.partnerCard:hover .partnerMark svg { color: var(--brand); filter: none; }
+
+.pmFade { position: absolute; top: 0; bottom: 0; width: 96px; z-index: 10; pointer-events: none; }
+.pmFadeL { left: 0; background: linear-gradient(to right, var(--bg-2), transparent); }
+.pmFadeR { right: 0; background: linear-gradient(to left, var(--bg-2), transparent); }
+
+/* Reduced motion: one still, centred row instead of a moving one. */
+@media (prefers-reduced-motion: reduce) {
+  .pmTrack { animation: none; width: auto; justify-content: center; }
+  .pmSet { flex-wrap: wrap; justify-content: center; padding: 0 16px; gap: 16px; }
+  .pmSet[aria-hidden] { display: none; }
+  .pmFade { display: none; }
+}
+
+@media (max-width: 767px) {
+  .partners { padding: 48px 0; }
+  .partnersHead { gap: 10px; margin-bottom: 28px; }
+  .partnersTitle { font-size: 24px; }
+  .partnersSub { font-size: 15.5px; }
+  .pmSet { gap: 32px; padding-right: 32px; }
+  .partnerCard { width: 120px; height: 64px; padding: 0 12px; gap: 4px; }
+  .partnerMark { flex-direction: column; gap: 4px; }
+  .partnerMark b { font-size: 12px; }
+  .partnerMark svg { width: 18px; height: 18px; }
+  .partnerHow { display: none; }
+  .pmFade { width: 48px; }
+}
 
 /* ── Sections ────────────────────────────────────────────── */
 /* One rhythm: each section pads half the token top and bottom, so any two sit --section-y apart. */
