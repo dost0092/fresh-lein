@@ -3,10 +3,10 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { DealCanvas } from "@/components/canvas/DealCanvas";
-import { DropZone } from "@/components/canvas/DropZone";
+import { ACTIVE_BOARD, DropZone } from "@/components/canvas/DropZone";
 import { useWorkspace } from "@/lib/workspace";
 
-const ACTIVE = "fl-active-board";
+const ACTIVE = ACTIVE_BOARD;
 
 function Home() {
   const ws = useWorkspace();
