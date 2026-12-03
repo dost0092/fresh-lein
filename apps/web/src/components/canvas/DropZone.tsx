@@ -8,6 +8,7 @@ import type { IconName } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import type { IntakeResult } from "@/lib/types";
 import { boardFromIntake } from "./state";
+import { HeroPreview } from "./HeroPreview";
 import s from "./deal.module.css";
 
 const MAX = 4 * 1024 * 1024;
@@ -27,12 +28,6 @@ const GOALS: { label: string; icon: IconName; text: string }[] = [
   { label: "Customers", icon: "target", text: "Find companies that need what we sell: " },
   { label: "Partners", icon: "partners", text: "Find partners who could resell or integrate " },
   { label: "Lenders", icon: "budget", text: "Find private lenders for my deal: " },
-];
-
-const FLOW: { icon: IconName; title: string; body: string }[] = [
-  { icon: "research", title: "Reads it", body: "Company, market, stage" },
-  { icon: "people", title: "Finds the people", body: "Real names, checked emails" },
-  { icon: "approve", title: "You approve", body: "Then it sends and follows up" },
 ];
 
 /** Which board the canvas opens on. */
@@ -122,10 +117,9 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
 
   return (
     <div className={`${s.dropPage} ${landing ? s.dropLanding : ""}`}>
-      <div className={s.dropBg} aria-hidden="true"><span className={s.orbA} /><span className={s.orbB} /></div>
+      <div className={s.dropBg} aria-hidden="true" />
 
-      {landing && <span className={`${s.dropKicker} fade-up`}><span className="dot dot-live" />Free to start · 100 people found, 5 emailed</span>}
-
+      <div className={s.dropMain}>
       <div
         ref={card}
         className={`${s.drop} ${over ? s.dropOver : ""} ${working ? s.dropBusy : ""} fade-up`}
@@ -223,20 +217,14 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
         </div>
       </div>
 
-      <ol className={s.howFlow} aria-label="What happens next">
-        {FLOW.map((f, i) => (
-          <li key={f.title}>
-            <span className={s.flowIcon}><Icon name={f.icon} size="sm" /></span>
-            <span className={s.flowText}><strong>{f.title}</strong><small>{f.body}</small></span>
-            {i < FLOW.length - 1 && <i className={s.flowLine} aria-hidden="true" />}
-          </li>
-        ))}
-      </ol>
-
       <div className={s.dropFoot}>
         <span><Icon name="shield" size="sm" />Nothing sends until you approve</span>
+        {landing && <span><Icon name="success" size="sm" />Free: 100 people found, 5 emailed</span>}
         {ws.boards.length > 0 && <Link href="/app">{landing ? "Open your canvas" : "Back to canvas"} <Icon name="arrow-right" size="xs" /></Link>}
       </div>
+      </div>
+
+      {landing && <HeroPreview />}
     </div>
   );
 }
