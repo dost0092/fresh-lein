@@ -1,8 +1,12 @@
 /* ── Drop & go ───────────────────────────────────────────── */
-@property --fl-spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 
 .dropPage { position: relative; flex: 1; min-height: calc(100dvh - 52px); display: grid; justify-items: center; align-content: center; gap: 22px; padding: 40px 16px 88px; isolation: isolate; overflow: hidden; }
-.dropLanding { min-height: calc(100dvh - 60px); padding: 52px 16px 80px; }
+.dropMain { display: grid; justify-items: center; gap: 18px; width: min(760px, 100%); }
+.dropLanding { min-height: calc(100dvh - 60px); padding: 48px 24px 80px; gap: 40px; }
+.dropLanding .dropMain { width: min(620px, 100%); }
+@media (min-width: 1140px) {
+  .dropLanding { grid-template-columns: minmax(0, 620px) minmax(0, 540px); justify-content: center; align-items: center; column-gap: 48px; }
+}
 
 /* Background: two slow, soft lights drifting over a dot grid that fades at the edges. */
 .dropBg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -16,32 +20,14 @@
   content: ""; position: absolute; left: 50%; top: -24%; width: min(1200px, 150%); height: 80%; transform: translateX(-50%);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--fg) 8%, transparent), transparent);
 }
-.orbA, .orbB { position: absolute; width: 520px; height: 520px; border-radius: 50%; filter: blur(70px); opacity: .55; }
-.orbA { left: calc(50% - 560px); top: 18%; background: radial-gradient(closest-side, color-mix(in srgb, var(--fg) 9%, transparent), transparent); animation: orbDrift 18s ease-in-out infinite alternate; }
-.orbB { right: calc(50% - 560px); top: 40%; background: radial-gradient(closest-side, color-mix(in srgb, var(--fg) 7%, transparent), transparent); animation: orbDrift 22s ease-in-out infinite alternate-reverse; }
-@keyframes orbDrift { from { transform: translate(0, 0); } to { transform: translate(60px, -40px); } }
 
-.dropKicker {
-  display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--fg-2); font-size: 12.5px;
-  box-shadow: var(--shadow); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-}
 
-/* The card. A thin light runs around its edge; a soft glow follows the pointer. */
+/* The card. A soft glow follows the pointer. */
 .drop {
   position: relative; width: min(760px, 100%); padding: 8px; border-radius: 24px;
   border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg) 92%, transparent); box-shadow: var(--shadow-lg), 0 40px 80px -40px color-mix(in srgb, var(--fg) 22%, transparent);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
-.drop::before {
-  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: conic-gradient(from var(--fl-spin), transparent 0 62%, color-mix(in srgb, var(--fg) 55%, transparent) 80%, transparent 92%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
-  animation: edgeSpin 7s linear infinite;
-}
-.dropOver::before, .dropBusy::before { animation-duration: 2.4s; }
-@keyframes edgeSpin { to { --fl-spin: 360deg; } }
 
 /* Three ways in. */
 .modes { display: flex; gap: 4px; width: max-content; max-width: 100%; margin: 4px auto 10px; padding: 4px; border-radius: 12px; background: var(--bg-3); border: 1px solid var(--line); }
@@ -150,14 +136,6 @@
 .stepDot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--bg); }
 .steps li[data-done="true"] .stepDot { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 
-/* What happens next. */
-.howFlow { display: flex; justify-self: center; align-items: center; gap: 0; list-style: none; margin: 4px 0 0; padding: 0; }
-.howFlow li { display: flex; align-items: center; gap: 10px; }
-.flowIcon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); box-shadow: var(--shadow); flex: none; }
-.flowText { display: grid; line-height: 1.25; }
-.flowText strong { font-size: 13.5px; font-weight: 550; color: var(--fg); }
-.flowText small { font-size: 12px; color: var(--muted); }
-.flowLine { display: block; width: 44px; height: 1px; margin: 0 16px; background: linear-gradient(90deg, var(--line-3), transparent); }
 
 .dropFoot { display: flex; gap: 8px 20px; flex-wrap: wrap; justify-content: center; align-items: center; font-size: 13px; color: var(--muted); }
 .dropFoot > span { display: inline-flex; align-items: center; gap: 6px; }
@@ -165,20 +143,15 @@
 .dropFoot a:hover { color: var(--fg); }
 .err { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 16px 0 0; color: var(--danger); font-size: 13px; text-align: center; }
 
-@media (max-width: 720px) {
-  .howFlow { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .flowLine { display: none; }
-}
 @media (max-width: 640px) {
-  .dropLanding { padding-top: 28px; }
+  .dropLanding { padding: 28px 16px 64px; }
   .drop { border-radius: 20px; padding: 6px; }
   .dropZone { min-height: 0; padding: 30px 16px; border-radius: 15px; }
   .mode { padding: 0 11px; }
   .urlPrefix { display: none; }
-  .orbA, .orbB { width: 320px; height: 320px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .drop::before, .orbA, .orbB, .docsBusy .doc[data-pos="c"]::after, .dropInner { animation: none; }
+  .docsBusy .doc[data-pos="c"]::after, .dropInner { animation: none; }
   .doc { transition: none; }
 }
 
