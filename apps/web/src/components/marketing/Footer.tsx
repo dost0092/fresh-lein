@@ -1,42 +1,71 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { solutions } from "@/lib/site";
+import { Subscribe } from "./Subscribe";
 import styles from "./marketing.module.css";
+
+const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
+  {
+    title: "Product",
+    links: [
+      { href: "/app/agent", label: "Agent" },
+      { href: "/app", label: "Canvas" },
+      { href: "/app/inbox", label: "Inbox" },
+      { href: "/app/room", label: "Deal Room" },
+      { href: "/pricing", label: "Pricing" },
+    ],
+  },
+  { title: "Use cases", links: solutions.map((s) => ({ href: `/solutions/${s.slug}`, label: s.name })) },
+  {
+    title: "Resources",
+    links: [
+      { href: "/#capabilities", label: "Capabilities" },
+      { href: "/#frustrations", label: "Why FreshLien" },
+      { href: "/app/integrations#mcp", label: "Integrations & MCP" },
+      { href: "/book", label: "Book a call" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { href: "mailto:hello@freshlien.com", label: "Contact" },
+      { href: "/login", label: "Log in" },
+      { href: "/signup", label: "Start free" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/terms", label: "Terms of service" },
+      { href: "/privacy", label: "Privacy policy" },
+    ],
+  },
+];
 
 export function Footer() {
   return (
     <footer className={styles.footer}>
-      <div className={`container ${styles.footerGrid}`}>
-        <div>
+      <div className={`container ${styles.footerTop}`}>
+        <div className={styles.footerBrand}>
           <Logo />
-          <p className="muted" style={{ marginTop: 14, maxWidth: 300, fontSize: 14 }}>
-            Say who you need to reach. FreshLien finds them, writes to them, follows up and hands you the replies.
-          </p>
+          <p>Say who you need to reach. FreshLien finds them, writes to them, follows up and hands you the replies.</p>
+          <Subscribe />
         </div>
-        <div>
-          <h2 className="label-mono">Use cases</h2>
-          {solutions.map((s) => <Link key={s.slug} href={`/solutions/${s.slug}`}>{s.name}</Link>)}
-        </div>
-        <div>
-          <h2 className="label-mono">Product</h2>
-          <Link href="/#how">How it works</Link>
-          <Link href="/#everything">Integrations & MCP</Link>
-          <Link href="/pricing">Pricing</Link>
-          <Link href="/app">Open the app</Link>
-        </div>
-        <div>
-          <h2 className="label-mono">Company</h2>
-          <Link href="/book">Book a call</Link>
-          <a href="mailto:hello@freshlien.com">Contact</a>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
+        <div className={styles.footerGrid}>
+          {COLUMNS.map((c) => (
+            <div key={c.title}>
+              <h2 className="label-mono">{c.title}</h2>
+              {c.links.map((l) => (l.href.startsWith("mailto:")
+                ? <a key={l.href} href={l.href}>{l.label}</a>
+                : <Link key={l.href} href={l.href}>{l.label}</Link>))}
+            </div>
+          ))}
         </div>
       </div>
       <div className="container">
-        <div className={styles.footerWord} aria-hidden="true" />
         <div className={styles.footerBottom}>
           <span>© {new Date().getFullYear()} FreshLien</span>
-          <span className="mono" style={{ fontSize: 12 }}>Nothing sends without your approval.</span>
+          <span>Nothing sends without your approval.</span>
         </div>
       </div>
     </footer>

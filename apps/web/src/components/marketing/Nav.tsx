@@ -10,20 +10,40 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { solutions } from "@/lib/site";
 import s from "./marketing.module.css";
 
-type MenuDef = { id: string; label: string; items: { href: string; title: string; sub: string; icon: IconName }[]; foot?: { href: string; label: string } };
+type Item = { href: string; title: string; sub: string; icon: IconName };
+type MenuDef = { id: string; label: string; items: Item[]; foot?: { href: string; label: string } };
 
 const CASE_ICON: Record<string, IconName> = { fundraising: "raise", "real-estate": "home", sales: "target", agencies: "partners" };
 
 // Dropdowns share one panel: moving between triggers slides and resizes it instead of
-// closing and reopening (Stripe's morphing menu). Add a menu here and it just works.
+// closing and reopening. Add a menu here and it just works.
 const MENUS: MenuDef[] = [
-  { id: "cases", label: "Use cases", items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target" })), foot: { href: "/app/agent", label: "Something else? Describe it to the agent" } },
+  {
+    id: "product", label: "Product",
+    items: [
+      { href: "/app/agent", title: "Agent", sub: "Say who you need. It plans, finds and writes.", icon: "agent" },
+      { href: "/app", title: "Canvas", sub: "Drop a deck and see real matches.", icon: "canvas" },
+      { href: "/app/inbox", title: "Inbox", sub: "Replies sorted, answers drafted.", icon: "inbox" },
+      { href: "/app/room", title: "Deal Room", sub: "Prove your numbers to investors.", icon: "deal-room" },
+    ],
+    foot: { href: "/#capabilities", label: "See every capability" },
+  },
+  {
+    id: "cases", label: "Use cases",
+    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target" })),
+    foot: { href: "/app/agent", label: "Something else? Describe it to the agent" },
+  },
+  {
+    id: "resources", label: "Resources",
+    items: [
+      { href: "/book", title: "Book a call", sub: "30 minutes with the team.", icon: "calendar" },
+      { href: "/app/integrations#mcp", title: "Integrations & MCP", sub: "Run FreshLien from Claude or Cursor.", icon: "integrations" },
+      { href: "/#frustrations", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
+      { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
+    ],
+  },
 ];
-const LINKS = [
-  { href: "/#how", label: "How it works" },
-  { href: "/#everything", label: "Product" },
-  { href: "/pricing", label: "Pricing" },
-];
+const LINKS = [{ href: "/pricing", label: "Pricing" }];
 
 const OPEN_DELAY = 80;
 const CLOSE_DELAY = 150;
@@ -60,7 +80,6 @@ export function Nav() {
     setOpen(null);
   };
 
-  // Header glass after 8px of scroll.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -68,19 +87,22 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Panel geometry: line up under the active trigger, size to its content.
+  // Panel geometry: under the active trigger, sized to its content, kept inside the pill's right edge.
   const prevOpen = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (open) {
       const t = triggers.current[open];
       const sec = sections.current[open];
-      if (t && sec) setGeo({ x: t.offsetLeft, w: sec.offsetWidth, h: sec.offsetHeight });
+      const group = groupRef.current;
+      if (t && sec && group) {
+        const x = Math.min(t.offsetLeft - 8, group.offsetWidth - sec.offsetWidth);
+        setGeo({ x, w: sec.offsetWidth, h: sec.offsetHeight });
+      }
       setMorph(prevOpen.current !== null && prevOpen.current !== open);
     }
     prevOpen.current = open;
   }, [open]);
 
-  // While a dropdown is open: close on outside click, scroll and Escape.
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => { if (!groupRef.current?.contains(e.target as Node)) hide(); };
@@ -97,7 +119,6 @@ export function Nav() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // Mobile sheet: lock body scroll, Escape closes, close when the viewport grows past mobile.
   useEffect(() => {
     if (!sheet) return;
     const top = headerRef.current?.getBoundingClientRect().bottom ?? 64;
@@ -105,7 +126,7 @@ export function Nav() {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setSheet(false); burgerRef.current?.focus(); } };
-    const mq = window.matchMedia("(min-width: 901px)");
+    const mq = window.matchMedia("(min-width: 1001px)");
     const onMq = () => { if (mq.matches) setSheet(false); };
     document.addEventListener("keydown", onKey);
     mq.addEventListener("change", onMq);
@@ -131,108 +152,105 @@ export function Nav() {
       <header ref={headerRef} className={`${s.nav} ${scrolled || sheet ? s.navScrolled : ""}`}>
         <div className={`container ${s.navInner}`}>
           <Logo />
-          <nav className={s.navLinks} aria-label="Main">
-            <div
-              ref={groupRef}
-              className={s.navGroup}
-              onPointerLeave={(e) => {
-                if (e.pointerType !== "mouse") return;
-                if (open) later(() => setOpen(null), CLOSE_DELAY); else clear();
-              }}
-              onBlur={(e) => { if (open && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(null); }}
-            >
-              {MENUS.map((m) => (
-                <button
-                  key={m.id}
-                  ref={(el) => { triggers.current[m.id] = el; }}
-                  type="button"
-                  className={`${s.navLink} ${open === m.id ? s.navLinkOn : ""}`}
-                  aria-haspopup="true"
-                  aria-expanded={open === m.id}
-                  aria-controls={`menu-${m.id}`}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType !== "mouse") return;
-                    if (open) show(m.id, "hover");
-                    else later(() => show(m.id, "hover"), OPEN_DELAY);
-                  }}
-                  onClick={() => {
-                    // A click on a menu the pointer already opened keeps it open.
-                    if (open === m.id && openedBy.current === "hover") { openedBy.current = "click"; return; }
-                    if (open === m.id) hide(); else show(m.id, "click");
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowDown") {
-                      e.preventDefault();
-                      show(m.id, "key");
-                      requestAnimationFrame(() => requestAnimationFrame(() => focusItem(m.id, "first")));
-                    }
-                  }}
-                >
-                  {m.label} <Chevron />
-                </button>
-              ))}
-              {LINKS.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={s.navLink}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType !== "mouse") return;
-                    if (open) later(() => setOpen(null), CLOSE_DELAY); else clear();
-                  }}
-                >
-                  {l.label}
-                </Link>
-              ))}
-
-              {/* The shared panel. Its top padding is the hover bridge from trigger to panel. */}
+          <div className={s.navRight}>
+            <ThemeToggle className={`btn btn-quiet ${s.iconBtn}`} />
+            <nav className={s.pill} aria-label="Main">
               <div
-                className={s.menuWrap}
-                data-open={open ? "true" : "false"}
-                data-morph={morph ? "true" : "false"}
-                style={geo ? ({ "--x": `${geo.x}px`, "--w": `${geo.w}px`, "--h": `${geo.h}px` } as React.CSSProperties) : undefined}
-                onPointerEnter={() => { if (open) clear(); }}
+                ref={groupRef}
+                className={s.navGroup}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  if (open) later(() => setOpen(null), CLOSE_DELAY); else clear();
+                }}
+                onBlur={(e) => { if (open && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(null); }}
               >
-                <div className={s.menu}>
-                  {MENUS.map((m) => (
-                    <div
-                      key={m.id}
-                      id={`menu-${m.id}`}
-                      ref={(el) => { sections.current[m.id] = el; }}
-                      className={`${s.menuSection} ${open === m.id ? s.menuSectionOn : ""}`}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowDown") { e.preventDefault(); focusItem(m.id, 1); }
-                        if (e.key === "ArrowUp") { e.preventDefault(); focusItem(m.id, -1); }
-                        if (e.key === "Home") { e.preventDefault(); focusItem(m.id, "first"); }
-                        if (e.key === "End") { e.preventDefault(); focusItem(m.id, "last"); }
-                      }}
-                    >
-                      <div className={s.menuGrid}>
-                        {m.items.map((it) => (
-                          <Link key={it.href} href={it.href} className={s.menuItem} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
-                            <span className={s.menuIcon}><Icon name={it.icon} size="md" /></span>
-                            <strong>{it.title} <ArrowIcon size={9} /></strong>
-                            <span className={s.menuSub}>{it.sub}</span>
+                {MENUS.map((m) => (
+                  <button
+                    key={m.id}
+                    ref={(el) => { triggers.current[m.id] = el; }}
+                    type="button"
+                    className={`${s.navLink} ${open === m.id ? s.navLinkOn : ""}`}
+                    aria-haspopup="true"
+                    aria-expanded={open === m.id}
+                    aria-controls={`menu-${m.id}`}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType !== "mouse") return;
+                      if (open) show(m.id, "hover");
+                      else later(() => show(m.id, "hover"), OPEN_DELAY);
+                    }}
+                    onClick={() => {
+                      if (open === m.id && openedBy.current === "hover") { openedBy.current = "click"; return; }
+                      if (open === m.id) hide(); else show(m.id, "click");
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        show(m.id, "key");
+                        requestAnimationFrame(() => requestAnimationFrame(() => focusItem(m.id, "first")));
+                      }
+                    }}
+                  >
+                    {m.label} <Chevron />
+                  </button>
+                ))}
+                {LINKS.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    className={s.navLink}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType !== "mouse") return;
+                      if (open) later(() => setOpen(null), CLOSE_DELAY); else clear();
+                    }}
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+
+                <div
+                  className={s.menuWrap}
+                  data-open={open ? "true" : "false"}
+                  data-morph={morph ? "true" : "false"}
+                  style={geo ? ({ "--x": `${geo.x}px`, "--w": `${geo.w}px`, "--h": `${geo.h}px` } as React.CSSProperties) : undefined}
+                  onPointerEnter={() => { if (open) clear(); }}
+                >
+                  <div className={s.menu}>
+                    {MENUS.map((m) => (
+                      <div
+                        key={m.id}
+                        id={`menu-${m.id}`}
+                        ref={(el) => { sections.current[m.id] = el; }}
+                        className={`${s.menuSection} ${open === m.id ? s.menuSectionOn : ""}`}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowDown") { e.preventDefault(); focusItem(m.id, 1); }
+                          if (e.key === "ArrowUp") { e.preventDefault(); focusItem(m.id, -1); }
+                          if (e.key === "Home") { e.preventDefault(); focusItem(m.id, "first"); }
+                          if (e.key === "End") { e.preventDefault(); focusItem(m.id, "last"); }
+                        }}
+                      >
+                        <div className={s.menuGrid}>
+                          {m.items.map((it) => (
+                            <Link key={it.href} href={it.href} className={s.menuItem} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
+                              <span className={s.menuIcon}><Icon name={it.icon} size="md" /></span>
+                              <strong>{it.title} <ArrowIcon size={9} /></strong>
+                              <span className={s.menuSub}>{it.sub}</span>
+                            </Link>
+                          ))}
+                        </div>
+                        {m.foot && (
+                          <Link href={m.foot.href} className={s.menuFoot} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
+                            <Icon name="agent" size="sm" />{m.foot.label}<ArrowIcon size={9} />
                           </Link>
-                        ))}
+                        )}
                       </div>
-                      {m.foot && (
-                        <Link href={m.foot.href} className={s.menuFoot} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
-                          <Icon name="agent" size="sm" />{m.foot.label}<ArrowIcon size={9} />
-                        </Link>
-                      )}
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </nav>
-          <div className={s.navCta}>
-            <ThemeToggle className={`btn btn-quiet ${s.iconBtn}`} />
-            <Link href="/book" className={s.navLink}>Book a call</Link>
-            <span className={s.navSep} aria-hidden="true" />
-            <Link href="/login" className="btn btn-outline btn-sm">Log in</Link>
-            <Link href="/signup" className="btn btn-signal btn-sm">Start free <ArrowIcon /></Link>
+              <span className={s.pillSep} aria-hidden="true" />
+              <Link href="/login" className={s.navLink}>Log in</Link>
+              <Link href="/signup" className={s.pillCta}>Start free</Link>
+            </nav>
           </div>
           <button
             ref={burgerRef}
@@ -250,15 +268,16 @@ export function Nav() {
 
       {/* Outside the header: its backdrop-filter would otherwise trap position: fixed. */}
       <div id="mobile-sheet" className={`${s.sheet} ${sheet ? s.sheetOpen : ""}`} inert={!sheet}>
-        <span className={`label-mono ${s.sheetLabel}`}>Use cases</span>
-        {solutions.map((x) => (
-          <Link key={x.slug} href={`/solutions/${x.slug}`} className={s.sheetRow} onClick={close}>{x.name} <ArrowIcon size={11} /></Link>
+        {MENUS.map((m) => (
+          <div key={m.id}>
+            <span className={`label-mono ${s.sheetLabel}`}>{m.label}</span>
+            {m.items.map((it) => (
+              <Link key={it.href} href={it.href} className={s.sheetRow} onClick={close}>{it.title} <ArrowIcon size={11} /></Link>
+            ))}
+          </div>
         ))}
         <span className={`label-mono ${s.sheetLabel}`}>FreshLien</span>
-        {LINKS.map((l) => (
-          <Link key={l.href} href={l.href} className={s.sheetRow} onClick={close}>{l.label} <ArrowIcon size={11} /></Link>
-        ))}
-        <Link href="/book" className={s.sheetRow} onClick={close}>Book a call <ArrowIcon size={11} /></Link>
+        <Link href="/pricing" className={s.sheetRow} onClick={close}>Pricing <ArrowIcon size={11} /></Link>
         <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>
         <div className={s.sheetFoot}>
           <Link href="/signup" className="btn btn-signal btn-lg" style={{ flex: 1 }} onClick={close}>Start free <ArrowIcon size={12} /></Link>
