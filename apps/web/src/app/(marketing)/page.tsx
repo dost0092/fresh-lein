@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { CornerAction, Icon, IconTile, type IconName } from "@/components/Icon";
-import { PromptMarquee } from "@/components/marketing/PromptMarquee";
 import { FreeCells } from "@/components/marketing/FreeCells";
 import { DropZone } from "@/components/canvas/DropZone";
 import { PricingDial } from "@/components/marketing/PricingDial";
@@ -11,7 +10,7 @@ import { WorksWith } from "@/components/marketing/WorksWith";
 import { AgentMini, ExportsMini, FollowupMini, InboxMini, PeopleMini } from "@/components/marketing/minis/Minis";
 import { McpMini, VolumeMini } from "@/components/marketing/minis/Interactive";
 import { Brand } from "@/components/ui/Brand";
-import { examplePrompts, solutions } from "@/lib/site";
+import { solutions } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 import s from "@/components/marketing/marketing.module.css";
 
@@ -38,10 +37,6 @@ export default function Home() {
     <>
       {/* ─── Hero ─── */}
       <DropZone landing />
-
-      <section className={s.promptBand} aria-label="Or start from a sentence">
-        <PromptMarquee prompts={examplePrompts} />
-      </section>
 
       <WorksWith />
 

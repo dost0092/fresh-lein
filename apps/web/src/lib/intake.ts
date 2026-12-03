@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { hasClaude, runStructured, webFetch, webSearch } from "./claude";
 import { searchPeople } from "./data";
 import { explee, hasExplee } from "./explee";
+import { companyDomain } from "./fileText";
 import { countryName } from "./markets";
 import type { Asset, Goal, IntakeResult, Proposal } from "./types";
 
@@ -102,18 +103,32 @@ type Brief = {
   marketSignals: string[];
 };
 
-export type IntakeInput = { pdfBase64: string; fileName: string } | { url: string };
+/** A dropped file: its words (read on the server), and the PDF itself for a reader model. */
+export type FileInput = { fileName: string; text: string; slides: string[]; pdfBase64?: string };
+export type IntakeInput = FileInput | { url: string };
 
 export async function intake(input: IntakeInput): Promise<IntakeResult> {
-  if (!hasClaude()) return "url" in input && hasExplee() ? websiteIntake(input.url) : demoIntake(input);
+  if (!hasClaude()) {
+    if ("url" in input) return hasExplee() ? websiteIntake(input.url) : demoIntake(input);
+    // A deck, document or note: the company's own website inside it tells the provider who
+    // they are, and the slide titles become the deck outline.
+    const domain = companyDomain(input.text, input.fileName);
+    if (domain && hasExplee()) {
+      const r = await websiteIntake(domain);
+      return { ...r, asset: { ...r.asset, kind: "deck", label: input.fileName, slides: outline(input.slides) } };
+    }
+    return demoIntake(input);
+  }
 
   const content: Anthropic.Beta.BetaContentBlockParam[] =
-    "pdfBase64" in input
-      ? [
-          { type: "document", source: { type: "base64", media_type: "application/pdf", data: input.pdfBase64 }, title: input.fileName },
-          { type: "text", text: "This is the pitch deck. Set up the outreach." },
-        ]
-      : [{ type: "text", text: `Company website: ${input.url}\nRead it (fetch the page) and set up the outreach.` }];
+    "url" in input
+      ? [{ type: "text", text: `Company website: ${input.url}\nRead it (fetch the page) and set up the outreach.` }]
+      : input.pdfBase64
+        ? [
+            { type: "document", source: { type: "base64", media_type: "application/pdf", data: input.pdfBase64 }, title: input.fileName },
+            { type: "text", text: "This is the pitch deck. Set up the outreach." },
+          ]
+        : [{ type: "text", text: `This is the pitch deck or company document "${input.fileName}":\n\n${input.text.slice(0, 60_000)}\n\nSet up the outreach.` }];
 
   const brief = await runStructured<Brief>({
     system: SYSTEM,
@@ -127,8 +142,8 @@ export async function intake(input: IntakeInput): Promise<IntakeResult> {
   const people = await searchPeople(proposal.searchQuery, 8);
 
   const asset: Asset = {
-    kind: "pdfBase64" in input ? "deck" : "url",
-    label: "pdfBase64" in input ? input.fileName : input.url,
+    kind: "url" in input ? "url" : "deck",
+    label: "url" in input ? input.url : input.fileName,
     company: brief.company,
     oneLiner: brief.oneLiner,
     goal: brief.goal,
@@ -194,12 +209,14 @@ async function websiteIntake(url: string): Promise<IntakeResult> {
   };
 }
 
+const outline = (titles: string[]) => titles.slice(0, 40).map((title, i) => ({ n: i + 1, title }));
+
 // ── Demo (nothing connected): clearly labelled sample, nothing inferred ──
 
 async function demoIntake(input: IntakeInput): Promise<IntakeResult> {
-  const label = "pdfBase64" in input ? input.fileName : input.url;
-  const company = "pdfBase64" in input
-    ? input.fileName.replace(/\.pdf$/i, "").replace(/[-_]+/g, " ").replace(/\b(deck|pitch|final|v\d+)\b/gi, "").trim() || "Your company"
+  const label = "url" in input ? input.url : input.fileName;
+  const company = !("url" in input)
+    ? input.fileName.replace(/\.(pdf|pptx|docx|txt|md)$/i, "").replace(/[-_]+/g, " ").replace(/\b(deck|pitch|final|v\d+)\b/gi, "").trim() || "Your company"
     : (() => { try { return new URL(input.url).hostname.replace(/^www\./, "").split(".")[0]; } catch { return "Your company"; } })();
   const name = company.charAt(0).toUpperCase() + company.slice(1);
 
@@ -227,14 +244,14 @@ async function demoIntake(input: IntakeInput): Promise<IntakeResult> {
   const people = await searchPeople(proposal.searchQuery, 8);
   return {
     asset: {
-      kind: "pdfBase64" in input ? "deck" : "url",
+      kind: "url" in input ? "url" : "deck",
       label,
       company: name,
       oneLiner: "Sample brief — connect the agent to read your real asset.",
       goal: "investors",
       claims: [],
-      slides: "pdfBase64" in input
-        ? ["Title", "Problem", "Solution", "Product", "Traction", "Pricing", "Market", "Team", "The ask"].map((title, i) => ({ n: i + 1, title }))
+      slides: !("url" in input)
+        ? input.slides.length ? outline(input.slides) : ["Title", "Problem", "Solution", "Product", "Traction", "Pricing", "Market", "Team", "The ask"].map((title, i) => ({ n: i + 1, title }))
         : [],
     },
     proposal,

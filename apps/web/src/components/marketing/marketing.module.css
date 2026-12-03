@@ -1,40 +1,18 @@
-/* ── Announcement bar ────────────────────────────────────── */
-.announce {
-  display: grid; grid-template-rows: 1fr; background: var(--announce-bg); color: var(--announce-fg);
-  transition: grid-template-rows var(--dur-slow) var(--ease-in-out);
-}
-.announceClosed { grid-template-rows: 0fr; }
-/* Dismissed on a previous visit: collapsed before paint, no animation. */
-:global(html.fl-announce-off) .announce { grid-template-rows: 0fr; transition: none; }
-.announceClip { overflow: hidden; min-height: 0; }
-.announceInner { position: relative; min-height: 36px; display: flex; align-items: center; justify-content: center; padding: 8px 44px; }
-.announceText { margin: 0; font-size: 13px; font-weight: 500; line-height: 20px; text-align: center; }
-.announceLink { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: inherit; text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: text-decoration-color var(--dur-fast) var(--ease-out); }
-.announceLink:hover { text-decoration-color: currentColor; }
-.announceClose {
-  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; display: grid; place-items: center;
-  border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; opacity: .7;
-  transition: opacity var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-}
-.announceClose:hover { opacity: 1; background: color-mix(in srgb, var(--announce-fg) 12%, transparent); }
-.announce :focus-visible { outline-color: var(--announce-fg); }
-@media (max-width: 560px) { .announceBody { display: none; } }
-
 /* ── Nav ─────────────────────────────────────────────────── */
 .nav {
-  position: sticky; top: 0; z-index: 50; background-color: transparent; border-bottom: 1px solid transparent;
-  transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), backdrop-filter var(--dur) var(--ease-out);
+  position: sticky; top: 0; z-index: 50; background-color: var(--bg); border-bottom: 1px solid var(--line);
+  transition: background-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
 .navScrolled {
-  background-color: var(--nav-glass); border-bottom-color: var(--line);
+  background-color: var(--nav-glass); box-shadow: 0 1px 12px -6px color-mix(in srgb, var(--fg) 18%, transparent);
   backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
 }
-.navInner { display: flex; align-items: center; height: 64px; gap: 28px; }
-.navLinks { display: flex; flex: 1; }
+.navInner { display: flex; align-items: center; height: 60px; gap: 24px; }
+.navLinks { display: flex; flex: 1; justify-content: center; }
 .navGroup { position: relative; display: flex; gap: 2px; }
 .navLink {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px;
-  background: transparent; cursor: pointer; font-size: 14px; color: var(--muted);
+  background: transparent; cursor: pointer; font-size: 14px; color: var(--muted); text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .navLink:hover, .navLinkOn { color: var(--fg); background: var(--bg-3); }
@@ -43,14 +21,14 @@
 
 /* One shared panel. --x / --w / --h come from the open trigger and its content. */
 .menuWrap {
-  position: absolute; top: 100%; left: 0; z-index: 60; padding-top: 12px; /* the hover bridge */
+  position: absolute; top: 100%; left: 0; z-index: 60; padding-top: 14px; /* the hover bridge */
   transform: translateX(var(--x, 0px)); pointer-events: none;
 }
 .menuWrap[data-open="true"] { pointer-events: auto; }
 .menuWrap[data-morph="true"] { transition: transform var(--dur) var(--ease-out); }
 .menu {
-  position: relative; overflow: hidden; width: var(--w, 420px); height: var(--h, 0px);
-  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-md); box-shadow: var(--shadow-lg);
+  position: relative; overflow: hidden; width: var(--w, 560px); height: var(--h, 0px);
+  background: var(--bg); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: var(--shadow-lg);
   opacity: 0; visibility: hidden; transform: translateY(-4px) scale(.98); transform-origin: top left;
   transition:
     opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), visibility 0s linear var(--dur),
@@ -58,20 +36,35 @@
 }
 .menuWrap[data-open="true"] .menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .menuSection {
-  position: absolute; top: 0; left: 0; padding: 6px; display: grid; width: max-content;
+  position: absolute; top: 0; left: 0; padding: 8px; display: grid; gap: 8px; width: max-content;
   opacity: 0; visibility: hidden; transition: opacity var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
 }
 .menuSectionOn { opacity: 1; visibility: visible; transition-delay: 0s; }
+.menuGrid { display: grid; grid-template-columns: repeat(2, 268px); gap: 6px; }
 .menuItem {
-  display: grid; grid-template-columns: 28px 1fr; gap: 2px 12px; width: 400px; padding: 10px 12px; border-radius: var(--r-sm);
-  transition: background-color var(--dur-fast) var(--ease-out);
+  display: grid; grid-template-columns: 36px 1fr; align-content: start; gap: 3px 12px; padding: 14px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--fg); text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
-.menuItem:hover, .menuItem:focus-visible { background: var(--hover-tint); }
-.menuNum { grid-row: span 2; font-family: var(--font-mono); font-size: 11px; color: var(--muted); padding-top: 3px; }
-.menuItem strong { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
-.menuSub { font-size: 13px; color: var(--muted); }
+.menuItem:hover, .menuItem:focus-visible { background: var(--bg-3); border-color: var(--line-3); }
+.menuIcon {
+  grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); box-shadow: var(--shadow);
+}
+.menuItem strong { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 550; padding-top: 1px; }
+.menuItem strong :global(svg) { opacity: 0; transform: translateX(-3px); transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.menuItem:hover strong :global(svg), .menuItem:focus-visible strong :global(svg) { opacity: 1; transform: none; }
+.menuSub { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.menuFoot {
+  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 10px;
+  font-size: 13px; color: var(--muted); text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.menuFoot:hover, .menuFoot:focus-visible { color: var(--fg); background: var(--bg-2); }
+.menuFoot > :last-child { margin-left: auto; }
 
 .navCta { display: flex; gap: 6px; align-items: center; }
+.navSep { width: 1px; height: 18px; background: var(--line-2); margin: 0 4px; }
 .iconBtn { width: 32px; height: 32px; padding: 0; border-radius: 8px; }
 .burger {
   display: none; margin-left: auto; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 8px;
@@ -96,8 +89,6 @@
 @media (max-width: 900px) { .navLinks, .navCta { display: none; } .burger { display: grid; } }
 
 /* ── Hero ────────────────────────────────────────────────── */
-.promptBand { padding: 0 0 24px; }
-.promptBand > [role=region] { margin-top: 0; }
 .hero { position: relative; padding: 64px 0 24px; overflow: hidden; }
 .heroDots { position: absolute; inset: 0; z-index: -1; }
 .heroGrid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; }

@@ -3,18 +3,21 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { solutions } from "@/lib/site";
 import s from "./marketing.module.css";
 
-type MenuDef = { id: string; label: string; items: { href: string; title: string; sub: string }[] };
+type MenuDef = { id: string; label: string; items: { href: string; title: string; sub: string; icon: IconName }[]; foot?: { href: string; label: string } };
+
+const CASE_ICON: Record<string, IconName> = { fundraising: "raise", "real-estate": "home", sales: "target", agencies: "partners" };
 
 // Dropdowns share one panel: moving between triggers slides and resizes it instead of
 // closing and reopening (Stripe's morphing menu). Add a menu here and it just works.
 const MENUS: MenuDef[] = [
-  { id: "cases", label: "Use cases", items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short })) },
+  { id: "cases", label: "Use cases", items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target" })), foot: { href: "/app/agent", label: "Something else? Describe it to the agent" } },
 ];
 const LINKS = [
   { href: "/#how", label: "How it works" },
@@ -204,13 +207,20 @@ export function Nav() {
                         if (e.key === "End") { e.preventDefault(); focusItem(m.id, "last"); }
                       }}
                     >
-                      {m.items.map((it, i) => (
-                        <Link key={it.href} href={it.href} className={s.menuItem} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
-                          <span className={s.menuNum}>0{i + 1}</span>
-                          <strong>{it.title} <ArrowIcon size={9} /></strong>
-                          <span className={s.menuSub}>{it.sub}</span>
+                      <div className={s.menuGrid}>
+                        {m.items.map((it) => (
+                          <Link key={it.href} href={it.href} className={s.menuItem} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
+                            <span className={s.menuIcon}><Icon name={it.icon} size="md" /></span>
+                            <strong>{it.title} <ArrowIcon size={9} /></strong>
+                            <span className={s.menuSub}>{it.sub}</span>
+                          </Link>
+                        ))}
+                      </div>
+                      {m.foot && (
+                        <Link href={m.foot.href} className={s.menuFoot} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
+                          <Icon name="agent" size="sm" />{m.foot.label}<ArrowIcon size={9} />
                         </Link>
-                      ))}
+                      )}
                     </div>
                   ))}
                 </div>
@@ -219,8 +229,9 @@ export function Nav() {
           </nav>
           <div className={s.navCta}>
             <ThemeToggle className={`btn btn-quiet ${s.iconBtn}`} />
-            <Link href="/login" className="btn btn-quiet btn-sm">Log in</Link>
-            <Link href="/book" className="btn btn-outline btn-sm"><Icon name="calendar" size="sm" />Book a call</Link>
+            <Link href="/book" className={s.navLink}>Book a call</Link>
+            <span className={s.navSep} aria-hidden="true" />
+            <Link href="/login" className="btn btn-outline btn-sm">Log in</Link>
             <Link href="/signup" className="btn btn-signal btn-sm">Start free <ArrowIcon /></Link>
           </div>
           <button
