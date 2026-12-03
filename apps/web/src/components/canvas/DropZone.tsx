@@ -42,7 +42,8 @@ export const ACTIVE_BOARD = "fl-active-board";
  * Screen 1: one panel, three ways in. A deck or document, a website, or a sentence for the agent.
  * The same panel is the front page: there it reads the file, then opens the app on it.
  */
-export function DropZone({ onReady, landing = false }: { onReady?: (boardId: string) => void; landing?: boolean }) {
+/** `hero`: the compact card that sits beside the front-page headline, without its own backdrop. */
+export function DropZone({ onReady, landing = false, hero = false }: { onReady?: (boardId: string) => void; landing?: boolean; hero?: boolean }) {
   const ws = useWorkspace();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("file");
@@ -121,8 +122,8 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
   const at = elapsed < 6 ? 0 : elapsed < 18 ? 1 : elapsed < 45 ? 2 : 3;
 
   return (
-    <div className={`${s.dropPage} ${landing ? s.dropLanding : ""}`}>
-      <div className={s.dropBg} aria-hidden="true"><span className={s.orbA} /><span className={s.orbB} /></div>
+    <div className={hero ? s.dropHero : `${s.dropPage} ${landing ? s.dropLanding : ""}`}>
+      {!hero && <div className={s.dropBg} aria-hidden="true"><span className={s.orbA} /><span className={s.orbB} /></div>}
 
       {landing && <span className={`${s.dropKicker} fade-up`}><span className="dot dot-live" /><span className={s.shine}>Free to start · 100 people found, 5 emailed</span></span>}
 
@@ -174,7 +175,7 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
               <Title className={s.dropTitle}>{over ? <>Release to <span className={`serif ${s.accent}`}>read it</span></> : <>Drop your <span className={`serif ${s.accent}`}>pitch deck</span></>}</Title>
               <p className={s.dropSub}>Or any company document. FreshLien reads it, sets up the search and puts real matches on your canvas.</p>
               <div className={s.pickRow}>
-                <button className={`btn btn-primary ${s.pickBtn} ${s.shineBtn}`} onClick={() => input.current?.click()}><Icon name="upload" size="md" />Choose a file</button>
+                <button className={`btn btn-signal ${s.pickBtn} ${s.shineBtn}`} onClick={() => input.current?.click()}><Icon name="upload" size="md" />Choose a file</button>
                 <span className={s.pickHint}>or drag it anywhere here</span>
               </div>
               <ul className={s.types} aria-label="Accepted files">
@@ -224,7 +225,7 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
         </div>
       </div>
 
-      <ol className={s.howFlow} aria-label="What happens next">
+      {!hero && <ol className={s.howFlow} aria-label="What happens next">
         {FLOW.map((f, i) => (
           <li key={f.title}>
             <span className={s.flowIcon}><Icon name={f.icon} size="sm" /></span>
@@ -232,7 +233,7 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
             {i < FLOW.length - 1 && <i className={s.flowLine} aria-hidden="true" style={{ "--d": `${i * 1.2}s` } as React.CSSProperties} />}
           </li>
         ))}
-      </ol>
+      </ol>}
 
       <div className={s.dropFoot}>
         <span><Icon name="shield" size="sm" />Nothing sends until you approve</span>

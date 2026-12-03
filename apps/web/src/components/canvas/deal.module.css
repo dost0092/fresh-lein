@@ -2,6 +2,12 @@
 @property --fl-spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 
 .dropPage { position: relative; flex: 1; min-height: calc(100dvh - 52px); display: grid; justify-items: center; align-content: center; gap: 22px; padding: 40px 16px 88px; isolation: isolate; overflow: hidden; }
+/* Compact: beside the front-page headline. */
+.dropHero { display: grid; justify-items: center; gap: 14px; width: 100%; }
+.dropHero .drop { width: 100%; }
+.dropHero .dropZone { min-height: 380px; padding: 32px 22px; }
+.dropHero .dropTitle { font-size: clamp(28px, 3vw, 38px); }
+.dropHero .dropSub { font-size: 14px; }
 .dropLanding { min-height: calc(100dvh - 60px); padding: 52px 16px 80px; }
 
 /* Background: two slow, soft lights drifting over a dot grid that fades at the edges. */
@@ -29,7 +35,7 @@
 
 /* The card. A thin light runs around its edge; a soft glow follows the pointer. */
 .drop {
-  position: relative; width: min(760px, 100%); padding: 8px; border-radius: 24px;
+  position: relative; width: min(760px, 100%); padding: 6px; border-radius: 12px;
   border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg) 92%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), var(--shadow-lg), 0 40px 80px -40px color-mix(in srgb, var(--fg) 22%, transparent);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
@@ -44,14 +50,14 @@
 @keyframes edgeSpin { to { --fl-spin: 360deg; } }
 
 /* Three ways in. */
-.modes { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: min(360px, 100%); margin: 4px auto 10px; padding: 4px; border-radius: 12px; background: var(--bg-3); border: 1px solid var(--line); }
+.modes { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: min(360px, 100%); margin: 4px auto 10px; padding: 3px; border-radius: 8px; background: var(--bg-3); border: 1px solid var(--line); }
 .modeThumb {
-  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 9px;
+  position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 6px;
   background: var(--bg); box-shadow: var(--shadow), 0 0 0 1px var(--line-2);
   transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .38s cubic-bezier(.3, 1.25, .4, 1);
 }
 .mode {
-  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 10px; border: 0; border-radius: 9px; cursor: pointer;
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 10px; border: 0; border-radius: 6px; cursor: pointer;
   background: transparent; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 500;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
@@ -59,7 +65,7 @@
 .mode[data-on="true"] { color: var(--fg); }
 
 .dropZone {
-  position: relative; display: grid; place-items: center; min-height: 420px; padding: 40px 28px; border-radius: 17px; overflow: hidden;
+  position: relative; display: grid; place-items: center; min-height: 420px; padding: 40px 28px; border-radius: 8px; overflow: hidden;
   border: 1px dashed var(--line-3);
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--fg) 6%, transparent), transparent 70%), var(--bg-2);
   transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
@@ -70,11 +76,11 @@
 .dropInner { display: grid; justify-items: center; gap: 16px; text-align: center; width: 100%; max-width: 520px; animation: modeIn .32s var(--ease-out) both; }
 @keyframes modeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .dropIcon {
-  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; margin-bottom: 4px;
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; margin-bottom: 4px;
   border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); box-shadow: var(--shadow), 0 10px 24px -12px color-mix(in srgb, var(--fg) 30%, transparent);
 }
-.accent { font-style: italic; letter-spacing: -0.035em; padding-right: .05em; }
-.dropTitle { margin: 0; font-size: clamp(32px, 5.2vw, 54px); line-height: 1; letter-spacing: -0.05em; font-weight: 600; overflow-wrap: anywhere; text-wrap: balance; }
+.accent { font-family: var(--font-display); font-style: italic; letter-spacing: -0.02em; padding-right: .05em; color: var(--signal); }
+.dropTitle { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 5.2vw, 58px); line-height: 1.02; letter-spacing: -0.02em; font-weight: 400; overflow-wrap: anywhere; text-wrap: balance; }
 .dropSub { margin: 0; max-width: 460px; color: var(--muted); font-size: 15px; line-height: 1.55; text-wrap: pretty; }
 
 /* Fanned documents. */
@@ -131,30 +137,30 @@
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--bg) 28%, transparent) 50%, transparent 70%);
 }
 .shineBtn:hover::after { transform: translateX(120%); transition: transform .7s var(--ease-out); }
-.pickBtn { height: 44px; padding: 0 20px; border-radius: 11px; font-size: 15px; }
+.pickBtn { height: 44px; padding: 0 20px; border-radius: 7px; font-size: 15px; }
 .pickHint { font-size: 13px; color: var(--muted); }
 .hint { margin: 0; font-size: 12.5px; color: var(--faint); }
 
 .urlRow {
-  display: flex; align-items: center; gap: 4px; width: min(480px, 100%); height: 52px; padding: 5px 5px 5px 14px; border-radius: 13px;
+  display: flex; align-items: center; gap: 4px; width: min(480px, 100%); height: 52px; padding: 5px 5px 5px 14px; border-radius: 8px;
   border: 1px solid var(--line-2); background: var(--bg); box-shadow: var(--shadow);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .urlRow:focus-within { border-color: var(--fg-2); box-shadow: 0 0 0 4px var(--ring-soft); }
-.urlRow :global(.btn) { height: 40px; border-radius: 9px; }
+.urlRow :global(.btn) { height: 40px; border-radius: 6px; }
 .urlPrefix { font-family: var(--font-mono); font-size: 13px; color: var(--faint); flex: none; }
 .urlInput { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--fg); font: inherit; font-size: 15px; padding: 0 2px; outline: none; }
 .urlInput::placeholder { color: var(--faint); }
 
 .goals { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .goal {
-  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; cursor: pointer;
   border: 1px solid var(--line-2); background: var(--bg); color: var(--fg-2); font: inherit; font-size: 13px;
   transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-.goal:hover { border-color: var(--fg-2); color: var(--fg); background: var(--bg-3); }
+.goal:hover { border-color: var(--signal-line); color: var(--lav-ink); background: var(--lav); }
 .askBox {
-  display: grid; gap: 8px; width: min(520px, 100%); padding: 12px 12px 10px 14px; border-radius: 14px; text-align: left;
+  display: grid; gap: 8px; width: min(520px, 100%); padding: 12px 12px 10px 14px; border-radius: 8px; text-align: left;
   border: 1px solid var(--line-2); background: var(--bg); box-shadow: var(--shadow);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
@@ -198,8 +204,8 @@
 }
 @media (max-width: 640px) {
   .dropLanding { padding-top: 28px; }
-  .drop { border-radius: 20px; padding: 6px; }
-  .dropZone { min-height: 0; padding: 30px 16px; border-radius: 15px; }
+  .drop { padding: 5px; }
+  .dropZone { min-height: 0; padding: 30px 16px; }
   .mode { padding: 0 11px; }
   .urlPrefix { display: none; }
   .orbA, .orbB { width: 320px; height: 320px; }

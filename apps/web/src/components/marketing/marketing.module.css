@@ -1,76 +1,112 @@
+/* ── Announcement bar ────────────────────────────────────── */
+.announce {
+  display: grid; grid-template-rows: 1fr; background: var(--announce-bg); color: var(--announce-fg);
+  transition: grid-template-rows var(--dur-slow) var(--ease-in-out);
+}
+.announceClosed { grid-template-rows: 0fr; }
+/* Dismissed on a previous visit: collapsed before paint, no animation. */
+:global(html.fl-announce-off) .announce { grid-template-rows: 0fr; transition: none; }
+.announceClip { overflow: hidden; min-height: 0; }
+.announceInner { position: relative; min-height: 34px; display: flex; align-items: center; justify-content: center; padding: 7px 44px; }
+.announceText { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 13px; line-height: 20px; text-align: center; }
+.announceText > i { font-style: normal; opacity: .35; }
+.announceLink { color: inherit; text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: text-decoration-color var(--dur-fast) var(--ease-out); }
+.announceLink:hover { text-decoration-color: currentColor; }
+.announceClose {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; display: grid; place-items: center;
+  border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; opacity: .6;
+  transition: opacity var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.announceClose:hover { opacity: 1; background: color-mix(in srgb, var(--announce-fg) 12%, transparent); }
+.announce :focus-visible { outline-color: var(--announce-fg); }
+@media (max-width: 640px) { .announceBody { display: none; } }
+
 /* ── Nav ─────────────────────────────────────────────────── */
+/* Logo on the left; on the right a dark pill with the menus, Log in and a white button. */
 .nav {
-  position: sticky; top: 0; z-index: 50; background-color: var(--bg); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 50; background-color: transparent;
   transition: background-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
 .navScrolled {
-  background-color: var(--nav-glass); box-shadow: 0 1px 12px -6px color-mix(in srgb, var(--fg) 18%, transparent);
-  backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
+  background-color: var(--nav-glass); box-shadow: 0 1px 0 var(--line);
+  backdrop-filter: saturate(160%) blur(12px); -webkit-backdrop-filter: saturate(160%) blur(12px);
 }
-.navInner { display: flex; align-items: center; height: 60px; gap: 24px; }
-.navLinks { display: flex; flex: 1; justify-content: center; }
-.navGroup { position: relative; display: flex; gap: 2px; }
+.navInner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 24px; }
+.navRight { display: flex; align-items: center; gap: 8px; }
+.pill {
+  --pill-bg: #1f1f1f; --pill-fg: #f7f7f5; --pill-muted: #a3a3a0;
+  display: flex; align-items: center; gap: 2px; height: 46px; padding: 0 5px 0 8px; border-radius: 999px;
+  background: var(--pill-bg); color: var(--pill-fg); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 6px 20px -10px rgba(0, 0, 0, .35);
+}
+:global(:root[data-theme="dark"]) .pill { --pill-bg: #262626; box-shadow: inset 0 0 0 1px #333; }
+.navGroup { position: relative; display: flex; gap: 0; }
 .navLink {
-  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px;
-  background: transparent; cursor: pointer; font-size: 14px; color: var(--muted); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: transparent; cursor: pointer; font-size: 14px; color: var(--pill-muted); text-decoration: none; white-space: nowrap;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-.navLink:hover, .navLinkOn { color: var(--fg); background: var(--bg-3); }
-.chev { transition: transform var(--dur) var(--ease-out); }
+.navLink:hover, .navLinkOn { color: var(--pill-fg); background: rgba(255, 255, 255, .08); }
+.navLink:focus-visible, .pillCta:focus-visible { outline-color: var(--pill-fg); }
+.chev { transition: transform var(--dur) var(--ease-out); opacity: .8; }
 .navLinkOn .chev { transform: rotate(180deg); }
+.pillSep { width: 1px; height: 18px; background: rgba(255, 255, 255, .14); margin: 0 6px; }
+.pillCta {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; margin-left: 4px;
+  background: #ffffff; color: #1f1f1f; font-size: 14px; font-weight: 500; white-space: nowrap; text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.pillCta:hover { background: #ecebe7; }
 
 /* One shared panel. --x / --w / --h come from the open trigger and its content. */
 .menuWrap {
-  position: absolute; top: 100%; left: 0; z-index: 60; padding-top: 14px; /* the hover bridge */
-  transform: translateX(var(--x, 0px)); pointer-events: none;
+  position: absolute; top: 100%; left: 0; z-index: 60; padding-top: 18px; /* the hover bridge */
+  transform: translateX(var(--x, 0px)); pointer-events: none; color: var(--fg);
 }
 .menuWrap[data-open="true"] { pointer-events: auto; }
 .menuWrap[data-morph="true"] { transition: transform var(--dur) var(--ease-out); }
 .menu {
   position: relative; overflow: hidden; width: var(--w, 560px); height: var(--h, 0px);
-  background: var(--bg); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: var(--shadow-lg);
-  opacity: 0; visibility: hidden; transform: translateY(-4px) scale(.98); transform-origin: top left;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-lg);
+  opacity: 0; visibility: hidden; transform: translateY(-4px) scale(.98); transform-origin: top center;
   transition:
     opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), visibility 0s linear var(--dur),
     width var(--dur) var(--ease-in-out), height var(--dur) var(--ease-in-out);
 }
 .menuWrap[data-open="true"] .menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .menuSection {
-  position: absolute; top: 0; left: 0; padding: 8px; display: grid; gap: 8px; width: max-content;
+  position: absolute; top: 0; left: 0; padding: 8px; display: grid; gap: 6px; width: max-content;
   opacity: 0; visibility: hidden; transition: opacity var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
 }
 .menuSectionOn { opacity: 1; visibility: visible; transition-delay: 0s; }
-.menuGrid { display: grid; grid-template-columns: repeat(2, 268px); gap: 6px; }
+.menuGrid { display: grid; grid-template-columns: repeat(2, 262px); gap: 6px; }
 .menuItem {
-  display: grid; grid-template-columns: 36px 1fr; align-content: start; gap: 3px 12px; padding: 14px; border-radius: 12px;
-  border: 1px solid var(--line); background: var(--bg-2); color: var(--fg); text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  display: grid; grid-template-columns: 34px 1fr; align-content: start; gap: 3px 12px; padding: 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
-.menuItem:hover, .menuItem:focus-visible { background: var(--bg-3); border-color: var(--line-3); }
+.menuItem:hover, .menuItem:focus-visible { background: var(--lav); border-color: var(--signal-line); transform: translateY(-1px); }
 .menuIcon {
-  grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
-  border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); box-shadow: var(--shadow);
+  grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--signal);
 }
 .menuItem strong { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 550; padding-top: 1px; }
 .menuItem strong :global(svg) { opacity: 0; transform: translateX(-3px); transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
 .menuItem:hover strong :global(svg), .menuItem:focus-visible strong :global(svg) { opacity: 1; transform: none; }
 .menuSub { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .menuFoot {
-  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 10px;
+  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 7px;
   font-size: 13px; color: var(--muted); text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-.menuFoot:hover, .menuFoot:focus-visible { color: var(--fg); background: var(--bg-2); }
+.menuFoot:hover, .menuFoot:focus-visible { color: var(--fg); background: var(--bg-3); }
 .menuFoot > :last-child { margin-left: auto; }
 
-.navCta { display: flex; gap: 6px; align-items: center; }
-.navSep { width: 1px; height: 18px; background: var(--line-2); margin: 0 4px; }
-.iconBtn { width: 32px; height: 32px; padding: 0; border-radius: 8px; }
+.iconBtn { width: 36px; height: 36px; padding: 0; border-radius: 999px; }
 .burger {
-  display: none; margin-left: auto; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 8px;
-  background: transparent; color: var(--fg); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out);
+  display: none; margin-left: auto; width: 40px; height: 40px; place-items: center; border: 0; border-radius: 999px;
+  background: #1f1f1f; color: #f7f7f5; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out);
 }
-.burger:hover { background: var(--bg-3); }
+.burger:hover { background: #333; }
 
 /* Mobile sheet: slides down under the header, CTA pinned to the bottom. */
 .sheet {
@@ -85,8 +121,8 @@
 .sheetRow { display: flex; align-items: center; justify-content: space-between; min-height: 52px; font-size: 17px; letter-spacing: -0.01em; border-bottom: 1px solid var(--line); }
 .sheetFoot { margin-top: auto; padding-top: 24px; display: flex; gap: 8px; }
 .sheetIcon { width: 44px; height: 44px; padding: 0; }
-@media (min-width: 901px) { .sheet { display: none; } }
-@media (max-width: 900px) { .navLinks, .navCta { display: none; } .burger { display: grid; } }
+@media (min-width: 1001px) { .sheet { display: none; } }
+@media (max-width: 1000px) { .navRight { display: none; } .burger { display: grid; } }
 
 /* ── Hero ────────────────────────────────────────────────── */
 .hero { position: relative; padding: 64px 0 24px; overflow: hidden; }
@@ -386,8 +422,11 @@
 @media (max-width: 640px) { .cta { padding: 56px 24px; } .ctaTexture { inset: 40% 0 0 0; } }
 
 /* ── Footer ──────────────────────────────────────────────── */
-.footer { margin-top: var(--section-y); padding: 64px 0 28px; border-top: 1px solid var(--line); position: relative; overflow: hidden; }
-.footerGrid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px 32px; }
+.footer { margin-top: 0; padding: 72px 0 28px; border-top: 1px solid var(--line); position: relative; }
+.footerTop { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 56px; }
+.footerBrand { display: grid; align-content: start; gap: 16px; }
+.footerBrand > p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.footerGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 24px; }
 .footerGrid h2 { margin: 0 0 14px; font-weight: 500; letter-spacing: .08em; }
 .footerGrid a {
   display: block; width: fit-content; color: var(--muted); font-size: 14px; padding: 5px 0;
@@ -395,12 +434,18 @@
   transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
 }
 .footerGrid a:hover { color: var(--fg); text-decoration-color: currentColor; }
-.footerWord { font-size: clamp(80px, 19vw, 260px); font-weight: 600; letter-spacing: -0.07em; line-height: .8; margin: 64px 0 0; color: var(--bg-3); user-select: none; white-space: nowrap; }
-/* Decorative: drawn from CSS content so it isn't text for screen readers or contrast checks. */
-.footerWord::before { content: "Fresh"; }
-.footerWord::after { content: "lien"; color: var(--muted); }
-.footerBottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-@media (max-width: 760px) { .footerGrid { grid-template-columns: 1fr 1fr; } .footerGrid > div:first-child { grid-column: span 2; } }
+.subscribe { display: grid; gap: 8px; margin-top: 8px; }
+.subscribeLabel { font-size: 13px; color: var(--fg); font-weight: 500; }
+.subscribeRow { display: flex; gap: 6px; padding: 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-2); }
+.subscribeRow:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--lav); }
+.subscribeRow input { flex: 1; min-width: 0; border: 0; background: none; padding: 0 8px; font: inherit; font-size: 14px; color: var(--fg); outline: none; }
+.subscribeRow input::placeholder { color: var(--faint); }
+.subscribeMsg { margin: 0; font-size: 12.5px; color: var(--muted); }
+.subscribeMsg[data-kind="ok"] { color: var(--ok); }
+.subscribeMsg[data-kind="err"] { color: var(--danger); }
+.footerBottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (max-width: 1000px) { .footerTop { grid-template-columns: 1fr; } .footerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .footerGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ── Solution page ───────────────────────────────────────── */
 .solHero { padding: 88px 0 40px; position: relative; overflow: hidden; }
