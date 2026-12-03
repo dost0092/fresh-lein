@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { DropZone } from "@/components/canvas/DropZone";
 import { backers, showSlots } from "@/lib/proof";
+import { Stamp } from "./Stamp";
 import s from "./landing.module.css";
 
 /** Two columns: the promise on the left, the drop card on the right so anyone can start now. */
@@ -19,10 +20,10 @@ export function Hero() {
           ) : showSlots ? (
             <div className={`${s.badge} ${s.slot}`}>Backed by · add logos in lib/proof.ts</div>
           ) : (
-            <div className={s.badge}>For founders, dealmakers and sales teams</div>
+            <div className={s.badge}><i />For founders, dealmakers and sales teams</div>
           )}
           <h1 className={`h-display ${s.heroTitle} fade-up`}>
-            Find the people<br /><em>who say yes.</em>
+            Find the people<br />who say <mark className={s.mark}>yes.</mark>
           </h1>
           <p className={`${s.heroSub} fade-up`}>
             Raising a round, moving a property or landing your first customers: one agent finds who to talk to,
@@ -32,13 +33,15 @@ export function Hero() {
             <Link href="/signup" className="btn btn-signal btn-lg">Start free <ArrowIcon size={11} /></Link>
             <Link href="/book" className={s.textLink}>Book a call <ArrowIcon size={10} /></Link>
           </div>
-          <ul className={s.heroFacts}>
-            <li><b>100</b> people found free</li>
-            <li><b>5</b> emails sent free</li>
-            <li><b>0</b> sent without your approval</li>
-          </ul>
+          <dl className={s.receipt}>
+            <div><dt>Found</dt><dd>100</dd></div>
+            <div><dt>Emailed</dt><dd>5</dd></div>
+            <div><dt>Cost</dt><dd>$0</dd></div>
+            <div><dt>Sent without you</dt><dd>0</dd></div>
+          </dl>
         </div>
         <div className={`${s.heroDrop} fade-up`} id="start">
+          <Stamp className={s.heroStamp} />
           <DropZone hero />
         </div>
       </div>

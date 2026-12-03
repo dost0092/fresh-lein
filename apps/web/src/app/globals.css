@@ -131,8 +131,8 @@
   --hover-tint: rgba(237, 237, 239, 0.05);
   --ring-soft: rgba(237, 237, 239, 0.08);
   --nav-glass: rgba(20, 20, 20, 0.82);
-  --announce-bg: #000000;
-  --announce-fg: #f2f2f0;
+  --announce-bg: #221a36;
+  --announce-fg: #d9ccff;
   --shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
   --line-strong: #2f323a;
   --tile-bg: #1c1e24;
@@ -152,8 +152,8 @@
   --hover-tint: rgba(13, 14, 17, 0.04);
   --ring-soft: rgba(13, 14, 17, 0.06);
   --nav-glass: rgba(247, 247, 245, 0.82);
-  --announce-bg: #1f1f1f;
-  --announce-fg: #f7f7f5;
+  --announce-bg: #eeeafb;
+  --announce-fg: #4c33b0;
   --shadow-hover: 0 1px 2px rgba(13, 14, 17, 0.04), 0 8px 24px -12px rgba(13, 14, 17, 0.12);
   --line-strong: #d0d1d6;
   --tile-bg: #ffffff;

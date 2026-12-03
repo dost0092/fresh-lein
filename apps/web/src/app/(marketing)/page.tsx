@@ -9,6 +9,7 @@ import { DealRoomIntro } from "@/components/marketing/landing/DealRoomIntro";
 import { Events } from "@/components/marketing/landing/Events";
 import { Frustrations } from "@/components/marketing/landing/Frustrations";
 import { Testimonials } from "@/components/marketing/landing/Testimonials";
+import { Stamp } from "@/components/marketing/landing/Stamp";
 import { pageMeta } from "@/lib/seo";
 import s from "@/components/marketing/landing/landing.module.css";
 
@@ -27,9 +28,13 @@ export default function Home() {
       <Testimonials />
 
       <section className={`container ${s.final}`} data-reveal>
-        <h2 className="h-section">Find your first <em>yes</em> today.</h2>
+        <Stamp className={s.finalStamp} top="Your call" bottom="always" />
+        <h2 className="h-section">Your next <mark className={s.mark}>yes</mark> is one<br />approval away.</h2>
         <p className={s.grey}>Your first campaign is free: 100 people found, the best 5 emailed. Nothing sends until you approve.</p>
-        <Link href="/signup" className="btn btn-signal btn-lg">Start free <ArrowIcon size={11} /></Link>
+        <div className={s.heroActions}>
+          <Link href="/signup" className="btn btn-signal btn-lg">Start free <ArrowIcon size={11} /></Link>
+          <Link href="/book" className={s.textLink}>Book a call <ArrowIcon size={10} /></Link>
+        </div>
       </section>
     </>
   );
