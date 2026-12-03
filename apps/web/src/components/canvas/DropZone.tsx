@@ -8,7 +8,6 @@ import type { IconName } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import type { IntakeResult } from "@/lib/types";
 import { boardFromIntake } from "./state";
-import { HeroPreview } from "./HeroPreview";
 import s from "./deal.module.css";
 
 const MAX = 4 * 1024 * 1024;
@@ -28,6 +27,12 @@ const GOALS: { label: string; icon: IconName; text: string }[] = [
   { label: "Customers", icon: "target", text: "Find companies that need what we sell: " },
   { label: "Partners", icon: "partners", text: "Find partners who could resell or integrate " },
   { label: "Lenders", icon: "budget", text: "Find private lenders for my deal: " },
+];
+
+const FLOW: { icon: IconName; title: string; body: string }[] = [
+  { icon: "research", title: "Reads it", body: "Company, market, stage" },
+  { icon: "people", title: "Finds the people", body: "Real names, checked emails" },
+  { icon: "approve", title: "You approve", body: "Then it sends and follows up" },
 ];
 
 /** Which board the canvas opens on. */
@@ -117,9 +122,10 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
 
   return (
     <div className={`${s.dropPage} ${landing ? s.dropLanding : ""}`}>
-      <div className={s.dropBg} aria-hidden="true" />
+      <div className={s.dropBg} aria-hidden="true"><span className={s.orbA} /><span className={s.orbB} /></div>
 
-      <div className={s.dropMain}>
+      {landing && <span className={`${s.dropKicker} fade-up`}><span className="dot dot-live" /><span className={s.shine}>Free to start · 100 people found, 5 emailed</span></span>}
+
       <div
         ref={card}
         className={`${s.drop} ${over ? s.dropOver : ""} ${working ? s.dropBusy : ""} fade-up`}
@@ -129,7 +135,8 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
         onDrop={(e) => { e.preventDefault(); setOver(false); if (!working) file(e.dataTransfer.files?.[0]); }}
       >
         {!working && (
-          <div className={s.modes} role="tablist" aria-label="How to start">
+          <div className={s.modes} role="tablist" aria-label="How to start" style={{ "--i": MODES.findIndex((m) => m.id === mode) } as React.CSSProperties}>
+            <span className={s.modeThumb} aria-hidden="true" />
             {MODES.map((m) => (
               <button
                 key={m.id}
@@ -164,10 +171,10 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
           ) : mode === "file" ? (
             <div className={s.dropInner} key="file">
               <Docs />
-              <Title className={s.dropTitle}>Drop your pitch deck</Title>
+              <Title className={s.dropTitle}>{over ? <>Release to <span className={`serif ${s.accent}`}>read it</span></> : <>Drop your <span className={`serif ${s.accent}`}>pitch deck</span></>}</Title>
               <p className={s.dropSub}>Or any company document. FreshLien reads it, sets up the search and puts real matches on your canvas.</p>
               <div className={s.pickRow}>
-                <button className={`btn btn-primary ${s.pickBtn}`} onClick={() => input.current?.click()}><Icon name="upload" size="md" />Choose a file</button>
+                <button className={`btn btn-primary ${s.pickBtn} ${s.shineBtn}`} onClick={() => input.current?.click()}><Icon name="upload" size="md" />Choose a file</button>
                 <span className={s.pickHint}>or drag it anywhere here</span>
               </div>
               <ul className={s.types} aria-label="Accepted files">
@@ -179,7 +186,7 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
           ) : mode === "link" ? (
             <div className={s.dropInner} key="link">
               <span className={s.dropIcon}><Icon name="integrations" size="lg" /></span>
-              <Title className={s.dropTitle}>Paste your website</Title>
+              <Title className={s.dropTitle}>Paste your <span className={`serif ${s.accent}`}>website</span></Title>
               <p className={s.dropSub}>No deck yet? Your homepage is enough. FreshLien reads the company, its market and stage, then finds who to talk to.</p>
               <form className={s.urlRow} onSubmit={(e) => { e.preventDefault(); if (url.trim()) run(JSON.stringify({ url: url.trim() }), url.trim(), "link"); }}>
                 <span className={s.urlPrefix}>https://</span>
@@ -191,7 +198,7 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
           ) : (
             <div className={s.dropInner} key="ask">
               <span className={s.dropIcon}><Icon name="agent" size="lg" /></span>
-              <Title className={s.dropTitle}>Tell the agent who you need</Title>
+              <Title className={s.dropTitle}>Tell the agent <span className={`serif ${s.accent}`}>who you need</span></Title>
               <p className={s.dropSub}>One sentence is enough. It plans the search, finds the people and drafts the emails for you to approve.</p>
               <div className={s.goals}>
                 {GOALS.map((g) => (
@@ -217,14 +224,20 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
         </div>
       </div>
 
+      <ol className={s.howFlow} aria-label="What happens next">
+        {FLOW.map((f, i) => (
+          <li key={f.title}>
+            <span className={s.flowIcon}><Icon name={f.icon} size="sm" /></span>
+            <span className={s.flowText}><strong>{f.title}</strong><small>{f.body}</small></span>
+            {i < FLOW.length - 1 && <i className={s.flowLine} aria-hidden="true" style={{ "--d": `${i * 1.2}s` } as React.CSSProperties} />}
+          </li>
+        ))}
+      </ol>
+
       <div className={s.dropFoot}>
         <span><Icon name="shield" size="sm" />Nothing sends until you approve</span>
-        {landing && <span><Icon name="success" size="sm" />Free: 100 people found, 5 emailed</span>}
         {ws.boards.length > 0 && <Link href="/app">{landing ? "Open your canvas" : "Back to canvas"} <Icon name="arrow-right" size="xs" /></Link>}
       </div>
-      </div>
-
-      {landing && <HeroPreview />}
     </div>
   );
 }
