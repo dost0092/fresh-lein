@@ -4,19 +4,28 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace";
 import type { IntakeResult } from "@/lib/types";
 import { boardFromIntake } from "./state";
 import s from "./deal.module.css";
 
 const MAX = 4 * 1024 * 1024;
+const EXT = /\.(pdf|pptx|docx|txt|md)$/i;
+const ACCEPT = ".pdf,.pptx,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown";
+const TYPES: { icon: IconName; label: string }[] = [
+  { icon: "file", label: "PDF" },
+  { icon: "file", label: "PowerPoint" },
+  { icon: "file", label: "Word" },
+  { icon: "file", label: "Text" },
+];
 
 /** Which board the canvas opens on. */
 export const ACTIVE_BOARD = "fl-active-board";
 
 /**
- * Screen 1: one dropzone. No wizard — the deck or URL answers every setup question.
- * The same panel is the front page's hero: there it reads the deck, then opens the app on it.
+ * Screen 1: one drop. No wizard — the deck, document or website answers every setup question.
+ * The same panel is the front page: there it reads the file, then opens the app on it.
  */
 export function DropZone({ onReady, landing = false }: { onReady?: (boardId: string) => void; landing?: boolean }) {
   const ws = useWorkspace();
@@ -58,51 +67,64 @@ export function DropZone({ onReady, landing = false }: { onReady?: (boardId: str
 
   function file(f?: File | null) {
     if (!f) return;
-    if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") return setErr("Decks need to be PDFs.");
-    if (f.size > MAX) return setErr("That PDF is over 4 MB. Compress it, or paste your website instead.");
+    if (!EXT.test(f.name)) return setErr("Use a PDF, PowerPoint (.pptx), Word (.docx) or text file. Or paste your website.");
+    if (f.size > MAX) return setErr("That file is over 4 MB. Export a smaller PDF, or paste your website instead.");
     const fd = new FormData();
     fd.append("file", f);
     run(fd, f.name, false);
   }
 
   const mmss = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+  const Title = landing ? "h1" : "h2";
 
   return (
-    <div className={`${s.dropPage} ${landing ? s.dropLanding : ""} dots`}>
+    <div className={`${s.dropPage} ${landing ? s.dropLanding : ""}`}>
+      <div className={s.dropBg} aria-hidden="true" />
+
+      {landing && <span className={`${s.dropKicker} fade-up`}><span className="dot dot-live" />Free · 100 people found, 5 emailed</span>}
+
       <div
-        className={`${s.drop} ${over ? s.dropOver : ""} ${working ? s.dropBusy : ""}`}
+        className={`${s.drop} ${over ? s.dropOver : ""} ${working ? s.dropBusy : ""} fade-up`}
         onDragOver={(e) => { e.preventDefault(); if (!working) setOver(true); }}
-        onDragLeave={() => setOver(false)}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
         onDrop={(e) => { e.preventDefault(); setOver(false); if (!working) file(e.dataTransfer.files?.[0]); }}
       >
-        <i className={s.tick} data-c="tl" /><i className={s.tick} data-c="tr" /><i className={s.tick} data-c="bl" /><i className={s.tick} data-c="br" />
-
-        {working ? (
-          <div className={s.dropInner} aria-live="polite">
-            <Icon name="loader" size="lg" className="spin" />
-            <h1 className={s.dropTitle}>Reading {working.length > 40 ? `${working.slice(0, 38)}…` : working}</h1>
-            <p className={s.dropSub}>Reading the asset, configuring the search, matching people. Usually 30–90 seconds.</p>
-            <span className={`num ${s.timer}`}>{mmss}</span>
-          </div>
-        ) : (
-          <div className={s.dropInner}>
-            <span className="label-mono">{landing ? "Free · 100 people found, 5 emailed" : "New board"}</span>
-            <h1 className={s.dropTitle}>Drop your pitch deck</h1>
-            <p className={s.dropSub}>PDF, up to 4 MB. FreshLien reads it, sets up the search and puts real matches on your canvas.</p>
-            <button className="btn btn-primary" onClick={() => input.current?.click()}><Icon name="file-up" size="md" /> Choose PDF</button>
-            <input ref={input} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => file(e.target.files?.[0])} />
-            <div className={s.or}><span>or paste your startup URL</span></div>
-            <form className={s.urlRow} onSubmit={(e) => { e.preventDefault(); if (url.trim()) run(JSON.stringify({ url: url.trim() }), url.trim(), true); }}>
-              <input className={s.urlInput} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="acme.com" aria-label="Startup URL" inputMode="url" autoComplete="url" />
-              <button className="btn btn-ghost btn-sm" type="submit" disabled={!url.trim()}><Icon name="enter" size="sm" /> Go</button>
-            </form>
-          </div>
-        )}
-        {err && <p className={s.err} role="alert">{err}</p>}
+        <div className={s.dropZone}>
+          {working ? (
+            <div className={s.dropInner} aria-live="polite">
+              <span className={s.dropIcon}><Icon name="loader" size="lg" className="spin" /></span>
+              <Title className={s.dropTitle}>Reading {working.length > 36 ? `${working.slice(0, 34)}…` : working}</Title>
+              <p className={s.dropSub}>Finding the company, setting up the search and matching people. Usually 30–90 seconds.</p>
+              <span className={`num ${s.timer}`}>{mmss}</span>
+            </div>
+          ) : (
+            <div className={s.dropInner}>
+              <span className={s.dropIcon}><Icon name="file-up" size="lg" /></span>
+              <Title className={s.dropTitle}>Drop your pitch deck</Title>
+              <p className={s.dropSub}>Or any company document. FreshLien reads it, sets up the search and puts real matches on your canvas.</p>
+              <ul className={s.types} aria-label="Accepted files">
+                {TYPES.map((t) => <li key={t.label}><Icon name={t.icon} size="xs" />{t.label}</li>)}
+                <li className={s.typesNote}>up to 4 MB</li>
+              </ul>
+              <div className={s.pickRow}>
+                <button className="btn btn-primary" onClick={() => input.current?.click()}><Icon name="upload" size="md" />Choose a file</button>
+                <span className={s.pickHint}>or drag it here</span>
+              </div>
+              <input ref={input} type="file" accept={ACCEPT} hidden onChange={(e) => { file(e.target.files?.[0]); e.target.value = ""; }} />
+              <div className={s.or}><span>or paste your website</span></div>
+              <form className={s.urlRow} onSubmit={(e) => { e.preventDefault(); if (url.trim()) run(JSON.stringify({ url: url.trim() }), url.trim(), true); }}>
+                <Icon name="integrations" size="sm" />
+                <input className={s.urlInput} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="yourcompany.com" aria-label="Your website" inputMode="url" autoComplete="url" />
+                <button className="btn btn-signal btn-sm" type="submit" disabled={!url.trim()}>Go <Icon name="arrow-right" size="xs" /></button>
+              </form>
+            </div>
+          )}
+          {err && <p className={s.err} role="alert">{err}</p>}
+        </div>
       </div>
 
       <div className={s.dropFoot}>
-        <span>{landing ? "Nothing sends until you approve." : "Nothing sends until you stamp a batch."}</span>
+        <span><Icon name="shield" size="sm" />Nothing sends until you approve</span>
         <Link href="/app/agent">Rather describe it? Ask the agent <Icon name="arrow-right" size="xs" /></Link>
         {ws.boards.length > 0 && <Link href="/app">{landing ? "Open your canvas" : "Back to canvas"} <Icon name="arrow-right" size="xs" /></Link>}
       </div>
