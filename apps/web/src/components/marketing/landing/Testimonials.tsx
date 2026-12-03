@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { showSlots, testimonials } from "@/lib/proof";
+import { SectionHead } from "./Stamp";
 import s from "./landing.module.css";
 
 /** Real customers only. Hidden on the live site until lib/proof.ts has testimonials. */
@@ -14,7 +15,7 @@ export function Testimonials() {
     return (
       <section className={s.section}>
         <div className="container">
-          <div className={s.testHead}><h2 className="h-section">Trusted by <em>founders</em></h2></div>
+          <SectionHead n="05" label="Customers" title={<>In their <em>words</em></>} />
           <div className={`${s.slotBox} ${s.slot}`}>
             Testimonials go here: square photo, name, role, quote and one number. Add real ones in lib/proof.ts; this section stays hidden on the live site until then.
           </div>
@@ -28,13 +29,12 @@ export function Testimonials() {
   return (
     <section className={s.section}>
       <div className="container">
-        <div className={s.testHead}>
-          <h2 className="h-section">Trusted by <em>founders</em></h2>
+        <SectionHead n="05" label="Customers" title={<>In their <em>words</em></>}>
           <div className={s.sliderNav}>
             <button type="button" className={s.squareArrow} aria-label="Previous" onClick={() => step(-1)}><Icon name="arrow-left" size="sm" /></button>
             <button type="button" className={s.squareArrow} aria-label="Next" onClick={() => step(1)}><Icon name="arrow-right" size="sm" /></button>
           </div>
-        </div>
+        </SectionHead>
         <div className={s.faces}>
           {testimonials.map((x, n) => (
             <button key={x.name} type="button" data-on={n === i} onClick={() => setI(n)} aria-label={x.name}>
