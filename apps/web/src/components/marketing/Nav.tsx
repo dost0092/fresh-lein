@@ -249,6 +249,7 @@ export function Nav() {
               </div>
               <span className={s.pillSep} aria-hidden="true" />
               <Link href="/login" className={s.navLink}>Log in</Link>
+              <Link href="/book" className={s.pillBook}><Icon name="calendar" size="sm" />Book a call</Link>
               <Link href="/signup" className={s.pillCta}>Start free</Link>
             </nav>
           </div>
@@ -279,6 +280,7 @@ export function Nav() {
         <span className={`label-mono ${s.sheetLabel}`}>FreshLien</span>
         <Link href="/pricing" className={s.sheetRow} onClick={close}>Pricing <ArrowIcon size={11} /></Link>
         <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>
+        <Link href="/book" className="btn btn-primary btn-lg" style={{ width: "100%", marginTop: 18 }} onClick={close}><Icon name="calendar" size="sm" />Book a call</Link>
         <div className={s.sheetFoot}>
           <Link href="/signup" className="btn btn-signal btn-lg" style={{ flex: 1 }} onClick={close}>Start free <ArrowIcon size={12} /></Link>
           <ThemeToggle className={`btn btn-outline ${s.sheetIcon}`} />

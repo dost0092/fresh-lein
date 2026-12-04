@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
-import { SectionHead } from "./Stamp";
+import { SectionHead } from "./SectionHead";
 import s from "./landing.module.css";
 
 // Short reads that already exist on the site. Each card links to a real page.

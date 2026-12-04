@@ -1,10 +1,14 @@
 /* Front page: a paper ledger. Off-white sheets, ruled hairlines, numbered sections, thin serif
-   headings, and one violet ink: the stamp that says you approved it. */
+   headings, and one violet ink. */
 
 .section { padding: var(--section-y) 0 0; }
 .grey { color: var(--muted); font-size: 16px; line-height: 1.6; margin: 0; text-wrap: pretty; }
 .textLink { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--fg); text-decoration: none; }
 .textLink:hover { color: var(--signal); }
+/* Booking a call is the other main way in, so it gets a full button, not a text link. */
+.bookBtn { box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 6px 16px -8px rgba(0, 0, 0, .35); }
+.bookBtn:hover { background: color-mix(in srgb, var(--fg) 82%, var(--signal)) !important; }
+.bookNote { margin: -16px 0 0; font-size: 13.5px; color: var(--muted); }
 .inkLink { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--signal); text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color var(--dur-fast) var(--ease-out); }
 .inkLink:hover { text-decoration-color: currentColor; }
 
@@ -19,20 +23,6 @@
 .slotDark { border-style: dashed !important; }
 .slotBox { padding: 40px 24px; border-radius: 8px; text-align: center; font-size: 14px; }
 
-/* ── The stamp ── */
-.stamp {
-  --ink: var(--signal);
-  display: inline-grid; place-items: center; padding: 4px; border: 2px solid var(--ink); border-radius: 6px; color: var(--ink);
-  rotate: -8deg; pointer-events: none; user-select: none; background: color-mix(in srgb, var(--bg-2) 70%, transparent);
-  /* Ink that didn't take evenly. */
-  -webkit-mask-image: radial-gradient(circle at 20% 30%, #000 0 55%, rgba(0, 0, 0, .78) 56% 100%), radial-gradient(circle at 80% 70%, #000 0 60%, rgba(0, 0, 0, .85) 61%);
-  mask-image: radial-gradient(circle at 20% 30%, #000 0 55%, rgba(0, 0, 0, .78) 56% 100%), radial-gradient(circle at 80% 70%, #000 0 60%, rgba(0, 0, 0, .85) 61%);
-  animation: stampIn .5s cubic-bezier(.2, 1.4, .4, 1) .5s both;
-}
-.stampInner { display: grid; justify-items: center; gap: 1px; padding: 6px 12px; border: 1px solid var(--ink); border-radius: 3px; }
-.stampInner b { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; line-height: 1.2; }
-.stampInner i { font-family: var(--font-display); font-style: italic; font-size: 15px; line-height: 1; }
-@keyframes stampIn { from { opacity: 0; scale: 1.6; } 60% { opacity: 1; scale: .94; } to { opacity: 1; scale: 1; } }
 
 /* ── Ledger section header ── */
 .ledgerHead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-bottom: 40px; }
@@ -63,7 +53,7 @@
 .badge img { height: 14px; width: auto; opacity: .6; filter: grayscale(1); }
 .heroTitle { font-size: clamp(52px, 6.6vw, 86px); }
 .heroSub { margin: 0; max-width: 520px; color: var(--muted); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
-.heroActions { display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap; }
+.heroActions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .heroCopy .heroActions { justify-content: flex-start; }
 /* The first campaign, written as a receipt. */
 .receipt { display: grid; grid-template-columns: repeat(4, auto); gap: 0; margin: 10px 0 0; border-top: 1px dashed var(--line-3); border-bottom: 1px dashed var(--line-3); }
@@ -72,7 +62,6 @@
 .receipt dt { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .receipt dd { margin: 2px 0 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; color: var(--fg); }
 .heroDrop { position: relative; min-width: 0; }
-.heroStamp { position: absolute; z-index: 2; left: -34px; bottom: 54px; }
 
 /* ── Logo marquee ── */
 .logos { padding: 72px 0 0; }
@@ -118,7 +107,6 @@
 .plan > div + div { border-top: 1px solid var(--line); }
 .plan dt { color: var(--muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding-top: 2px; }
 .plan dd { margin: 0; }
-.sceneStamp { position: absolute; right: -6px; bottom: -22px; }
 
 .person { display: grid; grid-template-columns: 32px 1fr 110px 40px; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
 .ava { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: var(--lav); color: var(--lav-ink); font-family: var(--font-mono); font-size: 11px; }
@@ -327,12 +315,10 @@
 /* ── Final ── */
 .final { position: relative; display: grid; justify-items: center; gap: 22px; text-align: center; padding: var(--section-y) 0; }
 .final .grey { max-width: 520px; }
-.finalStamp { margin-bottom: 8px; }
 
 @media (max-width: 1000px) {
   .heroGrid { grid-template-columns: 1fr; gap: 48px; }
   .heroDrop { max-width: 620px; width: 100%; justify-self: center; }
-  .heroStamp { left: auto; right: -6px; bottom: auto; top: -26px; }
   .capBody, .folderBody, .wide, .postcard { grid-template-columns: 1fr; }
   .wideArt { border-right: 0; border-bottom: 1px solid var(--line); }
   .postSide { border-left: 0; border-top: 1px dashed rgba(255, 255, 255, .18); grid-auto-flow: column; align-items: center; justify-content: space-between; }
@@ -359,5 +345,5 @@
   .accPanel > div { padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .marqueeTrack, .readsTrack, .stamp, .caret, .sheetBody, .folderBody { animation: none !important; }
+  .marqueeTrack, .readsTrack, .caret, .sheetBody, .folderBody { animation: none !important; }
 }

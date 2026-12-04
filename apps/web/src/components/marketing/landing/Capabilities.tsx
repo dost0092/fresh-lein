@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
-import { SectionHead, Stamp } from "./Stamp";
+import { SectionHead } from "./SectionHead";
 import s from "./landing.module.css";
 
 type Feature = { title: string; body: string; href: string };
@@ -68,7 +68,6 @@ function Scene({ id }: { id: string }) {
         <div><dt>Message</dt><dd>Short note + your deck</dd></div>
         <div><dt>Pace</dt><dd>40 a day · capped at $30</dd></div>
       </dl>
-      <Stamp className={s.sceneStamp} top="Plan approved" bottom="ready to send" />
     </div>
   );
   if (id === "discovery") return (

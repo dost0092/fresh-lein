@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
-import { SectionHead } from "./Stamp";
+import { SectionHead } from "./SectionHead";
 import s from "./landing.module.css";
 
 // Before and after: the chore as it is today, and what FreshLien does instead.

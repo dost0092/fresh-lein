@@ -56,6 +56,12 @@
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 .pillCta:hover { background: var(--signal-2); }
+.pillBook {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 7px; margin-left: 4px;
+  background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 500; white-space: nowrap; text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.pillBook:hover { background: color-mix(in srgb, var(--fg) 82%, var(--signal)); }
 
 /* One shared panel. --x / --w / --h come from the open trigger and its content. */
 .menuWrap {

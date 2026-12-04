@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { DropZone } from "@/components/canvas/DropZone";
 import { backers, showSlots } from "@/lib/proof";
-import { Stamp } from "./Stamp";
+import { Icon } from "@/components/Icon";
 import s from "./landing.module.css";
 
 /** Two columns: the promise on the left, the drop card on the right so anyone can start now. */
@@ -31,8 +31,9 @@ export function Hero() {
           </p>
           <div className={`${s.heroActions} fade-up`}>
             <Link href="/signup" className="btn btn-signal btn-lg">Start free <ArrowIcon size={11} /></Link>
-            <Link href="/book" className={s.textLink}>Book a call <ArrowIcon size={10} /></Link>
+            <Link href="/book" className={`btn btn-primary btn-lg ${s.bookBtn}`}><Icon name="calendar" size="sm" />Book a call</Link>
           </div>
+          <p className={s.bookNote}>Prefer to talk first? A free 30-minute call with the team, at a time that suits you.</p>
           <dl className={s.receipt}>
             <div><dt>Found</dt><dd>100</dd></div>
             <div><dt>Emailed</dt><dd>5</dd></div>
@@ -41,7 +42,6 @@ export function Hero() {
           </dl>
         </div>
         <div className={`${s.heroDrop} fade-up`} id="start">
-          <Stamp className={s.heroStamp} />
           <DropZone hero />
         </div>
       </div>
