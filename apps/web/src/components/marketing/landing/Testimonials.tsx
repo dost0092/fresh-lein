@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { showSlots, testimonials } from "@/lib/proof";
-import { SectionHead } from "./Stamp";
+import { SectionHead } from "./SectionHead";
 import s from "./landing.module.css";
 
 /** Real customers only. Hidden on the live site until lib/proof.ts has testimonials. */

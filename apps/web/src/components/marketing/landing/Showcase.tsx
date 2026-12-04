@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import { partners } from "@/lib/proof";
 import { solutions } from "@/lib/site";
-import { SectionHead } from "./Stamp";
+import { SectionHead } from "./SectionHead";
 import s from "./landing.module.css";
 
 type File = { tab: string; title: string; body: string; rows: { label: string; value: string }[]; href: string; icon: IconName; brief?: string; steps?: string[]; image?: string };
