@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Icon } from "@/components/Icon";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { useProfile } from "@/components/app/useProfile";
 import { hasSupabase } from "@/lib/supabase/config";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { EMAIL_RE } from "@/lib/validate";
@@ -16,7 +15,6 @@ import s from "@/components/auth/auth.module.css";
 // lives in this browser and Continue just opens it.
 export default function LoginPage() {
   const router = useRouter();
-  const { profile } = useProfile();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [touched, setTouched] = useState(false);
@@ -67,10 +65,10 @@ export default function LoginPage() {
 
   if (sentTo) {
     return (
-      <AuthShell goal="" name={profile.name}>
+      <AuthShell goal="">
         <div className={`${s.form} fade-up`}>
-          <span className="label-mono">Sign-in link sent</span>
-          <h1 className={s.title} style={{ marginTop: 12 }}>Check your <em>inbox.</em></h1>
+          <p className={s.eyebrow}>Sign-in link sent</p>
+          <h1 className={s.title}>Check your <em>inbox.</em></h1>
           <p className="muted" style={{ margin: 0 }}>Open the link we sent to <b style={{ color: "var(--fg)" }}>{sentTo}</b> on this device to sign in.</p>
           <button type="button" className="btn btn-outline btn-lg" onClick={() => setSentTo("")}>Back</button>
         </div>
@@ -79,11 +77,12 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell goal={profile.offer ? profile.offer.slice(0, 80) : ""} name={profile.name}>
+    <AuthShell goal="">
       <form className={`${s.form} fade-up`} onSubmit={submit} noValidate>
         <div>
-          <span className="label-mono">Welcome back</span>
-          <h1 className={s.title} style={{ marginTop: 12 }}>Back to the <em>cockpit.</em></h1>
+          <p className={s.eyebrow}>Log in</p>
+          <h1 className={s.title}>Welcome <em>back.</em></h1>
+          <p className={s.sub}>Your replies, drafts and campaigns are where you left them.</p>
         </div>
         <label className="field">
           <span className="label">Work email</span>
@@ -111,7 +110,7 @@ export default function LoginPage() {
         ) : (
           <p className="field-help" style={{ margin: 0 }}><Icon name="info" size="sm" />Your workspace is saved in this browser.</p>
         )}
-        <div className={s.or}>New here</div>
+        <div className={s.or}>New to FreshLien?</div>
         <Link href="/signup" className="btn btn-outline btn-lg">Start free</Link>
       </form>
     </AuthShell>

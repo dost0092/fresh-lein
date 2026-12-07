@@ -78,7 +78,7 @@ export function RoomView({ p, seal }: { p: RoomPayload; seal: Seal }) {
     <div className={`${s.room} dots`}>
       <div className={s.wrap}>
         <header className={s.head}>
-          <span className="label-mono">Deal room</span>
+          <span className="eyebrow-brand">Deal room</span>
           {seal === "valid" && (
             <span className={`${s.seal} ${ageDays > 30 ? s.sealWarn : s.sealOk}`}>
               {ageDays > 30 ? <Icon name="alert" size="sm" /> : <Icon name="shield" size="sm" />}

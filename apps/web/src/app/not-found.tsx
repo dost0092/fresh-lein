@@ -10,7 +10,7 @@ export default function NotFound() {
       <div style={{ maxWidth: 1200, width: "100%", margin: "0 auto" }}><Logo /></div>
       <div style={{ display: "grid", placeItems: "center", textAlign: "center" }}>
         <div style={{ display: "grid", gap: 20, justifyItems: "center", maxWidth: 520 }}>
-          <span className="label-mono">Error 404</span>
+          <span className="eyebrow-brand">Error 404</span>
           <h1 style={{ margin: 0, fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "clamp(96px, 18vw, 200px)", lineHeight: .9, letterSpacing: "-0.05em" }}>Lost.</h1>
           <p className="lead" style={{ maxWidth: 420 }}>This page isn’t on the map. The link may be old, or the address has a typo.</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>

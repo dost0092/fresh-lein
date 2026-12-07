@@ -15,4 +15,4 @@
 .steps li { display: flex; align-items: center; gap: 10px; }
 .steps li[data-done="true"] { color: var(--fg); }
 .stepIcon { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); color: var(--muted); flex: none; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
-li[data-done="true"] .stepIcon { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+li[data-done="true"] .stepIcon { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }

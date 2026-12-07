@@ -66,10 +66,10 @@ export default function SignupPage() {
 
   if (sentTo) {
     return (
-      <AuthShell goal={goal} name={name}>
+      <AuthShell goal={goal}>
         <div className={`${s.form} fade-up`}>
-          <span className="label-mono">One more step</span>
-          <h1 className={s.title} style={{ marginTop: 12 }}>Check your <em>inbox.</em></h1>
+          <p className={s.eyebrow}>One more step</p>
+          <h1 className={s.title}>Check your <em>inbox.</em></h1>
           <p className="muted" style={{ margin: 0 }}>We sent a confirmation link to <b style={{ color: "var(--fg)" }}>{sentTo}</b>. Open it on this device and your workspace opens.</p>
           <button type="button" className="btn btn-outline btn-lg" onClick={() => setSentTo("")}>Use a different email</button>
         </div>
@@ -78,11 +78,12 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthShell goal={goal} name={name}>
+    <AuthShell goal={goal}>
       <form className={`${s.form} fade-up`} onSubmit={submit} noValidate>
         <div>
-          <span className="label-mono">Your first campaign is free</span>
-          <h1 className={s.title} style={{ marginTop: 12 }}>Let’s get you <em>replies.</em></h1>
+          <p className={s.eyebrow}>Your first campaign is free</p>
+          <h1 className={s.title}>Let’s get you <em>replies.</em></h1>
+          <p className={s.sub}>Two minutes to set up. Nothing is sent until you approve it.</p>
         </div>
         <label className="field">
           <span className="label">Your name</span>

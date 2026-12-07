@@ -31,7 +31,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         <div className="signal-glow" style={{ position: "absolute", width: 800, height: 420, right: -240, top: -200, zIndex: -1, opacity: .5 }} />
         <div className="container">
           <div className={s.head} style={{ maxWidth: 980 }}>
-            <span className="label-mono">Use case · {sol.name}</span>
+            <span className="eyebrow-brand">Use case · {sol.name}</span>
             <h1 className="h-display">{sol.headline}<br /><span className="serif signal">{sol.headlineSerif}</span></h1>
             <p className="lead" style={{ maxWidth: 640 }}>{sol.sub}</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>

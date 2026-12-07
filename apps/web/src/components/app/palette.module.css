@@ -5,13 +5,13 @@
 .inputRow input { flex: 1; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 16px; }
 .inputRow input::placeholder { color: var(--faint); }
 .list { max-height: min(52vh, 440px); overflow-y: auto; padding: 4px 6px 6px; scroll-padding: 28px 0 6px; }
-.group { padding: 10px 10px 4px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.group { padding: 10px 10px 4px; font-family: var(--font-sans); font-weight: 600; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 6px 10px; border-radius: var(--r-sm); cursor: pointer; font-size: 14px; color: var(--fg-2); }
 .itemOn { background: var(--hover-tint); color: var(--fg); box-shadow: inset 2px 0 0 var(--fg); }
 .icon { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--tile-bg); border: 1px solid var(--line-2); color: var(--fg); flex: none; box-shadow: var(--tile-shadow); }
 .label { display: grid; min-width: 0; }
 .label small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hint { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.hint { margin-left: auto; font-family: var(--font-sans); font-weight: 600; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
 .enter { color: var(--muted); opacity: 0; }
 .itemOn .enter { opacity: 1; }
 .none { padding: 28px; text-align: center; color: var(--muted); font-size: 14px; }

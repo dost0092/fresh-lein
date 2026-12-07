@@ -54,7 +54,7 @@ export function PitchLab() {
     <section className={s.lab}>
       <div className={s.head}>
         <div>
-          <span className="label-mono">Pitch lab</span>
+          <span className="eyebrow-brand">Pitch lab</span>
           <h2>This week’s fix</h2>
         </div>
         <span className="badge"><Icon name="sample" size="xs" /> Sample data</span>
