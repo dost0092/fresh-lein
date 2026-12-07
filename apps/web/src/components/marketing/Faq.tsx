@@ -13,10 +13,10 @@ export function Faq() {
 
   return (
     <div className={styles.faq}>
-      <div data-reveal>
-        <span className="label-mono">Questions</span>
-        <h2 className="h-section" style={{ marginTop: 16 }}>Asked <span className="serif">often.</span></h2>
-        <p className="muted" style={{ marginTop: 16 }}>Something else? <a href="mailto:hello@freshlien.com" className="link">hello@freshlien.com</a></p>
+      <div className={styles.faqIntro} data-reveal>
+        <p className={styles.faqEyebrow}>FAQ</p>
+        <h2 className="h-section">Questions, <span className="serif">answered.</span></h2>
+        <p className={styles.faqMore}>Something else? Write to <a href="mailto:hello@freshlien.com" className="link">hello@freshlien.com</a> or <a href="/book" className="link">book a call</a>.</p>
       </div>
       <div className={styles.faqList}>
         {faqs.map((f, i) => {
@@ -32,7 +32,7 @@ export function Faq() {
                   aria-controls={`${uid}-a${i}`}
                   onClick={() => setOpen(on ? null : i)}
                 >
-                  {f.q}<Icon name="plus" size="md" className={styles.faqIcon} />
+                  {f.q}<Icon name="plus" size="sm" className={styles.faqIcon} />
                 </button>
               </h3>
               <div id={`${uid}-a${i}`} role="region" aria-labelledby={`${uid}-q${i}`} className={`${styles.faqA} ${on ? styles.faqAOpen : ""}`}>

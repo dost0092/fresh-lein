@@ -37,5 +37,6 @@ export const partners: Partner[] = [];
 export const testimonials: Testimonial[] = [];
 export const events: EventItem[] = [];
 
-/** Show dashed placeholder slots where proof is still missing (development only). */
-export const showSlots = process.env.NODE_ENV !== "production";
+/** Show dashed placeholder slots where proof is still missing. Off by default so local
+ *  previews look like the live site; set NEXT_PUBLIC_SHOW_PROOF_SLOTS=1 to see them. */
+export const showSlots = process.env.NEXT_PUBLIC_SHOW_PROOF_SLOTS === "1";

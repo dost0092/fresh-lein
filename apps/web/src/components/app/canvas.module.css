@@ -34,7 +34,7 @@
 .nodeTop { display: flex; justify-content: space-between; align-items: center; }
 .nodeIcon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line-2); }
 .nodeOn .nodeIcon { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
-.nodeStep { font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); letter-spacing: .1em; }
+.nodeStep { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 10.5px; color: var(--faint); letter-spacing: .1em; }
 .nodeName { font-weight: 500; font-size: 14px; }
 .nodeVal { font-size: 26px; letter-spacing: -0.05em; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .nodeHint { font-size: 12px; color: var(--muted); }
@@ -45,7 +45,7 @@
 .cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(10px, 1fr)); gap: 3px; }
 .cell { aspect-ratio: 1; border-radius: 3px; background: var(--bg-3); border: 1px solid var(--line); }
 .cellSend { background: var(--signal); border-color: var(--signal); }
-.cellReply { background: var(--fg); border-color: var(--fg); }
+.cellReply { background: var(--signal); border-color: var(--signal); }
 
 /* Side panel */
 .panel { padding: 24px; display: grid; gap: 18px; align-content: start; background: var(--bg); }
@@ -76,6 +76,6 @@
 .mailBody { padding: 14px; white-space: pre-wrap; color: var(--fg-2); line-height: 1.6; }
 .seq { display: grid; gap: 8px; }
 .seqRow { display: flex; gap: 12px; font-size: 14px; }
-.seqDay { font-family: var(--font-mono); font-size: 12px; color: var(--signal); width: 52px; flex: none; padding-top: 2px; }
+.seqDay { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--signal); width: 52px; flex: none; padding-top: 2px; }
 .note { font-size: 13px; color: var(--muted); margin: 0; }
 .missing { padding: 80px 24px; text-align: center; display: grid; gap: 12px; justify-items: center; }

@@ -44,7 +44,7 @@
 }
 .day[data-open="true"] { color: var(--fg); font-weight: 600; background: var(--bg-3); cursor: pointer; }
 .day[data-open="true"]:hover { box-shadow: inset 0 0 0 1px var(--fg); }
-.day[data-on="true"] { background: var(--fg); color: var(--bg); }
+.day[data-on="true"] { background: var(--signal); color: var(--signal-ink); }
 .day[data-today="true"]::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
 .skel { aspect-ratio: 1; max-height: 52px; border-radius: var(--r-sm); background: var(--bg-3); }
 
@@ -76,7 +76,7 @@
 
 /* ── Done ── */
 .done { padding: 48px 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 560px; }
-.doneTile { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--fg); color: var(--bg); }
+.doneTile { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--signal); color: var(--signal-ink); }
 .done h3 { font-size: 26px; font-weight: 600; letter-spacing: -0.035em; margin: 4px 0 0; }
 .done p { font-family: var(--font-serif); font-size: 16px; line-height: 1.6; color: var(--fg-2); margin: 0; }
 .done p b { font-family: var(--font-sans); font-weight: 600; color: var(--fg); font-size: 15px; }

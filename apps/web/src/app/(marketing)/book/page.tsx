@@ -15,7 +15,7 @@ export default function BookPage() {
       <div className="dots dots-fade" style={{ position: "absolute", inset: 0, zIndex: -1 }} />
       <div className="container">
         <div className={s.head}>
-          <span className="label-mono">Book a call</span>
+          <span className="eyebrow-brand">Book a call</span>
           <h1 className="h-display">Thirty minutes.<br /><span className="serif">Bring your list.</span></h1>
           <p className="lead" style={{ maxWidth: 560 }}>Pick a time that works for you. Times are shown in your own time zone.</p>
         </div>

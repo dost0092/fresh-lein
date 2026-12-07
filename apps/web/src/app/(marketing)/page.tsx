@@ -5,11 +5,15 @@ import { Hero } from "@/components/marketing/landing/Hero";
 import { LogoStrip } from "@/components/marketing/landing/LogoStrip";
 import { Capabilities } from "@/components/marketing/landing/Capabilities";
 import { Showcase } from "@/components/marketing/landing/Showcase";
+import { Network } from "@/components/marketing/landing/Network";
+import { PhotoBanner } from "@/components/marketing/landing/PhotoBanner";
+import { FreeDeck } from "@/components/marketing/landing/FreeDeck";
+import { TryIt } from "@/components/marketing/landing/TryIt";
 import { DealRoomIntro } from "@/components/marketing/landing/DealRoomIntro";
-import { Events } from "@/components/marketing/landing/Events";
 import { Frustrations } from "@/components/marketing/landing/Frustrations";
+import { Events } from "@/components/marketing/landing/Events";
 import { Testimonials } from "@/components/marketing/landing/Testimonials";
-import { Icon } from "@/components/Icon";
+import { Faq } from "@/components/marketing/Faq";
 import { pageMeta } from "@/lib/seo";
 import s from "@/components/marketing/landing/landing.module.css";
 
@@ -21,18 +25,33 @@ export default function Home() {
       <Hero />
       <LogoStrip />
       <Capabilities />
-      <Showcase />
+      <Network />
+      <TryIt />
+      <FreeDeck />
       <DealRoomIntro />
-      <Events />
       <Frustrations />
+      <PhotoBanner />
+      <Showcase />
+      <Events />
       <Testimonials />
 
-      <section className={`container ${s.final}`} data-reveal>
-        <h2 className="h-section">Your next <mark className={s.mark}>yes</mark> is one<br />approval away.</h2>
-        <p className={s.grey}>Your first campaign is free: 100 people found, the best 5 emailed. Nothing sends until you approve.</p>
-        <div className={s.heroActions}>
-          <Link href="/signup" className="btn btn-signal btn-lg">Start free <ArrowIcon size={11} /></Link>
-          <Link href="/book" className={`btn btn-primary btn-lg ${s.bookBtn}`}><Icon name="calendar" size="sm" />Book a call</Link>
+      <section className={`${s.section} ${s.band}`}>
+        <div className="container"><Faq /></div>
+      </section>
+
+      <section className={s.final}>
+        <div className="container">
+          <div className={s.finalCard} data-reveal>
+            <div className={s.finalCopy}>
+              <h2 className="h-section">Your first campaign is free.</h2>
+              <p>The agent finds 100 people who fit and emails the best 5 for real, so you see genuine replies before you pay. Nothing sends until you approve.</p>
+            </div>
+            <div className={s.finalActions}>
+              <Link href="/signup" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
+              <Link href="/book" className={`btn ${s.btnOnDark} ${s.ctaBtn}`}>Book a 30-minute call</Link>
+            </div>
+            <img className={s.finalShot} src="/product/campaigns.webp" alt="" width={2400} height={1300} loading="lazy" decoding="async" />
+          </div>
         </div>
       </section>
     </>

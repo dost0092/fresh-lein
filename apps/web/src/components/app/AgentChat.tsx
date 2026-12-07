@@ -473,7 +473,7 @@ export function AgentChat() {
         {items.length === 0 ? (
           <div className={`${s.hello} dots`}>
             <div className={s.helloInner}>
-              <span className="label-mono fade-up">{ws.campaigns.length === 0 ? "Your free campaign is ready" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} flying`}</span>
+              <span className="eyebrow-brand fade-up">{ws.campaigns.length === 0 ? "Your free campaign is ready" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} flying`}</span>
               <h1 className={`${s.helloTitle} fade-up`}>{first ? <>{first}, who do you<br />need to <em>reach?</em></> : <>Who do you need<br />to <em>reach?</em></>}</h1>
               <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Describe it in a sentence. The agent searches every country and industry, finds the people and brings you a plan to approve.</p>
               <div className={s.suggestions}>

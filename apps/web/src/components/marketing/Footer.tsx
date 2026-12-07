@@ -38,6 +38,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: "/terms", label: "Terms of service" },
       { href: "/privacy", label: "Privacy policy" },
+      { href: "/cookies", label: "Cookie policy" },
     ],
   },
 ];
@@ -54,7 +55,7 @@ export function Footer() {
         <div className={styles.footerGrid}>
           {COLUMNS.map((c) => (
             <div key={c.title}>
-              <h2 className="label-mono">{c.title}</h2>
+              <h2>{c.title}</h2>
               {c.links.map((l) => (l.href.startsWith("mailto:")
                 ? <a key={l.href} href={l.href}>{l.label}</a>
                 : <Link key={l.href} href={l.href}>{l.label}</Link>))}

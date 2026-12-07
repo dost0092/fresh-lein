@@ -21,11 +21,9 @@ export function Announcement() {
       <div className={s.announceClip}>
         <div className={s.announceInner}>
           <p className={s.announceText}>
-            <span>{ANNOUNCEMENT.lead}</span>
-            <i aria-hidden="true">|</i>
+            <span className={s.announceTag}>{ANNOUNCEMENT.lead}</span>
             <span className={s.announceBody}>{ANNOUNCEMENT.body}</span>
-            <i aria-hidden="true" className={s.announceBody}>|</i>
-            <Link href={ANNOUNCEMENT.href} className={s.announceLink}>{ANNOUNCEMENT.cta} →</Link>
+            <Link href={ANNOUNCEMENT.href} className={s.announceLink}>{ANNOUNCEMENT.cta} <span aria-hidden="true">→</span></Link>
           </p>
           <button type="button" className={s.announceClose} onClick={dismiss} aria-label="Dismiss announcement">
             <Icon name="x" size="sm" />

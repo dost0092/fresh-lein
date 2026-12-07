@@ -27,7 +27,7 @@
 .intMark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line-2); color: var(--fg); }
 .int h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
 .int p { margin: 0; font-size: 13px; color: var(--muted); }
-.sectionTitle { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 32px 0 12px; }
+.sectionTitle { font-family: var(--font-sans); font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 32px 0 12px; }
 .mcp { border: 1px solid var(--signal-line); border-radius: 18px; background: var(--bg-2); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; scroll-margin-top: 80px; }
 @media (max-width: 900px) { .mcp { grid-template-columns: 1fr; } }
 .mcpText { padding: 24px; display: grid; gap: 12px; align-content: start; }
