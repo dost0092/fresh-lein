@@ -12,11 +12,12 @@ import { clearLocalAccount } from "@/lib/accountSync";
 import { hasSupabase } from "@/lib/supabase/config";
 import { useWorkspace } from "@/lib/workspace";
 import { openPalette } from "./CommandPalette";
+import { GuideButton, GuidePanel } from "./Guide";
 import { accountItems, isActive, primaryNav, secondaryNav } from "./nav";
 import { useProfile } from "./useProfile";
 import s from "./app.module.css";
 
-function useReplyCount() {
+export function useReplyCount() {
   const [n, setN] = useState(0);
   useEffect(() => {
     fetch("/api/inbox").then((r) => r.json()).then((j) => {
@@ -192,6 +193,7 @@ export function CommandBar() {
         {ink && <span className={s.ink} data-ready={ink.ready} style={{ transform: `translateX(${ink.x}px)`, width: ink.w }} aria-hidden="true" />}
       </nav>
       <div className={s.barRight}>
+        <GuideButton />
         {next && <Link href={next.href} className={`${s.chipBtn} ${s.next}`} aria-label={next.label}><span className={s.nextDot} /><span className={s.nextLabel}>{next.label}</span><Icon name="arrow-right" size="sm" /></Link>}
         <Tooltip label={`${plan.name} plan · emails used this month`} side="bottom">
           <Link href="/app/billing" className={`${s.chipBtn} ${s.meterChip}`} aria-label={`${used} of ${plan.monthlyEmails} emails used this month`}>
@@ -217,4 +219,9 @@ export function MobileTabs() {
       <button onClick={openPalette}><Icon name="search" size="lg" />More</button>
     </nav>
   );
+}
+
+/** The guide panel, outside the command bar so it can cover the viewport. */
+export function AppGuide() {
+  return <GuidePanel replies={useReplyCount()} />;
 }

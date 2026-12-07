@@ -23,23 +23,57 @@ export const demoReplies: Reply[] = [
     name: "Dana Brooks", title: "Owner", company: "Bayline Homes", email: "dana@example.com",
     sentiment: "question", receivedAt: ago(5),
     snippet: "What's the rehab estimate and is the roof original?",
-    body: "Interested if the numbers hold. What's the rehab estimate and is the roof original? Can I walk it Thursday?",
+    body: "Hi,\n\nInterested if the numbers hold. What's the rehab estimate, and is the roof original? Could I walk it Thursday morning?\n\nThanks,\nDana",
   },
   {
     id: "r3", campaignId: "demo-3", campaignName: "Mid-size banks · risk leaders", personId: "p3",
     name: "Priya Shah", title: "Head of Compliance", company: "Harbor Community Bank", email: "priya@example.com",
     sentiment: "not_now", receivedAt: ago(26),
     snippet: "We're mid-audit until March — reach out again then.",
-    body: "Thanks — we're mid-audit until March. Please reach out again then.",
+    body: "Hi,\n\nThanks for this. We're mid-audit until March, so the timing isn't right. Please reach out again then.\n\nBest regards,\nPriya Shah\nHead of Compliance, Harbor Community Bank",
   },
   {
     id: "r4", campaignId: "demo-1", campaignName: "Pre-seed · proptech angels", personId: "p4",
     name: "Jordan Miles", title: "Principal", company: "Miles Family Office", email: "jordan@example.com",
     sentiment: "interested", receivedAt: ago(30),
     snippet: "Happy to take a look. Who else is in the round?",
-    body: "Happy to take a look. Who else is in the round so far, and what's the timeline to close?",
+    body: "Hi,\n\nHappy to take a look. Who else is in the round so far, and what's the timeline to close?\n\nJordan",
   },
 ];
+
+// Sample threads, oldest first. "{sender}" is the signed-in user's name, filled in on screen.
+const THREADS: Record<string, { subject: string; sent: { body: string; h: number }[] }> = {
+  r1: {
+    subject: "Ledgerly: books that close themselves",
+    sent: [
+      { h: 74, body: "Hi Alex,\n\nNorthgate's note on vertical software for property managers is why I'm writing. Ledgerly closes the monthly books for small landlords in minutes instead of days; we're at $42k MRR, up 3.2x in twelve months.\n\nWe're raising a $1.5M pre-seed. Worth a 30-minute call?\n\nBest,\n{sender}" },
+      { h: 26, body: "Hi Alex,\n\nA quick follow-up in case this got buried. Happy to send the deck and our verified numbers ahead of a call.\n\nBest,\n{sender}" },
+    ],
+  },
+  r2: {
+    subject: "3-bed in Tampa, 30% under ARV",
+    sent: [{ h: 30, body: "Hi Dana,\n\nYou bought two homes in Seminole Heights this year, so this may fit: a 3-bed single-family off Florida Ave, listed 30% under ARV, closing in 21 days.\n\nPhotos and comps are ready if you'd like them.\n\nBest,\n{sender}" }],
+  },
+  r3: {
+    subject: "Audit prep for community banks",
+    sent: [{ h: 98, body: "Hi Priya,\n\nHarbor's new BSA program caught my eye. We help compliance teams at banks your size cut audit prep from weeks to days.\n\nWould a short walkthrough be useful this quarter?\n\nBest,\n{sender}" }],
+  },
+  r4: {
+    subject: "Ledgerly: books that close themselves",
+    sent: [{ h: 52, body: "Hi Jordan,\n\nMiles Family Office backed two proptech companies last year, so I thought of you. Ledgerly closes the books for small landlords in minutes; $42k MRR, up 3.2x in twelve months.\n\nWe're raising a $1.5M pre-seed. Open to a look?\n\nBest,\n{sender}" }],
+  },
+};
+
+for (const r of demoReplies) {
+  const t = THREADS[r.id];
+  if (!t) continue;
+  const hoursAgo = (Date.now() - new Date(r.receivedAt).getTime()) / 3600_000;
+  r.subject = t.subject;
+  r.messages = [
+    ...t.sent.map((m, i) => ({ id: `${r.id}-s${i}`, direction: "sent" as const, subject: i === 0 ? t.subject : `Re: ${t.subject}`, body: m.body, at: ago(Math.max(m.h, hoursAgo + 1)) })),
+    { id: `${r.id}-in`, direction: "received" as const, subject: `Re: ${t.subject}`, body: r.body, at: r.receivedAt },
+  ];
+}
 
 export const demoLeads: Lead[] = demoReplies
   .filter((r) => r.sentiment === "interested" || r.sentiment === "question")

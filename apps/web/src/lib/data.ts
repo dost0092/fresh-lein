@@ -83,6 +83,14 @@ export async function getReplies(o: Owner = null): Promise<Sourced<Reply[]>> {
       snippet: body.slice(0, 140),
       body,
       receivedAt: x.latest_reply_at ?? last?.ts ?? new Date().toISOString(),
+      subject: (t?.messages ?? []).find((m) => m.subject)?.subject?.replace(/^(re|fwd?):\s*/i, "") || undefined,
+      messages: (t?.messages ?? []).filter((m) => m.body_text).map((m, i) => ({
+        id: `${x.person_id}-${i}`,
+        direction: m.type === "reply" ? "received" as const : "sent" as const,
+        subject: m.subject || undefined,
+        body: m.body_text ?? "",
+        at: m.ts ?? "",
+      })),
     };
   }));
   return { data: all, demo: false };

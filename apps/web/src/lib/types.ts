@@ -28,7 +28,13 @@ export type Reply = {
   snippet: string;
   body: string;
   receivedAt: string;
+  /** Thread subject, as the first email set it. */
+  subject?: string;
+  /** The whole conversation, oldest first: what was sent and what came back. */
+  messages?: ReplyMessage[];
 };
+
+export type ReplyMessage = { id: string; direction: "sent" | "received"; subject?: string; body: string; at: string };
 
 export type Lead = {
   id: string;
