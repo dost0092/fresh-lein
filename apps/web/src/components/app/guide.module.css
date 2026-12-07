@@ -1,0 +1,70 @@
+/* ── Guide: trigger in the command bar, panel from the right ── */
+.trigger {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--signal-line); background: var(--signal-soft); color: var(--signal); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.trigger:hover { border-color: var(--signal); }
+.ping { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--bg); animation: ping 2s ease-out infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 2px color-mix(in srgb, var(--orange) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 9px transparent; } }
+
+.scrim { position: fixed; inset: 0; z-index: 60; background: rgba(20, 26, 51, .28); opacity: 0; visibility: hidden; transition: opacity var(--dur) var(--ease-out), visibility 0s linear var(--dur); }
+.scrim[data-open="true"] { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+.panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 61; width: min(480px, 100vw); display: flex; flex-direction: column;
+  background: var(--bg); border-left: 1px solid var(--line); box-shadow: -24px 0 64px -24px rgba(20, 26, 51, .35); outline: none;
+  transform: translateX(100%); visibility: hidden; transition: transform 320ms var(--ease-out), visibility 0s linear 320ms; overflow-y: auto;
+}
+.panel[data-open="true"] { transform: none; visibility: visible; transition-delay: 0s; }
+
+.panelHead { display: flex; gap: 16px; align-items: flex-start; padding: 26px 24px 18px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 13.5px; font-weight: 600; color: var(--signal); }
+.eyebrow::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: var(--orange); }
+.title { margin: 10px 0 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
+.sub { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.close { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.close:hover { background: var(--bg-3); color: var(--fg); }
+
+.progress { margin: 0 24px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); display: grid; gap: 10px; }
+.progressText { font-size: 13px; color: var(--muted); }
+.progressText b { color: var(--fg); font-weight: 600; }
+.progressText span { color: var(--fg); }
+.bar { height: 6px; border-radius: 99px; background: var(--bg-4); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--signal), #6d7fd0); transition: width .5s var(--ease-out); }
+
+/* Steps: a vertical track with one marker per step. */
+.steps { list-style: none; margin: 18px 0 0; padding: 0 24px 8px; display: grid; gap: 8px; }
+.step { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.step[data-status="now"] { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--ring-soft); }
+.stepHead { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 12px 14px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.marker { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--line-2); color: var(--muted); background: var(--bg); }
+.step[data-status="done"] .marker { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+.step[data-status="now"] .marker { border-color: var(--signal); color: var(--signal); background: var(--signal-soft); }
+.stepTitle { display: grid; gap: 2px; min-width: 0; }
+.stepTitle b { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.stepTitle span { font-size: 12.5px; color: var(--muted); }
+.step[data-status="done"] .stepTitle b { color: var(--fg-2); }
+.status { font-size: 11.5px; font-weight: 500; white-space: nowrap; padding: 3px 8px; border-radius: 99px; color: var(--muted); background: var(--bg-3); }
+.step[data-status="done"] .status { color: var(--ok); background: var(--ok-soft); }
+.step[data-status="now"] .status { color: var(--signal); background: var(--signal-soft); }
+.step[data-status="waiting"] .status { color: var(--orange-ink); background: var(--orange-soft); }
+
+.stepBody { display: grid; gap: 14px; padding: 4px 16px 16px 54px; animation: open 220ms var(--ease-out) both; }
+@keyframes open { from { opacity: 0; transform: translateY(-4px); } }
+.lane { display: grid; gap: 6px; }
+.lane p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--fg); }
+.laneLabel { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.does { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: d; }
+.does li { counter-increment: d; position: relative; padding-left: 26px; font-size: 13.5px; line-height: 1.5; color: var(--fg); }
+.does li::before { content: counter(d); position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--signal); background: var(--signal-soft); }
+.stepFoot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 2px; }
+.note { font-size: 12.5px; color: var(--muted); }
+
+.panelFoot { margin-top: auto; display: flex; gap: 10px; align-items: flex-start; padding: 16px 24px 22px; border-top: 1px solid var(--line); color: var(--muted); }
+.panelFoot p { margin: 0; font-size: 12.5px; line-height: 1.55; }
+.panelFoot a { color: var(--signal); font-weight: 500; }
+
+@media (max-width: 720px) { .triggerLabel { display: none; } .trigger { padding: 0 8px; } }
+@media (max-width: 480px) { .stepBody { padding-left: 16px; } .panelHead, .steps { padding-left: 16px; padding-right: 16px; } .progress { margin: 0 16px; } }
+@media (prefers-reduced-motion: reduce) { .panel, .scrim { transition: none; } .ping, .stepBody { animation: none; } }
