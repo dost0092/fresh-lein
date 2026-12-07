@@ -1,15 +1,21 @@
 import s from "./landing.module.css";
 
-/** A ledger-style section header: a numbered index on a hairline, the title, and a short aside. */
-export function SectionHead({ n, label, title, aside, children }: { n: string; label: string; title: React.ReactNode; aside?: string; children?: React.ReactNode }) {
+/** A section header: a short eyebrow, the title, an optional line under it, and room for controls on the right. */
+export function SectionHead({ eyebrow, title, sub, children, center = false }: {
+  eyebrow?: string;
+  title: React.ReactNode;
+  sub?: React.ReactNode;
+  children?: React.ReactNode;
+  center?: boolean;
+}) {
   return (
-    <div className={s.ledgerHead} data-reveal>
-      <div className={s.ledgerRule}><span>{n}</span><span>{label}</span></div>
-      <div className={s.ledgerRow}>
+    <div className={`${s.head} ${center ? s.headCenter : ""}`} data-reveal>
+      <div className={s.headText}>
+        {eyebrow && <p className={s.eyebrow}>{eyebrow}</p>}
         <h2 className="h-section">{title}</h2>
-        {aside && <p className={s.ledgerAside}>{aside}</p>}
-        {children}
+        {sub && <p className={s.headSub}>{sub}</p>}
       </div>
+      {children && <div className={s.headAside}>{children}</div>}
     </div>
   );
 }

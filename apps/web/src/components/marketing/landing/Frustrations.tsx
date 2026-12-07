@@ -1,48 +1,37 @@
-"use client";
-
-import { useRef } from "react";
-import { Icon } from "@/components/Icon";
-import type { IconName } from "@/components/icons";
 import { SectionHead } from "./SectionHead";
 import s from "./landing.module.css";
 
-// Before and after: the chore as it is today, and what FreshLien does instead.
-const CARDS: { icon: IconName; before: string; after: string }[] = [
-  { icon: "file-sheet", before: "Buying a list that bounces", after: "Every email is checked before it's used, so your domain stays clean." },
-  { icon: "pen", before: "Writing 50 cold emails by hand", after: "A short, personal draft for every person, in your voice. You only approve." },
-  { icon: "followup", before: "Forgetting to follow up", after: "Follow-ups go out on time with a new angle, and stop when someone replies." },
-  { icon: "inbox", before: "Replies buried in your inbox", after: "Sorted by intent. The people who said yes come first, answer drafted." },
-  { icon: "target", before: "Pitching the wrong stage", after: "Each match shows why it fits: stage, sector, market and past deals." },
-  { icon: "shield", before: "Tools that send without asking", after: "Nothing goes out until you approve the list, the message and the budget." },
-  { icon: "budget", before: "A bill you didn't expect", after: "Hard daily caps per campaign that the agent can never go past." },
-  { icon: "report", before: "Guessing what worked", after: "Reply rates per campaign and per angle, and a PDF report in one click." },
+// The chore as it is today, and what FreshLien does instead.
+const ROWS: { topic: string; before: string; after: string }[] = [
+  { topic: "Finding people", before: "Buy a list and hope it doesn’t bounce", after: "Real people matched to your brief, every email checked before it’s used" },
+  { topic: "Writing", before: "Fifty cold emails written by hand", after: "A short, personal draft for every person, in your voice" },
+  { topic: "Following up", before: "Forget, or send “just bumping this”", after: "On time, with a new angle, and stopped the moment someone replies" },
+  { topic: "Replies", before: "Buried in your inbox between newsletters", after: "Sorted by intent, the yeses first, answers drafted" },
+  { topic: "Control", before: "Tools that send the moment you connect them", after: "Nothing goes out until you approve the list, the message and the budget" },
+  { topic: "Cost", before: "A bill you didn’t expect", after: "Hard daily caps per campaign the agent can never go past" },
 ];
 
+/** Before and after, as a plain comparison table. */
 export function Frustrations() {
-  const track = useRef<HTMLDivElement>(null);
-  const go = (dir: 1 | -1) => {
-    const el = track.current;
-    if (!el) return;
-    const card = el.querySelector("article");
-    el.scrollBy({ left: dir * ((card?.clientWidth ?? 280) + 16), behavior: "smooth" });
-  };
   return (
-    <section id="frustrations" className={s.section}>
+    <section id="compare" className={s.section}>
       <div className="container">
-        <SectionHead n="04" label="Why FreshLien" title={<>The chores we <em>took away</em></>}>
-          <div className={s.sliderNav}>
-            <button type="button" className={s.squareArrow} aria-label="Previous" onClick={() => go(-1)}><Icon name="arrow-left" size="sm" /></button>
-            <button type="button" className={s.squareArrow} aria-label="Next" onClick={() => go(1)}><Icon name="arrow-right" size="sm" /></button>
-          </div>
-        </SectionHead>
-        <div className={s.sliderTrack} ref={track}>
-          {CARDS.map((c) => (
-            <article key={c.before} className={s.prob}>
-              <Icon name={c.icon} size="lg" />
-              <h3><s>{c.before}</s></h3>
-              <p><span className={s.probWith}>With FreshLien</span>{c.after}</p>
-            </article>
-          ))}
+        <SectionHead eyebrow="Why FreshLien" title={<>The busywork, <em>handled.</em></>} sub="The parts of outreach that eat your week, and what happens to them instead." />
+        <div className={s.compare} data-reveal>
+          <table>
+            <thead>
+              <tr><td /><th scope="col">Doing it yourself</th><th scope="col">With FreshLien</th></tr>
+            </thead>
+            <tbody>
+              {ROWS.map((r) => (
+                <tr key={r.topic}>
+                  <th scope="row">{r.topic}</th>
+                  <td>{r.before}</td>
+                  <td>{r.after}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>

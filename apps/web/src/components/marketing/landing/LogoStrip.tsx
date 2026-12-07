@@ -1,23 +1,18 @@
-import { customers, showSlots } from "@/lib/proof";
+import { customers } from "@/lib/proof";
 import s from "./landing.module.css";
 
-/** Customer logos, scrolling. Hidden on the live site until real logos are added. */
+/** Customer logos. Hidden until lib/proof.ts lists real ones. */
 export function LogoStrip() {
-  if (!customers.length && !showSlots) return null;
-  const row = customers.length ? customers : Array.from({ length: 8 }, (_, i) => ({ name: `Logo ${i + 1}`, src: "", href: undefined }));
+  if (!customers.length) return null;
   return (
     <section className={s.logos} aria-label="Customers">
       <div className="container">
-        <p className={s.logosLabel}>{customers.length ? "Trusted by teams raising, selling and closing" : "Customer logos · add them in lib/proof.ts"}</p>
-        <div className={s.marquee}>
-          <div className={s.marqueeTrack}>
-            {[...row, ...row].map((l, i) => (
-              <span key={i} className={l.src ? s.logo : `${s.logo} ${s.slot}`} aria-hidden={i >= row.length}>
-                {l.src ? <img src={l.src} alt={l.name} height={24} /> : l.name}
-              </span>
-            ))}
-          </div>
-        </div>
+        <p className={s.logosLabel}>Used by teams raising, selling and closing</p>
+        <ul className={s.logoRow}>
+          {customers.map((l) => (
+            <li key={l.name}>{l.href ? <a href={l.href}><img src={l.src} alt={l.name} height={24} /></a> : <img src={l.src} alt={l.name} height={24} />}</li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import s from "@/components/marketing/marketing.module.css";
 
@@ -8,11 +9,41 @@ export default function Page() {
   return (
     <article className={`container ${s.prose}`}>
       <h1>Privacy policy</h1>
-      <p className="muted">Draft — to be reviewed by counsel before launch.</p>
-      <h2>Summary</h2>
-      <p>FreshLien helps customers contact professionals by email on their behalf. This page will describe what data we process, why, how long we keep it and the rights of customers and the people they contact.</p>
+      <p className="muted">Draft — to be reviewed by counsel before launch. Last updated 8 December 2026.</p>
+
+      <h2>Who we are</h2>
+      <p>FreshLien is an outreach agent: it finds professionals who fit what you’re raising, selling or offering, emails them on your behalf once you approve, and brings you the replies. This policy covers our customers and the professionals our customers contact.</p>
+
+      <h2>What we collect from customers</h2>
+      <ul>
+        <li><b>Account details:</b> your name, email address and company.</li>
+        <li><b>What you give us to work from:</b> decks, documents, websites and briefs you upload or describe.</li>
+        <li><b>Campaign data:</b> the people you approve, the emails sent, the replies and your notes.</li>
+        <li><b>Deal Room sources:</b> a read-only Stripe key and a public GitHub repository, used once to read your numbers. The key is never stored.</li>
+        <li><b>Bookings and newsletter:</b> the name and email you leave when you book a call or subscribe.</li>
+        <li><b>Billing:</b> handled by our payment processor. We never see or store full card numbers.</li>
+      </ul>
+
+      <h2>Data about the people you contact</h2>
+      <p>We use business contact data — name, job title, company and work email — from our data provider to find professionals who fit a campaign. We use it only to send relevant business emails that you approved. Every email carries a one-click opt-out, and anyone who opts out is never contacted by that sender again.</p>
+
+      <h2>Why we use it</h2>
+      <p>To run the service you signed up for, to keep it secure, to answer you and to meet legal obligations. Contacting professionals about relevant business is based on legitimate interest, balanced by the opt-out above. We don’t sell personal data.</p>
+
+      <h2>Who processes it for us</h2>
+      <p>Our hosting provider, our database and authentication provider, our data and sending provider, and our payment processor. Each processes data only on our instructions.</p>
+
+      <h2>How long we keep it</h2>
+      <p>For as long as your account is open, or as long as needed for the purposes above. When you close your account or ask us to, we delete your data unless the law requires us to keep it.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask to see, correct, export or delete your data, or object to how we use it. If you received an email sent through FreshLien and want to know where your details came from or have them removed, write to us and we’ll handle it.</p>
+
+      <h2>Cookies</h2>
+      <p>Essential only. See the <Link href="/cookies">cookie policy</Link>.</p>
+
       <h2>Contact</h2>
-      <p>Questions: <a className="link" href="mailto:hello@freshlien.com">hello@freshlien.com</a></p>
+      <p>Questions or requests: <a className="link" href="mailto:hello@freshlien.com">hello@freshlien.com</a></p>
     </article>
   );
 }

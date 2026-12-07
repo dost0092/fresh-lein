@@ -1,49 +1,77 @@
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
-import { DropZone } from "@/components/canvas/DropZone";
-import { backers, showSlots } from "@/lib/proof";
 import { Icon } from "@/components/Icon";
+import { backers } from "@/lib/proof";
+import { ReachMarquee } from "./ReachMarquee";
 import s from "./landing.module.css";
 
-/** Two columns: the promise on the left, the drop card on the right so anyone can start now. */
+const POINTS = ["First campaign free", "Nothing sends without your approval", "Hard daily spend caps"];
+
+/** The promise, then the product itself: a real screen from the app, with a real reply floating over it. */
 export function Hero() {
   return (
     <section className={s.hero}>
-      <div className={s.heroBg} aria-hidden="true" />
-      <div className={`container ${s.heroGrid}`}>
-        <div className={s.heroCopy}>
-          {backers.length > 0 ? (
-            <div className={s.badge}>
-              <span>Backed by</span>
-              {backers.map((b) => <img key={b.name} src={b.src} alt={b.name} height={16} />)}
-            </div>
-          ) : showSlots ? (
-            <div className={`${s.badge} ${s.slot}`}>Backed by · add logos in lib/proof.ts</div>
-          ) : (
-            <div className={s.badge}><i />For founders, dealmakers and sales teams</div>
-          )}
-          <h1 className={`h-display ${s.heroTitle} fade-up`}>
-            Find the people<br />who say <mark className={s.mark}>yes.</mark>
-          </h1>
-          <p className={`${s.heroSub} fade-up`}>
-            Raising a round, moving a property or landing your first customers: one agent finds who to talk to,
-            writes to them, and brings you the replies.
-          </p>
-          <div className={`${s.heroActions} fade-up`}>
-            <Link href="/signup" className="btn btn-signal btn-lg">Start free <ArrowIcon size={11} /></Link>
-            <Link href="/book" className={`btn btn-primary btn-lg ${s.bookBtn}`}><Icon name="calendar" size="sm" />Book a call</Link>
+      <div className={`container ${s.heroCopy}`}>
+        {backers.length > 0 ? (
+          <div className={s.backers}>
+            <span>Backed by</span>
+            {backers.map((b) => <img key={b.name} src={b.src} alt={b.name} height={16} />)}
           </div>
-          <p className={s.bookNote}>Prefer to talk first? A free 30-minute call with the team, at a time that suits you.</p>
-          <dl className={s.receipt}>
-            <div><dt>Found</dt><dd>100</dd></div>
-            <div><dt>Emailed</dt><dd>5</dd></div>
-            <div><dt>Cost</dt><dd>$0</dd></div>
-            <div><dt>Sent without you</dt><dd>0</dd></div>
-          </dl>
+        ) : (
+          <Link href="/app/room" className={s.newPill}>
+            <span className={s.newTag}>New</span>
+            <span className={s.newText}>Deal Room: numbers investors can check</span>
+            <ArrowIcon size={9} />
+          </Link>
+        )}
+
+        <h1 className={`h-display ${s.heroTitle}`}>
+          Find the people who{" "}
+          <span className={s.yes}>
+            say yes.
+            <svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M3 13 C 70 4, 160 3, 297 9" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+            </svg>
+          </span>
+        </h1>
+        <p className={s.heroSub}>
+          Raising a round, selling a property or landing your first customers: one agent finds who to talk to,
+          writes to them, follows up and brings you the replies.
+        </p>
+
+        <div className={s.heroActions}>
+          <Link href="/signup" className={`btn btn-primary ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
+          <Link href="#try" className={`btn btn-ghost ${s.ctaBtn}`}>Try it with your deck</Link>
         </div>
-        <div className={`${s.heroDrop} fade-up`} id="start">
-          <DropZone hero />
-        </div>
+
+        <ul className={s.heroPoints}>
+          {POINTS.map((p) => <li key={p}><Icon name="check" size="sm" />{p}</li>)}
+        </ul>
+      </div>
+
+      <ReachMarquee />
+
+      <div className={`container ${s.stageWrap}`}>
+        <figure className={s.stage}>
+          <div className={s.browser}>
+            <div className={s.browserBar} aria-hidden="true">
+              <span className={s.windowDots}><i /><i /><i /></span>
+              <span className={s.browserUrl}><Icon name="lock" size="xs" />freshlien.com/app</span>
+            </div>
+            <img
+              src="/product/canvas.webp"
+              alt="The FreshLien canvas: a company brief on the left, 420 matching investors in the middle, and the first five people found on the right."
+              width={2400} height={927} fetchPriority="high" decoding="async"
+            />
+          </div>
+          <img
+            className={s.stageReply}
+            src="/product/reply.webp"
+            alt="A reply in the inbox: an investor asks for the deck and times for a 30-minute call."
+            width={1200} height={578} loading="lazy" decoding="async"
+          />
+          <figcaption className={s.stageCaption}>The real app, shown with sample data.</figcaption>
+        </figure>
       </div>
     </section>
   );

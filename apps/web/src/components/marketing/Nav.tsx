@@ -6,7 +6,6 @@ import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { solutions } from "@/lib/site";
 import s from "./marketing.module.css";
 
@@ -95,7 +94,9 @@ export function Nav() {
       const sec = sections.current[open];
       const group = groupRef.current;
       if (t && sec && group) {
-        const x = Math.min(t.offsetLeft - 8, group.offsetWidth - sec.offsetWidth);
+        // Start under the trigger; never past the right edge of the window.
+        const room = window.innerWidth - group.getBoundingClientRect().left - 16;
+        const x = Math.max(0, Math.min(t.offsetLeft - 8, room - sec.offsetWidth));
         setGeo({ x, w: sec.offsetWidth, h: sec.offsetHeight });
       }
       setMorph(prevOpen.current !== null && prevOpen.current !== open);
@@ -153,7 +154,6 @@ export function Nav() {
         <div className={`container ${s.navInner}`}>
           <Logo />
           <div className={s.navRight}>
-            <ThemeToggle className={`btn btn-quiet ${s.iconBtn}`} />
             <nav className={s.pill} aria-label="Main">
               <div
                 ref={groupRef}
@@ -239,7 +239,7 @@ export function Nav() {
                         </div>
                         {m.foot && (
                           <Link href={m.foot.href} className={s.menuFoot} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
-                            <Icon name="agent" size="sm" />{m.foot.label}<ArrowIcon size={9} />
+                            {m.foot.label}<ArrowIcon size={9} />
                           </Link>
                         )}
                       </div>
@@ -249,7 +249,7 @@ export function Nav() {
               </div>
               <span className={s.pillSep} aria-hidden="true" />
               <Link href="/login" className={s.navLink}>Log in</Link>
-              <Link href="/book" className={s.pillBook}><Icon name="calendar" size="sm" />Book a call</Link>
+              <Link href="/book" className={s.pillBook}>Book a call</Link>
               <Link href="/signup" className={s.pillCta}>Start free</Link>
             </nav>
           </div>
@@ -271,19 +271,18 @@ export function Nav() {
       <div id="mobile-sheet" className={`${s.sheet} ${sheet ? s.sheetOpen : ""}`} inert={!sheet}>
         {MENUS.map((m) => (
           <div key={m.id}>
-            <span className={`label-mono ${s.sheetLabel}`}>{m.label}</span>
+            <span className={s.sheetLabel}>{m.label}</span>
             {m.items.map((it) => (
               <Link key={it.href} href={it.href} className={s.sheetRow} onClick={close}>{it.title} <ArrowIcon size={11} /></Link>
             ))}
           </div>
         ))}
-        <span className={`label-mono ${s.sheetLabel}`}>FreshLien</span>
+        <span className={s.sheetLabel}>Company</span>
         <Link href="/pricing" className={s.sheetRow} onClick={close}>Pricing <ArrowIcon size={11} /></Link>
         <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>
-        <Link href="/book" className="btn btn-primary btn-lg" style={{ width: "100%", marginTop: 18 }} onClick={close}><Icon name="calendar" size="sm" />Book a call</Link>
         <div className={s.sheetFoot}>
-          <Link href="/signup" className="btn btn-signal btn-lg" style={{ flex: 1 }} onClick={close}>Start free <ArrowIcon size={12} /></Link>
-          <ThemeToggle className={`btn btn-outline ${s.sheetIcon}`} />
+          <Link href="/signup" className="btn btn-primary btn-lg" onClick={close}>Start free <ArrowIcon size={12} /></Link>
+          <Link href="/book" className="btn btn-ghost btn-lg" onClick={close}>Book a call</Link>
         </div>
       </div>
     </>
