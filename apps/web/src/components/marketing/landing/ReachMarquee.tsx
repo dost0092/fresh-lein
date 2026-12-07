@@ -21,10 +21,7 @@ function Card({ f }: { f: Firm }) {
 export function ReachMarquee() {
   return (
     <div className={s.reach}>
-      <p className={s.reachLabel}>
-        <span>Built for reaching <b>investors, funds and property firms</b> like these</span>
-        <span className={s.reachStat}>80M+ decision-makers · 105M+ companies</span>
-      </p>
+      <p className={s.reachLabel}>Built for reaching funds and firms like these</p>
       <div className={s.marquee}>
         <ul className={s.marqueeTrack} aria-label="Firms FreshLien users reach">
           {FIRMS.map((f) => <Card key={f.name} f={f} />)}

@@ -5,7 +5,12 @@ import { backers } from "@/lib/proof";
 import { ReachMarquee } from "./ReachMarquee";
 import s from "./landing.module.css";
 
-const POINTS = ["First campaign free", "Nothing sends without your approval", "Hard daily spend caps"];
+// The reach behind every search. Published figures from our data partner.
+const REACH = [
+  { n: "80M+", label: "decision-makers" },
+  { n: "105M+", label: "companies" },
+  { n: "97%", label: "inbox rate" },
+];
 
 /** The promise, then the product itself: a real screen from the app, with a real reply floating over it. */
 export function Hero() {
@@ -18,25 +23,24 @@ export function Hero() {
             {backers.map((b) => <img key={b.name} src={b.src} alt={b.name} height={16} />)}
           </div>
         ) : (
-          <Link href="/app/room" className={s.newPill}>
-            <span className={s.newTag}>New</span>
-            <span className={s.newText}>Deal Room: numbers investors can check</span>
+          <Link href="/signup" className={s.newPill}>
+            <span className={s.newTag}>Free</span>
+            <span className={s.newText}>Your first campaign is on us</span>
             <ArrowIcon size={9} />
           </Link>
         )}
 
         <h1 className={`h-display ${s.heroTitle}`}>
-          Find the people who{" "}
+          Find the investors and buyers who say{" "}
           <span className={s.yes}>
-            say yes.
+            yes.
             <svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
               <path d="M3 13 C 70 4, 160 3, 297 9" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </span>
         </h1>
         <p className={s.heroSub}>
-          Raising a round, selling a property or landing your first customers: one agent finds who to talk to,
-          writes to them, follows up and brings you the replies.
+          Drop your deck. FreshLien finds the people who fit, writes to each one and brings you the replies.
         </p>
 
         <div className={s.heroActions}>
@@ -44,9 +48,9 @@ export function Hero() {
           <Link href="#try" className={`btn btn-ghost ${s.ctaBtn}`}>Try it with your deck</Link>
         </div>
 
-        <ul className={s.heroPoints}>
-          {POINTS.map((p) => <li key={p}><Icon name="check" size="sm" />{p}</li>)}
-        </ul>
+        <dl className={s.reachCard}>
+          {REACH.map((r) => <div key={r.label}><dt>{r.label}</dt><dd className="tnum">{r.n}</dd></div>)}
+        </dl>
       </div>
 
       <ReachMarquee />
