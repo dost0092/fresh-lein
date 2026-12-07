@@ -60,9 +60,16 @@
 .heroTitle { max-width: 860px; font-size: clamp(40px, 6.4vw, 76px); text-wrap: balance; }
 .heroSub { margin: 0; max-width: 600px; font-size: 18.5px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
 .heroActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
-.heroPoints { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 14px; color: var(--fg-2); }
-.heroPoints li { display: inline-flex; align-items: center; gap: 7px; }
-.heroPoints :global(svg) { color: var(--signal); }
+/* The reach, as one quiet card under the buttons. */
+.reachCard {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(540px, 100%); margin: 14px 0 0;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2);
+  box-shadow: 0 1px 2px rgba(20, 26, 51, .04), 0 12px 32px -20px rgba(27, 35, 80, .3);
+}
+.reachCard > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; padding: 16px 12px; }
+.reachCard > div + div { border-left: 1px solid var(--line); }
+.reachCard dd { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 600; letter-spacing: -0.035em; color: var(--fg); }
+.reachCard dt { font-size: 13px; color: var(--muted); }
 
 /* The stage: a dark banner the real app sits on, cut off by the next section. */
 .stageWrap { margin-top: 64px; }
@@ -263,10 +270,8 @@
 .finalCard :focus-visible { outline-color: #fff; }
 
 /* ── Reach marquee (hero) ───────────────────────────────── */
-.reach { margin-top: 44px; display: grid; gap: 18px; }
-.reachLabel { margin: 0; display: grid; justify-items: center; gap: 4px; text-align: center; font-size: 14.5px; color: var(--fg-2); padding: 0 20px; }
-.reachStat { font-size: 12.5px; font-weight: 600; color: var(--signal); letter-spacing: .01em; }
-.reachLabel b { font-weight: 600; color: var(--fg); }
+.reach { margin-top: 64px; display: grid; gap: 16px; }
+.reachLabel { margin: 0; padding: 0 20px; text-align: center; font-size: 13.5px; color: var(--muted); }
 .marquee {
   display: flex; overflow: hidden; user-select: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
@@ -392,7 +397,7 @@
   .heroCopy { gap: 16px; }
   .heroTitle { font-size: clamp(40px, 5.4vw, 64px); }
   .heroSub { font-size: 17px; }
-  .reach { margin-top: 32px; }
+  .reach { margin-top: 44px; }
 }
 @media (max-width: 1000px) {
   .network { grid-template-columns: 1fr; gap: 48px; }
@@ -420,11 +425,14 @@
   .finalCard { min-height: 0; }
 }
 @media (max-width: 640px) {
-  .reachStat { display: none; }
   .deckArt { min-height: 380px; }
   .slide { width: 88%; }
   .score { width: 78%; }
-  .reach { margin-top: 26px; gap: 12px; }
+  .reach { margin-top: 44px; gap: 12px; }
+  .reachCard { margin-top: 8px; }
+  .reachCard > div { padding: 12px 6px; }
+  .reachCard dd { font-size: 21px; }
+  .reachCard dt { font-size: 12px; }
   .firm { min-width: 140px; height: 68px; padding: 0 16px; border-radius: 12px; gap: 6px; }
   .firmLogo, .firmLogo img { height: 22px; }
   .firmLogo img { max-width: 124px; }
@@ -442,7 +450,6 @@
   .heroActions { width: 100%; }
   .heroActions { flex-wrap: nowrap; gap: 8px; }
   .heroActions > * { flex: 1 1 0; min-width: 0; padding: 0 10px; font-size: 14.5px; }
-  .heroPoints { gap: 6px 14px; font-size: 13px; }
   .stageWrap { margin-top: 44px; padding: 0; }
   .stage { padding: 20px 12px 0; border-radius: 0; }
   .browserBar { height: 32px; }
