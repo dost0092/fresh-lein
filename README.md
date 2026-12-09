@@ -43,7 +43,7 @@ Without `EXPLEE_API_KEY` the workspace shows empty states and a "not connected" 
 4. Supabase → Authentication → URL Configuration: Site URL = your domain; add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback`) to Redirect URLs.
 5. Stripe → Developers → Webhooks → endpoint `https://<your-domain>/api/webhooks/stripe`, events `checkout.session.completed`, `invoice.paid`, `customer.subscription.deleted`.
 6. Vercel env (see `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPLEE_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`, `FRESHLIEN_ADMIN_EMAILS`.
-7. `apps/web/vercel.json` runs `/api/cron/sync` every 6 hours. Vercel Hobby only allows daily crons: change the schedule to `0 6 * * *` there. Usage also syncs whenever someone opens the app.
+7. `apps/web/vercel.json` runs `/api/cron/sync` once a day (the Vercel Hobby limit). Usage also syncs whenever someone opens the app.
 8. In the app (as an admin email): Sending → **Connect live events**, so replies are saved the moment they arrive.
 
 ## Plans, credits and the free tier
