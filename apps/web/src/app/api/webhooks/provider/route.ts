@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { notifyReply } from "@/lib/notify";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 // Live events from the sending provider: every reply, leads turning hot, GDPR erasures and
@@ -60,6 +61,13 @@ export async function POST(req: Request) {
         status: hot ? "interested" : "replied", ...(hot ? { hot: true, why_hot: l.why_hot ?? null } : {}),
         ...(e.reply ? { last_reply: (e.reply.text ?? "").slice(0, 4000), last_reply_at: e.reply.received_at ?? new Date().toISOString() } : {}),
       }, { onConflict: "campaign_id,provider_person_id" });
+      // Slack / webhook alerts. Interested replies alert once, on the hot event, not twice.
+      if (e.event === "hot_lead.received" || !hot) {
+        await notifyReply({
+          ownerId: c.owner_id, campaignId: campaignId!, personId, hot, intent: e.reply?.intent,
+          name: l.name, email: l.email, title: l.job_title, company: l.company_name, text: e.reply?.text,
+        });
+      }
     }
   }
   return Response.json({ ok: true });

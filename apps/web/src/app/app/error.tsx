@@ -16,7 +16,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         {error.digest && <code className="muted" style={{ fontSize: 12 }}>ref {error.digest}</code>}
         <div style={{ display: "flex", gap: 8 }}>
           <button className="btn btn-signal" onClick={reset}><Icon name="retry" size="md" /> Try again</button>
-          <Link href="/app" className="btn btn-outline">Back to canvas</Link>
+          <Link href="/app" className="btn btn-outline">Back to home</Link>
         </div>
       </div>
     </main>

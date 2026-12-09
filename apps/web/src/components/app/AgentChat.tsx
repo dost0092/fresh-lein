@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { PLANS, maxVolume, split } from "@/lib/plans";
+import { PLANS } from "@/lib/plans";
+import { refreshAccount, useAccount } from "./useAccount";
 import { useWorkspace } from "@/lib/workspace";
 import type { AgentEvent, AgentResult, Person, Proposal } from "@/lib/types";
 import { useUpgrade } from "./Upgrade";
@@ -184,18 +185,15 @@ function ToolGroup({ tools }: { tools: ToolItem[] }) {
 }
 
 function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposal" }>; onLaunch: (budget: number, volume: number) => void }) {
-  const ws = useWorkspace();
+  const { account } = useAccount();
   const { openUpgrade } = useUpgrade();
   const p = item.proposal;
-  const cap = maxVolume(ws.plan);
   const est = Math.max(5, p.estimatedContacts || 100);
-  const ceiling = Math.max(5, Math.min(cap, ws.plan === "free" ? cap : est));
-  const [budget, setBudget] = useState(p.dailyBudgetUsd);
-  const [volume, setVolume] = useState(Math.min(ceiling, ws.plan === "free" ? 100 : Math.min(est, 500)));
-  const { send, locked } = split(ws.plan, volume);
+  const [budget] = useState(p.dailyBudgetUsd);
+  const [volume, setVolume] = useState(30);
+  const days = Math.max(1, Math.ceil(account.balance / Math.max(1, volume)));
   const done = item.state === "launching" || item.state === "launched";
 
-  useEffect(() => { setVolume((v) => Math.min(v, ceiling)); }, [ceiling]);
 
   return (
     <div className={`${s.proposal} fade-up`}>
@@ -236,38 +234,32 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
         </div>
       )}
 
-      {/* Volume dial */}
+      {/* Pace */}
       <div className={s.dial}>
         <div className={s.dialTop}>
           <div>
-            <span className={s.cellLabel}>How many people?</span>
+            <span className={s.cellLabel}>Emails a day</span>
             <div className={s.dialNum}>{volume.toLocaleString()}</div>
           </div>
-          <label className={s.budget}>
-            <span className={s.cellLabel}>Daily budget</span>
-            <span className={s.budgetInput}>$<input type="number" min={1} max={100} value={budget} disabled={done}
-              onChange={(e) => setBudget(Math.min(100, Math.max(1, Number(e.target.value) || 1)))} /></span>
-          </label>
+          <div className={s.budget}>
+            <span className={s.cellLabel}>Emails left</span>
+            <span style={{ fontSize: 15, fontWeight: 600 }} className="num">{account.balance.toLocaleString()}</span>
+          </div>
         </div>
-        <input className="range" type="range" min={5} max={ceiling} step={ceiling > 500 ? 25 : 5} value={volume} disabled={done}
-          onChange={(e) => setVolume(Number(e.target.value))} aria-label="Number of people to email" />
-        <div className={s.splitBar} aria-hidden="true">
-          <span className={s.splitSend} style={{ width: `${(send / volume) * 100}%` }} />
-          <span className={s.splitLock} style={{ width: `${(locked / volume) * 100}%` }} />
-        </div>
+        <input className="range" type="range" min={10} max={100} step={5} value={volume} disabled={done}
+          onChange={(e) => setVolume(Number(e.target.value))} aria-label="Emails a day" />
         <div className={s.splitLegend}>
-          <span><i className={s.lgSend} /> <b>{send}</b> emailed{ws.plan === "free" ? " free" : ""}</span>
-          {locked > 0 && <span><i className={s.lgLock} /> <b>{locked}</b> found, locked</span>}
-          {locked > 0 && (
-            <button className={s.unlock} onClick={() => openUpgrade(`Your plan emails ${send}. Unlock the other ${locked} people the agent found.`)}>
-              <Icon name="lock" size="xs" /> Unlock {locked}
+          <span>About <b>{days}</b> {days === 1 ? "day" : "days"} of sending at this pace, from ~{est.toLocaleString()} people who fit.</span>
+          {account.signedIn && account.balance <= 0 && (
+            <button className={s.unlock} onClick={() => openUpgrade("You're out of emails. Add more to launch this plan.")}>
+              <Icon name="lock" size="xs" /> Add emails
             </button>
           )}
         </div>
       </div>
 
       <div className={s.proposalFoot}>
-        <span className="muted" style={{ fontSize: 13 }}>{PLANS[ws.plan].name} plan · nothing sends until you click</span>
+        <span className="muted" style={{ fontSize: 13 }}>{PLANS[account.plan].name} plan · runs on autopilot once you approve</span>
         {item.state === "launched" && item.campaignId ? (
           <Link href={`/app/campaigns/${item.campaignId}`} className="btn btn-primary btn-sm">Open campaign <Icon name="arrow-right" size="sm" /></Link>
         ) : (
@@ -279,6 +271,11 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
       {item.note && <div className={s.note}>{item.note}</div>}
     </div>
   );
+}
+
+/** The project the sidebar has selected, for campaigns launched from the agent. */
+function currentProject(): string | undefined {
+  try { return localStorage.getItem("fl-project") ?? undefined; } catch { return undefined; }
 }
 
 export function AgentChat() {
@@ -409,15 +406,15 @@ export function AgentChat() {
       setItems((x) => x.map((y, i) => (i === index && y.kind === "proposal" ? { ...y, ...patch } : y)));
     update({ state: "launching", note: undefined, proposal });
     try {
-      const want = split(ws.plan, volume).send;
       const res = await fetch("/api/campaigns", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ proposal, approved: true, volume: want }),
+        body: JSON.stringify({ proposal, approved: true, autopilot: true, pace: volume, projectId: currentProject() }),
       });
-      const json = (await res.json()) as { campaignId?: string; sending?: number; demo?: boolean; error?: string };
+      const json = (await res.json()) as { campaignId?: string; demo?: boolean; error?: string };
       if (!res.ok || !json.campaignId) throw new Error(json.error ?? "Launch failed.");
-      const sending = json.sending ?? want;
+      refreshAccount();
+      const sending = 0;
       const people = [...items].reverse().find((x): x is Extract<Item, { kind: "people" }> => x.kind === "people")?.people ?? [];
       ws.addCampaign({
         id: json.campaignId, name: proposal.name, goal: proposal.goal, status: "launching", dailyBudgetUsd: budget,
@@ -427,9 +424,7 @@ export function AgentChat() {
       update({
         state: "launched",
         campaignId: json.campaignId,
-        note: json.demo
-          ? `Demo mode: nothing was sent. With sending connected, ${sending} people would be emailed now.`
-          : "Finding your leads now. You'll review them, with each first email, on the campaign page before anything sends.",
+        note: "Autopilot is on. We're finding the people now; first emails go out within a few hours and replies land in your inbox.",
       });
     } catch (e) {
       update({ state: "error", note: (e as Error).message });

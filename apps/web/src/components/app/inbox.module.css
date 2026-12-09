@@ -135,3 +135,13 @@
   .collapsedText { display: none; }
   .compose { margin: 14px 16px 20px; }
 }
+
+/* ── Locked reply (free accounts, after the first two) ── */
+.lockAvatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-3); color: var(--muted); flex: none; }
+.locked { display: grid; justify-items: start; gap: 12px; max-width: 520px; margin: 48px auto; padding: 28px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.locked h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
+.locked p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
+.locked .lockWhat { color: var(--fg-2); }
+.locked .lockWhat b { color: var(--fg); font-weight: 600; }
+.lockMark { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--orange-soft); color: var(--orange-ink); }
+.lockActions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }

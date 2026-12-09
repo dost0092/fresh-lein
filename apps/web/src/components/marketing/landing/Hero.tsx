@@ -25,7 +25,7 @@ export function Hero() {
         ) : (
           <Link href="/signup" className={s.newPill}>
             <span className={s.newTag}>Free</span>
-            <span className={s.newText}>Your first campaign is on us</span>
+            <span className={s.newText}>100 emails free, no card</span>
             <ArrowIcon size={9} />
           </Link>
         )}

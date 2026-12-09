@@ -113,7 +113,7 @@ function Performance() {
         </div>
         <div style={{ padding: "8px 16px 14px" }}>
           {!rows.length ? (
-            <Empty icon="pitch-lab" title="No sending yet" action={<Link href="/app?new=1" className="btn btn-signal btn-sm">Drop your pitch deck</Link>}>Daily numbers appear after your first day of sending.</Empty>
+            <Empty icon="pitch-lab" title="No sending yet" action={<Link href="/app/new" className="btn btn-signal btn-sm">Drop your pitch deck</Link>}>Daily numbers appear after your first day of sending.</Empty>
           ) : mode === "chart" ? (
             <AreaChart data={rows} series={series} height={260} format={fmt} yFormat={metric === "rate" ? (n) => `${Math.round(n * 100)}%` : undefined} ariaLabel={`${metricLabel} per day, last ${range} days`} />
           ) : (
@@ -140,7 +140,7 @@ function Performance() {
         </Card>
         <Card title="Campaigns" sub="Ranked by reply rate" footer={<><span>{camps.data?.length ?? 0} total</span><Link href="/app/campaigns">All campaigns <Icon name="arrow-right" size="xs" /></Link></>}>
           {camps.loading ? <div style={{ display: "grid", gap: 8 }}>{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={28} />)}</div>
-            : !campaigns.length ? <Empty icon="campaign" title="No campaigns sending yet" action={<Link href="/app?new=1" className="btn btn-ghost btn-sm">Start a campaign</Link>} />
+            : !campaigns.length ? <Empty icon="campaign" title="No campaigns sending yet" action={<Link href="/app/new" className="btn btn-ghost btn-sm">Start a campaign</Link>} />
             : <BarList head={["Campaign", "Reply rate"]} max={Math.max(...campaigns.map((x) => x.replies / x.contacted))} items={campaigns.map((x) => ({
                 key: x.id, href: `/app/campaigns/${x.id}`, label: x.name, value: x.replies / x.contacted,
                 display: pctStr(x.replies / x.contacted), hint: `${x.replies}/${x.contacted.toLocaleString()}`,

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Icon, IconTile } from "@/components/Icon";
 import { Skeleton, Tag, ui, useToast } from "@/components/ui/kit";
 import { useProfile, type Profile } from "@/components/app/useProfile";
+import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/app.module.css";
 
 export default function SettingsPage() {
@@ -15,11 +16,21 @@ export default function SettingsPage() {
 
   useEffect(() => setForm(profile), [profile]);
 
-  // The campaigns endpoint reports demo: true until a sending provider is configured.
-  const [sending, setSending] = useState<boolean | null>(null);
-  useEffect(() => {
-    fetch("/api/campaigns").then((r) => r.json()).then((j) => setSending(j?.demo === false)).catch(() => setSending(false));
-  }, []);
+  const { account, loaded, project } = useAccount();
+  const sending: boolean | null = loaded ? account.ready.sending : null;
+  const [proj, setProj] = useState({ senderName: "", offer: "", website: "" });
+  const [savingProj, setSavingProj] = useState(false);
+  useEffect(() => { if (project) setProj({ senderName: project.senderName, offer: project.offer, website: project.website }); }, [project]);
+
+  async function saveProject() {
+    if (!project) return;
+    setSavingProj(true);
+    const r = await fetch("/api/projects", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: project.id, ...proj }) });
+    setSavingProj(false);
+    if (!r.ok) { toast({ tone: "danger", title: "Couldn't save the project" }); return; }
+    refreshAccount();
+    toast({ tone: "ok", title: "Project saved", body: "New emails in this project use it." });
+  }
 
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => { setForm((f) => ({ ...f, [k]: v })); };
 
@@ -57,13 +68,17 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section className={`card ${s.settingsCard}`}>
-          <div><h3>Budget limits</h3><p>The agent never proposes more than your maximum. Each campaign’s budget is still yours to approve.</p></div>
-          <div className={s.settingsFields} style={{ gridTemplateColumns: "1fr 1fr" }}>
-            <label className="field"><span className="label">Default $ / day</span><input className="input" type="number" min={1} max={100} value={form.defaultBudget} onChange={(e) => set("defaultBudget", Number(e.target.value))} /></label>
-            <label className="field"><span className="label">Maximum $ / day</span><input className="input" type="number" min={1} max={100} value={form.maxBudget} onChange={(e) => set("maxBudget", Number(e.target.value))} /></label>
-          </div>
-        </section>
+        {project && (
+          <section className={`card ${s.settingsCard}`}>
+            <div><h3>Project: {project.name}</h3><p>Who this project&apos;s emails are signed by, and what they offer. Applies to campaigns launched from now on.</p></div>
+            <div className={s.settingsFields}>
+              <label className="field"><span className="label">Sender first name</span><input className="input" value={proj.senderName} onChange={(e) => setProj({ ...proj, senderName: e.target.value })} placeholder="Jane" /></label>
+              <label className="field"><span className="label">Website</span><input className="input" value={proj.website} onChange={(e) => setProj({ ...proj, website: e.target.value })} placeholder="acme.com" /></label>
+              <label className="field"><span className="label">Offer, in a sentence or two</span><textarea className="textarea" value={proj.offer} onChange={(e) => setProj({ ...proj, offer: e.target.value })} /></label>
+              <div><button type="button" className="btn btn-ghost btn-sm" onClick={saveProject} disabled={savingProj}>{savingProj ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="check" size="sm" />}Save project</button></div>
+            </div>
+          </section>
+        )}
 
         <section id="sending" className={`card ${s.settingsCard}`}>
           <div><h3>Sending provider</h3><p>Where your emails actually go out from.</p></div>

@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
-import { BOOKING, googleUrl, icsFile, localKey, mailtoUrl, openSlots, sendBooking, type Guest, type Slot } from "@/lib/booking";
+import { BOOKING, DISPLAY_ZONES, googleUrl, icsFile, localKey, mailtoUrl, openSlots, sendBooking, type Guest, type Slot } from "@/lib/booking";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "./booking.module.css";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const timeFmt = (h12: boolean) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", hour12: h12 });
+const timeFmt = (h12: boolean, tz: string) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: h12, timeZone: tz || undefined });
+const slotDayFmt = (tz: string) => new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: tz || undefined });
 const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 const monthFmt = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
 
@@ -17,7 +18,7 @@ type Step = "pick" | "details" | "done";
 export function Booking() {
   // Slots depend on "now" and the visitor's zone, so they're computed after mount.
   const [slots, setSlots] = useState<Slot[] | null>(null);
-  const [tz, setTz] = useState("");
+  const [tz, setTz] = useState("America/New_York");
   const [h12, setH12] = useState(true);
   const [month, setMonth] = useState<{ y: number; m: number } | null>(null);
   const [day, setDay] = useState<string | null>(null);
@@ -32,26 +33,40 @@ export function Booking() {
   useEffect(() => {
     const all = openSlots();
     setSlots(all);
-    setTz(Intl.DateTimeFormat().resolvedOptions().timeZone);
-    setH12(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 ?? true);
+    // US Eastern by default; a visitor already in one of the listed zones sees their own.
+    const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const zone = DISPLAY_ZONES.some((z) => z.id === mine) ? mine : "America/New_York";
+    setTz(zone);
     if (all.length) {
-      const first = new Date(all[0].start);
-      setMonth({ y: first.getFullYear(), m: first.getMonth() });
-      setDay(localKey(all[0].start));
+      const [y, m] = localKey(all[0].start, zone).split("-").map(Number);
+      setMonth({ y, m: m - 1 });
+      setDay(localKey(all[0].start, zone));
     }
   }, []);
+
+  function changeZone(zone: string) {
+    setTz(zone);
+    setSlot(null);
+    if (slots?.length) {
+      const k = localKey(slots[0].start, zone);
+      const [y, m] = k.split("-").map(Number);
+      setMonth({ y, m: m - 1 });
+      setDay(k);
+    }
+  }
 
   const byDay = useMemo(() => {
     const map = new Map<string, Slot[]>();
     for (const sl of slots ?? []) {
-      const k = localKey(sl.start);
+      const k = localKey(sl.start, tz);
       map.set(k, [...(map.get(k) ?? []), sl]);
     }
     return map;
-  }, [slots]);
+  }, [slots, tz]);
 
-  const fmtTime = (ts: number) => timeFmt(h12).format(new Date(ts));
-  const when = slot ? `${dayFmt.format(new Date(slot.start))}, ${fmtTime(slot.start)} – ${fmtTime(slot.end)}` : "";
+  const fmtTime = (ts: number) => timeFmt(h12, tz).format(new Date(ts));
+  const zoneLabel = DISPLAY_ZONES.find((z) => z.id === tz)?.label ?? tz.replace(/_/g, " ");
+  const when = slot ? `${slotDayFmt(tz).format(new Date(slot.start))}, ${fmtTime(slot.start)} – ${fmtTime(slot.end)}` : "";
 
   // Month grid, Monday first.
   const cells = useMemo(() => {
@@ -92,7 +107,7 @@ export function Booking() {
     setGuest(g);
     setSending(true);
     setFailed(false);
-    const ok = await sendBooking(slot, g, `${when} (${tz})`);
+    const ok = await sendBooking(slot, g, `${when} (${zoneLabel})`);
     setSending(false);
     if (ok) setStep("done"); else setFailed(true);
   };
@@ -120,7 +135,12 @@ export function Booking() {
         <ul className={s.meta}>
           <li><Icon name="clock" size="sm" />{BOOKING.minutes} min</li>
           <li><Icon name="video" size="sm" />Video call</li>
-          <li><Icon name="research" size="sm" />{tz ? tz.replace(/_/g, " ") : "Your time zone"}</li>
+          <li>
+            <Icon name="research" size="sm" />
+            <select className={s.zone} value={tz} onChange={(e) => changeZone(e.target.value)} aria-label="Time zone">
+              {DISPLAY_ZONES.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
+            </select>
+          </li>
           {slot && step !== "pick" && <li className={s.metaPicked}><Icon name="calendar" size="sm" />{when}</li>}
         </ul>
       </aside>
@@ -144,7 +164,7 @@ export function Booking() {
                   if (!d) return <span key={`e${i}`} />;
                   const k = localKey(d.getTime());
                   const open = byDay.has(k);
-                  const today = k === localKey(Date.now());
+                  const today = k === localKey(Date.now(), tz);
                   return (
                     <button
                       key={k} type="button" role="gridcell"

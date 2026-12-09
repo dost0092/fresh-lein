@@ -1,20 +1,34 @@
-// One source of truth for plans, limits and pricing — used by the site, the app and the server.
+// One source of truth for plans, credits and pricing — used by the site, the app and the server.
+//
+// The unit is one email. Every account starts with 100 free emails; any payment
+// (plan or top-up) unlocks every reply. Emails never expire while the account is open.
 
-export type PlanId = "free" | "pro" | "scale";
+export type PlanId = "free" | "starter" | "growth" | "scale";
+
+/** What a customer pays per email, in USD. */
+export const PRICE_PER_EMAIL = 0.08;
+/** What one email costs us at the sending provider. Server-side math only; never shown. */
+export const COST_PER_EMAIL = 0.04;
+
+/** Emails every new account gets, once. */
+export const FREE_EMAILS = 100;
+/** Replies a free account can open before paying. The rest show what was said, not who. */
+export const FREE_REPLIES = 2;
 
 export type PlanDef = {
   id: PlanId;
   name: string;
-  price: number; // USD / month
+  /** USD per month. */
+  price: number;
   tagline: string;
-  /** People the agent finds and shows per campaign. */
-  findPerCampaign: number;
-  /** Emails actually sent per campaign. */
-  sendPerCampaign: number;
-  /** Emails included per month across campaigns. */
-  monthlyEmails: number;
-  campaigns: number; // active at once; Infinity = unlimited
+  /** Emails added each month (one-time 100 on Free). */
+  emails: number;
+  /** Projects (companies or offers) at once; Infinity = unlimited. */
+  projects: number;
+  /** Live campaigns per project. */
+  campaigns: number;
   features: string[];
+  highlight?: boolean;
 };
 
 export const PLANS: Record<PlanId, PlanDef> = {
@@ -22,82 +36,88 @@ export const PLANS: Record<PlanId, PlanDef> = {
     id: "free",
     name: "Free",
     price: 0,
-    tagline: "See it work before you pay a cent.",
-    findPerCampaign: 100,
-    sendPerCampaign: 5,
-    monthlyEmails: 5,
+    tagline: "100 emails to see it work. No card needed.",
+    emails: FREE_EMAILS,
+    projects: 1,
     campaigns: 1,
     features: [
-      "Agent finds 100 people who fit",
-      "Emails the best 5 for real",
-      "Replies in your inbox",
-      "CSV export of your list",
+      "100 emails, written and sent for you",
+      "Read your first 2 replies",
+      "Autopilot follow-ups",
+      "No card needed",
     ],
   },
-  pro: {
-    id: "pro",
-    name: "Pro",
-    price: 129,
-    tagline: "For founders and dealmakers in motion.",
-    findPerCampaign: 2000,
-    sendPerCampaign: 2000,
-    monthlyEmails: 2000,
-    campaigns: 5,
+  starter: {
+    id: "starter",
+    name: "Starter",
+    price: 40,
+    tagline: "For one founder or agent getting started.",
+    emails: 500,
+    projects: 2,
+    campaigns: 3,
     features: [
-      "2,000 emails / month included",
-      "5 live campaigns",
-      "Automatic follow-ups",
-      "AI-drafted replies",
-      "PDF reports & sheet exports",
-      "Integrations + MCP access",
+      "500 emails a month",
+      "Every reply unlocked",
+      "Drafted answers to every reply",
+      "Deal Room with verified numbers",
+    ],
+  },
+  growth: {
+    id: "growth",
+    name: "Growth",
+    price: 160,
+    tagline: "For a raise or a sales push in full swing.",
+    emails: 2000,
+    projects: 5,
+    campaigns: 10,
+    highlight: true,
+    features: [
+      "2,000 emails a month",
+      "5 projects, 10 campaigns each",
+      "Hot-lead alerts and CSV export",
+      "PDF reports for your board or clients",
     ],
   },
   scale: {
     id: "scale",
     name: "Scale",
-    price: 399,
-    tagline: "For teams, agencies and many clients.",
-    findPerCampaign: 10000,
-    sendPerCampaign: 10000,
-    monthlyEmails: 10000,
+    price: 400,
+    tagline: "For brokerages, funds and agencies.",
+    emails: 5000,
+    projects: Infinity,
     campaigns: Infinity,
     features: [
-      "10,000 emails / month included",
-      "Unlimited campaigns",
-      "Client workspaces",
-      "Team seats & roles",
-      "Webhooks & API",
-      "Priority support",
+      "5,000 emails a month",
+      "Unlimited projects for your clients",
+      "API and MCP access",
+      "Priority help from a person",
     ],
   },
 };
 
-export const PLAN_ORDER: PlanId[] = ["free", "pro", "scale"];
+export const PLAN_ORDER: PlanId[] = ["free", "starter", "growth", "scale"];
+export const PAID_PLANS: PlanId[] = ["starter", "growth", "scale"];
 
-/** Extra emails beyond the monthly allowance, per 1,000. */
-export const OVERAGE_PER_1000 = 25;
+/** Extra emails, at the same price per email. Any account can buy them. */
+export const TOPUPS = [
+  { id: "t500", emails: 500 },
+  { id: "t1000", emails: 1000 },
+  { id: "t5000", emails: 5000 },
+].map((t) => ({ ...t, price: Math.round(t.emails * PRICE_PER_EMAIL) }));
+export type TopupId = (typeof TOPUPS)[number]["id"];
 
-/** Recommends a plan for a monthly email volume and prices any overage. */
-export function quote(monthlyEmails: number): { plan: PlanDef; overage: number; total: number } {
-  if (monthlyEmails <= PLANS.free.monthlyEmails) return { plan: PLANS.free, overage: 0, total: 0 };
-  const pro = PLANS.pro;
-  const scale = PLANS.scale;
-  const proExtra = Math.max(0, monthlyEmails - pro.monthlyEmails);
-  const proTotal = pro.price + Math.ceil(proExtra / 1000) * OVERAGE_PER_1000;
-  const scaleExtra = Math.max(0, monthlyEmails - scale.monthlyEmails);
-  const scaleTotal = scale.price + Math.ceil(scaleExtra / 1000) * OVERAGE_PER_1000;
-  return proTotal <= scaleTotal
-    ? { plan: pro, overage: proTotal - pro.price, total: proTotal }
-    : { plan: scale, overage: scaleTotal - scale.price, total: scaleTotal };
+export const isPlan = (v: unknown): v is PlanId => typeof v === "string" && (PLAN_ORDER as string[]).includes(v);
+
+/** The cheapest way to send a number of emails a month. */
+export function quote(monthlyEmails: number): { plan: PlanDef; extra: number; total: number } {
+  if (monthlyEmails <= FREE_EMAILS) return { plan: PLANS.free, extra: 0, total: 0 };
+  const options = PAID_PLANS.map((id) => {
+    const p = PLANS[id];
+    const extra = Math.max(0, monthlyEmails - p.emails);
+    return { plan: p, extra, total: p.price + Math.ceil(extra * PRICE_PER_EMAIL) };
+  });
+  return options.reduce((a, b) => (b.total < a.total ? b : a));
 }
 
-/** How a campaign's requested volume splits on a plan: emailed now vs. waiting for an upgrade. */
-export function split(plan: PlanId, requested: number) {
-  const send = Math.min(requested, PLANS[plan].sendPerCampaign);
-  return { send, locked: Math.max(0, requested - send) };
-}
-
-/** The largest volume someone can pick on the slider for a plan (free users can pick up to 100 to see the list). */
-export function maxVolume(plan: PlanId) {
-  return plan === "free" ? PLANS.free.findPerCampaign : PLANS[plan].sendPerCampaign;
-}
+/** USD, without trailing zeros: $40, $0.08. */
+export const usd = (n: number) => `$${Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(2)}`;

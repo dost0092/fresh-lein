@@ -142,6 +142,13 @@ export default function InboxPage() {
     reader.current?.scrollTo({ top: 0 });
   }
 
+  // Opened from Home with ?id=: select that conversation once the list is in.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (id && all.some((r) => r.id === id)) setSelected(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all.length]);
+
   // j / k move through the list, r jumps to the reply box — like a mail client.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -222,7 +229,7 @@ export default function InboxPage() {
           )) : error ? <div style={{ padding: 12 }}><InlineError title="Couldn’t load replies" onRetry={reload}>{error}</InlineError></div>
           : list.length === 0 ? (
             <Empty icon="inbox" title={query ? "No matches" : filter === "all" ? "No replies yet" : "Nothing in this folder"}
-              action={filter === "all" && !query ? <Link href="/app?new=1" className="btn btn-signal btn-sm">Start a campaign</Link> : <button className="btn btn-ghost btn-sm" onClick={() => { setFilter("all"); setQuery(""); }}>Show everything</button>}>
+              action={filter === "all" && !query ? <Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link> : <button className="btn btn-ghost btn-sm" onClick={() => { setFilter("all"); setQuery(""); }}>Show everything</button>}>
               {filter === "all" && !query ? "Replies land here the moment people answer, with a draft ready." : "Try another search or folder."}
             </Empty>
           ) : list.map((r) => {
@@ -230,7 +237,7 @@ export default function InboxPage() {
             const n = r.messages?.length ?? 1;
             return (
               <button key={r.id} type="button" className={s.row} data-on={current?.id === r.id} data-new={r.sentiment === "interested" || r.sentiment === "question"} onClick={() => pick(r.id)}>
-                <Avatar name={r.name} size={36} />
+                {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="sm" /></span> : <Avatar name={r.name} size={36} />}
                 <span className={s.rowMain}>
                   <span className={s.rowTop}>
                     <b>{r.name}</b>
@@ -238,7 +245,7 @@ export default function InboxPage() {
                     <time dateTime={r.receivedAt} title={fullDate(r.receivedAt)}>{timeAgo(r.receivedAt)}</time>
                   </span>
                   <span className={s.rowSubject}>{r.subject ? `Re: ${r.subject}` : r.company || r.campaignName}</span>
-                  <span className={s.rowSnippet}>{r.snippet}</span>
+                  <span className={s.rowSnippet}>{r.locked ? r.teaser : r.snippet}</span>
                   <span className={s.rowMeta}><Tag tone={tone}>{label}</Tag><span>{r.campaignName}</span></span>
                 </span>
               </button>
@@ -247,7 +254,18 @@ export default function InboxPage() {
         </aside>
 
         <section className={s.reader} ref={reader} aria-label="Conversation">
-          {current ? (
+          {current?.locked ? (
+            <div className={s.locked}>
+              <span className={s.lockMark}><Icon name="lock" size="lg" /></span>
+              <h2>Someone answered your campaign.</h2>
+              <p className={s.lockWhat}><b>{current.teaser}</b> · {current.campaignName} · {timeAgo(current.receivedAt)} ago</p>
+              <p>Free accounts open their first two replies. Any plan or email pack opens this one and every reply after it, with a drafted answer ready to send.</p>
+              <div className={s.lockActions}>
+                <Link href="/app/billing#emails" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Add emails</Link>
+                <Link href="/app/billing#plans" className="btn btn-ghost btn-sm">See plans</Link>
+              </div>
+            </div>
+          ) : current ? (
             <>
               <div className={s.readerBar}>
                 <button type="button" className={s.back} onClick={() => setMobileOpen(false)} aria-label="Back to inbox"><Icon name="arrow-left" size="sm" /></button>

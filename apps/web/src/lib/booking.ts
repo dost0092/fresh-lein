@@ -4,11 +4,20 @@
 export const BOOKING = {
   hostEmail: "waqasdostdost0092@gmail.com",
   hostTz: "Asia/Karachi",
-  /** Working days in the host's zone, 0 = Sunday. */
-  days: [1, 2, 3, 4, 5],
-  /** First and last bookable start hour (host time); calls end by `endHour`. */
-  startHour: 10,
-  endHour: 18,
+  /**
+   * Bookable hours in the host's zone, per weekday (0 = Sunday), as [start, end] in hours.
+   * The host works a 9-to-6 job, so weekdays open after 6 pm Pakistan time; weekends open all day.
+   * In US Eastern time a weekday 6 pm–midnight slot is 9 am–3 pm, and in Dubai it's 5–11 pm.
+   */
+  hours: {
+    0: [11, 23],
+    1: [18, 24],
+    2: [18, 24],
+    3: [18, 24],
+    4: [18, 24],
+    5: [18, 24],
+    6: [11, 23],
+  } as Record<number, [number, number]>,
   minutes: 30,
   /** No same-hour surprises: earliest slot is this far out. */
   noticeHours: 12,
@@ -40,8 +49,9 @@ export function openSlots(now = Date.now()): Slot[] {
   const hostToday = new Intl.DateTimeFormat("en-CA", { timeZone: b.hostTz }).format(new Date(now)).split("-").map(Number);
   for (let i = 0; i <= b.horizonDays; i++) {
     const day = new Date(Date.UTC(hostToday[0], hostToday[1] - 1, hostToday[2] + i));
-    if (!b.days.includes(day.getUTCDay())) continue;
-    for (let t = b.startHour * 60; t + b.minutes <= b.endHour * 60; t += b.minutes) {
+    const window = b.hours[day.getUTCDay()];
+    if (!window) continue;
+    for (let t = window[0] * 60; t + b.minutes <= window[1] * 60; t += b.minutes) {
       const start = zoned(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), Math.floor(t / 60), t % 60, b.hostTz);
       if (start >= earliest) out.push({ start, end: start + b.minutes * 60_000 });
     }
@@ -49,11 +59,24 @@ export function openSlots(now = Date.now()): Slot[] {
   return out;
 }
 
-/** YYYY-MM-DD of an instant in the visitor's zone. */
-export const localKey = (ts: number) => {
+/** YYYY-MM-DD of an instant in the given zone (the browser's when omitted). */
+export const localKey = (ts: number, tz?: string) => {
+  if (tz) return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ts));
   const d = new Date(ts);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+
+/** Zones the booking page can show times in. US Eastern is the default. */
+export const DISPLAY_ZONES = [
+  { id: "America/New_York", label: "US Eastern (ET)" },
+  { id: "America/Chicago", label: "US Central (CT)" },
+  { id: "America/Denver", label: "US Mountain (MT)" },
+  { id: "America/Los_Angeles", label: "US Pacific (PT)" },
+  { id: "Europe/London", label: "London (UK)" },
+  { id: "Europe/Berlin", label: "Central Europe (CET)" },
+  { id: "Asia/Dubai", label: "Dubai (GST)" },
+  { id: "Asia/Riyadh", label: "Riyadh (AST)" },
+];
 
 const stamp = (ts: number) => new Date(ts).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 

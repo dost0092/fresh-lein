@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Start free",
-  description: "Run your first campaign free: FreshLien finds 100 people who fit and emails the best five for real.",
+  description: "Start with 100 free emails. FreshLien finds the people who fit, writes to each one and follows up on autopilot.",
   path: "/signup",
 });
 

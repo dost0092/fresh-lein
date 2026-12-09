@@ -14,8 +14,8 @@ export default function PricingPage() {
         <div className="container">
           <div className={s.head}>
             <span className="eyebrow-brand">Pricing</span>
-            <h1 className="h-display">Start free.<br /><span className="serif">Scale by the dial.</span></h1>
-            <p className="lead" style={{ maxWidth: 560 }}>Your first campaign finds 100 people and emails 5 for free. When it works, turn up the volume.</p>
+            <h1 className="h-display">Start free.<br /><span className="serif">Pay per email.</span></h1>
+            <p className="lead" style={{ maxWidth: 560 }}>100 emails free, no card. After that it's $0.08 an email, with finding, writing, follow-ups and replies included.</p>
           </div>
           <PricingDial />
         </div>

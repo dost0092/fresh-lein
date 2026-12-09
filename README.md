@@ -1,6 +1,6 @@
 # FreshLien — outreach on autopilot
 
-An AI agent that reaches the people you need: investors for a raise, buyers for a deal, customers, partners. You describe the goal in a sentence; the agent researches, finds the right people, writes the campaign and shows you a plan. Nothing sends until you click **Approve & launch**. Replies come back to one inbox, with drafted answers.
+An AI agent that reaches the people you need: investors for a raise, buyers for a deal, customers, partners. You give it your website and the goal; it finds the right people, writes a short human email to each, and shows you the plan. Approve it once and it runs on autopilot: sends at your daily pace, follows up, and stops on its own when your emails run out. Replies come back to one inbox, with drafted answers.
 
 ## What's in the repo
 
@@ -12,13 +12,16 @@ An AI agent that reaches the people you need: investors for a raise, buyers for 
 | `apps/web/src/components/canvas` | Deal canvas (React Flow), dossier sheet with source-vs-draft view, hold-to-stamp, receipts |
 | `apps/web/src/lib/intake.ts` · `dossier.ts` · `room.ts` · `verify.ts` | Deck/URL reading, per-person source + 50-word draft, Deal Room signing, MX checks |
 | `apps/web/src/app/mcp` | MCP server (read + search only), bearer `FRESHLIEN_MCP_TOKEN` |
-| `apps/web/src/lib/plans.ts` | Plans, limits and the free/locked split — one source of truth |
+| `apps/web/src/lib/plans.ts` | Plans, email packs, free tier — one source of truth for prices |
+| `apps/web/src/lib/billing.ts` | Email credits: balance, usage sync from the provider, reply locks, auto-stop and resume |
+| `apps/web/src/lib/writing.ts` | House writing rules every email follows (short, plain, no AI tells) |
+| `apps/web/src/lib/planner.ts` | The autopilot planner behind `/app/new`: website → people → campaign |
 | `apps/web/src/lib/expleeAgent.ts` | The agent: reads the brief into search filters, finds people in any market, proposes the campaign |
 | `apps/web/src/lib/markets.ts` | Every country, region and industry the agent can target, most important first |
 | `apps/web/src/lib/explee.ts` | Sending-provider client (Explee Auto-GTM API) |
-| `apps/web/src/lib/data.ts` | Data layer — real provider data when connected, labelled demo data otherwise |
+| `apps/web/src/lib/data.ts` | Data layer — real provider data, scoped to the signed-in account |
 | `apps/desktop` | Electron app: opens the workspace, notifies on new hot leads |
-| `supabase/migrations` | Database schema with row-level security (not wired yet) |
+| `supabase/migrations` | Database schema, indexes and row-level security (run 001 → 003) |
 
 ## Run locally
 
@@ -29,30 +32,49 @@ npm run dev                            # http://localhost:3000
 npm run desktop                        # desktop app, while web is running
 ```
 
-Without `EXPLEE_API_KEY` the workspace runs in **demo mode**: sample data, clearly labelled, and nothing is ever sent.
+Without `EXPLEE_API_KEY` the workspace shows empty states and a "not connected" notice. There is no sample data.
 
 ## Deploy
 
-1. Push to GitHub.
-2. Vercel → New Project → import the repo → Root Directory `apps/web` → add env vars.
-3. Supabase → SQL editor → run `supabase/migrations/001_init.sql` (safe to run again).
-4. Supabase → Authentication → URL Configuration: set the Site URL to your domain and add `https://<your-domain>/auth/callback` to Redirect URLs.
-5. Vercel env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `FRESHLIEN_ADMIN_EMAILS`, `EXPLEE_API_KEY`.
-6. In the app: Sending → **Connect live events**, so replies and hot leads are saved the moment they arrive.
+1. Push to GitHub. Vercel → New Project → import the repo → Root Directory `apps/web`.
+2. Supabase (free tier is enough) → SQL editor → run `supabase/migrations/001_init.sql`, `002_subscribers.sql`, `003_platform.sql`, `004_integrations.sql` in that order. Each is safe to run again.
+   Sign-in is Google or a 6-digit email code (no passwords). In Authentication → Email Templates, edit **Magic Link** and **Confirm signup** so the email shows the code: `Your FreshLien code is {{ .Token }}`. For real volume, add your own SMTP (Authentication → SMTP); Supabase's built-in sender is limited to a few emails an hour.
+3. Supabase → Authentication → Providers → **Google**: paste the OAuth client ID and secret from Google Cloud (authorised redirect URI: `https://<project>.supabase.co/auth/v1/callback`).
+4. Supabase → Authentication → URL Configuration: Site URL = your domain; add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback`) to Redirect URLs.
+5. Stripe → Developers → Webhooks → endpoint `https://<your-domain>/api/webhooks/stripe`, events `checkout.session.completed`, `invoice.paid`, `customer.subscription.deleted`.
+6. Vercel env (see `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPLEE_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`, `FRESHLIEN_ADMIN_EMAILS`.
+7. `apps/web/vercel.json` runs `/api/cron/sync` every 6 hours. Vercel Hobby only allows daily crons: change the schedule to `0 6 * * *` there. Usage also syncs whenever someone opens the app.
+8. In the app (as an admin email): Sending → **Connect live events**, so replies are saved the moment they arrive.
 
-## Plans and the free tier
+## Plans, credits and the free tier
 
-- **Free:** the agent finds up to 100 people and shows them all. It emails the best **5** for real; the rest are shown as *locked* with an Unlock button. Nothing pretends to send more than it does.
-- **Pro $129 / Scale $399:** volume dial up to 2,000 / 10,000 per campaign. Checkout is Stripe (`STRIPE_PRICE_PRO`, `STRIPE_PRICE_SCALE`).
-- The server caps every campaign at 5 real emails until `FRESHLIEN_VERIFIED_BILLING=on` — set that only once Stripe webhooks verify paid plans. "Preview plan in this browser" changes the UI only.
+One email sent = one credit. Our cost is $0.04 an email; customers pay **$0.08**.
 
-## How it works
+| | Price | Emails / month | Projects | Live campaigns |
+|---|---|---|---|---|
+| Free | $0 | 100 once | 1 | 1 |
+| Starter | $40 | 500 | 2 | 3 |
+| Growth | $160 | 2,000 | 5 | 10 |
+| Scale | $400 | 5,000 | unlimited | unlimited |
 
-1. **Drop & go.** `/app` is one dropzone: a deck PDF (≤ 4 MB) or a URL. The agent reads it and configures the search — no setup wizard.
-2. **Deal canvas.** Asset → live radar → one card per person (React Flow). Click a card for the dossier: a recent public quote by that person pinned next to a ≤ 50-word draft that cites it. Words the draft borrows from the source are underlined.
-3. **Stamp.** Hold the button (or ⌘/Ctrl + Enter) to approve and dispatch the batch. Each sent email gets a receipt: approval, recipient MX lookup, citation, Deal Room link, hand-off, bounce status.
-4. **Deal Room.** `/app/room` reads Stripe (restricted key, Invoices: Read) and/or a public GitHub repo once, signs the numbers with `FRESHLIEN_ROOM_SECRET`, and returns a public `/room/<token>` link. Editing the link breaks the seal. Keys are never stored. Founder claims are shown separately as "not verified". `/room/demo` is a labelled sample.
-5. **Pitch lab.** Reply rate by angle × segment and slide-by-slide drop-off, with a computed "fix this first" verdict. **Sample data for now** — see below.
+- Email packs, no subscription: 500 for $40, 1,000 for $80, 5,000 for $400. Unused emails carry over.
+- Free accounts read their **first 2 replies** in full (interested ones first). Later replies show what was asked, not who asked, until any payment. Locks are applied on the server.
+- `credit_ledger` is append-only; a trigger keeps `profiles.email_balance` in step. Usage is billed from the provider's sent count by `bill_campaign`, which is idempotent.
+- Each campaign's provider daily budget is capped by the account's remaining emails, so a day can't overspend. At zero, campaigns stop with `stop_reason = out_of_emails` and restart on their own after payment.
+
+## Autopilot
+
+1. `/app/new`: goal (raise, sell property, find property partners, customers, partners) → website → plan with matched people, the email timeline and the writing rules.
+2. **Launch on autopilot** is the one approval. The campaign is created, budgeted and started; when the provider asks for lead review, the sync approves it for autopilot campaigns. Turn autopilot off per campaign to review leads yourself.
+3. Emails follow `lib/writing.ts`: first email under 90 words, follow-ups under 60, plain lowercase subjects, no links in the first email, no em dashes, exclamation marks or stock AI phrases.
+
+## Booking calls
+
+`/book` (and `lib/booking.ts`): weekdays 6 pm to midnight Pakistan time (8 am to 3 pm US Eastern), weekends 11 am to 11 pm. Times show in US Eastern by default, with a picker for other US zones, London, Central Europe, Dubai and Riyadh.
+
+## Integrations
+
+Slack (incoming webhook), a generic JSON webhook, and a booking link (Calendly / Cal.com) connect per account on `/app/integrations`, stored in the `integrations` table. Reply alerts fire from the provider webhook; free accounts past their open replies get alerts without names. The booking link goes into every drafted reply.
 
 ## Design ("Ledger")
 
@@ -60,17 +82,6 @@ Swiss / architectural: matte obsidian `#0D0E11` or off-white `#FAFAFA`, 1px hair
 
 ## Safety rules (do not remove)
 
-- The agent can never launch, send or spend. Launch is only `POST /api/campaigns` with `approved: true` from the user's click; replies send only from the inbox Send button.
-- Budgets are capped server-side (max $100/day per campaign).
+- The agent can't launch, send or spend on its own. Launch is only `POST /api/campaigns` with `approved: true` from the user's click; replies send only from the inbox Send button.
+- Spending is bounded by the account's paid email balance, enforced on the server.
 - Customers never see the provider's name — "our sending provider".
-
-## Not done yet
-
-- Pitch lab is sample data until (a) decks are hosted with per-slide view tracking (needs accounts + storage) and (b) the sending provider reports replies per angle.
-- Deal Rooms are snapshots, re-verified by the founder; a live room needs stored, encrypted source credentials (accounts first). GA4 / Plausible are not connected yet.
-- The `contacts` / `context_links` fields that pass approved per-person drafts and the room link to the sending provider are best guesses — confirm them.
-
-- Accounts (Supabase magic link) and saving campaigns per user — the workspace lives in the browser for now.
-- Stripe webhook that flips plans server-side (then turn on `FRESHLIEN_VERIFIED_BILLING`).
-- The `max_contacts` field sent to the provider is a guess — confirm it.
-- Request bodies for the sending provider are best guesses — confirm against `https://api.explee.com/public/api/docs`.

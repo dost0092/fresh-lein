@@ -9,7 +9,7 @@ export default function Welcome() {
   const router = useRouter();
   useEffect(() => {
     const prompt = new URLSearchParams(window.location.search).get("prompt");
-    router.replace(prompt ? `/app/agent?prompt=${encodeURIComponent(prompt)}&auto=1` : "/app?new=1");
+    router.replace(prompt ? `/app/agent?prompt=${encodeURIComponent(prompt)}&auto=1` : "/app");
   }, [router]);
   return null;
 }

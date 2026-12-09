@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./marketing.module.css";
 
-// 100 squares = 100 people found. On scroll-in they fill, then the best 5 turn ink one
-// after another and a label points at them.
-const LIT = [3, 17, 66, 88, 42]; // in the order they light up; the label points at the last
+// 100 squares = 100 free emails. On scroll-in they fill, then two light up: the two
+// replies a free account reads in full. Illustrative, not a promised reply rate.
+const LIT = [17, 66]; // in the order they light up; the label points at the last
 const ORDER = new Map(LIT.map((n, k) => [n, k]));
 
 export function FreeCells() {
@@ -33,7 +33,7 @@ export function FreeCells() {
 
   return (
     <div ref={ref}>
-      <div className={styles.cells} role="img" aria-label="100 people found, 5 emailed for free" data-picked={picked || undefined}>
+      <div className={styles.cells} role="img" aria-label="100 emails sent free, first 2 replies read free" data-picked={picked || undefined}>
         {Array.from({ length: 100 }, (_, i) => {
           const k = ORDER.get(i);
           const lit = k !== undefined && picked;
@@ -43,14 +43,14 @@ export function FreeCells() {
               className={`${styles.cell} ${i < step ? styles.cellFound : ""} ${lit ? styles.cellLit : ""}`}
               style={k !== undefined ? { transitionDelay: picked ? `${k * 140}ms` : "0ms" } : undefined}
             >
-              {k === LIT.length - 1 && <span className={styles.cellTip} aria-hidden="true">5 emailed · free</span>}
+              {k === LIT.length - 1 && <span className={styles.cellTip} aria-hidden="true">2 replies · free</span>}
             </span>
           );
         })}
       </div>
       <div className={styles.cellsLegend}>
-        <span><i style={{ background: "var(--signal)" }} /> Emailed free</span>
-        <span><i style={{ background: "color-mix(in srgb, var(--fg) 10%, var(--bg-3))", border: "1px solid var(--line)" }} /> Found, ready to unlock</span>
+        <span><i style={{ background: "var(--signal)" }} /> Reply, read free</span>
+        <span><i style={{ background: "color-mix(in srgb, var(--fg) 10%, var(--bg-3))", border: "1px solid var(--line)" }} /> Emailed free</span>
       </div>
     </div>
   );

@@ -82,32 +82,34 @@ export type Integration = {
   status: "live" | "soon";
   /** Where to set it up, when live. */
   href?: string;
+  /** Connected per account from the Integrations page. */
+  connect?: "slack" | "webhook" | "booking";
 };
 
 export const integrations: Integration[] = [
   { name: "MCP server", category: "Developers", body: "Use FreshLien from Claude, Cursor or any MCP client.", status: "live", href: "/app/integrations#mcp" },
   { name: "CSV & Sheets", category: "Built in", body: "Export lists, replies and leads to any spreadsheet.", status: "live", href: "/app/leads" },
   { name: "PDF reports", category: "Built in", body: "A clean campaign report, ready to send to a client or board.", status: "live", href: "/app/report" },
-  { name: "Webhooks", category: "Developers", body: "Get a POST when someone replies or becomes a hot lead.", status: "soon" },
+  { name: "Slack", category: "Messaging", body: "A message in your channel the moment someone replies or says yes.", status: "live", connect: "slack" },
+  { name: "Webhooks", category: "Developers", body: "A JSON POST to your server on every reply and hot lead.", status: "live", connect: "webhook" },
+  { name: "Calendly & Cal.com", category: "Calendar", body: "Your booking link goes into every drafted reply.", status: "live", connect: "booking" },
   { name: "HubSpot", category: "CRM", body: "Push interested replies as contacts and deals.", status: "soon" },
   { name: "Salesforce", category: "CRM", body: "Sync leads and activity to your org.", status: "soon" },
   { name: "Pipedrive", category: "CRM", body: "Create deals from warm replies automatically.", status: "soon" },
   { name: "Google Sheets", category: "Data", body: "Live-sync campaigns and leads to a sheet.", status: "soon" },
   { name: "Notion", category: "Data", body: "Log every hot lead to a database.", status: "soon" },
-  { name: "Slack", category: "Messaging", body: "Ping a channel the moment someone says yes.", status: "soon" },
   { name: "Gmail & Outlook", category: "Messaging", body: "Reply to leads from your own inbox.", status: "soon" },
-  { name: "Calendly & Cal.com", category: "Calendar", body: "Drop your booking link into replies.", status: "soon" },
   { name: "Zapier", category: "Developers", body: "Connect FreshLien to 6,000+ apps.", status: "soon" },
 ];
 
 export const faqs = [
   {
     q: "What do I get for free?",
-    a: "The agent plans a full campaign and finds 100 people who fit. It emails the best 5 for real, so you see genuine replies before paying. The other 95 stay on your list, ready to unlock.",
+    a: "100 emails, free, no card. You read your first two replies in full; after that any plan or email pack opens every reply. Each email after the free ones is $0.08.",
   },
   {
     q: "Does anything send without my approval?",
-    a: "Never. The agent researches and plans on its own, but a campaign only starts when you click Approve & launch — and it never spends beyond the budget you set.",
+    a: "Never. The agent researches and plans on its own, but a campaign only starts when you approve it once. After that it runs on autopilot, and it stops on its own when your emails run out.",
   },
   {
     q: "Can I choose how many emails go out?",
