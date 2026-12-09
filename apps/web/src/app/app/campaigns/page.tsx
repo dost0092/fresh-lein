@@ -82,7 +82,7 @@ export default function CampaignsPage() {
           <button className="btn btn-ghost btn-sm" disabled={!all.length} onClick={() => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People", "Emailed", "Contacted", "Replies", "Interested"], all.map((c) => [c.name, c.status, c.volume ?? "", c.sending ?? "", c.contacted, c.replies, c.interested])))}>
             <Icon name="export" size="sm" /> Export
           </button>
-          <Link href="/app?new=1" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" /> New board</Link>
+          <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" /> New campaign</Link>
         </div>
       </div>
       <DemoBanner show={demo} />
@@ -111,8 +111,8 @@ export default function CampaignsPage() {
             {error ? (
               <div style={{ padding: 16 }}><InlineError title="Couldn’t load campaigns" onRetry={reload}>{error}</InlineError></div>
             ) : !loading && !all.length ? (
-              <Empty icon="campaign" title="No campaigns yet" action={<Link href="/app?new=1" className="btn btn-signal btn-sm">Start a campaign</Link>}>
-                Drop a deck or a link and approve the plan. Campaigns appear here.
+              <Empty icon="campaign" title="No campaigns yet" action={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
+                Give us your website and approve the plan once. Campaigns appear here.
               </Empty>
             ) : (
               <table className={`table ${ui.stickyHead}`}>
@@ -130,11 +130,11 @@ export default function CampaignsPage() {
                       <tr key={c.id} className={ui.rowLink}>
                         <td>
                           <Link href={`/app/campaigns/${c.id}`} className={s.cellMain}>{c.name}</Link>
-                          <div className={s.cellSub}>{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
+                          <div className={s.cellSub}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot === false ? "Manual review · " : "Autopilot · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
                         </td>
                         <td><StatusBadge status={c.status} /></td>
                         {hasPeople && <td className="r">
-                          {c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for a bigger plan"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">—</span>}
+                          {c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">—</span>}
                         </td>}
                         <td className="r">{c.dailyBudgetUsd !== undefined ? <>${c.dailyBudgetUsd}<span className={s.cellSub}>/day</span></> : <span className="muted">—</span>}</td>
                         <td className="r">{c.contacted.toLocaleString()}</td>

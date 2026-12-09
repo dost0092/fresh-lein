@@ -68,8 +68,8 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         <div className={`container ${s.free}`}>
           <div>
             <span className="label-mono">Start free</span>
-            <h2 className="h-section" style={{ marginTop: 16 }}>100 found. 5 sent. <span className="serif signal">Free.</span></h2>
-            <p className="lead" style={{ marginTop: 18 }}>See real replies from your first five before you pay anything.</p>
+            <h2 className="h-section" style={{ marginTop: 16 }}>100 emails. 2 replies. <span className="serif signal">Free.</span></h2>
+            <p className="lead" style={{ marginTop: 18 }}>We send your first 100 emails free and you read the first two replies in full. Pay only once it's working.</p>
           </div>
           <FreeCells />
         </div>

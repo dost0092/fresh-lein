@@ -1,4 +1,5 @@
 import { denied, owner, owns } from "@/lib/account";
+import { canOpenReply } from "@/lib/billing";
 import { sendReply } from "@/lib/data";
 
 // Sends only when the user clicks Send in the inbox.
@@ -8,6 +9,7 @@ export async function POST(req: Request) {
   const o = await owner();
   if (o === "signed-out") return denied(o);
   if (!owns(o, campaignId)) return denied("not-yours");
+  if (o && !(await canOpenReply(o.userId, campaignId, personId))) return Response.json({ error: "Unlock replies with any plan or email pack to answer this one.", upgrade: true }, { status: 402 });
   try {
     return Response.json(await sendReply(campaignId, personId, body.trim()));
   } catch (e) {

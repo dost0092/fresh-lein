@@ -23,34 +23,8 @@ export type SendingOverview = {
   live: boolean;
 };
 
-function demoUsage(): UsageDay[] {
-  const out: UsageDay[] = [];
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(Date.now() - i * 86_400_000);
-    const emails = i > 24 ? 0 : Math.round(38 + 22 * Math.sin(i / 3) + (i % 4) * 6);
-    out.push({ date: d.toISOString().slice(0, 10), emails_sent: emails, linkedin_touches: 0, spend_usd: Math.round(emails * 0.12 * 100) / 100 });
-  }
-  return out;
-}
-
-const demoOverview = (): SendingOverview => {
-  const usage = demoUsage();
-  return {
-    balanceUsd: 84.2, sendStatus: "ok", spentTodayUsd: 6.4, dailyBudgetUsd: 15, emailPriceUsd: 0.12, usage,
-    totals: { emails: usage.reduce((n, d) => n + d.emails_sent, 0), spendUsd: Math.round(usage.reduce((n, d) => n + d.spend_usd, 0) * 100) / 100 },
-    senderName: "Jane from Acme",
-    mailboxes: [
-      { email: "jane@tryacme.com", domain: "tryacme.com", kind: "own", status: "sending", daily_limit: 40, emails_sent_14d: 412 },
-      { email: "jane@getacme.io", domain: "getacme.io", kind: "own", status: "sending", daily_limit: 40, emails_sent_14d: 398 },
-      { email: "j.doe@acmehq.co", domain: "acmehq.co", kind: "own", status: "warming", daily_limit: 15, emails_sent_14d: 96, ready_on: new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10) },
-    ],
-    warmup: { days: 14, capped: false },
-    live: false,
-  };
-};
-
 export async function sendingOverview(): Promise<Sourced<SendingOverview>> {
-  if (!hasExplee()) return { data: demoOverview(), demo: true };
+  if (!hasExplee()) throw new Error("Sending isn't connected on the server yet. Add EXPLEE_API_KEY.");
   const project = await currentProjectId().catch(() => null);
   const [billing, usage, boxes, hooks] = await Promise.all([
     explee.billing(),
@@ -143,25 +117,13 @@ export async function connectLiveEvents(origin: string): Promise<{ connected: bo
 // ── Campaign insights and copy ──────────────────────────────
 
 export async function campaignInsights(id: string): Promise<Sourced<{ steps: StepPerformance[]; copy: Copy | null }>> {
-  if (!hasExplee() || id.startsWith("demo-")) {
-    return {
-      demo: true,
-      data: {
-        steps: [
-          { step: 1, emails_sent: 240, replies: 14, hot_replies: 5, reply_rate_pct: 5.8 },
-          { step: 2, emails_sent: 198, replies: 9, hot_replies: 3, reply_rate_pct: 4.5 },
-          { step: 3, emails_sent: 171, replies: 4, hot_replies: 1, reply_rate_pct: 2.3 },
-        ],
-        copy: { mode: "instructions", source: "campaign", subject: "", body: "Write each first email from the person's role and company. Keep it under 90 words, one clear ask." },
-      },
-    };
-  }
+  if (!hasExplee()) return { demo: false, data: { steps: [], copy: null } };
   const [perf, copy] = await Promise.all([explee.emailPerformance(id).catch(() => null), explee.getCopy(id).catch(() => null)]);
   return { demo: false, data: { steps: perf?.steps ?? [], copy } };
 }
 
 export async function saveCopy(id: string, copy: { mode: "instructions" | "my_copy"; subject: string; body: string }): Promise<Sourced<Copy | null>> {
-  if (!hasExplee() || id.startsWith("demo-")) return { demo: true, data: { ...copy, source: "campaign" } };
+  if (!hasExplee()) throw new Error("Sending isn't connected on the server yet.");
   return { demo: false, data: await explee.updateCopy(id, copy) };
 }
 

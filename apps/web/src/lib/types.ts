@@ -13,6 +13,43 @@ export type Campaign = {
   replies: number;
   interested: number;
   createdAt?: string;
+  projectId?: string;
+  autopilot?: boolean;
+  /** Why it stopped on its own, e.g. "out_of_emails". */
+  stopReason?: string | null;
+};
+
+export type Vertical = "fundraising" | "real_estate" | "sales" | "partners" | "hiring";
+
+/** A company or offer the account runs outreach for. Campaigns live inside it. */
+export type Project = {
+  id: string;
+  name: string;
+  website: string;
+  summary: string;
+  offer: string;
+  goal: Goal;
+  vertical: Vertical;
+  senderName: string;
+  createdAt: string;
+};
+
+/** What the account can do right now. Read from the server, never trusted from the browser. */
+export type AccountSummary = {
+  signedIn: boolean;
+  email: string;
+  name: string;
+  plan: "free" | "starter" | "growth" | "scale";
+  paid: boolean;
+  /** Emails left to send. */
+  balance: number;
+  /** Emails sent this calendar month. */
+  sentThisMonth: number;
+  freeRepliesLeft: number;
+  renewsAt: string | null;
+  projects: Project[];
+  /** False until the sending provider and database are connected on the server. */
+  ready: { sending: boolean; accounts: boolean; billing: boolean };
 };
 
 export type Reply = {
@@ -32,6 +69,13 @@ export type Reply = {
   subject?: string;
   /** The whole conversation, oldest first: what was sent and what came back. */
   messages?: ReplyMessage[];
+  /**
+   * Free accounts read their first two replies. A locked reply keeps only what was said
+   * in broad terms (intent, length, when) and never who said it; the server strips the rest.
+   */
+  locked?: boolean;
+  /** Short description of a locked reply, e.g. "Asked for the deck · 42 words". */
+  teaser?: string;
 };
 
 export type ReplyMessage = { id: string; direction: "sent" | "received"; subject?: string; body: string; at: string };

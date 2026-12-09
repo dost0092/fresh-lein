@@ -5,17 +5,17 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { RollingNumber } from "./RollingNumber";
-import { OVERAGE_PER_1000, PLAN_ORDER, PLANS, quote } from "@/lib/plans";
+import { PLAN_ORDER, PLANS, PRICE_PER_EMAIL, quote, usd } from "@/lib/plans";
 import styles from "./marketing.module.css";
 
 // Log-ish scale so the dial feels good from 5 to 25,000.
 // The plan we'd point most people to. Not a popularity claim: there's no usage data to back one yet.
-const RECOMMENDED = "pro";
+const RECOMMENDED = "growth";
 
-const STEPS = [5, 100, 250, 500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 25000];
+const STEPS = [100, 250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000];
 
 export function PricingDial() {
-  const [i, setI] = useState(5);
+  const [i, setI] = useState(2);
   const volume = STEPS[i];
   const q = quote(volume);
 
@@ -28,13 +28,13 @@ export function PricingDial() {
             <div className={styles.dialNum}><RollingNumber value={volume.toLocaleString()} rank={i} /><small>emails</small></div>
           </div>
           <div className={styles.dialQuote}>
-            <div className="label-mono" style={{ marginBottom: 8 }}>{q.plan.name}{q.overage ? ` + ${((volume - q.plan.monthlyEmails) / 1000).toFixed(1)}k extra` : ""}</div>
+            <div className="label-mono" style={{ marginBottom: 8 }}>{q.plan.name}{q.extra ? ` + ${q.extra.toLocaleString()} extra emails` : ""}</div>
             <b><RollingNumber value={q.total === 0 ? "Free" : `$${q.total.toLocaleString()}`} rank={q.total} /></b>{q.total > 0 && <span className="muted"> / month</span>}
           </div>
         </div>
         <input className="range" type="range" min={0} max={STEPS.length - 1} value={i} onChange={(e) => setI(Number(e.target.value))} aria-label="Emails per month" />
-        <div className={styles.dialTicks}><span>5</span><span>1k</span><span>5k</span><span>10k</span><span>25k</span></div>
-        <p className="muted" style={{ margin: 0, fontSize: 13 }}>Extra volume beyond your plan is ${OVERAGE_PER_1000} per 1,000 emails. Change it any time — per campaign.</p>
+        <div className={styles.dialTicks}><span>100</span><span>1k</span><span>3k</span><span>7.5k</span><span>20k</span></div>
+        <p className="muted" style={{ margin: 0, fontSize: 13 }}>Every email is {usd(PRICE_PER_EMAIL)}: finding the person, writing to them, follow-ups and replies included. Extra emails cost the same, and unused ones carry over.</p>
       </div>
 
       <div className={styles.plans} data-reveal-group>
@@ -50,7 +50,7 @@ export function PricingDial() {
                   {id === RECOMMENDED && <span className={styles.recPill}>Recommended</span>}
                 </span>
               </div>
-              <div className={styles.price}><b>${p.price}</b><small>/ month</small></div>
+              <div className={styles.price}><b>${p.price}</b><small>{p.price ? "/ month" : `${p.emails} emails`}</small></div>
               <p className="muted" style={{ margin: "0 0 20px", fontSize: 14 }}>{p.tagline}</p>
               <Link href={id === "free" ? "/signup" : `/signup?plan=${id}`} className={`btn ${on ? "btn-signal" : "btn-ghost"}`} style={{ width: "100%", marginBottom: 22 }}>
                 {id === "free" ? "Start free" : `Choose ${p.name}`} <ArrowIcon />

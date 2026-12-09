@@ -56,7 +56,7 @@ export default function LeadsPage() {
         <div className="table-wrap">
           {error ? <div style={{ padding: 16 }}><InlineError title="Couldn’t load leads">{error}</InlineError></div>
             : !loading && !data?.length ? (
-              <Empty icon="leads" title="No hot leads yet" action={<Link href="/app?new=1" className="btn btn-signal btn-sm">Start a campaign</Link>}>Everyone who replies “interested” lands here, ready to export.</Empty>
+              <Empty icon="leads" title="No hot leads yet" action={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>Everyone who replies “interested” lands here, ready to export.</Empty>
             ) : (
               <table className="table">
                 <thead><tr><th>Person</th><th>Company</th><th>Campaign</th><th>Status</th><th className="r">Last activity</th><th /></tr></thead>

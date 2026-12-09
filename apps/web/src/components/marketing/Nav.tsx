@@ -9,34 +9,38 @@ import { Logo } from "@/components/Logo";
 import { solutions } from "@/lib/site";
 import s from "./marketing.module.css";
 
-type Item = { href: string; title: string; sub: string; icon: IconName };
-type MenuDef = { id: string; label: string; items: Item[]; foot?: { href: string; label: string } };
+type Item = { href: string; title: string; sub: string; icon: IconName; img?: string };
+type Feature = { href: string; img: string; eyebrow: string; title: string; em: string; cta: string };
+type MenuDef = { id: string; label: string; items: Item[]; feature?: Feature; foot?: { href: string; label: string } };
 
 const CASE_ICON: Record<string, IconName> = { fundraising: "raise", "real-estate": "home", sales: "target", agencies: "partners" };
 
 // Dropdowns share one panel: moving between triggers slides and resizes it instead of
-// closing and reopening. Add a menu here and it just works.
+// closing and reopening. Each panel pairs a photo card with real product or scene thumbnails.
 const MENUS: MenuDef[] = [
   {
     id: "product", label: "Product",
+    feature: { href: "/#network", img: "/photos/focus.webp", eyebrow: "The network", title: "No lists to buy.", em: "No inboxes to warm.", cta: "How it works" },
     items: [
-      { href: "/app/agent", title: "Agent", sub: "Say who you need. It plans, finds and writes.", icon: "agent" },
-      { href: "/app", title: "Canvas", sub: "Drop a deck and see real matches.", icon: "canvas" },
-      { href: "/app/inbox", title: "Inbox", sub: "Replies sorted, answers drafted.", icon: "inbox" },
-      { href: "/app/room", title: "Deal Room", sub: "Prove your numbers to investors.", icon: "deal-room" },
+      { href: "/app/new", title: "Autopilot", sub: "Your website in, replies out.", icon: "agent", img: "/product/campaigns.webp" },
+      { href: "/app/inbox", title: "Inbox", sub: "Replies sorted, answers drafted.", icon: "inbox", img: "/product/inbox.webp" },
+      { href: "/app/leads", title: "Hot leads", sub: "Who said yes, ready to book.", icon: "target", img: "/product/leads.webp" },
+      { href: "/app/analytics", title: "Analytics", sub: "What lands, by step and angle.", icon: "pitch-lab", img: "/product/analytics.webp" },
     ],
     foot: { href: "/#capabilities", label: "See every capability" },
   },
   {
     id: "cases", label: "Use cases",
-    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target" })),
+    feature: { href: "/signup", img: "/photos/handshake.webp", eyebrow: "The point of all of it", title: "Less time on lists.", em: "More time in the room.", cta: "Start with 100 free emails" },
+    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target", img: `/photos/${x.slug}.webp` })),
     foot: { href: "/app/agent", label: "Something else? Describe it to the agent" },
   },
   {
     id: "resources", label: "Resources",
+    feature: { href: "/book", img: "/photos/agencies.webp", eyebrow: "Talk to us", title: "Thirty minutes.", em: "Bring your list.", cta: "Book a call" },
     items: [
-      { href: "/book", title: "Book a call", sub: "30 minutes with the team.", icon: "calendar" },
-      { href: "/app/integrations#mcp", title: "Integrations & MCP", sub: "Run FreshLien from Claude or Cursor.", icon: "integrations" },
+      { href: "/pricing", title: "Pricing", sub: "$0.08 an email. 100 free.", icon: "upgrade" },
+      { href: "/app/integrations", title: "Integrations & MCP", sub: "Gmail, Slack, HubSpot, Claude.", icon: "integrations" },
       { href: "/#frustrations", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
     ],
@@ -61,6 +65,8 @@ export function Nav() {
   const [geo, setGeo] = useState<{ x: number; w: number; h: number } | null>(null);
   const [morph, setMorph] = useState(false);
   const [sheet, setSheet] = useState(false);
+  // Menu photos (~1 MB) load only once someone reaches for the menu, not on every page view.
+  const [warm, setWarm] = useState(false);
 
   const timer = useRef<number | undefined>(undefined);
   const openedBy = useRef<"hover" | "click" | "key" | null>(null);
@@ -72,7 +78,7 @@ export function Nav() {
 
   const clear = () => window.clearTimeout(timer.current);
   const later = (fn: () => void, ms: number) => { clear(); timer.current = window.setTimeout(fn, ms); };
-  const show = (id: string, via: "hover" | "click" | "key") => { clear(); openedBy.current = via; setOpen(id); };
+  const show = (id: string, via: "hover" | "click" | "key") => { clear(); setWarm(true); openedBy.current = via; setOpen(id); };
   const hide = (refocus = false) => {
     clear();
     if (refocus && open) triggers.current[open]?.focus();
@@ -158,6 +164,7 @@ export function Nav() {
               <div
                 ref={groupRef}
                 className={s.navGroup}
+                onPointerEnter={() => setWarm(true)}
                 onPointerLeave={(e) => {
                   if (e.pointerType !== "mouse") return;
                   if (open) later(() => setOpen(null), CLOSE_DELAY); else clear();
@@ -228,14 +235,28 @@ export function Nav() {
                           if (e.key === "End") { e.preventDefault(); focusItem(m.id, "last"); }
                         }}
                       >
-                        <div className={s.menuGrid}>
-                          {m.items.map((it) => (
-                            <Link key={it.href} href={it.href} className={s.menuItem} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
-                              <span className={s.menuIcon}><Icon name={it.icon} size="md" /></span>
-                              <strong>{it.title} <ArrowIcon size={9} /></strong>
-                              <span className={s.menuSub}>{it.sub}</span>
+                        <div className={s.menuBody}>
+                          {m.feature && (
+                            <Link href={m.feature.href} className={s.menuFeature} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
+                              <img src={warm ? m.feature.img : undefined} alt="" width={240} height={300} loading="eager" fetchPriority="low" decoding="async" />
+                              <span className={s.menuFeatureText}>
+                                <small>{m.feature.eyebrow}</small>
+                                <b>{m.feature.title} <em>{m.feature.em}</em></b>
+                                <span>{m.feature.cta} <ArrowIcon size={9} /></span>
+                              </span>
                             </Link>
-                          ))}
+                          )}
+                          <div className={s.menuGrid}>
+                            {m.items.map((it) => (
+                              <Link key={it.href} href={it.href} className={`${s.menuItem} ${it.img ? s.menuItemCard : ""}`} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
+                                {it.img
+                                  ? <span className={s.menuThumb}><img src={warm ? it.img : undefined} alt="" width={232} height={110} loading="eager" fetchPriority="low" decoding="async" /></span>
+                                  : <span className={s.menuIcon}><Icon name={it.icon} size="md" /></span>}
+                                <strong>{it.title} <ArrowIcon size={9} /></strong>
+                                <span className={s.menuSub}>{it.sub}</span>
+                              </Link>
+                            ))}
+                          </div>
                         </div>
                         {m.foot && (
                           <Link href={m.foot.href} className={s.menuFoot} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>

@@ -1,3 +1,4 @@
+import { Stories } from "@/components/marketing/landing/Stories";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
@@ -30,6 +31,7 @@ export default function Home() {
       <FreeDeck />
       <DealRoomIntro />
       <Frustrations />
+      <Stories />
       <PhotoBanner />
       <Showcase />
       <Events />
@@ -43,8 +45,8 @@ export default function Home() {
         <div className="container">
           <div className={s.finalCard} data-reveal>
             <div className={s.finalCopy}>
-              <h2 className="h-section">Your first campaign is free.</h2>
-              <p>The agent finds 100 people who fit and emails the best 5 for real, so you see genuine replies before you pay. Nothing sends until you approve.</p>
+              <h2 className="h-section">100 emails, free.</h2>
+              <p>Tell us your website and who you want to reach. Approve the plan once and it finds the people, writes to each one and follows up on its own. No card needed.</p>
             </div>
             <div className={s.finalActions}>
               <Link href="/signup" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>

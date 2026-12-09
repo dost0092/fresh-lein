@@ -1,8 +1,10 @@
 import { denied, owner, owns, recordStatus } from "@/lib/account";
+import { balanceOf } from "@/lib/billing";
 import { approveCampaign, campaignReview, setCampaignState } from "@/lib/data";
 import { explee, hasExplee } from "@/lib/explee";
+import { supabaseAdmin } from "@/lib/supabase/server";
 
-/** The lead list and first-email previews for a campaign waiting on approval. */
+/** The lead list and first-email previews for a campaign. */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const o = await owner();
@@ -15,23 +17,34 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   }
 }
 
+type Action = "pause" | "resume" | "approve" | "archive" | "autopilot-on" | "autopilot-off";
+
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { action } = (await req.json()) as { action: "pause" | "resume" | "approve" | "archive" };
-  if (!["pause", "resume", "approve", "archive"].includes(action)) return Response.json({ error: "Unknown action." }, { status: 400 });
+  const { action } = (await req.json()) as { action: Action };
+  if (!["pause", "resume", "approve", "archive", "autopilot-on", "autopilot-off"].includes(action)) return Response.json({ error: "Unknown action." }, { status: 400 });
   const o = await owner();
   if (o === "signed-out") return denied(o);
   if (!owns(o, id)) return denied("not-yours");
+  const ownerId = o?.userId;
   try {
+    if (action === "autopilot-on" || action === "autopilot-off") {
+      const db = supabaseAdmin();
+      if (db && ownerId) await db.from("campaigns").update({ autopilot: action === "autopilot-on" }).eq("owner_id", ownerId).eq("provider_campaign_id", id);
+      return Response.json({ ok: true });
+    }
     if (action === "archive") {
       // Stops sending and hides it from the list; replies still reach the inbox.
-      if (hasExplee() && !id.startsWith("demo-")) await explee.archiveCampaign(id);
-      await recordStatus(id, "archived").catch(() => {});
-      return Response.json({ demo: !hasExplee() });
+      if (hasExplee()) await explee.archiveCampaign(id);
+      await recordStatus(id, "archived", ownerId);
+      return Response.json({ ok: true });
     }
-    // Approve is the explicit go-ahead: the found leads start getting emails.
+    if ((action === "resume" || action === "approve") && ownerId && (await balanceOf(ownerId)) <= 0) {
+      return Response.json({ error: "You're out of emails. Add more to keep this campaign going.", upgrade: true }, { status: 402 });
+    }
+    // Approve is the explicit go-ahead: the found people start getting emails.
     const r = action === "approve" ? await approveCampaign(id) : await setCampaignState(id, action);
-    await recordStatus(id, action === "pause" ? "paused" : "active").catch(() => {});
+    await recordStatus(id, action === "pause" ? "paused" : "active", ownerId);
     return Response.json(r);
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 502 });

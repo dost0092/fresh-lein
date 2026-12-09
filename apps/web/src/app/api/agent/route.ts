@@ -3,7 +3,6 @@ import { runSkill } from "@/lib/agentSkills";
 import { hasExplee } from "@/lib/explee";
 import { runExpleeAgent } from "@/lib/expleeAgent";
 import type { Scope } from "@/lib/markets";
-import { runPreviewAgent } from "@/lib/previewAgent";
 import type { AgentEvent } from "@/lib/types";
 
 export const maxDuration = 120;
@@ -40,7 +39,8 @@ export async function POST(req: Request) {
         } else {
           // Live: the sending provider reads the brief, searches and plans. Not connected yet:
           // the same steps on sample data, clearly labelled as a preview.
-          history = live ? await runExpleeAgent(messages, profile, scope, emit) : await runPreviewAgent(messages, emit, scope);
+          if (!live) throw new Error("Sending isn't connected on the server yet, so the agent can't search. Add EXPLEE_API_KEY.");
+          history = await runExpleeAgent(messages, profile, scope, emit);
         }
         emit({ type: "done", messages: history });
       } catch (e) {

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Background, BackgroundVariant, Handle, Position, ReactFlow, useNodesState, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { Icon } from "@/components/Icon";
 import { useUpgrade } from "@/components/app/Upgrade";
-import { split } from "@/lib/plans";
+import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { useWorkspace } from "@/lib/workspace";
 import type { Board, Deal, Dossier, Receipt, ReceiptCheck } from "@/lib/types";
 import { DossierPanel } from "./Dossier";
@@ -88,6 +88,7 @@ const nodeTypes = { asset: AssetNode, radar: RadarNode, deal: DealNode };
 
 export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: Board[]; onSwitch: (id: string) => void }) {
   const ws = useWorkspace();
+  const { account, project } = useAccount();
   const { openUpgrade } = useUpgrade();
   const [openId, setOpenId] = useState<string | null>(null);
   const [drafting, setDrafting] = useState<Set<string>>(new Set());
@@ -130,19 +131,21 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
     if (!batch.length || busy) return;
     setBusy(true); setNote("");
     const proposal = { ...board.proposal, dealRoomUrl: ws.room?.url };
-    const want = split(ws.plan, batch.length).send;
+    const want = account.signedIn ? Math.min(batch.length, account.balance) : batch.length;
+    if (want <= 0) { setBusy(false); openUpgrade("You're out of emails. Add more to send these."); return; }
     try {
       const res = await fetch("/api/campaigns", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          proposal, approved: true, volume: want,
+          proposal, approved: true, projectId: project?.id, autopilot: true, pace: Math.max(5, want),
           messages: batch.filter((d) => d.dossier).map((d) => ({ name: d.person.name, company: d.person.company, email: d.person.email, linkedin: d.person.linkedin, subject: d.dossier!.draft.subject, body: d.dossier!.draft.body })),
         }),
       });
       const json = await res.json() as { campaignId?: string; sending?: number; demo?: boolean; error?: string };
       if (!res.ok || !json.campaignId) throw new Error(json.error ?? "Dispatch failed.");
-      const sending = Math.min(json.sending ?? want, batch.length);
+      const sending = Math.min(want, batch.length);
+      refreshAccount();
       const sent = batch.slice(0, sending);
       const held = batch.slice(sending);
       const at = new Date().toISOString();
@@ -178,7 +181,7 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
         contacted: 0, replies: 0, interested: 0, createdAt: at, proposal, volume: batch.length, sending, locked: held.length, demo: Boolean(json.demo), people: sent.map((d) => d.person),
       });
       setSeal({ count: sending, demo: Boolean(json.demo) });
-      if (held.length) setNote(`${held.length} held back by your plan's send limit. Upgrade to send them on the same drafts.`);
+      if (held.length) setNote(`${held.length} held back: you're out of emails. Add more to send them on the same drafts.`);
     } catch (e) {
       setNote((e as Error).message);
     } finally {
@@ -229,7 +232,7 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
           {boards.slice(0, 4).map((b) => (
             <button key={b.id} className={`${s.boardTab} ${b.id === board.id ? s.boardOn : ""}`} onClick={() => onSwitch(b.id)}>{b.asset.company}</button>
           ))}
-          <Link href="/app?new=1" className={s.boardTab} aria-label="New board"><Icon name="plus" size="sm" /></Link>
+          <Link href="/app/canvas?new=1" className={s.boardTab} aria-label="New board"><Icon name="plus" size="sm" /></Link>
         </div>
         <div className={s.tally} aria-label="Batch status">
           <span><i className={s.dotWarn} /><span className="num">{counts.approval ?? 0}</span> need approval</span>

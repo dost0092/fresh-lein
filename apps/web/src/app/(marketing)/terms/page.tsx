@@ -30,7 +30,7 @@ export default function Page() {
       <p>Your decks, briefs and campaign data stay yours. You give us permission to use them only to run the service for you. Decks we score or redesign for you are yours to keep.</p>
 
       <h2>Payment</h2>
-      <p>Your first campaign is free. After that you pay for what you use, as shown on the <Link href="/pricing">pricing page</Link>, and never more than the caps you set. Prices may change with notice.</p>
+      <p>Your first 100 emails are free. After that you pay per email sent, as shown on the <Link href="/pricing">pricing page</Link>, and never more than the caps you set. Prices may change with notice.</p>
 
       <h2>Results</h2>
       <p>We work hard to find the right people and land in the inbox, but we can’t promise replies, meetings, investment or sales. Decisions always belong to the people you contact.</p>

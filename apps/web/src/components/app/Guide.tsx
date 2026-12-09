@@ -75,10 +75,10 @@ function useSteps(replies: number): Step[] {
       id: "stamp", icon: "approve", title: "Stamp to send, with a daily cap",
       line: "Nothing leaves until you hold the stamp.",
       give: "Your approval and a daily budget. The cap is a hard limit.",
-      does: ["Sends from warmed-up mailboxes, spread through the day", "Stops at your cap, always", "Follows up when there is no answer (Pro and up)"],
+      does: ["Sends from warmed-up mailboxes, spread through the day", "Stops at your cap, always", "Follows up when there is no answer "],
       get: "A live campaign you can pause at any time.",
       href: sent ? "/app/campaigns" : "/app", cta: sent ? "See your campaigns" : "Stamp your first emails",
-      note: "Your first 5 emails are free.",
+      note: "Your first 100 emails are free.",
     },
     {
       id: "room", icon: "deal-room", title: "Prove your numbers",

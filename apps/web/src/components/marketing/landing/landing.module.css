@@ -480,3 +480,24 @@
   .casePanel, .tourItem[data-on="true"] .tourBody { animation: none; }
   .tourFrame img { transition: none; }
 }
+
+/* ── Stories: example campaigns per market ── */
+.stories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.story { display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.storyPhoto { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-3); }
+.storyPhoto img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+.story:hover .storyPhoto img { transform: scale(1.04); }
+.storyPhoto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(27, 35, 80, .7)); }
+.storyMarket { position: absolute; left: 14px; bottom: 12px; z-index: 1; color: #fff; font-size: 13px; font-weight: 600; }
+.storyTag { position: absolute; top: 12px; right: 12px; z-index: 1; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: #1b2350; font-size: 11.5px; font-weight: 600; }
+.storyBody { display: grid; gap: 14px; align-content: start; padding: 18px; }
+.storyWho { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--fg-2); }
+.storyWho b { color: var(--fg); font-weight: 600; }
+.storyMail { display: grid; gap: 8px; padding: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); }
+.storyMailSub { display: flex; gap: 8px; align-items: baseline; font-size: 13px; font-weight: 600; }
+.storyMailSub small { font-weight: 500; color: var(--muted); }
+.storyMail p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--fg-2); }
+.storyPlan { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.storyPlan li { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--signal-soft); color: var(--signal); font-weight: 500; }
+.storiesCta { display: flex; justify-content: center; margin-top: 32px; }
+@media (max-width: 1000px) { .stories { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; } }

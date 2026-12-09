@@ -63,3 +63,13 @@
   .title { font-size: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .brief { animation: none; } }
+.google { gap: 10px; }
+
+/* 6-digit email code */
+.code { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.codeBox {
+  height: 56px; width: 100%; text-align: center; font: inherit; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); color: var(--fg);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.codeBox:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px var(--ring-soft, var(--signal-soft)); }

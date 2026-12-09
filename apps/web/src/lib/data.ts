@@ -2,13 +2,17 @@ import "server-only";
 
 import { explee, hasExplee, type ExpleeCampaign, type ExpleePerson, type InboxContact } from "./explee";
 import { mine, type Owner } from "./account";
+import { openReplyKeys, withReplyAccess } from "./billing";
+import { supabaseAdmin } from "./supabase/server";
 import { countryName } from "./markets";
-import { demoAnalytics, demoCampaigns, demoLeads, demoPeople, demoReplies } from "./demo";
-import { PLANS } from "./plans";
+import { writingInstructions } from "./writing";
 import type { Analytics, Campaign, CampaignStatus, Lead, Person, Proposal, Reply, Sourced } from "./types";
 
-// Every getter returns real data from the sending provider when it's connected,
-// and labelled demo data otherwise.
+// Every getter returns real data from the sending provider. Until sending is connected
+// on the server they return empty lists; nothing here is ever made up.
+
+const NOT_CONNECTED = "Sending isn't connected on the server yet. Add EXPLEE_API_KEY.";
+const emptyAnalytics: Analytics = { contacted: 0, delivered: 0, opened: 0, replied: 0, interested: 0, spendUsd: 0, daily: [] };
 
 /** The caller's campaigns on the sending account (all of them when accounts aren't connected). */
 async function myCampaigns(o: Owner): Promise<ExpleeCampaign[]> {
@@ -42,9 +46,21 @@ async function campaignRow(c: ExpleeCampaign): Promise<Campaign> {
 }
 
 export async function getCampaigns(o: Owner = null): Promise<Sourced<Campaign[]>> {
-  if (!hasExplee()) return { data: demoCampaigns, demo: true };
+  if (!hasExplee()) return { data: [], demo: false };
   const campaigns = await myCampaigns(o);
-  return { demo: false, data: await Promise.all(campaigns.map(campaignRow)) };
+  const rows = await Promise.all(campaigns.map(campaignRow));
+  const db = o ? supabaseAdmin() : null;
+  if (!db || !o) return { demo: false, data: rows };
+  // Our own record adds the project, autopilot and why a campaign stopped by itself.
+  const { data: ours } = await db.from("campaigns").select("provider_campaign_id, project_id, autopilot, stop_reason, status, created_at").eq("owner_id", o.userId).neq("status", "archived");
+  const byId = new Map((ours ?? []).map((r) => [String(r.provider_campaign_id), r]));
+  return {
+    demo: false,
+    data: rows.filter((c) => byId.has(c.id)).map((c) => {
+      const r = byId.get(c.id)!;
+      return { ...c, projectId: r.project_id ?? undefined, autopilot: r.autopilot, stopReason: r.stop_reason, createdAt: r.created_at, status: r.stop_reason ? "paused" : c.status };
+    }),
+  };
 }
 
 function sentimentOf(intent: string | null | undefined, needsReply: boolean): Reply["sentiment"] {
@@ -57,7 +73,7 @@ function sentimentOf(intent: string | null | undefined, needsReply: boolean): Re
 }
 
 export async function getReplies(o: Owner = null): Promise<Sourced<Reply[]>> {
-  if (!hasExplee()) return { data: demoReplies, demo: true };
+  if (!hasExplee()) return { data: [], demo: false };
   const campaigns = await myCampaigns(o);
   const live = campaigns.filter((c) => c.status !== "discovery");
   const inboxes = await Promise.all(live.map(async (c) => ({ c, contacts: (await explee.campaignInbox(c.id).catch(() => ({ contacts: [] as InboxContact[] }))).contacts ?? [] })));
@@ -93,16 +109,18 @@ export async function getReplies(o: Owner = null): Promise<Sourced<Reply[]>> {
       })),
     };
   }));
-  return { data: all, demo: false };
+  return { data: o ? await withReplyAccess(o.userId, all) : all, demo: false };
 }
 
 export async function getLeads(o: Owner = null): Promise<Sourced<Lead[]>> {
-  if (!hasExplee()) return { data: demoLeads, demo: true };
+  if (!hasExplee()) return { data: [], demo: false };
   const [{ leads }, campaigns] = await Promise.all([explee.hotLeads(), myCampaigns(o)]);
   const names = new Map(campaigns.map((c) => [c.id, c.name || "Campaign"]));
+  // Free accounts see only the people whose replies they have opened.
+  const open = o ? await openReplyKeys(o.userId) : null;
   return {
     demo: false,
-    data: mine(o, leads ?? [], (l) => l.campaign_id).filter((l) => !l.erased).map((l) => ({
+    data: mine(o, leads ?? [], (l) => l.campaign_id).filter((l) => !l.erased && (!open || open.has(`${l.campaign_id}:${l.person_id}`))).map((l) => ({
       id: `${l.campaign_id}-${l.person_id}`,
       name: l.name || "Unknown",
       title: l.job_title || undefined,
@@ -116,7 +134,7 @@ export async function getLeads(o: Owner = null): Promise<Sourced<Lead[]>> {
 }
 
 export async function getAnalytics(o: Owner = null): Promise<Sourced<Analytics>> {
-  if (!hasExplee()) return { data: demoAnalytics, demo: true };
+  if (!hasExplee()) return { data: emptyAnalytics, demo: false };
   const campaigns = await myCampaigns(o);
   const rows = await Promise.all(campaigns.map((c) => explee.campaignAnalytics(c.id).catch(() => null)));
   const sum = (f: (a: NonNullable<(typeof rows)[number]>) => number) => rows.reduce((n, a) => n + (a ? f(a) : 0), 0);
@@ -139,19 +157,10 @@ export function toPerson(p: ExpleePerson): Person {
 }
 
 export async function searchPeople(query: string, limit = 10): Promise<Sourced<Person[]>> {
-  if (!hasExplee()) return { data: demoPeople(query).slice(0, limit), demo: true };
+  if (!hasExplee()) throw new Error(NOT_CONNECTED);
   const f = await explee.nlToFilters(query);
   const res = await explee.searchPeople({ people_filters: f.people_filters, company_filters: f.companies_filters, page_size: limit });
   return { demo: false, data: (res.people ?? []).slice(0, limit).map(toPerson) };
-}
-
-/**
- * Until accounts and billing are connected the server cannot verify a paid plan,
- * so every launch is held to the Free send cap. Set FRESHLIEN_VERIFIED_BILLING=on
- * only once the plan is read from a verified subscription.
- */
-export function serverSendCap(): number {
-  return process.env.FRESHLIEN_VERIFIED_BILLING === "on" ? PLANS.scale.sendPerCampaign : PLANS.free.sendPerCampaign;
 }
 
 /** A user-approved, per-person first email from the deal canvas. */
@@ -188,35 +197,50 @@ async function sendingProject(p: Proposal): Promise<number> {
   throw new Error("Your sending workspace is still being set up. Try launching again in a minute.");
 }
 
-export async function launchCampaign(p: Proposal, requested: number, _messages: ApprovedMessage[] = []): Promise<{ campaignId: string; sending: number; demo: boolean }> {
-  const sending = Math.max(1, Math.min(Math.floor(requested) || 1, serverSendCap()));
-  const budget = Math.min(Math.max(Math.round(p.dailyBudgetUsd), 1), 100);
-  if (!hasExplee()) return { campaignId: `demo-${Date.now()}`, sending, demo: true };
+export type LaunchOptions = {
+  /** Emails a day while running. The provider budget follows it, capped by what the owner has left. */
+  pace: number;
+  /** Emails the owner can still send. Launch refuses at zero. */
+  emailsLeft: number;
+  dailyBudgetUsd: number;
+  sender?: { name?: string; company?: string; proof?: string; roomUrl?: string };
+};
+
+export async function launchCampaign(p: Proposal, o: LaunchOptions): Promise<{ campaignId: string; pace: number }> {
+  if (!hasExplee()) throw new Error(NOT_CONNECTED);
+  if (o.emailsLeft <= 0) throw new Error("You're out of emails. Add more to launch this campaign.");
+  const pace = Math.max(5, Math.min(Math.floor(o.pace) || 40, 500));
 
   const projectId = await sendingProject(p);
   const campaign = await explee.createCampaign({
     project_id: projectId,
     name: p.name,
     offer: p.offer || null,
+    customer_problem: p.audienceSummary || null,
     target_role: p.targetTitles.join(", ") || null,
     target_geography: p.locations.join(", ") || "Worldwide",
     target_company_size: p.companySize && p.companySize !== "any" ? p.companySize : null,
     positive_criteria: p.targetIndustries.length ? p.targetIndustries.map((i) => `Operates in ${i}`) : null,
-  }, `fl-${p.name}-${p.searchQuery}`.slice(0, 200));
-  await explee.setCampaignBudget(campaign.id, budget).catch(() => { /* budget is managed by autopilot */ });
-  // Start = find the leads. Nothing sends until the lead list is approved in FreshLien.
+  }, `fl-${p.name}-${p.searchQuery}-${Date.now()}`.slice(0, 200));
+  await explee.setCampaignBudget(campaign.id, o.dailyBudgetUsd).catch(() => { /* re-applied on the next usage sync */ });
+  // How every email is written: short, specific, plainly human. Falls back to the provider's own writer if refused.
+  await explee.updateCopy(campaign.id, {
+    mode: "instructions",
+    body: writingInstructions({ goal: p.goal, senderName: o.sender?.name, company: o.sender?.company, offer: p.offer, proof: o.sender?.proof, roomUrl: o.sender?.roomUrl }),
+  }).catch((e) => console.error("[launch] writing rules not applied", e));
+  // Start = find the people. Autopilot approves the found list on the next sync; manual waits for a click.
   await explee.startCampaign(campaign.id);
-  return { campaignId: String(campaign.id), sending, demo: false };
+  return { campaignId: String(campaign.id), pace };
 }
 
 export async function approveCampaign(id: string): Promise<{ demo: boolean }> {
-  if (!hasExplee()) return { demo: true };
+  if (!hasExplee()) throw new Error(NOT_CONNECTED);
   await explee.approveCampaign(id);
   return { demo: false };
 }
 
 export async function campaignReview(id: string): Promise<Sourced<{ people: Person[]; emails: { to: string; subject: string; body: string }[] }>> {
-  if (!hasExplee()) return { demo: true, data: { people: demoPeople("").slice(0, 5), emails: [] } };
+  if (!hasExplee()) return { demo: false, data: { people: [], emails: [] } };
   const [leads, preview] = await Promise.all([
     explee.collectedLeads(id, 20).catch(() => ({ data: [] })),
     explee.previewEmail(id).catch(() => ({ emails: [] })),
@@ -241,14 +265,14 @@ export async function campaignReview(id: string): Promise<Sourced<{ people: Pers
 }
 
 export async function setCampaignState(id: string, action: "pause" | "resume"): Promise<{ demo: boolean }> {
-  if (!hasExplee()) return { demo: true };
+  if (!hasExplee()) throw new Error(NOT_CONNECTED);
   if (action === "pause") await explee.stopCampaign(id);
   else await explee.startCampaign(id);
   return { demo: false };
 }
 
 export async function sendReply(campaignId: string, personId: string, body: string): Promise<{ demo: boolean }> {
-  if (!hasExplee()) return { demo: true };
+  if (!hasExplee()) throw new Error(NOT_CONNECTED);
   await explee.reply(campaignId, personId, body);
   return { demo: false };
 }

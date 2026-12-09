@@ -44,7 +44,8 @@ export function CommandPalette() {
     const go = (href: string) => () => router.push(href);
     const campaigns = [...ws.campaigns, ...(remote?.campaigns ?? []).filter((r) => !ws.campaigns.some((l) => l.id === r.id))];
     return [
-      { id: "new", label: "New board from a deck or URL", kind: "Action", icon: "plus", keywords: "start create launch drop pdf campaign", run: go("/app?new=1") },
+      { id: "new", label: "New campaign on autopilot", kind: "Action", icon: "plus", keywords: "start create launch website campaign autopilot", run: go("/app/new") },
+      { id: "canvas", label: "New board from a deck", kind: "Action", icon: "canvas", keywords: "drop pdf deck board review one by one", run: go("/app/canvas?new=1") },
       { id: "room", label: "Verify numbers in a Deal Room", kind: "Action", icon: "deal-room", keywords: "stripe github proof seal", run: go("/app/room") },
       { id: "ask-inv", label: "Find investors…", kind: "Action", icon: "agent", keywords: "raise fundraising vc angel", run: go("/app/agent?prompt=" + encodeURIComponent("Find investors for my company")) },
       { id: "ask-buy", label: "Find buyers for a deal…", kind: "Action", icon: "agent", keywords: "real estate property cash", run: go("/app/agent?prompt=" + encodeURIComponent("Find buyers for my deal")) },

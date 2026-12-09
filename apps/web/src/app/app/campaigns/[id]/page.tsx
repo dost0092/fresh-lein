@@ -61,6 +61,16 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
     } catch (e) { setNote((e as Error).message); } finally { setBusy(false); }
   }
 
+  async function setAutopilot(on: boolean) {
+    setBusy(true); setNote("");
+    try {
+      const res = await fetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: on ? "autopilot-on" : "autopilot-off" }) });
+      if (!res.ok) throw new Error((await res.json()).error ?? "Couldn't update.");
+      remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, autopilot: on } : x)) ?? null);
+      setNote(on ? "Autopilot on: new leads are approved and emailed without waiting for you." : "Autopilot off: new leads wait for your review before they're emailed.");
+    } catch (e) { setNote((e as Error).message); } finally { setBusy(false); }
+  }
+
   async function archive() {
     if (!confirmArchive) { setConfirmArchive(true); window.setTimeout(() => setConfirmArchive(false), 4000); return; }
     setBusy(true); setNote("");
@@ -78,7 +88,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
       toCsv(["Name", "Title", "Company", "Location", "LinkedIn"], people.map((x) => [x.name, x.title, x.company, x.location, x.linkedin])));
   }
 
-  const unlock = () => openUpgrade(`${locked} people in “${c!.name}” are found and waiting. Upgrade to email them too.`);
+  const unlock = () => openUpgrade(`${locked} people in “${c!.name}” are found and waiting. Add emails to reach them too.`);
 
   const nodes: { id: NodeId; name: string; icon: React.ReactNode; value: string; hint: string }[] = [
     { id: "brief", name: "Brief", icon: <Icon name="target" size="sm" />, value: p ? p.goal[0].toUpperCase() + p.goal.slice(1) : "Outreach", hint: "What you asked for" },
@@ -103,6 +113,9 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           </div>
           <div className={s.actions}>
             <StatusBadge status={c.status} />
+            <label className="btn btn-ghost btn-sm" style={{ gap: 8 }} title="Autopilot approves new leads and keeps sending at your daily pace">
+              <input type="checkbox" checked={c.autopilot !== false} disabled={busy} onChange={(e) => setAutopilot(e.target.checked)} /> Autopilot
+            </label>
             {(c.status === "active" || c.status === "paused" || c.status === "launching") && (
               <button className="btn btn-ghost btn-sm" onClick={toggle} disabled={busy}>
                 {c.status === "paused" ? <><Icon name="play" size="sm" /> Resume</> : <><Icon name="pause" size="sm" /> Pause</>}
@@ -121,6 +134,11 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, status: "active" } : x)) ?? null);
             setNote(demo ? "Demo mode: approval is only shown here." : "Approved. The first emails go out within the day.");
           }} />
+        )}
+        {c.stopReason === "out_of_emails" && (
+          <p className={s.note} style={{ marginBottom: 12 }}>
+            Paused because your emails ran out. It starts again on its own when you <Link className="link" href="/app/billing#emails">add emails</Link>.
+          </p>
         )}
         {note && <p className={s.note} style={{ marginBottom: 12 }}>{note}</p>}
 

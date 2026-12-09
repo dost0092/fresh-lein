@@ -1,0 +1,129 @@
+import "server-only";
+
+import { explee, hasExplee, type CompaniesFilters, type PeopleFilters } from "./explee";
+import { toPerson } from "./data";
+import { countryName, findMarket } from "./markets";
+import type { Goal, Person, Proposal, Vertical } from "./types";
+
+// The autopilot planner: a website (or one sentence) and a goal in, a campaign plan out.
+// Each playbook is the audience that answers that goal, written as a search the sending
+// provider understands. The user sees the plan and real matches before anything starts.
+
+export type Playbook = "raise" | "re_buyers" | "re_partners" | "customers" | "partners";
+
+export const PLAYBOOKS: Record<Playbook, { goal: Goal; vertical: Vertical; label: string }> = {
+  raise: { goal: "investors", vertical: "fundraising", label: "Raise money" },
+  re_buyers: { goal: "buyers", vertical: "real_estate", label: "Find property buyers & investors" },
+  re_partners: { goal: "partners", vertical: "real_estate", label: "Find brokers & channel partners" },
+  customers: { goal: "customers", vertical: "sales", label: "Find customers" },
+  partners: { goal: "partners", vertical: "partners", label: "Find partners" },
+};
+
+export type PlanInput = { playbook: Playbook; website?: string; description?: string; market?: string; stage?: string };
+export type Plan = { company: string; oneLiner: string; sector: string; proposal: Proposal; people: Person[]; total: number };
+
+const domainOf = (url: string) => {
+  try { return new URL(/^https?:/i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, ""); } catch { return ""; }
+};
+
+const TITLES: Record<Playbook, string[]> = {
+  raise: ["Partner", "Managing Partner", "General Partner", "Principal", "Angel Investor"],
+  re_buyers: ["Family Office Principal", "Chief Investment Officer", "Head of Real Estate", "Private Wealth Manager", "Real Estate Investor"],
+  re_partners: ["Founder", "Managing Director", "Director of International Sales", "Head of Sales", "Owner"],
+  customers: ["Founder", "CEO", "Head of Operations", "Head of Sales"],
+  partners: ["Head of Partnerships", "Business Development Director", "Managing Director"],
+};
+
+/** The default market for each playbook when the user doesn't pick one. */
+const DEFAULT_MARKET: Record<Playbook, string> = { raise: "US", re_buyers: "gcc", re_partners: "IN", customers: "US", partners: "US" };
+
+function searchFor(p: Playbook, sector: string, where: string, stage: string, about: string): string {
+  switch (p) {
+    case "raise":
+      return `Partners at ${stage || "pre-seed and seed"} venture funds and active angel investors who invest in ${sector} startups, based in ${where}`;
+    case "re_buyers":
+      return `Family office principals, private wealth managers and real estate investment directors who buy residential and commercial property, based in ${where}`;
+    case "re_partners":
+      return `Founders and directors of real estate brokerages and property consultancies that sell overseas property to their clients, based in ${where}`;
+    case "partners":
+      return `Heads of partnerships and business development at companies that serve the same customers as ${about || sector}, based in ${where}`;
+    default:
+      return about ? `Decision makers at companies who would buy: ${about}. Based in ${where}` : `Founders and heads of operations at ${sector} companies in ${where}`;
+  }
+}
+
+const EMAIL_PLAN: Record<Playbook, Proposal["emailPlan"]> = {
+  raise: [
+    { day: 0, angle: "Why this investor fits, one line of traction, ask to see the deck" },
+    { day: 4, angle: "One new proof point, link to verified numbers" },
+    { day: 10, angle: "Short close-the-loop" },
+  ],
+  re_buyers: [
+    { day: 0, angle: "The project in one line, why it fits their portfolio, offer floor plans" },
+    { day: 4, angle: "Payment plan or yield, one concrete number" },
+    { day: 10, angle: "Polite close-the-loop" },
+  ],
+  re_partners: [
+    { day: 0, angle: "Commission and inventory their clients ask for, offer a short call" },
+    { day: 4, angle: "One project their buyers would like, with the numbers" },
+    { day: 10, angle: "Close the loop" },
+  ],
+  customers: [
+    { day: 0, angle: "The problem they likely have, one line on how you solve it, yes/no question" },
+    { day: 3, angle: "One result from a similar customer" },
+    { day: 8, angle: "Close the loop" },
+  ],
+  partners: [
+    { day: 0, angle: "Why your clients overlap, what's in it for them" },
+    { day: 4, angle: "One example of a partnership like this working" },
+    { day: 10, angle: "Close the loop" },
+  ],
+};
+
+export async function planCampaign(input: PlanInput): Promise<Plan> {
+  if (!hasExplee()) throw new Error("Sending isn't connected on the server yet.");
+  const book = PLAYBOOKS[input.playbook] ?? PLAYBOOKS.customers;
+  const domain = input.website ? domainOf(input.website) : "";
+
+  // 1 · Who the client is: their company profile behind the domain.
+  const co = domain ? (await explee.companiesByDomains([domain]).catch(() => ({ companies: [] }))).companies?.[0] : undefined;
+  const about = (input.description ?? "").trim();
+  const company = co?.name || (domain ? domain.split(".")[0].replace(/^\w/, (c) => c.toUpperCase()) : about.split(/[.,\n]/)[0].slice(0, 60) || "Your company");
+  const oneLiner = (co?.description || about || co?.industry || "").split(/(?<=[.;])\s/)[0].slice(0, 200);
+  const sector = (co?.industry || (input.playbook.startsWith("re_") ? "real estate" : "B2B software")).toLowerCase();
+
+  // 2 · Where to look.
+  const marketId = input.market || DEFAULT_MARKET[input.playbook];
+  const market = findMarket(marketId);
+  const countries = market?.countries ?? [];
+  const where = market && countries.length ? market.label : "any country";
+
+  // 3 · The search, read into filters, then real matches.
+  const searchQuery = searchFor(input.playbook, sector, where, input.stage ?? "", about || oneLiner);
+  const f = await explee.nlToFilters(searchQuery);
+  const companyF: CompaniesFilters = { ...(f.companies_filters ?? {}) };
+  const peopleF: PeopleFilters = { ...(f.people_filters ?? {}) };
+  if (!peopleF.job_titles?.length) peopleF.job_titles = TITLES[input.playbook];
+  if (countries.length) { companyF.geo_include = countries; peopleF.geo = countries; }
+  peopleF.people_per_company_limit ??= input.playbook === "raise" ? 2 : 1;
+  const res = await explee.searchPeople({ people_filters: peopleF, company_filters: companyF, page_size: 8 });
+  const people = (res.people ?? []).map(toPerson);
+  const total = res.meta?.total ?? people.length;
+
+  const titles = (peopleF.job_titles ?? TITLES[input.playbook]).slice(0, 5);
+  const proposal: Proposal = {
+    name: `${book.label} · ${company}`.slice(0, 120),
+    goal: book.goal,
+    audienceSummary: searchQuery,
+    targetTitles: titles,
+    targetIndustries: input.playbook === "raise" ? ["Venture capital"] : input.playbook === "re_buyers" ? ["Investment management", "Real estate"] : input.playbook === "re_partners" ? ["Real estate"] : [],
+    locations: countries.length ? countries.map(countryName) : ["Worldwide"],
+    companySize: "any",
+    searchQuery,
+    offer: [company, oneLiner].filter(Boolean).join(": ").slice(0, 500),
+    estimatedContacts: total,
+    emailPlan: EMAIL_PLAN[input.playbook],
+    dailyBudgetUsd: 2,
+  };
+  return { company, oneLiner, sector, proposal, people, total };
+}

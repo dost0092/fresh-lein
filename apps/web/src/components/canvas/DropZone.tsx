@@ -76,7 +76,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
       if (onReady) onReady(board.id);
       else {
         try { localStorage.setItem(ACTIVE_BOARD, board.id); } catch { /* storage unavailable */ }
-        router.push("/app");
+        router.push("/app/canvas");
       }
     } catch (e) {
       setErr((e as Error).message);
@@ -237,7 +237,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
 
       <div className={s.dropFoot}>
         <span><Icon name="shield" size="sm" />Nothing sends until you approve</span>
-        {ws.boards.length > 0 && <Link href="/app">{landing ? "Open your canvas" : "Back to canvas"} <Icon name="arrow-right" size="xs" /></Link>}
+        {ws.boards.length > 0 && <Link href="/app/canvas">{landing ? "Open your canvas" : "Back to canvas"} <Icon name="arrow-right" size="xs" /></Link>}
       </div>
     </div>
   );

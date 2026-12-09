@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import s from "./auth.module.css";
 
-const POINTS = ["Nothing sends without your approval", "Hard daily spend caps", "Your first campaign is free"];
+const POINTS = ["Approve once, then it runs on its own", "Stops when your emails run out", "100 emails free, no card"];
 
 /** The product itself, on the same indigo stage as the landing page. Shows what they typed, live. */
 function Stage({ goal }: { goal: string }) {

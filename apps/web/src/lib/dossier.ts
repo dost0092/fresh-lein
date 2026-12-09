@@ -1,5 +1,7 @@
 import "server-only";
 
+import { humanize } from "./writing";
+
 import type Anthropic from "@anthropic-ai/sdk";
 import { hasClaude, runStructured, webSearch } from "./claude";
 import type { Dossier, Goal, Person, SourceSignal } from "./types";
@@ -86,24 +88,20 @@ export async function buildDossier(i: DossierInput): Promise<Dossier> {
   return { signal, whyFit: out.whyFit, draft: out.draft, demo: false, createdAt: new Date().toISOString() };
 }
 
+/** Without a research model: no quote is invented. The draft is built from the person's role, in the house style. */
 function demoDossier(i: DossierInput): Dossier {
   const first = i.person.name.split(" ")[0];
   const firm = i.person.company ?? "your firm";
-  const room = i.dealRoomUrl ? `\n\nVerified numbers: ${i.dealRoomUrl}` : "";
+  const what = i.oneLiner.replace(/\.$/, "");
+  const ask = i.goal === "investors" ? "Would you like to see the deck?" : i.goal === "buyers" ? "Should I send the floor plans?" : "Is this something you deal with?";
   return {
-    signal: {
-      found: true,
-      kind: "podcast",
-      quote: "The best early teams show me the data before I ask for it. A live dashboard beats a polished deck every time.",
-      source: "Sample podcast (demo)",
-      date: new Date(Date.now() - 9 * 86400_000).toISOString().slice(0, 10),
-    },
-    whyFit: `${i.person.title ?? "Investor"} at ${firm}; backs companies at ${i.company}'s stage.`,
+    signal: { found: false, kind: "other", quote: "", source: "" },
+    whyFit: `${i.person.title ?? "Decision maker"} at ${firm}.`,
     draft: {
-      subject: `Data before the deck — ${i.company}`,
-      body: `Hi ${first},\n\nYou said a live dashboard beats a polished deck, so here's ours instead of a pitch.${/^sample/i.test(i.oneLiner) ? "" : ` ${i.company}: ${i.oneLiner.replace(/\.$/, "")}.`}\n\nWorth 20 minutes next week?${room}`,
+      subject: `${i.company.toLowerCase()} and ${firm.toLowerCase()}`.slice(0, 60),
+      body: humanize(`Hi ${first},\n\n${i.company}${what ? ` ${/^(is|helps|builds|makes)\b/i.test(what) ? what : `does this: ${what}`}` : ""}. Given your work at ${firm}, I thought it might be relevant.\n\n${ask}`),
     },
-    demo: true,
+    demo: false,
     createdAt: new Date().toISOString(),
   };
 }
