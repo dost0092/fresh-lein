@@ -16,3 +16,6 @@
 .steps li[data-done="true"] { color: var(--fg); }
 .stepIcon { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); color: var(--muted); flex: none; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 li[data-done="true"] .stepIcon { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+.wrap { display: grid; gap: 16px; }
+.intro { margin: 0; max-width: 680px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.intro a { color: var(--signal); display: inline-flex; align-items: center; gap: 3px; }

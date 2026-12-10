@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
-import { useWorkspace } from "@/lib/workspace";
 import s from "./guide.module.css";
 
 const SEEN = "fl-guide-seen";
@@ -34,86 +33,102 @@ type Step = {
 
 const LABEL: Record<Status, string> = { done: "Done", now: "Up next", next: "Later", waiting: "Waiting on replies", optional: "Optional" };
 
-/** The campaign, step by step, read from this workspace so each step knows where you are. */
-function useSteps(replies: number): Step[] {
-  const ws = useWorkspace();
-  const deals = ws.boards.flatMap((b) => b.deals);
-  const started = ws.boards.length > 0 || ws.campaigns.length > 0;
-  const researched = deals.some((d) => d.dossier) || ws.campaigns.length > 0;
-  const toStamp = deals.filter((d) => d.state === "approval").length;
-  const sent = deals.some((d) => d.state === "dispatched" || d.state === "replied" || d.state === "locked") || ws.campaigns.length > 0;
-  const people = deals.length;
+type Progress = { campaigns: number; rooms: number; links: number; booking: boolean; alerts: boolean };
+
+/** Where this account is, read once when the guide opens. */
+function useProgress(open: boolean): Progress | null {
+  const [p, setP] = useState<Progress | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const get = (u: string) => fetch(u).then((r) => r.json()).catch(() => ({}));
+    void Promise.all([get("/api/campaigns"), get("/api/rooms"), get("/api/integrations")]).then(([c, r, i]) => {
+      const rooms = (Array.isArray(r?.data) ? r.data : []) as { links: number }[];
+      const ints = (Array.isArray(i?.data) ? i.data : []) as { kind: string; enabled: boolean }[];
+      setP({
+        campaigns: Array.isArray(c?.data) ? c.data.length : 0,
+        rooms: rooms.length, links: rooms.reduce((n, x) => n + (x.links ?? 0), 0),
+        booking: ints.some((x) => x.enabled && x.kind === "booking"),
+        alerts: ints.some((x) => x.enabled && (x.kind === "slack" || x.kind === "webhook")),
+      });
+    });
+  }, [open]);
+  return p;
+}
+
+/** The whole job, step by step, each step knowing whether it's done. */
+function useSteps(replies: number, open: boolean): Step[] {
+  const p = useProgress(open) ?? { campaigns: 0, rooms: 0, links: 0, booking: false, alerts: false };
+  const started = p.campaigns > 0;
 
   const raw: Omit<Step, "status">[] = [
     {
-      id: "brief", icon: "file-up", title: "Tell FreshLien who you need",
-      line: "One upload or one sentence is enough to start.",
-      give: "Your pitch deck, your website, or a sentence like “seed investors for a fintech in Europe”.",
-      does: ["Reads it and pulls out your market, stage and the ask", "Turns that into a search: roles, regions, company size", "Shows the brief on your canvas so you can check it"],
-      get: "A brief and a live count of the people who match.",
-      href: "/app", cta: started ? "Open your canvas" : "Drop your deck",
+      id: "brief", icon: "launch", title: "Start a campaign",
+      line: "Your website and who you want to reach. That's all it needs.",
+      give: "Your website (or a sentence about your offer), the goal — investors, property buyers, brokers or customers — and where to look.",
+      does: ["Reads your site and pulls out what you do, your market and stage", "Finds people who fit and checks every email address", "Writes a three-email sequence you can read before anything goes out"],
+      get: "A plan: how many people fit, a sample of who they are, and the exact emails.",
+      href: "/app/new", cta: started ? "Start another campaign" : "Start your first campaign",
+      note: started ? `${p.campaigns} campaign${p.campaigns === 1 ? "" : "s"} so far` : "Your first 100 emails are free.",
     },
     {
-      id: "people", icon: "people", title: "Check who it found",
-      line: "Real people with checked emails, not a scraped list.",
-      give: "Nothing. Glance at the names and remove anyone you already know.",
-      does: ["Researches each person: their firm and what they have done recently", "Finds one true reason they would want to hear from you, with the source", "Keeps anyone you have said not to contact off the list"],
-      get: "A short dossier per person: why them, and where that came from.",
-      href: "/app", cta: people ? `Draft dossiers for ${people} people` : "See the people",
-      note: people ? `${people} people on your canvas` : undefined,
+      id: "room", icon: "deal-room", title: "Get your data room ready",
+      line: "When someone says “send me more”, you send one link.",
+      give: "Your deck, or ten minutes answering questions so we build one. Add financials, floor plans or anything else they'll ask for.",
+      does: ["Builds a clean deck from your answers, and never invents a number", "Keeps every file in folders, with what each viewer can see", "Gives each investor or buyer their own tracked link"],
+      get: "A private room, and later: who opened it, which files, and which slides they read longest.",
+      href: "/app/room", cta: p.rooms ? "Open your data room" : "Create your data room",
+      note: p.links ? `${p.links} link${p.links === 1 ? "" : "s"} shared` : undefined,
     },
     {
-      id: "emails", icon: "draft", title: "Read every first email",
-      line: "Short, specific, in your voice. You can edit any word.",
-      give: "Two minutes of reading. Change anything that doesn’t sound like you.",
-      does: ["Writes one email per person, under 50 words", "Opens with the reason from their dossier, never a generic line", "Keeps the subject short and plain, so it reads like a note from a person"],
-      get: "Drafts that are ready to stamp.",
-      href: "/app", cta: toStamp ? `Review ${toStamp} drafts` : "Review drafts",
-      note: toStamp ? `${toStamp} waiting for you` : undefined,
+      id: "booking", icon: "calendar", title: "Add your booking link",
+      line: "The fastest way from a reply to a call.",
+      give: "Your Calendly or Cal.com link.",
+      does: ["Puts it in every drafted reply to someone interested", "Lets people pick a time without back-and-forth"],
+      get: "Calls on your calendar instead of email threads.",
+      href: "/app/integrations?connect=booking", cta: p.booking ? "Change booking link" : "Add booking link",
     },
     {
-      id: "stamp", icon: "approve", title: "Stamp to send, with a daily cap",
-      line: "Nothing leaves until you hold the stamp.",
-      give: "Your approval and a daily budget. The cap is a hard limit.",
-      does: ["Sends from warmed-up mailboxes, spread through the day", "Stops at your cap, always", "Follows up when there is no answer "],
-      get: "A live campaign you can pause at any time.",
-      href: sent ? "/app/campaigns" : "/app", cta: sent ? "See your campaigns" : "Stamp your first emails",
-      note: "Your first 100 emails are free.",
-    },
-    {
-      id: "room", icon: "deal-room", title: "Prove your numbers",
-      line: "Investors trust what they can check.",
-      give: "Read-only access to Stripe and GitHub. Never a secret key.",
-      does: ["Checks revenue and shipping against what your deck says", "Seals the result into one read-only link", "Adds that link to every investor email"],
-      get: "A Deal Room link that answers “are these numbers real?”.",
-      href: "/app/room", cta: ws.room ? "Open your Deal Room" : "Build your Deal Room",
+      id: "launch", icon: "send", title: "Let autopilot run",
+      line: "It sends, follows up and stops when someone answers.",
+      give: "A pace: how many emails a day. Start around 30.",
+      does: ["Sends from warmed inboxes, spread through the day", "Follows up twice, a few days apart, with something new to say", "Stops for anyone who replies or opts out, and when your emails run out"],
+      get: "A steady flow of replies, without you touching it.",
+      href: "/app/campaigns", cta: "See your campaigns",
     },
     {
       id: "replies", icon: "reply", title: "Answer the replies",
       line: "The part that matters. You stay in the conversation.",
-      give: "Your judgement. Read the thread, then send.",
-      does: ["Sorts every answer: interested, a question, or not now", "Drafts a reply from the whole thread and your offer", "Moves warm people to Hot leads so you call them first"],
-      get: "Meetings on your calendar.",
+      give: "A few minutes a day.",
+      does: ["Sorts every answer: interested, a question, or not now", "Drafts your reply with your booking link and data room in it", "Moves interested people to Hot leads so you call them first"],
+      get: "Meetings with people who already want to talk.",
       href: "/app/inbox", cta: replies ? `Answer ${replies} ${replies === 1 ? "reply" : "replies"}` : "Open the inbox",
       note: replies ? `${replies} waiting for you` : undefined,
     },
     {
-      id: "learn", icon: "pitch-lab", title: "See what works, then adjust",
-      line: "Keep the angle that gets answers, drop the one that doesn’t.",
+      id: "alerts", icon: "notify", title: "Get alerts where you work",
+      line: "Hear about a hot reply or a room visit within the minute.",
+      give: "A Slack incoming-webhook link.",
+      does: ["Posts every interested reply to your channel", "Tells you when someone opens your data room"],
+      get: "No reply waits overnight.",
+      href: "/app/integrations?connect=slack", cta: p.alerts ? "Manage alerts" : "Connect Slack",
+    },
+    {
+      id: "learn", icon: "pitch-lab", title: "See what works",
+      line: "Keep the angle that gets answers.",
       give: "A look once a week.",
-      does: ["Tracks sends, replies and interest per campaign", "Compares this week with the last", "Builds a one-page report you can share"],
+      does: ["Reply and interest rates per campaign", "Which slides investors read longest in your room", "A one-page PDF report you can share"],
       get: "A pitch that gets better every week.",
-      href: "/app/analytics", cta: "Open Pitch lab",
+      href: "/app/analytics", cta: "Open analytics",
     },
   ];
 
-  const done: Record<string, boolean> = { brief: started, people: researched, emails: researched && toStamp === 0 && sent, stamp: sent, room: Boolean(ws.room), replies: false, learn: false };
+  const done: Record<string, boolean> = { brief: started, room: p.links > 0, booking: p.booking, launch: started, replies: false, alerts: p.alerts, learn: false };
   let current = false;
   return raw.map((st) => {
     let status: Status = "next";
     if (done[st.id]) status = "done";
-    else if (st.id === "room") status = "optional";
-    else if (st.id === "replies" && sent && !replies) status = "waiting";
+    else if (st.id === "alerts") status = "optional";
+    else if (st.id === "replies" && started && !replies) status = "waiting";
     else if (!current && st.id !== "learn") { status = "now"; current = true; }
     return { ...st, status };
   });
@@ -174,8 +189,8 @@ export function GuideButton() {
 /** The panel, mounted once at the app root (outside the blurred bar, so it can be fixed to the viewport). */
 export function GuidePanel({ replies }: { replies: number }) {
   const path = usePathname();
-  const steps = useSteps(replies);
   const [open, setOpen] = useState(false);
+  const steps = useSteps(replies, open);
   const [expanded, setExpanded] = useState<string | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
@@ -213,8 +228,8 @@ export function GuidePanel({ replies }: { replies: number }) {
         <header className={s.panelHead}>
           <div>
             <p className={s.eyebrow}>Guide</p>
-            <h2 id="guide-title" className={s.title}>From one sentence to your first replies.</h2>
-            <p className={s.sub}>What you give, what FreshLien does, and what comes back at every step. Nothing sends until you stamp it.</p>
+            <h2 id="guide-title" className={s.title}>From your website to your first calls.</h2>
+            <p className={s.sub}>What you give, what FreshLien does, and what you get back at each step. Most people are set up in fifteen minutes.</p>
           </div>
           <button type="button" className={s.close} onClick={close} aria-label="Close guide"><Icon name="x" size="sm" /></button>
         </header>
@@ -233,7 +248,7 @@ export function GuidePanel({ replies }: { replies: number }) {
 
         <footer className={s.panelFoot}>
           <Icon name="shield" size="sm" />
-          <p>You approve every email, and the daily cap is a hard limit. <Link href="/app/agent" onClick={() => setOpen(false)}>Ask the agent</Link> if you get stuck.</p>
+          <p>You can read every email before launch and pause any campaign in one click. Stuck? <Link href="/book" onClick={() => setOpen(false)}>Book 30 minutes with us</Link>.</p>
         </footer>
       </div>
     </>
