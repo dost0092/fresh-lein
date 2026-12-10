@@ -5,9 +5,9 @@ import s from "./landing.module.css";
 
 // What a founder gets back from one upload. Scores in the art are an example, labelled as such.
 const GETS = [
-  { title: "A score on five points", body: "Story, problem, market, traction and the ask, each with a plain reason, so you know what an investor will trip on." },
-  { title: "Fixes you can make today", body: "Practical changes slide by slide, with real decks from your industry to borrow from." },
-  { title: "Your deck, rebuilt for free", body: "We redesign it into a clean, investor-ready deck, then point it at the people most likely to say yes." },
+  { title: "Where investors stop reading", body: "We go slide by slide and mark the one where a partner closes the tab, and why. Usually it's the ask, or a market slide with no number on it." },
+  { title: "What to change, in plain words", body: "\u201CMove traction to slide 3.\u201D \u201CCut the team slide to four faces.\u201D Short notes you can fix in an afternoon." },
+  { title: "A redesigned deck, yours to keep", body: "Our designer rebuilds it in your brand, ready to send. If you never run a campaign with us, you still keep it." },
 ];
 
 const SCORES = [
@@ -65,8 +65,8 @@ export function FreeDeck() {
           <div className={s.splitCopy}>
             <SectionHead
               eyebrow="Free for founders"
-              title={<>Your pitch deck, <em>made for free.</em></>}
-              sub="Investors decide in minutes whether to read on. Before we write to a single one, we make sure your deck is worth opening."
+              title={<>Send us your deck. <em>Get back a better one.</em></>}
+              sub="Most investors give a deck under three minutes. Before we write to any of them, we make sure yours holds up."
             />
             <ol className={s.gets}>
               {GETS.map((g, i) => (

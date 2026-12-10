@@ -3,6 +3,7 @@ import { CommandPalette } from "@/components/app/CommandPalette";
 import { UpgradeProvider } from "@/components/app/Upgrade";
 import { AppGuide } from "@/components/app/Shell";
 import { Sidebar } from "@/components/app/Sidebar";
+import { Topbar } from "@/components/app/Topbar";
 import { ToastProvider } from "@/components/ui/kit";
 import s from "@/components/app/app.module.css";
 
@@ -14,7 +15,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <ToastProvider>
         <div className={s.shell}>
           <Sidebar />
-          <main className={s.main}>{children}</main>
+          <main className={s.main}><Topbar />{children}</main>
           <CommandPalette />
           <AppGuide />
         </div>

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
-import { Icon } from "@/components/Icon";
 import { backers } from "@/lib/proof";
 import { ReachMarquee } from "./ReachMarquee";
+import { RotatingWord } from "./RotatingWord";
 import s from "./landing.module.css";
 
 // The reach behind every search. Published figures from our data partner.
@@ -31,16 +31,16 @@ export function Hero() {
         )}
 
         <h1 className={`h-display ${s.heroTitle}`}>
-          Find the investors and buyers who say{" "}
+          Wake up to replies from{" "}
           <span className={s.yes}>
-            yes.
+            <RotatingWord words={["investors.", "buyers.", "partners.", "customers."]} />
             <svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
               <path d="M3 13 C 70 4, 160 3, 297 9" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </span>
         </h1>
         <p className={s.heroSub}>
-          Drop your deck. FreshLien finds the people who fit, writes to each one and brings you the replies.
+          Give us your website. FreshLien finds the people who fit, writes to each one the way you would, and follows up until they answer. You take the calls.
         </p>
 
         <div className={s.heroActions}>
@@ -55,28 +55,6 @@ export function Hero() {
 
       <ReachMarquee />
 
-      <div className={`container ${s.stageWrap}`}>
-        <figure className={s.stage}>
-          <div className={s.browser}>
-            <div className={s.browserBar} aria-hidden="true">
-              <span className={s.windowDots}><i /><i /><i /></span>
-              <span className={s.browserUrl}><Icon name="lock" size="xs" />freshlien.com/app</span>
-            </div>
-            <img
-              src="/product/canvas.webp"
-              alt="The FreshLien canvas: a company brief on the left, 420 matching investors in the middle, and the first five people found on the right."
-              width={2400} height={927} fetchPriority="high" decoding="async"
-            />
-          </div>
-          <img
-            className={s.stageReply}
-            src="/product/reply.webp"
-            alt="A reply in the inbox: an investor asks for the deck and times for a 30-minute call."
-            width={1200} height={578} loading="lazy" decoding="async"
-          />
-          <figcaption className={s.stageCaption}>The real app, shown with sample data.</figcaption>
-        </figure>
-      </div>
     </section>
   );
 }

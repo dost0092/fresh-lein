@@ -19,7 +19,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Resources",
     links: [
-      { href: "/#capabilities", label: "Capabilities" },
+      { href: "/#autopilot", label: "Autopilot" },
       { href: "/#frustrations", label: "Why FreshLien" },
       { href: "/app/integrations#mcp", label: "Integrations & MCP" },
       { href: "/book", label: "Book a call" },

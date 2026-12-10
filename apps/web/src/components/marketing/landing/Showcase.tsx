@@ -20,6 +20,20 @@ const PHOTO: Record<string, string> = {
   agencies: "A small team gathered around a laptop",
 };
 
+// How the first email opens, per use case: concrete, so the reader can picture it.
+const OPENER: Record<string, string> = {
+  fundraising: "\u201CSaw you led Harbor's seed after their first 20 customers. We're at 31, growing 18% a month.\u201D",
+  "real-estate": "\u201CYou closed two flips in Seminole Heights this spring. I have a 3-bed there at 30% under ARV.\u201D",
+  sales: "\u201CYour team posted three compliance roles this month. Most banks your size hire us instead of the fourth.\u201D",
+  agencies: "\u201CEach client gets its own brief, inbox and report. You review one screen on Monday.\u201D",
+};
+const GETS: Record<string, string> = {
+  fundraising: "Replies with your deck and a booking link already in the draft",
+  "real-estate": "Buyers sorted by who asked for numbers, who wants a viewing, who passed",
+  sales: "Meetings with the people who own the budget, not a gatekeeper",
+  agencies: "A client-ready PDF report every week, no spreadsheet",
+};
+
 // Partners once there are real ones; until then, the four things FreshLien is built for.
 const CASES: Case[] = partners.length
   ? partners.map((p) => ({ tab: p.name, title: `${p.name} partnership`, body: p.body, rows: p.stats.slice(0, 4), href: p.href ?? "/book", icon: "partners", image: p.image }))
@@ -29,8 +43,9 @@ const CASES: Case[] = partners.length
       body: x.sub,
       rows: [
         { label: "Who it finds", value: x.audience.slice(0, 3).join(", ") },
-        { label: "Where", value: "Any market, any country" },
-        { label: "First campaign", value: "Free: 100 found, 5 emailed" },
+        { label: "How it opens", value: OPENER[x.slug] ?? "A line about them, then one about you" },
+        { label: "What you get", value: GETS[x.slug] ?? "Replies sorted, answers drafted" },
+        { label: "To start", value: "100 emails free, no card" },
       ],
       href: `/solutions/${x.slug}`,
       icon: ICON[x.slug] ?? "target",
@@ -58,8 +73,8 @@ export function Showcase() {
       <div className="container">
         <SectionHead
           eyebrow={partners.length ? "Partners" : "Use cases"}
-          title={partners.length ? "Built with our partners." : <>One agent, <em>four kinds of deals.</em></>}
-          sub={partners.length ? undefined : "Investors, buyers, customers or clients: the same three steps, tuned to the people you need."}
+          title={partners.length ? "Built with our partners." : <>Pick what you&rsquo;re closing. <em>It knows who to ask.</em></>}
+          sub={partners.length ? undefined : "The same agent, briefed for your kind of deal. Here is who it finds and how the first email opens."}
         />
 
         <div className={s.cases} data-reveal>

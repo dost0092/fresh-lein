@@ -7,8 +7,8 @@ const ROWS: { topic: string; before: string; after: string }[] = [
   { topic: "Writing", before: "Fifty cold emails written by hand", after: "A short, personal draft for every person, in your voice" },
   { topic: "Following up", before: "Forget, or send “just bumping this”", after: "On time, with a new angle, and stopped the moment someone replies" },
   { topic: "Replies", before: "Buried in your inbox between newsletters", after: "Sorted by intent, the yeses first, answers drafted" },
-  { topic: "Control", before: "Tools that send the moment you connect them", after: "Nothing goes out until you approve the list, the message and the budget" },
-  { topic: "Cost", before: "A bill you didn’t expect", after: "Hard daily caps per campaign the agent can never go past" },
+  { topic: "Pace", before: "Blast everyone on Monday, burn the domain by Friday", after: "A steady number a day from warmed inboxes, on autopilot or on your say-so" },
+  { topic: "Cost", before: "Tools, data and an SDR salary before the first reply", after: "8 cents an email. 100 free to start. Stops when your emails run out" },
 ];
 
 /** Before and after, as a plain comparison table. */

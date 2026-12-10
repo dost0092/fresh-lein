@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Hero } from "@/components/marketing/landing/Hero";
 import { LogoStrip } from "@/components/marketing/landing/LogoStrip";
-import { Capabilities } from "@/components/marketing/landing/Capabilities";
+import { Autopilot } from "@/components/marketing/landing/Autopilot";
 import { Showcase } from "@/components/marketing/landing/Showcase";
 import { Network } from "@/components/marketing/landing/Network";
 import { PhotoBanner } from "@/components/marketing/landing/PhotoBanner";
@@ -25,7 +25,7 @@ export default function Home() {
     <>
       <Hero />
       <LogoStrip />
-      <Capabilities />
+      <Autopilot />
       <Network />
       <TryIt />
       <FreeDeck />

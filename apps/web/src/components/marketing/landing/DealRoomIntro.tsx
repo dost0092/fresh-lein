@@ -28,15 +28,15 @@ export function DealRoomIntro() {
       <div className="container">
         <div className={s.split} data-reveal>
           <div className={s.splitCopy}>
-            <SectionHead eyebrow="New · Deal Room" title="Prove your numbers before the first call." />
+            <SectionHead eyebrow="Deal Room" title={<>Show the numbers. <em>Skip the doubt.</em></>} />
             <p className={s.body}>
-              Connect Stripe with a read-only key and your GitHub repo. FreshLien checks your revenue and shipping
-              against your deck and seals it into one read-only link.
+              Every investor asks the same thing on the first call: are these numbers real? Connect Stripe and GitHub
+              with read-only access, and send one link that answers it before they ask.
             </p>
             <ul className={s.ticks}>
-              <li><Icon name="check" size="sm" />Read-only keys, never a secret key</li>
-              <li><Icon name="check" size="sm" />Every number shows where it came from</li>
-              <li><Icon name="check" size="sm" />Attach it to every investor email</li>
+              <li><Icon name="check" size="sm" />Revenue and customers read straight from Stripe</li>
+              <li><Icon name="check" size="sm" />Sealed, so nothing can be edited after you share it</li>
+              <li><Icon name="check" size="sm" />Goes out with every investor reply, automatically</li>
             </ul>
             <Link href="/app/room" className="btn btn-ghost">Build your Deal Room <Icon name="arrow-right" size="xs" /></Link>
           </div>

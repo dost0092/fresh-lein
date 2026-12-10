@@ -62,7 +62,14 @@ export default function Integrations() {
   useEffect(() => {
     setOrigin(window.location.origin);
     try { setNotify(JSON.parse(localStorage.getItem(NOTIFY) ?? "[]")); } catch { /* ignore */ }
-    fetch("/api/integrations").then((r) => r.json()).then((j) => { setRows(j.data ?? []); setSignedIn(j.connected !== false); }).catch(() => {});
+    fetch("/api/integrations").then((r) => r.json()).then((j) => {
+      const list: Row[] = j.data ?? [];
+      setRows(list); setSignedIn(j.connected !== false);
+      // Deep link from the setup checklist: /app/integrations?connect=slack opens that sheet.
+      const want = new URLSearchParams(window.location.search).get("connect");
+      const hit = want ? integrations.find((i) => i.connect === want) : undefined;
+      if (hit) { setOpen(hit); setErr(""); setUrl(list.find((r) => r.kind === hit.connect)?.config.url ?? ""); }
+    }).catch(() => {});
   }, []);
 
   const rowFor = (i: Integration) => (i.connect ? rows.find((r) => r.kind === i.connect) : undefined);

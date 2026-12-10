@@ -11,7 +11,7 @@ import { FREE_EMAILS } from "@/lib/plans";
 import { hasSupabase } from "@/lib/supabase/config";
 import { openPalette } from "./CommandPalette";
 import { openGuide } from "./Guide";
-import { accountItems, isActive, primaryNav, secondaryNav, type NavItem } from "./nav";
+import { accountItems, isActive, navGroups, type NavItem } from "./nav";
 import { useAccount } from "./useAccount";
 import { useProfile } from "./useProfile";
 import s from "./sidebar.module.css";
@@ -169,14 +169,14 @@ export function Sidebar() {
       <div className={s.scrim} data-open={open} onClick={close} aria-hidden="true" />
       <aside className={s.side} data-open={open} aria-label="Workspace">
         <ProjectSwitcher />
-        <button className={s.search} onClick={openPalette}>
-          <Icon name="search" size="sm" /><span>Search or jump</span><kbd className="kbd">⌘K</kbd>
-        </button>
         <Link href="/app/new" className={`btn btn-signal btn-sm ${s.newBtn}`} onClick={close}><Icon name="plus" size="sm" />New campaign</Link>
         <nav className={s.nav} aria-label="Pages">
-          {primaryNav.map((n) => <NavLink key={n.href} item={n} badge={n.href === "/app/inbox" ? replies : undefined} onNavigate={close} />)}
-          <p className={s.group}>Tools</p>
-          {secondaryNav.map((n) => <NavLink key={n.href} item={n} onNavigate={close} />)}
+          {navGroups.map((g) => (
+            <div key={g.label} className={s.navGroup}>
+              <p className={s.group}>{g.label}</p>
+              {g.items.map((n) => <NavLink key={n.href} item={n} badge={n.href === "/app/inbox" ? replies : undefined} onNavigate={close} />)}
+            </div>
+          ))}
         </nav>
         <div className={s.foot}>
           <Usage />
