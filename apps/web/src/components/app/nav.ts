@@ -23,6 +23,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "Proof",
     items: [
+      { href: "/app/room/deck", label: "Deck builder", icon: "slides", keywords: "pitch deck slides presentation build create investor property offering pdf" },
       { href: "/app/room", label: "Data Room", icon: "deal-room", keywords: "data room files deck share link viewers analytics verified stripe github proof" },
       { href: "/app/analytics", label: "Analytics", icon: "pitch-lab", keywords: "stats numbers chart funnel reply rate" },
       { href: "/app/report", label: "PDF report", icon: "report", keywords: "pdf print export report board client" },
@@ -64,5 +65,6 @@ export function crumbsFor(path: string): { label: string; href?: string }[] {
 }
 
 export function isActive(path: string, href: string) {
+  if (href === "/app/room" && path.startsWith("/app/room/deck")) return false;
   return href === "/app" ? path === "/app" || path === "/app/new" : path === href || path.startsWith(`${href}/`);
 }

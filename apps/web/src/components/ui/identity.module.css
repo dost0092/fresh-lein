@@ -1,0 +1,22 @@
+.logo, .mono { display: inline-grid; place-items: center; flex: none; overflow: hidden; }
+.logo { background: #fff; box-shadow: inset 0 0 0 1px rgba(22, 24, 29, 0.09), 0 1px 1px rgba(22, 24, 29, 0.04); }
+.logo img { width: 72%; height: 72%; object-fit: contain; }
+.mono { font-weight: 600; letter-spacing: -0.02em; background: var(--id-bg, var(--bg-3)); color: var(--id-fg, var(--fg-2)); box-shadow: inset 0 0 0 1px rgba(22, 24, 29, 0.06); }
+
+.person { position: relative; display: inline-block; flex: none; }
+.photo, .ini { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; object-fit: cover; }
+.ini { font-weight: 600; letter-spacing: -0.01em; background: var(--id-bg, var(--bg-3)); color: var(--id-fg, var(--fg-2)); }
+.photo { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.badge { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; border-radius: 30%; background: var(--bg-2); box-shadow: 0 0 0 1.5px var(--bg-2); }
+
+.mono[data-tint="0"], .ini[data-tint="0"] { --id-bg: #ece9fb; --id-fg: #3f3a8f; }
+.mono[data-tint="1"], .ini[data-tint="1"] { --id-bg: #fbeee4; --id-fg: #8a3d12; }
+.mono[data-tint="2"], .ini[data-tint="2"] { --id-bg: #e4f1ea; --id-fg: #285c45; }
+.mono[data-tint="3"], .ini[data-tint="3"] { --id-bg: #f3ecdf; --id-fg: #6b5323; }
+.mono[data-tint="4"], .ini[data-tint="4"] { --id-bg: #e6eef8; --id-fg: #2b4f7a; }
+:global([data-theme="dark"]) .mono, :global([data-theme="dark"]) .ini { --id-bg: #2a2a2a; --id-fg: #d6d6d2; }
+
+.flags { display: inline-flex; flex: none; }
+.flag { border-radius: 2.5px; object-fit: cover; box-shadow: 0 0 0 1px rgba(22, 24, 29, 0.1); }
+.flags .flag + .flag { margin-left: -5px; box-shadow: 0 0 0 1.5px var(--bg-2), 0 0 0 2.5px rgba(22, 24, 29, 0.08); }
+.globe { color: var(--muted); flex: none; }

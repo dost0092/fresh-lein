@@ -8,6 +8,8 @@ import { profileText, useProfile } from "@/components/app/useProfile";
 import { LeadTools } from "@/components/app/LeadTools";
 import type { Reply, ReplyMessage } from "@/lib/types";
 import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } from "@/components/ui/kit";
+import { Person, workDomain } from "@/components/ui/Identity";
+import { useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/inbox.module.css";
 
 type Filter = "all" | Reply["sentiment"];
@@ -50,7 +52,7 @@ function threadOf(r: Reply): ReplyMessage[] {
 }
 
 function Message({ m, r, me, open, onToggle }: {
-  m: ReplyMessage; r: Reply; me: { name: string; email: string }; open: boolean; onToggle: () => void;
+  m: ReplyMessage; r: Reply; me: { name: string; email: string; avatar?: string }; open: boolean; onToggle: () => void;
 }) {
   const [details, setDetails] = useState(false);
   const mine = m.direction === "sent";
@@ -63,7 +65,7 @@ function Message({ m, r, me, open, onToggle }: {
   if (!open) {
     return (
       <button type="button" className={s.collapsed} onClick={onToggle} aria-expanded={false}>
-        <Avatar name={fromName} size={28} />
+        <Person name={fromName} photo={mine ? me.avatar : undefined} company={mine ? undefined : workDomain(fromEmail)} size={28} />
         <b>{mine ? "You" : fromName}</b>
         <span className={s.collapsedText}>{body.replace(/\s+/g, " ").slice(0, 160)}</span>
         <time dateTime={m.at} title={fullDate(m.at)}>{stamp(m.at)}</time>
@@ -74,7 +76,7 @@ function Message({ m, r, me, open, onToggle }: {
   return (
     <article className={s.mail} data-dir={m.direction}>
       <header className={s.mailHead}>
-        <Avatar name={fromName} size={36} />
+        <Person name={fromName} photo={mine ? me.avatar : undefined} company={mine ? undefined : workDomain(fromEmail)} size={36} />
         <div className={s.from}>
           <div className={s.fromLine}>
             <b>{fromName}</b>
@@ -118,7 +120,8 @@ export default function InboxPage() {
   const reader = useRef<HTMLElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
 
-  const me = { name: profile.name || "You", email: profile.email };
+  const { account } = useAccount();
+  const me = { name: profile.name || "You", email: profile.email, avatar: account.avatar };
   const signature = profile.signature || [profile.name, profile.company].filter(Boolean).join("\n");
 
   const all = data ?? [];
@@ -237,7 +240,7 @@ export default function InboxPage() {
             const n = r.messages?.length ?? 1;
             return (
               <button key={r.id} type="button" className={s.row} data-on={current?.id === r.id} data-new={r.sentiment === "interested" || r.sentiment === "question"} onClick={() => pick(r.id)}>
-                {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="sm" /></span> : <Avatar name={r.name} size={36} />}
+                {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="sm" /></span> : <Person name={r.name} company={workDomain(r.email)} size={36} />}
                 <span className={s.rowMain}>
                   <span className={s.rowTop}>
                     <b>{r.name}</b>

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
+import { CompanyLogo, Person } from "@/components/ui/Identity";
 import { useTheme } from "@/components/ThemeToggle";
 import { clearLocalAccount } from "@/lib/accountSync";
 import { FREE_EMAILS } from "@/lib/plans";
@@ -58,7 +59,7 @@ function ProjectSwitcher() {
   return (
     <div className={s.switcher} ref={m.wrap}>
       <button ref={m.trigger} className={s.switchBtn} aria-haspopup="menu" aria-expanded={m.open} onClick={() => m.setOpen(!m.open)}>
-        <span className={s.mark}><LogoMark size={18} /></span>
+        {project?.website ? <CompanyLogo domain={project.website} name={project.name} size={30} /> : <span className={s.mark}><LogoMark size={18} /></span>}
         <span className={s.switchText}>
           <b>{name}</b>
           <small>{project ? (project.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") || "Project") : "Your workspace"}</small>
@@ -70,7 +71,7 @@ function ProjectSwitcher() {
         {account.projects.length === 0 && <p className={s.popEmpty}>No projects yet. Your first one takes a minute.</p>}
         {account.projects.map((p) => (
           <button key={p.id} role="menuitem" className={s.popItem} onClick={() => { pickProject(p.id); m.setOpen(false); }}>
-            <span className={s.popAvatar}>{p.name.slice(0, 1).toUpperCase()}</span>
+            <CompanyLogo domain={p.website} name={p.name} size={20} />
             <span className={s.popName}>{p.name}</span>
             {project?.id === p.id && <Icon name="check" size="sm" />}
           </button>
@@ -129,7 +130,7 @@ function AccountRow() {
   return (
     <div className={s.account} ref={m.wrap}>
       <button ref={m.trigger} className={s.accountBtn} aria-haspopup="menu" aria-expanded={m.open} onClick={() => m.setOpen(!m.open)}>
-        <span className={s.avatar}>{name.slice(0, 1).toUpperCase()}</span>
+        <Person name={name} photo={account.avatar} size={28} />
         <span className={s.switchText}><b>{name}</b>{email && <small>{email}</small>}</span>
         <Icon name="chevron-down" size="sm" className={s.switchChev} />
       </button>
