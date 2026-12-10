@@ -6,6 +6,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { useEffect, useState } from "react";
 import { DemoBanner, downloadFile, timeAgo, toCsv, useSourced } from "@/components/app/ui";
 import { Avatar, Card, Empty, InlineError, Search, Skeleton, StatusDot, ui, useToast } from "@/components/ui/kit";
+import { CompanyLogo, Person, workDomain } from "@/components/ui/Identity";
 import type { Lead } from "@/lib/types";
 import s from "@/components/app/app.module.css";
 
@@ -69,11 +70,11 @@ export default function LeadsPage() {
                     <tr key={l.id}>
                       <td>
                         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                          <Avatar name={l.name} size={30} />
+                          <Person name={l.name} company={workDomain(l.email)} size={30} />
                           <div><div className={s.cellMain}>{l.name}</div><div className={s.cellSub}>{l.title}</div></div>
                         </div>
                       </td>
-                      <td>{l.company ?? <span className="muted">—</span>}</td>
+                      <td>{l.company ? <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><CompanyLogo domain={workDomain(l.email)} name={l.company} size={20} />{l.company}</span> : <span className="muted">—</span>}</td>
                       <td className={s.cellSub}>{l.campaignName}</td>
                       <td><StatusDot tone={l.status === "interested" ? "ok" : l.status === "meeting" ? "ok" : "neutral"} label={l.status === "interested" ? "Interested" : l.status === "meeting" ? "Meeting" : "Replied"} /></td>
                       <td className={`r ${s.cellSub}`}>{timeAgo(l.lastActivity)} ago</td>

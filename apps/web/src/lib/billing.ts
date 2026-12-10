@@ -46,10 +46,13 @@ async function profileRow(ownerId: string): Promise<ProfileRow | null> {
   return (data as ProfileRow | null) ?? null;
 }
 
-export async function accountSummary(user: { id: string; email?: string | null } | null): Promise<AccountSummary> {
+export async function accountSummary(user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> } | null): Promise<AccountSummary> {
+  const meta = user?.user_metadata ?? {};
+  const avatar = typeof meta.avatar_url === "string" ? meta.avatar_url : typeof meta.picture === "string" ? meta.picture : undefined;
+  const metaName = typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : "";
   const ready = { sending: hasExplee(), accounts: hasSupabase && Boolean(supabaseAdmin()), billing: billingReady() };
   const empty: AccountSummary = {
-    signedIn: Boolean(user), email: user?.email ?? "", name: "", plan: "free", paid: false, balance: 0, sentThisMonth: 0,
+    signedIn: Boolean(user), email: user?.email ?? "", name: metaName, avatar, plan: "free", paid: false, balance: 0, sentThisMonth: 0,
     freeRepliesLeft: FREE_REPLIES, renewsAt: null, projects: [], ready,
   };
   const db = supabaseAdmin();
@@ -69,7 +72,8 @@ export async function accountSummary(user: { id: string; email?: string | null }
   return {
     signedIn: true,
     email: p.email || user.email || "",
-    name: p.name,
+    name: p.name || metaName,
+    avatar,
     plan: isPlan(p.plan) ? p.plan : "free",
     paid,
     balance: Math.max(0, p.email_balance),

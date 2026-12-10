@@ -203,8 +203,27 @@ function DeckBuilder() {
   const [loading, setLoading] = useState(Boolean(itemId || roomId));
 
   // Editing an existing deck, or starting one in a room (the room's kind picks the template).
+  // Opened straight from the sidebar: use the latest room, or make one for the deck.
+  const [noRoom, setNoRoom] = useState(false);
+  const finding = useRef(false);
   useEffect(() => {
-    if (!roomId) { setLoading(false); return; }
+    if (roomId || finding.current) return;
+    finding.current = true;
+    void (async () => {
+      const list = await fetch("/api/rooms").then((r) => r.json()).catch(() => ({}));
+      let id = (Array.isArray(list?.data) && list.data[0]?.id) as string | undefined;
+      if (!id) {
+        const made = await fetch("/api/rooms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: project?.name ? `${project.name} · Data room` : "My data room", kind: project?.vertical === "real_estate" ? "property" : "raise" }) }).then((r) => r.json()).catch(() => ({}));
+        id = made?.data?.id;
+      }
+      if (id) router.replace(`/app/room/deck?room=${id}`, { scroll: false });
+      else setNoRoom(true);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId]);
+
+  useEffect(() => {
+    if (!roomId) return;
     fetch(`/api/rooms/${roomId}`).then((r) => r.json()).then((j) => {
       const room = j.data as RoomFull | undefined;
       if (!room) return;
@@ -249,13 +268,14 @@ function DeckBuilder() {
     toast({ tone: "ok", title: "Saved to your data room", action: { label: "Open room", onClick: () => router.push(`/app/room?room=${roomId}`) } });
   }
 
+  if (!roomId && !noRoom) return <div className={s.loading}><Icon name="loader" size="md" className="spin" /></div>;
   if (!roomId) {
     return (
       <div className={s.noRoom}>
         <Icon name="slides" size="lg" />
-        <h1>Decks live in a data room</h1>
-        <p>Open a room and choose Build a deck, so the deck is ready to share and you can see who reads it.</p>
-        <Link href="/app/room" className="btn btn-signal">Go to Data Room</Link>
+        <h1>Sign in to build a deck</h1>
+        <p>Your deck is saved in your data room, so it's ready to share and you can see who reads it.</p>
+        <Link href="/login?next=/app/room/deck" className="btn btn-signal">Sign in</Link>
       </div>
     );
   }

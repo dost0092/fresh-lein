@@ -7,7 +7,8 @@ import { Icon } from "@/components/Icon";
 import { StatusBadge, timeAgo, useSourced } from "@/components/app/ui";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { useProfile } from "@/components/app/useProfile";
-import { Avatar, Card, Empty, Skeleton, Stat, StatRow, useToast } from "@/components/ui/kit";
+import { Card, Empty, Skeleton, Stat, StatRow, useToast } from "@/components/ui/kit";
+import { Person, workDomain } from "@/components/ui/Identity";
 import { FREE_EMAILS } from "@/lib/plans";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/home.module.css";
@@ -42,9 +43,9 @@ function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
           {c.autopilot && <span className={s.auto}><Icon name="launch" size="xs" />Autopilot</span>}
         </span>
       </Link>
-      <span className={s.figure}><b className="num">{c.contacted.toLocaleString()}</b>sent</span>
-      <span className={s.figure}><b className="num">{c.replies.toLocaleString()}</b>replies</span>
-      <span className={s.figure}><b className="num">{c.interested.toLocaleString()}</b>interested</span>
+      <span className={s.figure}><b className="figure">{c.contacted.toLocaleString()}</b>sent</span>
+      <span className={s.figure}><b className="figure">{c.replies.toLocaleString()}</b>replies</span>
+      <span className={s.figure}><b className="figure">{c.interested.toLocaleString()}</b>interested</span>
       {c.stopReason === "out_of_emails"
         ? <Link href="/app/billing#emails" className="btn btn-signal btn-xs">Add emails</Link>
         : <button className="btn btn-ghost btn-xs" disabled={busy} onClick={() => act(live ? "pause" : "resume")}>
@@ -58,7 +59,7 @@ function ReplyRow({ r }: { r: Reply }) {
   return (
     <li>
       <Link href={`/app/inbox?id=${encodeURIComponent(r.id)}`} className={s.reply}>
-        {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="sm" /></span> : <Avatar name={r.name} size={32} />}
+        {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="sm" /></span> : <Person name={r.name} company={workDomain(r.email)} size={32} />}
         <span className={s.replyText}>
           <span className={s.replyTop}><b>{r.locked ? "Locked reply" : r.name}</b><time>{timeAgo(r.receivedAt)}</time></span>
           <span className={s.replySnip}>{r.locked ? r.teaser : r.snippet || "No text"}</span>
@@ -105,7 +106,7 @@ function Home() {
     <div className={s.page}>
       <header className={s.head}>
         <div>
-          <p className={s.kicker}>{project ? project.name : "Your workspace"}</p>
+          <p className={`ledger-label ${s.kicker}`}>{project ? project.name : "Your workspace"}</p>
           <h1 className={s.title}>{greeting()}{first ? `, ${first}` : ""}.</h1>
         </div>
         <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>

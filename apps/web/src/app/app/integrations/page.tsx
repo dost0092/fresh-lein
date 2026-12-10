@@ -7,6 +7,7 @@ import { integrations, type Integration } from "@/lib/site";
 import { Brand, brandColor, brandFor } from "@/components/ui/Brand";
 import { useToast } from "@/components/ui/kit";
 import a from "@/components/app/app.module.css";
+import { CompanyLogo } from "@/components/ui/Identity";
 import s from "@/components/app/integrations.module.css";
 
 const NOTIFY = "fl-notify.v1";
@@ -35,8 +36,12 @@ const ago = (iso: string) => {
   return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
 };
 
+// Brands Simple Icons can't carry: their real logo from their own site.
+const SITE: Record<string, string> = { slack: "slack.com", outlook: "outlook.com", salesforce: "salesforce.com", pipedrive: "pipedrive.com" };
+
 function Mark({ name, size = 40 }: { name: string; size?: number }) {
   const id = brandFor(name);
+  if (SITE[id]) return <CompanyLogo domain={SITE[id]} name={name} size={size} />;
   const color = brandColor(id);
   return (
     <span className={s.mark} style={{ width: size, height: size, color: color ?? "var(--fg)", background: color ? `color-mix(in srgb, ${color} 12%, var(--bg))` : "var(--bg-3)" }}>

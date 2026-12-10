@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { useProfile } from "@/components/app/useProfile";
-import { Avatar } from "@/components/ui/kit";
+import { CompanyLogo, Flag, Person as PersonMark, domainOf } from "@/components/ui/Identity";
 import { PLANS } from "@/lib/plans";
 import type { Person, Proposal } from "@/lib/types";
 import { FIELD_LABEL, sequence, tokens } from "@/lib/messages";
@@ -268,7 +268,7 @@ function NewCampaign() {
               <ul className={s.people}>
                 {plan.people.slice(0, 6).map((p, i) => (
                   <li key={i}>
-                    <Avatar name={p.name} size={30} />
+                    <PersonMark name={p.name} size={30} />
                     <span><b>{p.name}</b><small>{[p.title, p.company].filter(Boolean).join(" · ")}</small></span>
                     {p.location && <small className={s.where}>{p.location}</small>}
                   </li>
@@ -314,25 +314,42 @@ function NewCampaign() {
       )}
       </div>
       <aside className={s.summary} aria-label="Campaign summary">
-        <p className={s.sumLabel}>Your campaign</p>
-        <dl className={s.sumList}>
-          <div><dt>Goal</dt><dd>{BOOKS.find((b) => b.id === book)!.title}</dd></div>
-          <div><dt>Company</dt><dd>{plan?.company || (usingProject ? project!.name : website.replace(/^https?:\/\/(www\.)?/, "") || "—")}</dd></div>
-          <div><dt>Where</dt><dd>{MARKETS.find((m) => m.id === market)?.label}</dd></div>
-          {book === "raise" && <div><dt>Round</dt><dd>{stage}</dd></div>}
-          <div><dt>Signed by</dt><dd>{sender || "—"}</dd></div>
-          {plan && <div><dt>People found</dt><dd className="num">{plan.total.toLocaleString()}</dd></div>}
-          {plan && <div><dt>Pace</dt><dd>{pace} a day{autopilot ? ", autopilot" : ", you approve first"}</dd></div>}
-        </dl>
-        <div className={s.sumNext}>
-          <p className={s.sumLabel}>What happens next</p>
-          <ol>
-            <li><b>Today</b>We find the people and write each first email.</li>
-            <li><b>Days 1–3</b>Emails go out from warmed inboxes, a few at a time.</li>
-            <li><b>Days 2–5</b>Replies land in your Inbox, sorted, with answers drafted.</li>
-          </ol>
-        </div>
-        <p className={s.sumFoot}><Icon name="shield" size="xs" />You can pause or stop any campaign in one click.</p>
+        {(() => {
+          const goal = BOOKS.find((b) => b.id === book)!;
+          const site = usingProject ? project!.website : website;
+          const dom = domainOf(site);
+          const company = plan?.company || (usingProject ? project!.name : "") || dom;
+          const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); };
+          return (
+            <>
+              <header className={s.sheetHead}>
+                <CompanyLogo domain={dom} name={company || "Your company"} size={40} />
+                <span className={s.sheetName}><b>{company || "Your company"}</b><small>{dom || "Add your website"}</small></span>
+              </header>
+              <dl className={s.sheet}>
+                <div><dt className="ledger-label">Goal</dt><dd><span className={s.goalMark}><Icon name={goal.icon} size="xs" /></span>{goal.title}</dd></div>
+                <div><dt className="ledger-label">Market</dt><dd><Flag market={market} size={18} />{MARKETS.find((m) => m.id === market)?.label}</dd></div>
+                {book === "raise" && <div><dt className="ledger-label">Round</dt><dd>{stage}</dd></div>}
+                <div><dt className="ledger-label">Signed by</dt><dd>{sender ? <><PersonMark name={sender} photo={account.avatar} size={20} />{sender}</> : <span className={s.unset}>Your name</span>}</dd></div>
+              </dl>
+              {plan && (
+                <div className={s.sheetFigures}>
+                  <div><span className="ledger-label">People found</span><b className="figure">{plan.total.toLocaleString()}</b></div>
+                  <div><span className="ledger-label">Per day</span><b className="figure">{pace}</b></div>
+                </div>
+              )}
+              <div className={s.sumNext}>
+                <p className="ledger-label">What happens next</p>
+                <ol>
+                  <li><time>{day(0)}</time><span>We find the people and write each first email.</span></li>
+                  <li><time>{day(1)}</time><span>Emails go out from warmed inboxes, a few at a time.</span></li>
+                  <li><time>{day(3)}</time><span>Replies land in your Inbox, sorted, with answers drafted.</span></li>
+                </ol>
+              </div>
+              <p className={s.sumFoot}><Icon name="shield" size="xs" />Pause or stop any time, in one click.</p>
+            </>
+          );
+        })()}
       </aside>
       </div>
     </div>

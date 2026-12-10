@@ -54,6 +54,7 @@ export function brandFor(name: string): string {
   if (n.includes("notion")) return "notion";
   if (n.includes("slack")) return "slack";
   if (n.includes("gmail")) return "gmail";
+  if (n.includes("outlook")) return "outlook";
   if (n.includes("calendly")) return "calendly";
   if (n.includes("zapier")) return "zapier";
   return "pdf";

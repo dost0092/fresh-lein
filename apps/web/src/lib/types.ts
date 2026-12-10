@@ -39,6 +39,8 @@ export type AccountSummary = {
   signedIn: boolean;
   email: string;
   name: string;
+  /** Profile photo from Google sign-in, when there is one. */
+  avatar?: string;
   plan: "free" | "starter" | "growth" | "scale";
   paid: boolean;
   /** Emails left to send. */
