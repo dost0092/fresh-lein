@@ -24,10 +24,10 @@ const MENUS: MenuDef[] = [
     items: [
       { href: "/app/new", title: "Autopilot", sub: "Your website in, replies out.", icon: "agent", img: "/product/campaigns.webp" },
       { href: "/app/inbox", title: "Inbox", sub: "Replies sorted, answers drafted.", icon: "inbox", img: "/product/inbox.webp" },
-      { href: "/app/leads", title: "Hot leads", sub: "Who said yes, ready to book.", icon: "target", img: "/product/leads.webp" },
+      { href: "/app/room", title: "Data Room", sub: "Deck, files, tracked links.", icon: "deal-room", img: "/product/leads.webp" },
       { href: "/app/analytics", title: "Analytics", sub: "What lands, by step and angle.", icon: "pitch-lab", img: "/product/analytics.webp" },
     ],
-    foot: { href: "/#capabilities", label: "See every capability" },
+    foot: { href: "/#autopilot", label: "See it at work" },
   },
   {
     id: "cases", label: "Use cases",
@@ -41,7 +41,7 @@ const MENUS: MenuDef[] = [
     items: [
       { href: "/pricing", title: "Pricing", sub: "$0.08 an email. 100 free.", icon: "upgrade" },
       { href: "/app/integrations", title: "Integrations & MCP", sub: "Gmail, Slack, HubSpot, Claude.", icon: "integrations" },
-      { href: "/#frustrations", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
+      { href: "/#compare", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
     ],
   },
@@ -291,14 +291,17 @@ export function Nav() {
       {/* Outside the header: its backdrop-filter would otherwise trap position: fixed. */}
       <div id="mobile-sheet" className={`${s.sheet} ${sheet ? s.sheetOpen : ""}`} inert={!sheet}>
         {MENUS.map((m) => (
-          <div key={m.id}>
-            <span className={s.sheetLabel}>{m.label}</span>
-            {m.items.map((it) => (
-              <Link key={it.href} href={it.href} className={s.sheetRow} onClick={close}>{it.title} <ArrowIcon size={11} /></Link>
-            ))}
-          </div>
+          <details key={m.id} className={s.sheetGroup}>
+            <summary className={s.sheetRow}>{m.label}<Icon name="chevron-down" size="sm" className={s.sheetChev} /></summary>
+            <div className={s.sheetItems}>
+              {m.items.map((it) => (
+                <Link key={it.href} href={it.href} className={s.sheetSub} onClick={close}>
+                  <b>{it.title}</b>{it.sub && <small>{it.sub}</small>}
+                </Link>
+              ))}
+            </div>
+          </details>
         ))}
-        <span className={s.sheetLabel}>Company</span>
         <Link href="/pricing" className={s.sheetRow} onClick={close}>Pricing <ArrowIcon size={11} /></Link>
         <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>
         <div className={s.sheetFoot}>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { backers } from "@/lib/proof";
 import { ReachMarquee } from "./ReachMarquee";
-import { RotatingWord } from "./RotatingWord";
 import s from "./landing.module.css";
 
 // The reach behind every search. Published figures from our data partner.
@@ -31,16 +30,16 @@ export function Hero() {
         )}
 
         <h1 className={`h-display ${s.heroTitle}`}>
-          Wake up to replies from{" "}
+          Find the investors and buyers who say{" "}
           <span className={s.yes}>
-            <RotatingWord words={["investors.", "buyers.", "partners.", "customers."]} />
+            yes.
             <svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
               <path d="M3 13 C 70 4, 160 3, 297 9" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </span>
         </h1>
         <p className={s.heroSub}>
-          Give us your website. FreshLien finds the people who fit, writes to each one the way you would, and follows up until they answer. You take the calls.
+          Share your deck or a property. We email the right people for you and send you the ones who want to talk.
         </p>
 
         <div className={s.heroActions}>

@@ -514,3 +514,15 @@
 .menuItemCard:hover .menuThumb img, .menuItemCard:focus-visible .menuThumb img { transform: scale(1.05); }
 .menuItemCard strong, .menuItemCard .menuSub { padding: 0 4px; }
 .menuSection .menuGrid { grid-template-columns: repeat(2, 236px); align-content: start; }
+
+/* Mobile menu: each mega-menu collapses to one row that expands in place. */
+.sheetGroup > summary { list-style: none; cursor: pointer; }
+.sheetGroup > summary::-webkit-details-marker { display: none; }
+.sheetChev { color: var(--muted); transition: transform var(--dur) var(--ease-out); }
+.sheetGroup[open] .sheetChev { transform: rotate(180deg); }
+.sheetItems { display: grid; padding: 6px 0 10px; border-bottom: 1px solid var(--line); }
+.sheetSub { display: grid; gap: 1px; padding: 9px 12px; border-radius: 8px; }
+.sheetSub:hover { background: var(--hover-tint); }
+.sheetSub b { font-size: 15px; font-weight: 500; }
+.sheetSub small { font-size: 13px; color: var(--muted); }
+.sheetGroup:first-child .sheetRow { margin-top: 8px; }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Fragment, Suspense, useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
@@ -10,6 +10,7 @@ import { useProfile } from "@/components/app/useProfile";
 import { Avatar } from "@/components/ui/kit";
 import { PLANS } from "@/lib/plans";
 import type { Person, Proposal } from "@/lib/types";
+import { FIELD_LABEL, sequence, tokens } from "@/lib/messages";
 import s from "@/components/app/new.module.css";
 
 type Playbook = "raise" | "re_buyers" | "re_partners" | "customers" | "partners";
@@ -35,6 +36,38 @@ const MARKETS: { id: string; label: string }[] = [
 ];
 const DEFAULT_MARKET: Record<Playbook, string> = { raise: "US", re_buyers: "gcc", re_partners: "IN", customers: "US", partners: "US" };
 const STAGES = ["Pre-seed", "Seed", "Series A"];
+
+/** The three emails, with the parts filled per person highlighted. */
+function EmailPreview({ book, plan, sender, market }: { book: Playbook; plan: Plan; sender: string; market: string }) {
+  const [n, setN] = useState(0);
+  const seq = sequence(book, { company: plan.company, oneLiner: plan.oneLiner, sector: plan.sector, sender, market: MARKETS.find((m) => m.id === market)?.label ?? "" });
+  if (plan.proposal.sampleFirstEmail) seq[0] = { ...seq[0], ...plan.proposal.sampleFirstEmail };
+  const e = seq[n];
+  return (
+    <div className={`card ${s.panel}`}>
+      <div className={s.mailHead}>
+        <h3>The emails</h3>
+        <div className={s.mailTabs} role="tablist">
+          {seq.map((x, i) => <button key={i} role="tab" aria-selected={n === i} onClick={() => setN(i)}>{i === 0 ? "First" : `Day ${x.day}`}</button>)}
+        </div>
+      </div>
+      <div className={s.mail}>
+        <p className={s.mailSubject}><span>Subject</span>{e.subject.replace("{first}", "Maya").replace("{their_company}", "their company")}</p>
+        <p className={s.mailBody}>
+          {tokens(e.body).map((x, i) => x.kind === "text" ? <Fragment key={i}>{x.t}</Fragment>
+            : x.kind === "field" ? <mark key={i} className={s.field} title="Filled in for each person">{FIELD_LABEL[x.t] ?? x.t.slice(1, -1)}</mark>
+            : <mark key={i} className={s.note} title="The agent fills this from your website and notes">{x.t.slice(1, -1)}</mark>)}
+        </p>
+      </div>
+      <p className={s.legend}><mark className={s.field}>blue</mark> filled in for each person · <mark className={s.note}>orange</mark> taken from your website and notes</p>
+      <div className={s.rules}>
+        <p><Icon name="pen" size="sm" />Every email is rewritten for one person from their role, company and what they&apos;ve backed or bought.</p>
+        <p><Icon name="check" size="sm" />Plain text, under 90 words, no links in the first email, signed by {sender.split(" ")[0] || "you"}.</p>
+        <p><Icon name="block" size="sm" />Anyone who replies or opts out gets nothing more.</p>
+      </div>
+    </div>
+  );
+}
 
 function NewCampaign() {
   const router = useRouter();
@@ -141,6 +174,8 @@ function NewCampaign() {
         ))}
       </ol>
 
+      <div className={s.layout}>
+      <div className={s.mainCol}>
       {!account.ready.sending && (
         <div className={s.notice} role="note"><Icon name="info" size="sm" />Sending isn&apos;t connected on this server yet, so plans can&apos;t be built. Add the sending key in your environment.</div>
       )}
@@ -242,19 +277,7 @@ function NewCampaign() {
               </ul>
             </div>
 
-            <div className={`card ${s.panel}`}>
-              <h3>What they&apos;ll get</h3>
-              <ol className={s.timeline}>
-                {plan.proposal.emailPlan.map((e) => (
-                  <li key={e.day}><span className={s.day}>{e.day === 0 ? "Day 1" : `Day ${e.day + 1}`}</span>{e.angle}</li>
-                ))}
-              </ol>
-              <div className={s.rules}>
-                <p><Icon name="pen" size="sm" />Each email is written for one person, from their role and company.</p>
-                <p><Icon name="check" size="sm" />Under 90 words, plain text, no links in the first email, signed by {sender.split(" ")[0] || "you"}.</p>
-                <p><Icon name="block" size="sm" />Anyone who replies or opts out stops getting emails.</p>
-              </div>
-            </div>
+            <EmailPreview book={book} plan={plan} sender={sender} market={market} />
           </div>
 
           <div className={`card ${s.launch}`}>
@@ -289,6 +312,29 @@ function NewCampaign() {
           </div>
         </section>
       )}
+      </div>
+      <aside className={s.summary} aria-label="Campaign summary">
+        <p className={s.sumLabel}>Your campaign</p>
+        <dl className={s.sumList}>
+          <div><dt>Goal</dt><dd>{BOOKS.find((b) => b.id === book)!.title}</dd></div>
+          <div><dt>Company</dt><dd>{plan?.company || (usingProject ? project!.name : website.replace(/^https?:\/\/(www\.)?/, "") || "—")}</dd></div>
+          <div><dt>Where</dt><dd>{MARKETS.find((m) => m.id === market)?.label}</dd></div>
+          {book === "raise" && <div><dt>Round</dt><dd>{stage}</dd></div>}
+          <div><dt>Signed by</dt><dd>{sender || "—"}</dd></div>
+          {plan && <div><dt>People found</dt><dd className="num">{plan.total.toLocaleString()}</dd></div>}
+          {plan && <div><dt>Pace</dt><dd>{pace} a day{autopilot ? ", autopilot" : ", you approve first"}</dd></div>}
+        </dl>
+        <div className={s.sumNext}>
+          <p className={s.sumLabel}>What happens next</p>
+          <ol>
+            <li><b>Today</b>We find the people and write each first email.</li>
+            <li><b>Days 1–3</b>Emails go out from warmed inboxes, a few at a time.</li>
+            <li><b>Days 2–5</b>Replies land in your Inbox, sorted, with answers drafted.</li>
+          </ol>
+        </div>
+        <p className={s.sumFoot}><Icon name="shield" size="xs" />You can pause or stop any campaign in one click.</p>
+      </aside>
+      </div>
     </div>
   );
 }

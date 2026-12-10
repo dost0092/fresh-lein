@@ -37,8 +37,8 @@ Without `EXPLEE_API_KEY` the workspace shows empty states and a "not connected" 
 ## Deploy
 
 1. Push to GitHub. Vercel → New Project → import the repo → Root Directory `apps/web`.
-2. Supabase (free tier is enough) → SQL editor → run `supabase/migrations/001_init.sql`, `002_subscribers.sql`, `003_platform.sql`, `004_integrations.sql` in that order. Each is safe to run again.
-   Sign-in is Google or a 6-digit email code (no passwords). In Authentication → Email Templates, edit **Magic Link** and **Confirm signup** so the email shows the code: `Your FreshLien code is {{ .Token }}`. For real volume, add your own SMTP (Authentication → SMTP); Supabase's built-in sender is limited to a few emails an hour.
+2. Supabase (free tier is enough) → SQL editor → run `supabase/migrations/001_init.sql`, `002_subscribers.sql`, `003_platform.sql`, `004_integrations.sql`, `005_data_rooms.sql` in that order (or paste `supabase/setup.sql`, which has all five). Each is safe to run again. 005 also creates the private `rooms` storage bucket for Data Room files.
+   Sign-in is Google or a 6-digit email code (no passwords). In Authentication → Email Templates, paste `supabase/templates/sign-in-code.html` into both **Magic Link** and **Confirm signup** (subject: `Your FreshLien sign-in code`). Set the Site URL to `https://freshlien.com` so the logo loads. For real volume, add your own SMTP (Authentication → SMTP); Supabase's built-in sender is limited to a few emails an hour.
 3. Supabase → Authentication → Providers → **Google**: paste the OAuth client ID and secret from Google Cloud (authorised redirect URI: `https://<project>.supabase.co/auth/v1/callback`).
 4. Supabase → Authentication → URL Configuration: Site URL = your domain; add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback`) to Redirect URLs.
 5. Stripe → Developers → Webhooks → endpoint `https://<your-domain>/api/webhooks/stripe`, events `checkout.session.completed`, `invoice.paid`, `customer.subscription.deleted`.
@@ -78,7 +78,7 @@ Slack (incoming webhook), a generic JSON webhook, and a booking link (Calendly /
 
 ## Design ("Ledger")
 
-Swiss / architectural: matte obsidian `#0D0E11` or off-white `#FAFAFA`, 1px hairlines, dot-grid canvas, Geist + Geist Mono for numbers and timestamps. No gradients, glows, serif italics or sparkle icons. Colour only reports state: **emerald** verified / dispatched, **amber** needs approval, **crimson** bounced / failed. Tokens live in `apps/web/src/app/globals.css`. No sidebar — one command bar; ⌘K everywhere.
+Quiet and dense: off-white surfaces, 1px hairlines, Geist for text and numbers. Brand indigo for primary actions, orange for replies, green for good numbers. Tokens live in `apps/web/src/app/globals.css`. The app has a grouped sidebar, a top bar with breadcrumbs, search (⌘K), a setup checklist and Help.
 
 ## Safety rules (do not remove)
 

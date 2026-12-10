@@ -23,7 +23,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "Proof",
     items: [
-      { href: "/app/room", label: "Deal Room", icon: "deal-room", keywords: "verified stripe github proof metrics trust link" },
+      { href: "/app/room", label: "Data Room", icon: "deal-room", keywords: "data room files deck share link viewers analytics verified stripe github proof" },
       { href: "/app/analytics", label: "Analytics", icon: "pitch-lab", keywords: "stats numbers chart funnel reply rate" },
       { href: "/app/report", label: "PDF report", icon: "report", keywords: "pdf print export report board client" },
     ],

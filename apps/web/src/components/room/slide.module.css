@@ -1,0 +1,26 @@
+/* A slide is a container; everything inside sizes in cqw so it scales with the frame. */
+.slide {
+  container-type: inline-size; position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden;
+  display: flex; flex-direction: column; padding: 6.5cqw 7cqw 5cqw; background: #fff; color: #141a33;
+  font-family: var(--font-sans); border-radius: inherit;
+}
+.kicker { font-size: 1.5cqw; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #e68f5c; }
+.title { margin: 1.4cqw 0 0; font-size: 4.2cqw; line-height: 1.1; font-weight: 650; letter-spacing: -0.035em; max-width: 80%; text-wrap: balance; }
+.stats { display: flex; gap: 2cqw; margin-top: 3.4cqw; }
+.stats div { flex: 1; display: grid; gap: .4cqw; padding: 2cqw 2.2cqw; border-radius: 1.4cqw; background: #f3f5fb; }
+.stats b { font-size: 3.6cqw; font-weight: 650; letter-spacing: -0.04em; color: #2c3a80; line-height: 1; }
+.stats span { font-size: 1.5cqw; color: #5b6380; }
+.lines { list-style: none; margin: 3cqw 0 0; padding: 0; display: grid; gap: 1.3cqw; max-width: 82%; }
+.lines li { position: relative; padding-left: 2.4cqw; font-size: 2.1cqw; line-height: 1.4; color: #2b3150; }
+.lines li::before { content: ""; position: absolute; left: 0; top: .75em; width: .9cqw; height: .9cqw; border-radius: 50%; background: #4257a6; }
+.lines .empty { color: #9aa1b8; font-style: italic; }
+.lines .empty::before { background: #d4d8e6; }
+.foot { position: absolute; left: 7cqw; right: 7cqw; bottom: 3.4cqw; display: flex; justify-content: space-between; font-size: 1.3cqw; color: #8c93ab; }
+.foot b { font-weight: 600; }
+.foot i { font-style: normal; font-variant-numeric: tabular-nums; }
+
+.cover { justify-content: center; background: radial-gradient(60% 70% at 85% 15%, rgba(242, 154, 99, .28), transparent 70%), linear-gradient(150deg, #4257a6, #1b2350 70%); color: #fff; }
+.coverKicker { font-size: 1.5cqw; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #f2b18a; }
+.coverTitle { margin: 1.6cqw 0 0; font-size: 7cqw; line-height: 1; font-weight: 650; letter-spacing: -0.045em; }
+.coverLine { margin: 2cqw 0 0; font-size: 2.6cqw; line-height: 1.35; color: rgba(255, 255, 255, .82); max-width: 70%; }
+.coverFoot { position: absolute; left: 7cqw; bottom: 4cqw; font-size: 1.3cqw; color: rgba(255, 255, 255, .6); }
