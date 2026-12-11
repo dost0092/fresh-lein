@@ -77,3 +77,15 @@ export async function notifyReply(e: ReplyEvent, opts: { test?: boolean; only?: 
     await db.from("integrations").update(err ? { last_error: err } : { last_ok_at: new Date().toISOString(), last_error: null }).eq("owner_id", e.ownerId).eq("kind", r.kind);
   }));
 }
+
+/**
+ * Tells the FreshLien team when a launch or sending step needs a human, the moment it happens
+ * (Slack incoming webhook in FRESHLIEN_OPS_SLACK_WEBHOOK). Never shown to customers; never throws.
+ */
+export async function alertOps(title: string, detail: Record<string, unknown> = {}) {
+  console.error(`[ops] ${title}`, detail);
+  const url = process.env.FRESHLIEN_OPS_SLACK_WEBHOOK;
+  if (!url) return;
+  const lines = Object.entries(detail).map(([k, v]) => `• ${k}: ${String(v).slice(0, 300)}`).join("\n");
+  await post(url, { text: `:rotating_light: ${title}${lines ? `\n${lines}` : ""}` }).catch(() => {});
+}

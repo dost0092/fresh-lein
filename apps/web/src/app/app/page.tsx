@@ -9,7 +9,7 @@ import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { useProfile } from "@/components/app/useProfile";
 import { Card, Empty, Skeleton, Stat, StatRow, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
-import { FREE_EMAILS } from "@/lib/plans";
+import { FREE_EMAILS, PRICE_PER_EMAIL, usd } from "@/lib/plans";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/home.module.css";
 
@@ -128,7 +128,7 @@ function Home() {
         <Stat label="Emails left" value={loaded ? account.balance.toLocaleString() : "…"} sub={account.plan === "free" ? `of ${FREE_EMAILS} free` : `${account.sentThisMonth.toLocaleString()} sent this month`} />
         <Stat label="Sent" value={totals.sent.toLocaleString()} sub={project ? "in this project" : "all campaigns"} />
         <Stat label="Replies" value={totals.replies.toLocaleString()} sub={totals.sent ? `${((totals.replies / totals.sent) * 100).toFixed(1)}% reply rate` : "Replies show here"} />
-        <Stat label="Interested" value={totals.hot.toLocaleString()} sub="want to talk" />
+        <Stat label="Interested" value={totals.hot.toLocaleString()} sub={totals.hot ? `${usd((totals.sent * PRICE_PER_EMAIL) / totals.hot)} per interested person` : "want to talk"} />
       </StatRow>
 
       {next && (

@@ -58,7 +58,10 @@ export async function POST(req: Request) {
   try {
     const steady = Math.max(5, Math.min(Math.floor(pace) || 40, 500));
     const budget = dailyBudgetUsd(steady, Number.isFinite(emailsLeft) ? emailsLeft : steady);
-    const launched = await launchCampaign({ ...proposal, dailyBudgetUsd: budget }, { pace: steady, emailsLeft, dailyBudgetUsd: budget, sender: { ...sender, roomUrl: proposal.dealRoomUrl } });
+    const launched = await launchCampaign({ ...proposal, dailyBudgetUsd: budget }, {
+      pace: steady, emailsLeft, dailyBudgetUsd: budget, sender: { ...sender, roomUrl: proposal.dealRoomUrl },
+      project: user && project ? { id: project.id, ownerId: user.id, ownerEmail: user.email ?? "" } : null,
+    });
     let id: string | null = null;
     if (user) id = await recordCampaign(user.id, proposal, launched, project?.id ?? null, autopilot !== false);
     return Response.json({ ...launched, id, autopilot: autopilot !== false });

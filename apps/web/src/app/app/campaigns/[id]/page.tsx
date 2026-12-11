@@ -16,6 +16,20 @@ import a from "@/components/app/app.module.css";
 type NodeId = "brief" | "audience" | "emails" | "sending" | "replies";
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
+type SendLine = { state: string; tone: "ok" | "wait" | "stop"; text: string; sendingNow: boolean };
+
+/** One sentence on whether this campaign is sending right now, and why not when it isn't. */
+function SendingNow({ id }: { id: string }) {
+  const line = useSourced<SendLine | null>(`/api/campaigns/${id}/status`);
+  const d = line.data;
+  if (!d) return null;
+  return (
+    <p className={s.sendLine} data-tone={d.tone} role="status">
+      <i aria-hidden />{d.text}
+    </p>
+  );
+}
+
 export default function CampaignCanvas({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const ws = useWorkspace();
@@ -110,6 +124,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             <Link href="/app/campaigns" className="label-mono" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Icon name="arrow-left" size="xs" /> Campaigns</Link>
             <h1 className={s.title}>{c.name}</h1>
             <p className={s.sub}>{p?.audienceSummary ?? "Running on autopilot. Replies land in your inbox."}</p>
+            <SendingNow id={id} />
           </div>
           <div className={s.actions}>
             <StatusBadge status={c.status} />
