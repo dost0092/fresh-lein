@@ -78,6 +78,8 @@ export type Reply = {
   locked?: boolean;
   /** Short description of a locked reply, e.g. "Asked for the deck · 42 words". */
   teaser?: string;
+  /** What a locked reply asked, never who sent it: role and firm type, their asks, language. */
+  card?: { who: string; facts: string[]; meta: string };
 };
 
 export type ReplyMessage = { id: string; direction: "sent" | "received"; subject?: string; body: string; at: string };

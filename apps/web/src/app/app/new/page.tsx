@@ -308,6 +308,7 @@ function NewCampaign() {
                 {busy === "launch" ? <><Icon name="loader" size="sm" className="spin" />Starting…</> : <><Icon name="launch" size="sm" />{autopilot ? "Start autopilot" : "Find people first"}</>}
               </button>
             </div>
+            {busy === "launch" && <p className={s.hint} role="status">Setting up your own sending workspace and starting the search. The first launch can take up to two minutes; please keep this tab open.</p>}
             {account.signedIn && account.balance <= 0 && <p className={s.hint}>You&apos;re out of emails. <Link href="/app/billing#emails" className="link">Add emails</Link> to start. {PLANS[account.plan].name} plan.</p>}
           </div>
         </section>

@@ -39,7 +39,14 @@ export async function recordCampaign(ownerId: string, p: Proposal, launched: { c
     provider_campaign_id: launched.campaignId, volume: 0, daily_budget_usd: p.dailyBudgetUsd, daily_pace: launched.pace,
     autopilot, demo: false, approved_at: new Date().toISOString(),
   }).select("id").single();
-  if (error) throw error;
+  if (error) {
+    // A retried launch got the same campaign back from the provider: keep the first record.
+    if (error.code === "23505") {
+      const { data: had } = await db.from("campaigns").select("id").eq("owner_id", ownerId).eq("provider_campaign_id", launched.campaignId).maybeSingle();
+      if (had) return String(had.id);
+    }
+    throw error;
+  }
   return String(data.id);
 }
 

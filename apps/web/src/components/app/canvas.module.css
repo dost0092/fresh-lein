@@ -79,3 +79,12 @@
 .seqDay { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--signal); width: 52px; flex: none; padding-top: 2px; }
 .note { font-size: 13px; color: var(--muted); margin: 0; }
 .missing { padding: 80px 24px; text-align: center; display: grid; gap: 12px; justify-items: center; }
+
+/* Live sending line: a dot that breathes while emails are going out. */
+.sendLine { margin: 12px 0 0; display: inline-flex; align-items: center; gap: 9px; padding: 6px 12px 6px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg-2); font-size: 13px; color: var(--fg-2); box-shadow: var(--shadow); }
+.sendLine i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--faint); }
+.sendLine[data-tone="ok"] i { background: var(--ok); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 45%, transparent); animation: sendPulse 2.2s var(--ease-out) infinite; }
+.sendLine[data-tone="wait"] i { background: var(--warn); }
+.sendLine[data-tone="stop"] i { background: var(--muted); }
+@keyframes sendPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .sendLine i { animation: none !important; } }

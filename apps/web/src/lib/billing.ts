@@ -1,5 +1,7 @@
 import "server-only";
 
+import { toStatus } from "./providerStatus";
+import { replyCard } from "./replyCard";
 import { explee, hasExplee } from "./explee";
 import { COST_PER_EMAIL, FREE_REPLIES, isPlan } from "./plans";
 import { supabaseAdmin } from "./supabase/server";
@@ -113,8 +115,16 @@ export async function syncUsage(ownerId: string, force = false): Promise<{ balan
     const a = await explee.campaignAnalytics(c.provider_campaign_id).catch(() => null);
     if (!a) return;
     await db.rpc("bill_campaign", { p_campaign: c.id, p_sent: a.emails_sent ?? 0, p_replies: a.total_replies ?? 0, p_hot: a.hot_leads ?? 0 });
-    const s = String(a.status ?? "").toLowerCase();
-    let status = s === "review" ? "review" : ["outreach", "listening", "sending"].includes(s) ? "active" : ["error"].includes(s) ? "failed" : null;
+    const raw = String(a.status ?? "").toLowerCase();
+    // Created but never started (the start at launch was refused or interrupted): start it now.
+    if (raw === "discovery") {
+      await explee.startCampaign(c.provider_campaign_id).catch((e) => console.error("[sync] start retry failed", c.id, e));
+      return;
+    }
+    let status: string | null = toStatus(raw, a.status_reason);
+    if (status === "draft") status = null;
+    // A campaign the owner paused stays paused here even while the provider finishes a batch.
+    if (c.status === "paused" && status === "active") status = null;
     // Autopilot: the owner approved the plan once at launch, so the found list goes out without a second click.
     if (status === "review" && c.autopilot) {
       const ok = await explee.approveCampaign(c.provider_campaign_id).then(() => true).catch((e) => { console.error("[autopilot] approve failed", c.id, e); return false; });
@@ -196,6 +206,7 @@ const redact = (r: Reply): Reply => ({
   messages: (r.messages ?? []).filter((m) => m.direction === "sent"),
   locked: true,
   teaser: teaserOf(r),
+  card: replyCard(r),
 });
 
 /**

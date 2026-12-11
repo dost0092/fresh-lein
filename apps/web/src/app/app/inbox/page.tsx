@@ -46,6 +46,14 @@ function withSignature(body: string, signature: string, on: boolean) {
 }
 
 /** Older replies may arrive without the thread: show what we have as one received email. */
+/** An interested reply that proposes a call or meeting, in English, French, Spanish, Portuguese or Arabic. */
+function wantsCall(r: Reply): boolean {
+  if (r.locked || (r.sentiment !== "interested" && r.sentiment !== "question")) return false;
+  const t = r.body.toLowerCase();
+  if (/\b(no|not|don't|do not)\b.{0,12}\b(call|meet)/.test(t)) return false;
+  return /\b(call|zoom|meet(ing)?|chat|calendly|calendar|book a time|slot|available (on|next)|tuesday|wednesday|thursday|friday|monday)\b|appel|rendez-vous|llamada|reuni[oó]n|reuni[aã]o|liga[cç][aã]o|مكالمة|اجتماع/.test(t);
+}
+
 function threadOf(r: Reply): ReplyMessage[] {
   if (r.messages?.length) return r.messages;
   return [{ id: `${r.id}-only`, direction: "received", body: r.body, at: r.receivedAt, subject: r.subject ? `Re: ${r.subject}` : undefined }];
@@ -130,10 +138,13 @@ export default function InboxPage() {
     for (const r of all) c[r.sentiment] = (c[r.sentiment] ?? 0) + 1;
     return c;
   }, [all]);
+  // People asking for a call come first, then other interested replies, then questions; newest first in each.
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const rank = (r: Reply) => (wantsCall(r) ? 0 : r.sentiment === "interested" ? 1 : r.sentiment === "question" ? 2 : 3);
     return all.filter((r) => (filter === "all" || r.sentiment === filter)
-      && (!q || [r.name, r.company, r.subject, r.body, r.campaignName].some((v) => v?.toLowerCase().includes(q))));
+      && (!q || [r.name, r.company, r.subject, r.body, r.campaignName].some((v) => v?.toLowerCase().includes(q))))
+      .sort((a, b) => rank(a) - rank(b) || b.receivedAt.localeCompare(a.receivedAt));
   }, [all, filter, query]);
   const index = Math.max(0, list.findIndex((r) => r.id === selected));
   const current = list[index];
@@ -151,6 +162,13 @@ export default function InboxPage() {
     if (id && all.some((r) => r.id === id)) setSelected(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [all.length]);
+
+  // Open a reply and the draft is already being written; anything you've typed is never replaced.
+  useEffect(() => {
+    if (!current || current.locked || current.sentiment === "unsubscribe" || draft.trim() || state !== "idle") return;
+    void makeDraft();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id]);
 
   // j / k move through the list, r jumps to the reply box — like a mail client.
   useEffect(() => {
@@ -243,13 +261,13 @@ export default function InboxPage() {
                 {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="sm" /></span> : <Person name={r.name} company={workDomain(r.email)} size={36} />}
                 <span className={s.rowMain}>
                   <span className={s.rowTop}>
-                    <b>{r.name}</b>
+                    <b>{r.locked && r.card ? r.card.who : r.name}</b>
                     {n > 1 && <span className={s.rowCount} aria-label={`${n} messages`}>{n}</span>}
                     <time dateTime={r.receivedAt} title={fullDate(r.receivedAt)}>{timeAgo(r.receivedAt)}</time>
                   </span>
                   <span className={s.rowSubject}>{r.subject ? `Re: ${r.subject}` : r.company || r.campaignName}</span>
-                  <span className={s.rowSnippet}>{r.locked ? r.teaser : r.snippet}</span>
-                  <span className={s.rowMeta}><Tag tone={tone}>{label}</Tag><span>{r.campaignName}</span></span>
+                  <span className={s.rowSnippet}>{r.locked ? (r.card?.facts[0] ?? r.teaser) : r.snippet}</span>
+                  <span className={s.rowMeta}>{wantsCall(r) ? <Tag tone="ok"><Icon name="calendar" size="xs" />Wants a call</Tag> : <Tag tone={tone}>{label}</Tag>}<span>{r.campaignName}</span></span>
                 </span>
               </button>
             );
@@ -260,9 +278,13 @@ export default function InboxPage() {
           {current?.locked ? (
             <div className={s.locked}>
               <span className={s.lockMark}><Icon name="lock" size="lg" /></span>
-              <h2>Someone answered your campaign.</h2>
-              <p className={s.lockWhat}><b>{current.teaser}</b> · {current.campaignName} · {timeAgo(current.receivedAt)} ago</p>
-              <p>Free accounts open their first two replies. Any plan or email pack opens this one and every reply after it, with a drafted answer ready to send.</p>
+              <p className="ledger-label">{current.campaignName} · {timeAgo(current.receivedAt)} ago</p>
+              <h2>{current.card?.who ?? "Someone"} answered.</h2>
+              {current.card?.facts.length ? (
+                <ul className={s.lockFacts}>{current.card.facts.map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}</ul>
+              ) : <p className={s.lockWhat}><b>{current.teaser}</b></p>}
+              {current.card?.meta && <p className={s.lockMeta}>{current.card.meta}</p>}
+              <p>Their name, firm and message open with any plan or email pack, together with every reply after this one and a drafted answer ready to send.</p>
               <div className={s.lockActions}>
                 <Link href="/app/billing#emails" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Add emails</Link>
                 <Link href="/app/billing#plans" className="btn btn-ghost btn-sm">See plans</Link>

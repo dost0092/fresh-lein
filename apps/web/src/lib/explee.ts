@@ -11,6 +11,11 @@ const BASE = "https://api.explee.com/public/api/v1";
 
 export const hasExplee = () => Boolean(process.env.EXPLEE_API_KEY);
 
+/** A refused provider call, with its HTTP status so callers can react (409 = not allowed right now). */
+export class ProviderError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
 async function call<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
   const key = process.env.EXPLEE_API_KEY;
   if (!key) throw new Error("Sending is not connected yet.");
@@ -23,9 +28,9 @@ async function call<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path
   if (!res.ok) {
     const text = (await res.text()).slice(0, 300);
     console.error(`[sending provider] ${res.status} ${method} ${path}: ${text}`);
-    if (res.status === 402) throw new Error("The outreach balance is empty. Top it up to keep going.");
-    if (res.status === 429) throw new Error("Too many requests right now. Try again in a minute.");
-    throw new Error(`The sending provider couldn't complete that (${res.status}).`);
+    if (res.status === 402) throw new ProviderError("The outreach balance is empty. Top it up to keep going.", 402);
+    if (res.status === 429) throw new ProviderError("Too many requests right now. Try again in a minute.", 429);
+    throw new ProviderError(`The sending provider couldn't complete that (${res.status}).`, res.status);
   }
   return (await res.json()) as T;
 }
@@ -64,7 +69,7 @@ export type SearchMeta = { total: number; results_count: number; credits_charged
 export type ExpleeProject = { id: number; domain: string; status: string; daily_budget_usd: number | null; paused_for_review?: boolean; failure_reason?: string | null };
 export type ExpleeCampaign = { id: number; project_id: number; name: string | null; daily_limit_usd: number | null; status: string };
 export type CampaignAnalytics = {
-  campaign_id: number; status: string; emails_sent: number; total_replies: number; reply_rate_pct: number; hot_leads: number;
+  campaign_id: number; status: string; status_reason?: string | null; emails_sent: number; total_replies: number; reply_rate_pct: number; hot_leads: number;
   spend_usd: number; daily_budget_usd: number; collected_leads_total: number;
 };
 export type InboxContact = {
@@ -97,6 +102,13 @@ export type Copy = { mode: "instructions" | "my_copy"; subject: string; body: st
 export type Mailbox = { email: string; domain: string; kind: "own" | "shared"; status: string; from_name?: string | null; daily_limit?: number | null; emails_sent_14d?: number | null; ready_on?: string | null };
 export type Mailboxes = { project_id: number; sender_name: string; shared: { days: number; mailboxes?: number | null; domains?: number | null; emails_sent?: number | null; capped: boolean }; data: Mailbox[] };
 export type Webhook = { id: string; project_id: number; url: string; events: string[]; created_at: string; secret?: string };
+export type Autopilot = { project_id: number; autopilot_enabled: boolean; auto_reply_enabled: boolean; auto_reply_delay_minutes: number; reply_cc_emails: string[] };
+export type SendState = {
+  campaign_id: number; project_id: number; state: string; sending_now: boolean; message: string;
+  next_action?: { action?: string | null; label?: string | null; [k: string]: unknown } | null;
+  today?: { emails_sent?: number; emails_queued?: number; spend_usd?: number; daily_budget_usd?: number; next_send_at?: string | null; [k: string]: unknown } | null;
+  schedule_resumes_on?: string | null; allowed_actions: string[];
+};
 export const LEAD_STATUSES = ["Hot", "Demo", "Call booked", "Won", "Lost", "Unqualified"] as const;
 
 // ── Endpoints ───────────────────────────────────────────────
@@ -127,8 +139,16 @@ export const explee = {
   setSenderName: (projectId: number, sender_name: string) => call<{ sender_name: string }>("PUT", `/autogtm/projects/${projectId}/sender-name`, { sender_name }),
   mailboxes: (projectId: number) => call<Mailboxes>("GET", `/autogtm/projects/${projectId}/mailboxes`),
 
+  // Project controls: who runs the campaigns, AI auto-replies, reply CC, budget.
+  autopilot: (projectId: number) => call<Autopilot>("GET", `/autogtm/projects/${projectId}/autopilot`),
+  setAutopilot: (projectId: number, patch: Partial<Pick<Autopilot, "autopilot_enabled" | "auto_reply_enabled" | "auto_reply_delay_minutes" | "reply_cc_emails">>) =>
+    call<Autopilot>("PATCH", `/autogtm/projects/${projectId}/autopilot`, patch),
+  projectBudget: (projectId: number) => call<{ project_id: number; daily_budget_usd: number | null }>("GET", `/autogtm/projects/${projectId}/budget`),
+  setProjectBudget: (projectId: number, dailyUsd: number) => call<{ project_id: number; daily_budget_usd: number | null }>("PATCH", `/autogtm/projects/${projectId}/budget`, { daily_budget_usd: Math.round(dailyUsd) }),
+
   // Campaigns
-  listCampaigns: () => call<{ campaigns: ExpleeCampaign[] }>("GET", "/autogtm/campaigns"),
+  listCampaigns: (projectId?: number) => call<{ campaigns: ExpleeCampaign[] }>("GET", `/autogtm/campaigns${projectId ? `?project_id=${projectId}` : ""}`),
+  campaignStatus: (id: string | number) => call<SendState>("GET", `/autogtm/campaigns/${id}/status`),
   createCampaign: (payload: CampaignCreate, idempotencyKey: string) =>
     call<ExpleeCampaign>("POST", "/autogtm/campaigns", payload, { "Idempotency-Key": idempotencyKey }),
   startCampaign: (id: string | number) => call<unknown>("POST", `/autogtm/campaigns/${id}/start`),

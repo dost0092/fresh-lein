@@ -1,11 +1,15 @@
 import "server-only";
 
-import { explee, hasExplee, type ExpleeCampaign, type ExpleePerson, type InboxContact } from "./explee";
+import { createHash } from "node:crypto";
+import { explee, hasExplee, ProviderError, type ExpleeCampaign, type ExpleePerson, type InboxContact } from "./explee";
 import { mine, type Owner } from "./account";
 import { openReplyKeys, withReplyAccess } from "./billing";
 import { supabaseAdmin } from "./supabase/server";
 import { countryName } from "./markets";
 import { writingInstructions } from "./writing";
+import { ensureProviderProject } from "./providerProject";
+import { toStatus } from "./providerStatus";
+import { alertOps } from "./notify";
 import type { Analytics, Campaign, CampaignStatus, Lead, Person, Proposal, Reply, Sourced } from "./types";
 
 // Every getter returns real data from the sending provider. Until sending is connected
@@ -21,23 +25,13 @@ async function myCampaigns(o: Owner): Promise<ExpleeCampaign[]> {
 }
 
 /** Provider lifecycle → FreshLien status. `review` = leads found, waiting for your approval. */
-function toStatus(raw: string): CampaignStatus {
-  const s = raw.toLowerCase();
-  if (s === "review") return "review";
-  if (s === "outreach" || s === "listening" || s === "sending") return "active";
-  if (s === "starting" || s === "searching") return "launching";
-  if (s === "error") return "failed";
-  if (s === "archived" || s === "stopped") return "stopped";
-  if (s === "paused") return "paused";
-  return "draft"; // discovery
-}
 
 async function campaignRow(c: ExpleeCampaign): Promise<Campaign> {
   const a = await explee.campaignAnalytics(c.id).catch(() => null);
   return {
     id: String(c.id),
     name: c.name || "Untitled campaign",
-    status: toStatus(a?.status ?? c.status),
+    status: toStatus(a?.status ?? c.status, a?.status_reason),
     dailyBudgetUsd: c.daily_limit_usd ?? a?.daily_budget_usd ?? undefined,
     contacted: a?.emails_sent ?? 0,
     replies: a?.total_replies ?? 0,
@@ -204,14 +198,32 @@ export type LaunchOptions = {
   emailsLeft: number;
   dailyBudgetUsd: number;
   sender?: { name?: string; company?: string; proof?: string; roomUrl?: string };
+  /** The FreshLien project this campaign belongs to: it sends from that project's own provider project. */
+  project?: { id: string; ownerId: string; ownerEmail: string } | null;
 };
 
-export async function launchCampaign(p: Proposal, o: LaunchOptions): Promise<{ campaignId: string; pace: number }> {
+/** Same plan, same project, same hour → same key: a retried launch returns the first campaign. */
+function launchKey(p: Proposal, scope: string): string {
+  const hour = new Date().toISOString().slice(0, 13);
+  return `fl-${createHash("sha256").update([scope, p.name, p.searchQuery, p.offer, p.locations.join(","), hour].join("|")).digest("hex").slice(0, 40)}`;
+}
+
+/**
+ * Creates the campaign and starts the search for people. Never fails over something optional:
+ * writing rules, budget and setup steps fall back and are retried by the sync.
+ * Budget is set once the campaign is sending (the provider refuses it before).
+ */
+export async function launchCampaign(p: Proposal, o: LaunchOptions): Promise<{ campaignId: string; pace: number; started: boolean }> {
   if (!hasExplee()) throw new Error(NOT_CONNECTED);
   if (o.emailsLeft <= 0) throw new Error("You're out of emails. Add more to launch this campaign.");
   const pace = Math.max(5, Math.min(Math.floor(o.pace) || 40, 500));
 
-  const projectId = await sendingProject(p);
+  const projectId = o.project
+    ? await ensureProviderProject(o.project.id, o.project.ownerEmail, {
+        business: p.offer || p.audienceSummary, customer: p.audienceSummary, geo: p.locations.join(", ") || "Worldwide",
+      })
+    : await sendingProject(p);
+
   const campaign = await explee.createCampaign({
     project_id: projectId,
     name: p.name,
@@ -221,16 +233,22 @@ export async function launchCampaign(p: Proposal, o: LaunchOptions): Promise<{ c
     target_geography: p.locations.join(", ") || "Worldwide",
     target_company_size: p.companySize && p.companySize !== "any" ? p.companySize : null,
     positive_criteria: p.targetIndustries.length ? p.targetIndustries.map((i) => `Operates in ${i}`) : null,
-  }, `fl-${p.name}-${p.searchQuery}-${Date.now()}`.slice(0, 200));
-  await explee.setCampaignBudget(campaign.id, o.dailyBudgetUsd).catch(() => { /* re-applied on the next usage sync */ });
-  // How every email is written: short, specific, plainly human. Falls back to the provider's own writer if refused.
+  }, launchKey(p, `${o.project?.id ?? "shared"}:${projectId}`));
+
+  // How every email is written: short, specific, plainly human. The provider's own writer is the fallback.
   await explee.updateCopy(campaign.id, {
     mode: "instructions",
     body: writingInstructions({ goal: p.goal, senderName: o.sender?.name, company: o.sender?.company, offer: p.offer, proof: o.sender?.proof, roomUrl: o.sender?.roomUrl }),
   }).catch((e) => console.error("[launch] writing rules not applied", e));
-  // Start = find the people. Autopilot approves the found list on the next sync; manual waits for a click.
-  await explee.startCampaign(campaign.id);
-  return { campaignId: String(campaign.id), pace };
+
+  // Start = find the people. If the provider's own agent still holds the controls, take them back once.
+  let started = await explee.startCampaign(campaign.id).then(() => true).catch((e) => e);
+  if (started instanceof ProviderError && started.status === 409) {
+    await explee.setAutopilot(projectId, { autopilot_enabled: false, auto_reply_enabled: false }).catch(() => {});
+    started = await explee.startCampaign(campaign.id).then(() => true).catch((e) => e);
+  }
+  if (started !== true) await alertOps("Campaign start deferred to the next sync", { campaign: campaign.id, provider_project: projectId, error: (started as Error)?.message });
+  return { campaignId: String(campaign.id), pace, started: started === true };
 }
 
 export async function approveCampaign(id: string): Promise<{ demo: boolean }> {
