@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { PlanPicker, TopupPicker } from "@/components/app/Upgrade";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
-import { Card, Meter } from "@/components/ui/kit";
+import { Tag } from "@/components/ui/kit";
 import { FREE_EMAILS, FREE_REPLIES, PLANS, PRICE_PER_EMAIL, usd } from "@/lib/plans";
-import a from "@/components/app/app.module.css";
-import s from "@/components/app/pages.module.css";
+import s from "@/components/app/billing.module.css";
 
 export default function Billing() {
   const { account, loaded, plan } = useAccount();
@@ -20,61 +21,61 @@ export default function Billing() {
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  const renews = account.renewsAt ? new Date(account.renewsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : null;
+  const renews = account.renewsAt ? new Date(account.renewsAt).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : null;
   const monthly = account.plan === "free" ? FREE_EMAILS : plan.emails;
+  const days = account.sentThisMonth > 0 ? Math.round(account.balance / Math.max(1, account.sentThisMonth / Math.max(1, new Date().getDate()))) : null;
 
   return (
-    <div className={a.page}>
-      <div className={a.pageHead}>
-        <div>
-          <h1 className={a.pageTitle}>Plan & billing</h1>
-          <p className={a.pageSub}>You pay per email sent: {usd(PRICE_PER_EMAIL)} each. Finding people, writing, follow-ups and replies are included.</p>
+    <div className={s.page}>
+      <header className={s.head}>
+        <h1 className={s.title}>Plan &amp; billing</h1>
+        <p className={s.sub}>You pay for emails sent, {usd(PRICE_PER_EMAIL)} each. Finding people, writing, follow-ups, the inbox and drafted answers are included.</p>
+      </header>
+
+      {paid && <div className={s.banner} role="status"><Icon name="success" size="md" />Payment received. Your emails are added as soon as it confirms, and campaigns paused for emails start again on their own.</div>}
+
+      <section className={s.summary} aria-label="Your plan">
+        <div className={s.plan}>
+          <p className="ledger-label">Current plan</p>
+          <div className={s.planName}><b>{plan.name}</b>{account.plan !== "free" && <Tag tone="ok">Active</Tag>}</div>
+          <p className={s.planPrice}>{plan.price ? <><b className="figure">${plan.price}</b> a month</> : <><b className="figure">$0</b> to start</>}</p>
+          <p className={s.muted}>{renews ? `Refills on ${renews}.` : account.plan === "free" ? "Your free emails, once." : "Refills every month."} {plan.tagline}</p>
+          <a href="#plans" className="btn btn-ghost btn-sm">{account.plan === "free" ? "Choose a plan" : "Change plan"}</a>
         </div>
-      </div>
-      {paid && <div className={s.banner}>Payment received. Your emails are added as soon as the payment confirms, and paused campaigns start again on their own.</div>}
+        <div className={s.usage}>
+          <p className="ledger-label">Emails left</p>
+          <p className={s.big}><b className="figure">{loaded ? account.balance.toLocaleString() : "–"}</b><span>of {Math.max(monthly, account.balance).toLocaleString()}</span></p>
+          <div className={s.bar} aria-hidden="true"><span style={{ width: `${Math.min(100, Math.round((account.balance / Math.max(1, monthly, account.balance)) * 100))}%` }} data-low={account.balance < Math.max(monthly, account.balance) * 0.15 || undefined} /></div>
+          <p className={s.muted}>{account.sentThisMonth.toLocaleString()} sent this month{days !== null ? ` · about ${days} days left at this pace` : ""}. Unused emails carry over.</p>
+          <a href="#emails" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Add emails</a>
+        </div>
+        <dl className={s.facts}>
+          <div><dt>Replies you can read</dt><dd>{account.paid ? "All of them" : `${account.freeRepliesLeft} of ${FREE_REPLIES} free left`}</dd></div>
+          <div><dt>Projects</dt><dd>{account.projects.length} of {Number.isFinite(plan.projects) ? plan.projects : "unlimited"}</dd></div>
+          <div><dt>Price per email</dt><dd>{usd(PRICE_PER_EMAIL)}</dd></div>
+        </dl>
+      </section>
 
-      <div className={s.billGrid}>
-        <Card title="Current plan" actions={account.plan !== "free" ? <span className="badge badge-green">Active</span> : <span className="badge">Free</span>}
-          footer={<><span>{renews ? `Refills on ${renews}` : account.plan === "free" ? "One-time free emails" : "Refills monthly"}</span><a href="#plans">Compare plans</a></>}>
-          <div style={{ display: "grid", gap: 8 }}>
-            <div className={s.billBig}>{plan.name}<small>{plan.price ? `$${plan.price} / month` : "no card needed"}</small></div>
-            <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>{plan.tagline}</p>
-          </div>
-        </Card>
-        <Card title="Emails" sub="Updated as your campaigns send" footer={<><span>{account.sentThisMonth.toLocaleString()} sent this month</span><span>Unused emails carry over</span></>}>
-          <div style={{ display: "grid", gap: 18 }}>
-            <div style={{ display: "grid", gap: 8 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, gap: 12 }}>
-                <span className="muted">Emails left</span>
-                <span className="num"><b>{loaded ? account.balance.toLocaleString() : "…"}</b> <span className="muted">/ {monthly.toLocaleString()}</span></span>
-              </div>
-              <Meter value={Math.max(0, monthly - account.balance)} max={Math.max(monthly, account.balance)} warnAt={0.85} />
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5 }}>
-              <span className="muted">Replies you can read</span>
-              <span className="num">{account.paid ? "All" : `${account.freeRepliesLeft} of ${FREE_REPLIES} free left`}</span>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5 }}>
-              <span className="muted">Projects</span>
-              <span className="num">{account.projects.length} <span className="muted">/ {Number.isFinite(plan.projects) ? plan.projects : "unlimited"}</span></span>
-            </div>
-          </div>
-        </Card>
-      </div>
+      <ul className={s.how}>
+        <li><Icon name="send" size="sm" /><span><b>Only sent emails count.</b> People found but never emailed cost nothing.</span></li>
+        <li><Icon name="pause" size="sm" /><span><b>Never a surprise.</b> At zero, campaigns pause. They resume when you add emails.</span></li>
+        <li><Icon name="lock" size="sm" /><span><b>Any purchase opens every reply,</b> including ones that already arrived.</span></li>
+      </ul>
 
-      <h2 id="emails" className="label-mono" style={{ margin: "12px 0 12px", scrollMarginTop: 24 }}>Add emails</h2>
-      <p className="muted" style={{ margin: "-4px 0 14px", fontSize: 13.5 }}>One-off packs, no subscription. Any purchase also opens every reply.</p>
-      <TopupPicker />
+      <section id="emails" className={s.section}>
+        <div className={s.sectionHead}><h2>Add emails</h2><p>One-off packs, no subscription.</p></div>
+        <TopupPicker />
+      </section>
 
-      <h2 id="plans" className="label-mono" style={{ margin: "32px 0 12px", scrollMarginTop: 24 }}>Monthly plans</h2>
-      <PlanPicker />
+      <section id="plans" className={s.section}>
+        <div className={s.sectionHead}><h2>Monthly plans</h2><p>Emails refilled every month and more projects, at the same price per email.</p></div>
+        <PlanPicker />
+      </section>
 
-      <p className="muted" style={{ fontSize: 13, marginTop: 24 }}>
-        Cancel any time from the receipt Stripe emails you. Emails you&apos;ve paid for stay on your account. Questions? <a className="link" href="/book">Book a call</a>.
+      <p className={s.foot}>
+        Cancel any time from the receipt Stripe emails you; emails you&apos;ve paid for stay on your account. Questions about billing? <Link className="link" href="/book">Talk to us</Link>.
+        {!account.ready.billing && loaded && <> Payments aren&apos;t switched on for this server yet ({PLANS.free.name} works without them).</>}
       </p>
-      {!account.ready.billing && loaded && (
-        <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>Payments aren&apos;t switched on for this server yet ({PLANS.free.name} works without them).</p>
-      )}
     </div>
   );
 }

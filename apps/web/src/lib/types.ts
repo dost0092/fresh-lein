@@ -64,6 +64,10 @@ export type Reply = {
   company?: string;
   email?: string;
   sentiment: "interested" | "question" | "not_now" | "unsubscribe" | "other";
+  /** Where this person sits in the pipeline, as set in the inbox or the pipeline. */
+  leadStatus?: string | null;
+  /** True while they're waiting on an answer from you. */
+  needsReply?: boolean;
   snippet: string;
   body: string;
   receivedAt: string;

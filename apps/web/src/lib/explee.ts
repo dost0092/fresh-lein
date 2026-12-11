@@ -74,7 +74,7 @@ export type CampaignAnalytics = {
 };
 export type InboxContact = {
   person_id: string | null; campaign_id: number | null; email: string | null; name: string | null; latest_intent: string | null;
-  reply_count: number; latest_reply_at: string | null; latest_sent_at: string | null; needs_reply: boolean; erased?: boolean;
+  reply_count: number; latest_reply_at: string | null; latest_sent_at: string | null; needs_reply: boolean; erased?: boolean; lead_status?: string | null;
 };
 export type ThreadMessage = { type: "sent" | "reply"; subject: string | null; body_text: string | null; ts: string | null; intent?: string | null };
 export type Thread = { messages: ThreadMessage[]; can_reply: boolean; lead: { name?: string | null; job_title?: string | null; company_name?: string | null; email?: string | null } | null };

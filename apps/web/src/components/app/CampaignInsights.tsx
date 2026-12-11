@@ -74,7 +74,7 @@ export function CopyEditor({ id }: { id: string }) {
     setSaving(false);
     if (!r.ok) { toast({ tone: "danger", title: "Couldn’t save", body: j.error }); return; }
     setWarnings(j.data?.warnings ?? []);
-    toast({ tone: "ok", title: j.demo ? "Saved (demo)" : "First email updated", body: mode === "my_copy" ? "New emails use your copy, filled in per person." : "The agent writes each new email from your guidance." });
+    toast({ tone: "ok", title: j.demo ? "Saved (demo)" : "First email updated", body: mode === "my_copy" ? "New emails use your copy, filled in per person." : "Your autopilot writes each new email from your guidance." });
   }
 
   if (error) return <p className={s.muted}>{error}</p>;
@@ -91,7 +91,7 @@ export function CopyEditor({ id }: { id: string }) {
       <textarea
         className="input" rows={mode === "my_copy" ? 8 : 5} value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000}
         aria-label={mode === "my_copy" ? "Email body" : "Guidance for the agent"}
-        placeholder={mode === "my_copy" ? "Hi {{first_name}}, …" : "What to stress, what to avoid, the one ask. The agent writes each email from this and the person’s role and company."}
+        placeholder={mode === "my_copy" ? "Hi {{first_name}}, …" : "What to stress, what to avoid, the one ask. Your autopilot writes each email from this and the person’s role and company."}
       />
       {warnings.length > 0 && <ul className={s.warn}>{warnings.map((w) => <li key={w}><Icon name="alert" size="xs" />{w}</li>)}</ul>}
       <div className={s.copyFoot}>

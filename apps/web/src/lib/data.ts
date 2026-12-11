@@ -90,6 +90,8 @@ export async function getReplies(o: Owner = null): Promise<Sourced<Reply[]>> {
       company: t?.lead?.company_name || undefined,
       email: x.email || t?.lead?.email || undefined,
       sentiment: sentimentOf(last?.intent ?? x.latest_intent, x.needs_reply),
+      leadStatus: x.lead_status ?? null,
+      needsReply: x.needs_reply,
       snippet: body.slice(0, 140),
       body,
       receivedAt: x.latest_reply_at ?? last?.ts ?? new Date().toISOString(),

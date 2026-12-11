@@ -22,18 +22,18 @@ const MENUS: MenuDef[] = [
     id: "product", label: "Product",
     feature: { href: "/#network", img: "/photos/focus.webp", eyebrow: "The network", title: "No lists to buy.", em: "No inboxes to warm.", cta: "How it works" },
     items: [
-      { href: "/app/new", title: "Autopilot", sub: "Your website in, replies out.", icon: "agent", img: "/product/campaigns.webp" },
+      { href: "/app/new", title: "Autopilot", sub: "Your website in, replies out.", icon: "launch", img: "/product/campaigns.webp" },
       { href: "/app/inbox", title: "Inbox", sub: "Replies sorted, answers drafted.", icon: "inbox", img: "/product/inbox.webp" },
       { href: "/app/room", title: "Data Room", sub: "Deck, files, tracked links.", icon: "deal-room", img: "/product/leads.webp" },
       { href: "/app/analytics", title: "Analytics", sub: "What lands, by step and angle.", icon: "pitch-lab", img: "/product/analytics.webp" },
     ],
-    foot: { href: "/#autopilot", label: "See it at work" },
+    foot: { href: "/#tour", label: "Watch the product tour" },
   },
   {
     id: "cases", label: "Use cases",
     feature: { href: "/signup", img: "/photos/handshake.webp", eyebrow: "The point of all of it", title: "Less time on lists.", em: "More time in the room.", cta: "Start with 100 free emails" },
     items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target", img: `/photos/${x.slug}.webp` })),
-    foot: { href: "/app/agent", label: "Something else? Describe it to the agent" },
+    foot: { href: "/signup", label: "Something else? Brief your autopilot" },
   },
   {
     id: "resources", label: "Resources",

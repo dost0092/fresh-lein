@@ -9,13 +9,13 @@ export function useTheme() {
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
   }, []);
-  const toggle = () => {
-    const next = theme === "dark" ? "light" : "dark";
+  const set = (next: "light" | "dark") => {
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("fl-theme", next); } catch { /* storage unavailable */ }
     setTheme(next);
   };
-  return { theme, toggle };
+  const toggle = () => set(theme === "dark" ? "light" : "dark");
+  return { theme, toggle, set };
 }
 
 export function ThemeToggle({ className = "btn btn-quiet btn-sm btn-icon" }: { className?: string }) {
