@@ -45,10 +45,11 @@ export function CommandPalette() {
     const campaigns = [...ws.campaigns, ...(remote?.campaigns ?? []).filter((r) => !ws.campaigns.some((l) => l.id === r.id))];
     return [
       { id: "new", label: "New campaign on autopilot", kind: "Action", icon: "plus", keywords: "start create launch website campaign autopilot", run: go("/app/new") },
-      { id: "canvas", label: "New board from a deck", kind: "Action", icon: "canvas", keywords: "drop pdf deck board review one by one", run: go("/app/canvas?new=1") },
+      { id: "deck", label: "Build a deck", kind: "Action", icon: "slides", keywords: "pitch deck slides brochure pdf", run: go("/app/room/deck") },
+      { id: "pipeline", label: "Open the pipeline", kind: "Action", icon: "kanban", keywords: "stages interested call committed offer", run: go("/app/pipeline") },
       { id: "room", label: "Verify numbers in a Deal Room", kind: "Action", icon: "deal-room", keywords: "stripe github proof seal", run: go("/app/room") },
-      { id: "ask-inv", label: "Find investors…", kind: "Action", icon: "agent", keywords: "raise fundraising vc angel", run: go("/app/agent?prompt=" + encodeURIComponent("Find investors for my company")) },
-      { id: "ask-buy", label: "Find buyers for a deal…", kind: "Action", icon: "agent", keywords: "real estate property cash", run: go("/app/agent?prompt=" + encodeURIComponent("Find buyers for my deal")) },
+      { id: "ask-inv", label: "Find investors…", kind: "Action", icon: "raise", keywords: "raise fundraising vc angel", run: go("/app/new?book=raise") },
+      { id: "ask-buy", label: "Find buyers for a deal…", kind: "Action", icon: "company", keywords: "real estate property cash", run: go("/app/new?book=re_buyers") },
       { id: "csv", label: "Export hot leads (CSV)", kind: "Action", icon: "export", keywords: "sheet excel spreadsheet download", run: go("/app/leads?export=csv") },
       { id: "pdf", label: "Download PDF report", kind: "Action", icon: "report", keywords: "print board client export", run: go("/app/report") },
       { id: "upgrade", label: "Unlock more volume", kind: "Action", icon: "upgrade", keywords: "upgrade pro scale billing", run: go("/app/billing") },

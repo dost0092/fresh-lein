@@ -223,7 +223,7 @@ export default function InboxPage() {
       <div className={s.head}>
         <div>
           <h1 className={s.title}>Inbox</h1>
-          <p className={s.sub}>Every conversation from every campaign. The agent drafts; you read it and send.</p>
+          <p className={s.sub}>Every conversation from every campaign. Your autopilot drafts each answer; you read it and send.</p>
         </div>
         <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>
       </div>
@@ -329,10 +329,10 @@ export default function InboxPage() {
                 </div>
                 {subject && <div className={s.composeRow}><span className={s.k}>Subject</span> Re: {subject}</div>}
                 {agentDrafted && state !== "drafting" && (
-                  <p className={s.agentNote}><Icon name="agent" size="xs" />Drafted by the agent from this thread and your offer. Read it before you send.</p>
+                  <p className={s.agentNote}><Icon name="agent" size="xs" />Drafted by your autopilot from this thread and your offer. Read it before you send.</p>
                 )}
                 {state === "drafting" ? (
-                  <div className={s.drafting} aria-busy="true" aria-label="The agent is drafting a reply">
+                  <div className={s.drafting} aria-busy="true" aria-label="Your autopilot is drafting a reply">
                     <span className={s.draftingLabel}><Icon name="loader" size="xs" className="spin" />Reading the thread and drafting in your voice…</span>
                     <Skeleton w="72%" h={12} /><Skeleton w="94%" h={12} /><Skeleton w="60%" h={12} />
                   </div>

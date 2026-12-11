@@ -9,14 +9,13 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/app", label: "Home", icon: "home", keywords: "overview dashboard start today next" },
       { href: "/app/campaigns", label: "Campaigns", icon: "campaign", keywords: "list running paused autopilot" },
-      { href: "/app/agent", label: "Agent", icon: "agent", keywords: "chat ask plan campaign find email" },
-      { href: "/app/canvas", label: "Deal canvas", icon: "canvas", keywords: "deck board review one by one dossier stamp" },
     ],
   },
   {
     label: "Conversations",
     items: [
       { href: "/app/inbox", label: "Inbox", icon: "inbox", keywords: "replies messages answer draft" },
+      { href: "/app/pipeline", label: "Pipeline", icon: "kanban", keywords: "stages deal flow interested call diligence committed offer viewing crm board" },
       { href: "/app/leads", label: "Hot leads", icon: "leads", keywords: "interested contacts csv export" },
     ],
   },
@@ -66,5 +65,5 @@ export function crumbsFor(path: string): { label: string; href?: string }[] {
 
 export function isActive(path: string, href: string) {
   if (href === "/app/room" && path.startsWith("/app/room/deck")) return false;
-  return href === "/app" ? path === "/app" || path === "/app/new" : path === href || path.startsWith(`${href}/`);
+  return href === "/app" ? path === "/app" : path === href || path.startsWith(`${href}/`);
 }

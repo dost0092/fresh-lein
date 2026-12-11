@@ -76,7 +76,7 @@ export default function CampaignsPage() {
       <div className={s.pageHead}>
         <div>
           <h1 className={s.pageTitle}>Campaigns</h1>
-          <p className={s.pageSub}>Everything the agent is sending for you.</p>
+          <p className={s.pageSub}>Everything your autopilot is sending for you.</p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button className="btn btn-ghost btn-sm" disabled={!all.length} onClick={() => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People", "Emailed", "Contacted", "Replies", "Interested"], all.map((c) => [c.name, c.status, c.volume ?? "", c.sending ?? "", c.contacted, c.replies, c.interested])))}>

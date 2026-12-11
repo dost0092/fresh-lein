@@ -1,0 +1,211 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
+import { downloadFile, timeAgo, toCsv, useSourced } from "@/components/app/ui";
+import { useAccount } from "@/components/app/useAccount";
+import { Skeleton, useToast } from "@/components/ui/kit";
+import { Person, workDomain } from "@/components/ui/Identity";
+import type { Campaign, Reply } from "@/lib/types";
+import s from "@/components/app/pipeline.module.css";
+
+type Stage = "won" | "diligence" | "call" | "interested" | "replied" | "passed";
+const ORDER: Stage[] = ["won", "diligence", "call", "interested", "replied", "passed"];
+const STATUS_OF: Record<Stage, string | null> = { won: "Won", diligence: "Demo", call: "Call booked", interested: "Hot", replied: null, passed: "Lost" };
+
+function labels(property: boolean): Record<Stage, string> {
+  return {
+    won: property ? "Offer made" : "Committed",
+    diligence: property ? "Viewing" : "Due diligence",
+    call: "Call booked",
+    interested: "Interested",
+    replied: "Replied",
+    passed: "Passed",
+  };
+}
+
+function stageOf(r: Reply): Stage {
+  const st = (r.leadStatus ?? "").toLowerCase();
+  if (st === "won") return "won";
+  if (st === "demo") return "diligence";
+  if (st === "call booked") return "call";
+  if (st === "lost" || st === "unqualified") return "passed";
+  if (st === "hot") return "interested";
+  if (r.sentiment === "interested") return "interested";
+  if (r.sentiment === "unsubscribe" || r.sentiment === "not_now") return "passed";
+  return "replied";
+}
+
+type Next = { text: string; icon: IconName; href?: string; tone: "due" | "go" | "calm" };
+function nextFor(r: Reply, stage: Stage, property: boolean): Next {
+  if (r.locked) return { text: "Open reply", icon: "lock", href: "/app/billing#emails", tone: "go" };
+  if (r.needsReply && stage !== "passed") return { text: "Answer", icon: "reply", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "due" };
+  switch (stage) {
+    case "interested": return { text: "Offer a time", icon: "calendar", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "go" };
+    case "call": return { text: "Prepare for the call", icon: "note", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "calm" };
+    case "diligence": return { text: property ? "Send the brochure" : "Share the data room", icon: "deal-room", href: "/app/room", tone: "go" };
+    case "won": return { text: "Send an update", icon: "send", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "calm" };
+    case "replied": return { text: "Follow up", icon: "followup", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "calm" };
+    default: return { text: "No action", icon: "check", tone: "calm" };
+  }
+}
+
+export default function PipelinePage() {
+  const { project } = useAccount();
+  const toast = useToast();
+  const replies = useSourced<Reply[]>("/api/inbox");
+  const campaigns = useSourced<Campaign[]>("/api/campaigns");
+  const [query, setQuery] = useState("");
+  const [only, setOnly] = useState<Stage | null>(null);
+  const [closed, setClosed] = useState<Set<Stage>>(new Set(["passed"]));
+  const [moved, setMoved] = useState<Record<string, Stage>>({});
+  const property = project?.vertical === "real_estate";
+  const L = labels(property);
+
+  const scoped = useMemo(() => {
+    const camps = campaigns.data ?? [];
+    const ids = new Set((project ? camps.filter((c) => !c.projectId || c.projectId === project.id) : camps).map((c) => c.id));
+    return (replies.data ?? []).filter((r) => !camps.length || ids.has(r.campaignId));
+  }, [replies.data, campaigns.data, project]);
+
+  const stageFor = (r: Reply) => moved[r.id] ?? stageOf(r);
+  const q = query.trim().toLowerCase();
+  const rows = scoped.filter((r) => !q || [r.name, r.company, r.title, r.campaignName, r.card?.who].some((v) => v?.toLowerCase().includes(q)));
+  const groups = ORDER.map((st) => ({ st, list: rows.filter((r) => stageFor(r) === st).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)) }))
+    .filter((g) => g.list.length && (!only || g.st === only));
+
+  const emailed = (campaigns.data ?? []).filter((c) => !project || !c.projectId || c.projectId === project.id).reduce((n, c) => n + c.contacted, 0);
+  const count = (f: (st: Stage) => boolean) => scoped.filter((r) => f(stageFor(r))).length;
+  const funnel = [
+    { key: null, label: "Emailed", n: emailed },
+    { key: "replied" as Stage, label: "Replied", n: scoped.length },
+    { key: "interested" as Stage, label: "Interested", n: count((st) => st !== "replied" && st !== "passed") },
+    { key: "call" as Stage, label: "Calls", n: count((st) => st === "call" || st === "diligence" || st === "won") },
+    { key: "won" as Stage, label: L.won, n: count((st) => st === "won") },
+  ];
+  const due = scoped.filter((r) => r.needsReply && !r.locked && stageFor(r) !== "passed").length;
+
+  async function move(r: Reply, to: Stage) {
+    const from = stageFor(r);
+    setMoved((m) => ({ ...m, [r.id]: to }));
+    const res = await fetch("/api/inbox/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: r.campaignId, personId: r.personId, status: STATUS_OF[to] }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setMoved((m) => ({ ...m, [r.id]: from }));
+      toast({ title: j.error ?? "Couldn't move them.", tone: "danger" });
+      return;
+    }
+    toast({ title: `${r.name.split(" ")[0]} moved to ${L[to]}.`, tone: "ok" });
+  }
+
+  function exportCsv() {
+    const data = rows.filter((r) => !r.locked).map((r) => [r.name, r.title, r.company, r.email, L[stageFor(r)], r.campaignName, r.receivedAt]);
+    downloadFile("pipeline.csv", toCsv(["Name", "Title", "Company", "Email", "Stage", "Campaign", "Last reply"], data));
+  }
+
+  const loading = replies.loading || campaigns.loading;
+
+  return (
+    <div className={s.page}>
+      <header className={s.head}>
+        <div>
+          <p className="ledger-label">{project ? project.name : "All projects"}</p>
+          <h1 className={s.title}>Pipeline</h1>
+          <p className={s.sub}>Everyone who answered, from first reply to {property ? "offer" : "commitment"}. Your autopilot adds people here the moment they write back.</p>
+        </div>
+        <div className={s.headActions}>
+          <label className={s.search}>
+            <Icon name="search" size="sm" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or firm" aria-label="Search the pipeline" />
+          </label>
+          <button className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={!rows.length}><Icon name="export" size="sm" />Export</button>
+        </div>
+      </header>
+
+      <ol className={s.funnel} aria-label="Pipeline totals">
+        {funnel.map((f, i) => {
+          const prev = i > 0 ? funnel[i - 1].n : 0;
+          const rate = i > 0 && prev > 0 ? Math.round((f.n / prev) * 100) : null;
+          const on = f.key !== null && only === f.key;
+          return (
+            <li key={f.label}>
+              <button className={s.stage} data-on={on || undefined} disabled={f.key === null} onClick={() => setOnly(on ? null : f.key)} aria-pressed={on}>
+                <span className="ledger-label">{f.label}</span>
+                <b className="figure">{loading ? "–" : f.n.toLocaleString()}</b>
+                <small>{i === 0 ? "people written to" : rate === null ? "—" : `${rate}% of ${funnel[i - 1].label.toLowerCase()}`}</small>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      {due > 0 && (
+        <div className={s.due} role="status">
+          <span className={s.dueDot} aria-hidden />
+          <p><b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> A reply within the hour books the call far more often than one the next day.</p>
+          <Link href="/app/inbox" className="btn btn-signal btn-sm">Answer now<Icon name="arrow-right" size="sm" /></Link>
+        </div>
+      )}
+
+      <section className={s.table} aria-label="People by stage">
+        <div className={s.cols} aria-hidden="true">
+          <span>Name</span><span>Next action</span><span>Campaign</span><span>Last reply</span><span>Stage</span>
+        </div>
+
+        {loading ? (
+          <div className={s.pad}><Skeleton h={44} /><Skeleton h={44} /><Skeleton h={44} /></div>
+        ) : !groups.length ? (
+          <div className={s.empty}>
+            <span className={s.emptyMark}><Icon name="kanban" size="lg" /></span>
+            <h2>{scoped.length ? "Nobody matches" : "Your pipeline fills itself"}</h2>
+            <p>{scoped.length ? "Try another name, or clear the stage filter." : "Start a campaign and your autopilot writes to the right people. Each one who answers lands here, sorted by how close they are to a yes."}</p>
+            {scoped.length ? <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); setOnly(null); }}>Clear filters</button>
+              : <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>}
+          </div>
+        ) : groups.map((g) => {
+          const isClosed = closed.has(g.st) && !only;
+          return (
+            <div key={g.st} className={s.group}>
+              <button className={s.groupHead} aria-expanded={!isClosed} onClick={() => setClosed((c) => { const n = new Set(c); if (n.has(g.st)) n.delete(g.st); else n.add(g.st); return n; })}>
+                <Icon name="chevron-down" size="xs" className={s.chev} />
+                <span className={s.pill} data-stage={g.st}><i />{L[g.st]}</span>
+                <span className={s.count}>{g.list.length}</span>
+              </button>
+              {!isClosed && g.list.map((r) => {
+                const st = stageFor(r);
+                const nx = nextFor(r, st, property);
+                return (
+                  <div key={r.id} className={s.row}>
+                    <span className={s.who}>
+                      {r.locked ? <span className={s.lockMark}><Icon name="lock" size="sm" /></span> : <Person name={r.name} company={workDomain(r.email)} size={30} />}
+                      <span className={s.whoText}>
+                        <b>{r.locked ? (r.card?.who ?? "Locked reply") : r.name}</b>
+                        <small>{r.locked ? (r.card?.facts[0] ?? r.teaser) : [r.title, r.company].filter(Boolean).join(" · ") || r.email}</small>
+                      </span>
+                    </span>
+                    <span>
+                      {nx.href ? <Link href={nx.href} className={s.next} data-tone={nx.tone}><Icon name={nx.icon} size="xs" />{nx.text}</Link>
+                        : <span className={s.next} data-tone="calm"><Icon name={nx.icon} size="xs" />{nx.text}</span>}
+                    </span>
+                    <span className={s.camp}>{r.campaignName}</span>
+                    <time className={s.when} dateTime={r.receivedAt}>{timeAgo(r.receivedAt)} ago</time>
+                    <span className={s.pick}>
+                      <span className={s.pill} data-stage={st}><i /></span>
+                      <select value={st} disabled={r.locked} onChange={(e) => void move(r, e.target.value as Stage)} aria-label={`Stage for ${r.locked ? "locked reply" : r.name}`}>
+                        {ORDER.map((o) => <option key={o} value={o}>{L[o]}</option>)}
+                      </select>
+                      <Icon name="chevron-down" size="xs" className={s.pickChev} />
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+      </section>
+      <p className={s.foot}><Icon name="info" size="xs" />Stages sync with your inbox. {property ? "Viewings and offers" : "Calls, diligence and commitments"} you mark here also go to HubSpot when it&apos;s connected.</p>
+    </div>
+  );
+}

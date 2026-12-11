@@ -7,41 +7,8 @@ import { Icon } from "@/components/Icon";
 import { openPalette } from "./CommandPalette";
 import { openGuide } from "./Guide";
 import { crumbsFor } from "./nav";
-import { useAccount } from "./useAccount";
+import { useJourney } from "./useJourney";
 import s from "./topbar.module.css";
-
-type Step = { key: string; label: string; why: string; href: string; done: boolean };
-
-// What the checklist needs beyond the account: fetched once per page load.
-let extras: Promise<{ campaigns: number; alerts: boolean; booking: boolean }> | null = null;
-function loadExtras() {
-  extras ??= Promise.all([
-    fetch("/api/campaigns").then((r) => r.json()).catch(() => ({})),
-    fetch("/api/integrations").then((r) => r.json()).catch(() => ({})),
-  ]).then(([c, i]) => {
-    const rows = (Array.isArray(i?.data) ? i.data : []) as { kind: string; enabled: boolean }[];
-    return {
-      campaigns: Array.isArray(c?.data) ? c.data.length : 0,
-      alerts: rows.some((r) => r.enabled && (r.kind === "slack" || r.kind === "webhook")),
-      booking: rows.some((r) => r.enabled && r.kind === "booking"),
-    };
-  });
-  return extras;
-}
-
-function useSetup(): { steps: Step[]; done: number } | null {
-  const { account, loaded, project } = useAccount();
-  const [x, setX] = useState<{ campaigns: number; alerts: boolean; booking: boolean } | null>(null);
-  useEffect(() => { if (loaded && account.signedIn) void loadExtras().then(setX); }, [loaded, account.signedIn]);
-  if (!loaded || !account.signedIn) return null;
-  const steps: Step[] = [
-    { key: "project", label: "Tell us what you offer", why: "The agent writes from your website and offer.", href: project ? "/app/settings" : "/app/new", done: Boolean(project?.offer || project?.website) },
-    { key: "campaign", label: "Launch your first campaign", why: "100 emails are on us. Replies start in 2–5 days.", href: "/app/new", done: (x?.campaigns ?? 0) > 0 },
-    { key: "booking", label: "Add your booking link", why: "Every drafted reply offers a time to talk.", href: "/app/integrations?connect=booking", done: Boolean(x?.booking) },
-    { key: "alerts", label: "Get reply alerts in Slack", why: "Answer a hot reply within the hour.", href: "/app/integrations?connect=slack", done: Boolean(x?.alerts) },
-  ];
-  return { steps, done: steps.filter((t) => t.done).length };
-}
 
 function Ring({ value }: { value: number }) {
   const r = 7, c = 2 * Math.PI * r;
@@ -55,7 +22,7 @@ function Ring({ value }: { value: number }) {
 }
 
 function Setup() {
-  const setup = useSetup();
+  const setup = useJourney();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -67,7 +34,7 @@ function Setup() {
     document.addEventListener("pointerdown", down); document.addEventListener("keydown", key);
     return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key); };
   }, [open]);
-  if (!setup) return null;
+  if (!setup.ready) return null;
   const { steps, done } = setup;
   const all = done === steps.length;
   const next = steps.find((t) => !t.done);
@@ -76,14 +43,14 @@ function Setup() {
       <button className={s.chip} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
         <Ring value={done / steps.length} />
         <span className={all ? s.ok : s.warnText}>{all ? "Ready" : `Setup ${done}/${steps.length}`}</span>
-        <span className={s.chipSub}>{all ? "Everything's connected" : next?.label}</span>
+        <span className={s.chipSub}>{all ? "First replies are in" : next?.title}</span>
       </button>
       <div className={s.pop} role="dialog" aria-label="Setup" data-open={open} inert={!open}>
         <div className={s.popHead}>
           <div className={s.bigRing}><Ring value={done / steps.length} /><b className="num">{Math.round((done / steps.length) * 100)}%</b></div>
           <div>
-            <p className={s.popTitle}>{all ? "You're fully set up" : "Get the most out of FreshLien"}</p>
-            <p className={s.popSub}>{all ? "Campaigns run, replies reach you, and every answer offers a time." : "Each step makes replies land faster. Most people finish in five minutes."}</p>
+            <p className={s.popTitle}>{all ? "You're fully set up" : "Your path to the first reply"}</p>
+            <p className={s.popSub}>{all ? "Campaigns run on their own and replies reach you sorted." : "You do the first step. Your autopilot does the rest."}</p>
           </div>
         </div>
         <ol className={s.steps}>
@@ -91,7 +58,7 @@ function Setup() {
             <li key={t.key} data-done={t.done || undefined}>
               <Link href={t.href} className={s.step}>
                 <span className={s.tick}>{t.done ? <Icon name="check" size="xs" /> : null}</span>
-                <span className={s.stepText}><b>{t.label}</b><small>{t.why}</small></span>
+                <span className={s.stepText}><b>{t.title}</b><small>{t.we}</small></span>
                 {!t.done && <Icon name="arrow-right" size="sm" className={s.stepGo} />}
               </Link>
             </li>
@@ -106,6 +73,15 @@ function Setup() {
 export function Topbar() {
   const path = usePathname();
   const crumbs = crumbsFor(path);
+  // Client pages share one layout title; name the tab after where you are.
+  const here = crumbs.filter((c) => c.label !== "Details").at(-1)?.label;
+  useEffect(() => {
+    if (!here) return;
+    const name = `${here} · FreshLien`;
+    // The router writes the layout title after navigation; set ours after it.
+    const t = [0, 120, 600].map((ms) => setTimeout(() => { document.title = name; }, ms));
+    return () => t.forEach(clearTimeout);
+  }, [here, path]);
   return (
     <header className={s.bar}>
       <nav className={s.crumbs} aria-label="Breadcrumb">
@@ -118,7 +94,7 @@ export function Topbar() {
       </nav>
       <button className={s.search} onClick={openPalette}>
         <Icon name="search" size="sm" />
-        <span>Search campaigns and people, or ask the agent</span>
+        <span>Search campaigns, people and pages</span>
         <kbd className="kbd">⌘K</kbd>
       </button>
       <div className={s.right}>

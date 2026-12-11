@@ -184,7 +184,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
       <aside id="node-panel" className={s.panel} style={{ scrollMarginTop: 64 }}>
         {open === "brief" && (
           <>
-            <div><span className="label-mono">01 · Brief</span><h2 className={s.panelTitle}>What the agent is going after</h2></div>
+            <div><span className="label-mono">01 · Brief</span><h2 className={s.panelTitle}>What your autopilot is going after</h2></div>
             {p ? (
               <div className={s.kv}>
                 <div className={s.kvRow}><span>Roles</span><div className={s.tags}>{p.targetTitles.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
@@ -213,7 +213,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                   </div>
                 ))}
               </div>
-            ) : <p className={s.note}>The agent picks the best {sending} matches when sending starts.</p>}
+            ) : <p className={s.note}>Your autopilot picks the best {sending} matches when sending starts.</p>}
             {locked > 0 && (
               <div className={`${s.list} ${s.lockedList}`}>
                 {Array.from({ length: 5 }, (_, i) => (
@@ -225,7 +225,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                 <div className={s.lockedOverlay}>
                   <Icon name="lock" size="lg" />
                   <strong>{locked} more people, waiting</strong>
-                  <p>They match your brief. Upgrade and the agent emails them on the same sequence.</p>
+                  <p>They match your brief. Upgrade and your autopilot emails them on the same sequence.</p>
                   <button className="btn btn-signal btn-sm" onClick={unlock}>Unlock {locked}</button>
                 </div>
               </div>
@@ -256,7 +256,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
               <div className={s.kvRow}><span>Daily budget</span><span>${c.dailyBudgetUsd ?? "—"}/day</span></div>
               <div className={s.kvRow}><span>Status</span><StatusBadge status={c.status} /></div>
             </div>
-            <p className={s.note}>Emails go out gradually during working hours in each person’s time zone, so they look like a person wrote them — because the agent did.</p>
+            <p className={s.note}>Emails go out gradually during working hours in each person’s time zone, a few at a time, the way a person would send them.</p>
             {locked > 0 && <button className="btn btn-signal" onClick={unlock}><Icon name="lock" size="sm" /> Send to the other {locked}</button>}
           </>
         )}
@@ -265,7 +265,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           <>
             <div><span className="label-mono">05 · Replies</span><h2 className={s.panelTitle}>{c.replies} replies · {c.interested} interested</h2></div>
             <StepPerformanceTable id={id} />
-            <p className={s.note}>{c.replies ? "Replies are sorted by intent in your inbox. The agent drafts an answer; you press send." : "Nothing yet. Replies usually start 2–4 days after the first email."}</p>
+            <p className={s.note}>{c.replies ? "Replies are sorted by intent in your inbox. Your autopilot drafts an answer; you press send." : "Nothing yet. Replies usually start 2–4 days after the first email."}</p>
             <Link href="/app/inbox" className="btn btn-primary btn-sm" style={{ justifySelf: "start" }}><Icon name="reply" size="sm" /> Open inbox</Link>
           </>
         )}

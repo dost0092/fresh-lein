@@ -6,6 +6,7 @@ import { Fragment, Suspense, useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
+import { refreshJourney } from "@/components/app/useJourney";
 import { useProfile } from "@/components/app/useProfile";
 import { CompanyLogo, Flag, Person as PersonMark, domainOf } from "@/components/ui/Identity";
 import { PLANS } from "@/lib/plans";
@@ -16,12 +17,12 @@ import s from "@/components/app/new.module.css";
 type Playbook = "raise" | "re_buyers" | "re_partners" | "customers" | "partners";
 type Plan = { company: string; oneLiner: string; sector: string; proposal: Proposal; people: Person[]; total: number };
 
-const BOOKS: { id: Playbook; icon: IconName; title: string; sub: string; vertical: string; goal: string }[] = [
-  { id: "raise", icon: "raise", title: "Raise money", sub: "Angels, seed funds and VCs who back companies like yours.", vertical: "fundraising", goal: "investors" },
-  { id: "re_buyers", icon: "company", title: "Sell property", sub: "Family offices, wealth managers and investors who buy.", vertical: "real_estate", goal: "buyers" },
-  { id: "re_partners", icon: "partners", title: "Find property partners", sub: "Brokerages abroad whose clients buy where you build.", vertical: "real_estate", goal: "partners" },
-  { id: "customers", icon: "target", title: "Find customers", sub: "Decision makers at companies that need what you sell.", vertical: "sales", goal: "customers" },
-  { id: "partners", icon: "integrations", title: "Find partners", sub: "Companies that serve the same customers as you.", vertical: "partners", goal: "partners" },
+const BOOKS: { id: Playbook; icon: IconName; title: string; sub: string; reach: string[]; vertical: string; goal: string }[] = [
+  { id: "raise", icon: "raise", title: "Raise money", sub: "Investors who back companies at your stage, in your sector.", reach: ["Angels", "Seed funds", "Family offices"], vertical: "fundraising", goal: "investors" },
+  { id: "re_buyers", icon: "company", title: "Sell property", sub: "People and firms who buy what you're selling, where you sell it.", reach: ["Investors", "Family offices", "Wealth managers"], vertical: "real_estate", goal: "buyers" },
+  { id: "re_partners", icon: "partners", title: "Find property partners", sub: "Brokerages abroad whose clients buy where you build.", reach: ["Brokerages", "Agents", "Advisers"], vertical: "real_estate", goal: "partners" },
+  { id: "customers", icon: "target", title: "Find customers", sub: "Decision makers at companies that need what you sell.", reach: ["Founders", "Department heads", "Buyers"], vertical: "sales", goal: "customers" },
+  { id: "partners", icon: "integrations", title: "Find partners", sub: "Companies that serve the same customers as you.", reach: ["Agencies", "Platforms", "Resellers"], vertical: "partners", goal: "partners" },
 ];
 
 const MARKETS: { id: string; label: string }[] = [
@@ -56,7 +57,7 @@ function EmailPreview({ book, plan, sender, market }: { book: Playbook; plan: Pl
         <p className={s.mailBody}>
           {tokens(e.body).map((x, i) => x.kind === "text" ? <Fragment key={i}>{x.t}</Fragment>
             : x.kind === "field" ? <mark key={i} className={s.field} title="Filled in for each person">{FIELD_LABEL[x.t] ?? x.t.slice(1, -1)}</mark>
-            : <mark key={i} className={s.note} title="The agent fills this from your website and notes">{x.t.slice(1, -1)}</mark>)}
+            : <mark key={i} className={s.note} title="Your autopilot fills this from your website and notes">{x.t.slice(1, -1)}</mark>)}
         </p>
       </div>
       <p className={s.legend}><mark className={s.field}>blue</mark> filled in for each person · <mark className={s.note}>orange</mark> taken from your website and notes</p>
@@ -69,6 +70,28 @@ function EmailPreview({ book, plan, sender, market }: { book: Playbook; plan: Pl
   );
 }
 
+/** What the agent is doing while it builds the plan. Steps light up in order; nothing claims a percentage. */
+function AgentWork({ book, site, market }: { book: Playbook; site: string; market: string }) {
+  const [at, setAt] = useState(0);
+  useEffect(() => { const t = setInterval(() => setAt((n) => Math.min(n + 1, 3)), 3200); return () => clearInterval(t); }, []);
+  const who = book === "raise" ? "investors" : book === "re_buyers" ? "buyers" : book === "re_partners" ? "brokerages" : book === "customers" ? "buyers" : "partners";
+  const lines = [
+    site ? `Reading ${site}` : "Reading what you wrote",
+    `Working out which ${who} fit`,
+    `Searching decision-makers${market ? ` in ${market}` : ""}`,
+    "Drafting the first email",
+  ];
+  return (
+    <ol className={s.work} aria-live="polite">
+      {lines.map((l, i) => (
+        <li key={l} data-state={i < at ? "past" : i === at ? "now" : "next"}>
+          <span>{i === at ? <Icon name="loader" size="xs" className="spin" /> : <i />}</span>{l}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function NewCampaign() {
   const router = useRouter();
   const { account, loaded, project, pickProject } = useAccount();
@@ -78,6 +101,10 @@ function NewCampaign() {
   const [newProject, setNewProject] = useState(false);
   const [website, setWebsite] = useState("");
   const [describe, setDescribe] = useState(false);
+  const [source, setSource] = useState<"site" | "deck" | "text">("site");
+  const [reading, setReading] = useState(false);
+  const [deckName, setDeckName] = useState("");
+  const [note, setNote] = useState(false);
   const [description, setDescription] = useState("");
   const [market, setMarket] = useState("US");
   const [stage, setStage] = useState("Seed");
@@ -92,6 +119,8 @@ function NewCampaign() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     setNewProject(q.get("project") === "new");
+    const b = q.get("book");
+    if (b && BOOKS.some((x) => x.id === b)) setBook(b as Playbook);
   }, []);
   useEffect(() => {
     if (newProject || !project) return;
@@ -106,15 +135,31 @@ function NewCampaign() {
   const usingProject = !newProject && project;
   const days = plan ? Math.max(1, Math.ceil(account.balance / Math.max(1, pace))) : 0;
 
+  async function readDeck(f: File) {
+    setError(null); setDeckName(f.name); setReading(true);
+    try {
+      const fd = new FormData(); fd.append("file", f);
+      const r = await fetch("/api/intake", { method: "POST", body: fd });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error ?? "Couldn't read that file.");
+      const a = j.asset as { company?: string; oneLiner?: string; claims?: string[] };
+      setDescription([a.company && a.oneLiner ? `${a.company}: ${a.oneLiner}` : a.oneLiner, ...(a.claims ?? []).slice(0, 4)].filter(Boolean).join(". ").replace(/\.\./g, "."));
+    } catch (err) {
+      setDeckName(""); setError({ text: (err as Error).message });
+    } finally {
+      setReading(false);
+    }
+  }
+
   async function build(e?: React.FormEvent) {
     e?.preventDefault();
     setError(null);
-    if (!website.trim() && description.trim().length < 12) { setError({ text: "Add your website, or describe what you offer in a sentence." }); return; }
+    if ((source === "site" ? !website.trim() : true) && description.trim().length < 12) { setError({ text: source === "deck" ? "Add your deck, or describe what you offer in a sentence." : source === "text" ? "Describe what you offer in a sentence or two." : "Add your website, or describe what you offer in a sentence." }); return; }
     setBusy("plan");
     try {
       const r = await fetch("/api/plan", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ playbook: book, website: describe ? "" : website, description, market, stage: book === "raise" ? stage : "" }),
+        body: JSON.stringify({ playbook: book, website: source === "site" ? website : "", description: description.trim(), market, stage: book === "raise" ? stage : "" }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Couldn't build the plan.");
@@ -137,7 +182,7 @@ function NewCampaign() {
       if (!projectId && account.signedIn) {
         const r = await fetch("/api/projects", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: plan.company, website: describe ? "" : website, summary: plan.oneLiner || description, offer: plan.proposal.offer, goal: meta.goal, vertical: meta.vertical, senderName: sender }),
+          body: JSON.stringify({ name: plan.company, website: source === "site" ? website : "", summary: plan.oneLiner || description, offer: plan.proposal.offer, goal: meta.goal, vertical: meta.vertical, senderName: sender }),
         });
         const j = await r.json();
         if (!r.ok) { setError({ text: j.error ?? "Couldn't save the project.", upgrade: j.upgrade }); return; }
@@ -150,7 +195,7 @@ function NewCampaign() {
       });
       const j = await r.json();
       if (!r.ok) { setError({ text: j.error ?? "Couldn't start the campaign.", upgrade: j.upgrade }); return; }
-      refreshAccount();
+      refreshAccount(); refreshJourney();
       router.push("/app?launched=1");
     } catch (err) {
       setError({ text: (err as Error).message });
@@ -161,7 +206,7 @@ function NewCampaign() {
 
   if (!loaded) return <div className={s.wrap}><div className="skel" style={{ height: 320, borderRadius: 14 }} /></div>;
 
-  const steps = ["Goal", "Your company", "Plan"];
+  const steps = ["Goal", "Brief", "Plan"];
   const at = step === "goal" ? 0 : step === "about" ? 1 : 2;
 
   return (
@@ -183,14 +228,15 @@ function NewCampaign() {
       {step === "goal" && (
         <section className="fade-up">
           <p className="eyebrow-brand">New campaign</p>
-          <h1 className={s.title}>Who do you need to <em>reach?</em></h1>
-          <p className={s.sub}>Pick one. You give us your website, we find the people, write to each one and bring you the replies.</p>
+          <h1 className={s.title}>What should your autopilot <em>do?</em></h1>
+          <p className={s.sub}>Pick a goal. It finds the right people, writes to each one, follows up, and brings you the replies.</p>
           <div className={s.books}>
             {BOOKS.map((b) => (
               <button key={b.id} className={s.book} data-on={book === b.id || undefined} onClick={() => setBook(b.id)} aria-pressed={book === b.id}>
                 <span className={s.bookIcon}><Icon name={b.icon} size="md" /></span>
                 <b>{b.title}</b>
                 <span>{b.sub}</span>
+                <span className={s.reach}>{b.reach.map((x) => <i key={x}>{x}</i>)}</span>
               </button>
             ))}
           </div>
@@ -204,52 +250,71 @@ function NewCampaign() {
       {step === "about" && (
         <form className="fade-up" onSubmit={build}>
           <p className="eyebrow-brand">{BOOKS.find((b) => b.id === book)!.title}</p>
-          <h1 className={s.title}>Tell us about <em>you.</em></h1>
-          <p className={s.sub}>Your website is enough. We read it to understand what you do and who should hear about it.</p>
-          <div className={s.form}>
-            {!describe ? (
-              <label className="field">
-                <span className="label">Your website</span>
-                <div className="input-wrap"><Icon name="company" size="sm" /><input className="input" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="yourcompany.com" autoFocus inputMode="url" /></div>
-                <button type="button" className={s.link} onClick={() => setDescribe(true)}>No website yet? Describe it instead</button>
-              </label>
-            ) : (
-              <label className="field">
-                <span className="label">What you offer, in a sentence or two</span>
-                <textarea className="textarea" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} autoFocus
-                  placeholder={book.startsWith("re_") ? "Off-plan 1–3 bed apartments in Dubai Hills, from AED 1.4M, 60/40 payment plan, handover 2028." : "We help clinics cut no-shows with SMS reminders. 40 clinics use it today."} />
-                <button type="button" className={s.link} onClick={() => setDescribe(false)}>Use my website instead</button>
+          <h1 className={s.title}>Brief your <em>autopilot.</em></h1>
+          <p className={s.sub}>One thing to read is enough: your website, your deck, or two sentences. It works out the rest.</p>
+
+          <div className={s.brief}>
+            <div className={s.source} role="tablist" aria-label="What should it read?">
+              {([["site", "company", "Website"], ["deck", "file-up", "Deck or brochure"], ["text", "pen", "Describe it"]] as const).map(([k, icon, label]) => (
+                <button key={k} type="button" role="tab" aria-selected={source === k} className={s.sourceTab} onClick={() => { setSource(k); setDescribe(k !== "site"); }}>
+                  <Icon name={icon} size="sm" />{label}
+                </button>
+              ))}
+            </div>
+
+            {source === "site" && (
+              <div className={s.siteField}>
+                <span className={s.siteMark}>{domainOf(website) ? <CompanyLogo domain={domainOf(website)} name={domainOf(website)} size={28} /> : <Icon name="company" size="md" />}</span>
+                <input className={s.siteInput} value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="yourcompany.com" autoFocus inputMode="url" aria-label="Your website" />
+                {domainOf(website) && <span className={s.siteOk}><Icon name="check" size="xs" />It will read {domainOf(website)}</span>}
+              </div>
+            )}
+            {source === "deck" && (
+              <label className={s.drop} data-busy={reading || undefined}>
+                <input type="file" accept=".pdf,.pptx,.docx,.txt,.md" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readDeck(f); }} />
+                <span className={s.dropIcon}>{reading ? <Icon name="loader" size="md" className="spin" /> : deckName ? <Icon name="check" size="md" /> : <Icon name="upload" size="md" />}</span>
+                <b>{reading ? `Reading ${deckName}…` : deckName ? deckName : "Drop your deck or brochure"}</b>
+                <small>{deckName && !reading ? "Read. Change anything below before you build." : "PDF, PowerPoint or Word, up to 4 MB. Kept private."}</small>
               </label>
             )}
-            {!describe && (
-              <label className="field">
-                <span className="label">Anything we should know? <span className="muted">(optional)</span></span>
-                <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={book === "raise" ? "Raising $1.5M seed, $40k MRR, growing 12% a month" : book.startsWith("re_") ? "Project, price range, payment plan, commission" : "Who buys from you today"} />
-              </label>
+            {(source === "text" || (source === "deck" && deckName && !reading) || (source === "site" && (note || description))) && (
+              <textarea className={s.briefText} rows={source === "text" ? 4 : 3} value={description} onChange={(e) => setDescription(e.target.value)} autoFocus={source === "text"} aria-label="What you offer"
+                placeholder={book.startsWith("re_") ? "Off-plan 1–3 bed apartments in Dubai Hills, from AED 1.4M, 60/40 payment plan, handover 2028." : "We help clinics cut no-shows with SMS reminders. 40 clinics use it today. Raising $1.5M seed."} />
             )}
+            {source === "site" && !note && !description && (
+              <button type="button" className={s.addNote} onClick={() => setNote(true)}><Icon name="plus" size="xs" />Add a note: {book === "raise" ? "round size, traction" : book.startsWith("re_") ? "price range, payment plan" : "who buys from you today"}</button>
+            )}
+          </div>
+
+          <div className={s.briefGrid}>
             <div className="field">
-              <span className="label">Where should we look?</span>
+              <span className="label">Where should it look?</span>
               <div className={s.chips}>
-                {MARKETS.map((m) => <button type="button" key={m.id} className={s.chip} data-on={market === m.id || undefined} onClick={() => setMarket(m.id)}>{m.label}</button>)}
+                {MARKETS.map((m) => <button type="button" key={m.id} className={s.chip} data-on={market === m.id || undefined} onClick={() => setMarket(m.id)}><Flag market={m.id} size={15} />{m.label}</button>)}
               </div>
             </div>
             {book === "raise" && (
               <div className="field">
-                <span className="label">Round</span>
-                <div className={s.chips}>{STAGES.map((x) => <button type="button" key={x} className={s.chip} data-on={stage === x || undefined} onClick={() => setStage(x)}>{x}</button>)}</div>
+                <span className="label">Your round</span>
+                <div className={s.seg}>{STAGES.map((x) => <button type="button" key={x} data-on={stage === x || undefined} onClick={() => setStage(x)}>{x}</button>)}</div>
               </div>
             )}
             <label className="field">
-              <span className="label">Emails are signed by</span>
-              <input className="input" value={sender} onChange={(e) => setSender(e.target.value)} placeholder="Your name" autoComplete="name" />
-              <span className="field-help"><Icon name="info" size="sm" />People answer a person. Use your real name.</span>
+              <span className="label">Signed by</span>
+              <div className={s.signer}>
+                <PersonMark name={sender || "You"} photo={account.avatar} size={26} />
+                <input value={sender} onChange={(e) => setSender(e.target.value)} placeholder="Your name" autoComplete="name" aria-label="Emails are signed by" />
+              </div>
+              <span className="field-help">People answer a person. Use your real name.</span>
             </label>
           </div>
+
           {error && <p className="field-error" role="alert"><Icon name="alert" size="sm" />{error.text}</p>}
+          {busy === "plan" && <AgentWork book={book} site={domainOf(website)} market={MARKETS.find((m) => m.id === market)?.label ?? ""} />}
           <div className={s.actions}>
             <button type="button" className="btn btn-ghost btn-lg" onClick={() => setStep("goal")}><Icon name="arrow-left" size="sm" />Back</button>
-            <button className="btn btn-signal btn-lg" disabled={busy === "plan" || !account.ready.sending}>
-              {busy === "plan" ? <><Icon name="loader" size="sm" className="spin" />Reading and searching…</> : <>Build my campaign <Icon name="arrow-right" size="sm" /></>}
+            <button className="btn btn-signal btn-lg" disabled={busy === "plan" || reading || !account.ready.sending}>
+              {busy === "plan" ? <><Icon name="loader" size="sm" className="spin" />Working…</> : <>Build my campaign <Icon name="arrow-right" size="sm" /></>}
             </button>
           </div>
         </form>
@@ -314,25 +379,38 @@ function NewCampaign() {
         </section>
       )}
       </div>
-      <aside className={s.summary} aria-label="Campaign summary">
+      <aside className={s.summary} aria-label="Your autopilot's plan">
         {(() => {
           const goal = BOOKS.find((b) => b.id === book)!;
           const site = usingProject ? project!.website : website;
-          const dom = domainOf(site);
+          const dom = source === "site" || usingProject ? domainOf(site) : "";
           const company = plan?.company || (usingProject ? project!.name : "") || dom;
+          const where = MARKETS.find((m) => m.id === market)?.label ?? "";
+          const who = book === "raise" ? `${stage.toLowerCase()} investors` : book === "re_buyers" ? "property buyers" : book === "re_partners" ? "brokerages" : book === "customers" ? "decision-makers" : "partners";
+          const read = source === "deck" ? (deckName || "your deck") : source === "text" ? "what you wrote" : (dom || "your website");
+          const first = (sender || "you").split(" ")[0];
+          const lines: { t: string; done: boolean }[] = [
+            { t: `Read ${read} to learn what you offer`, done: source === "site" ? Boolean(dom) : description.trim().length >= 12 },
+            { t: `Find ${who} in ${where}`, done: Boolean(plan) },
+            { t: `Write each one a short email, signed by ${first}`, done: Boolean(plan) },
+            { t: `Send ${pace} a day from warmed inboxes, follow up twice`, done: false },
+            { t: "Bring you the replies, sorted, answers drafted", done: false },
+          ];
           const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); };
           return (
             <>
               <header className={s.sheetHead}>
-                <CompanyLogo domain={dom} name={company || "Your company"} size={40} />
-                <span className={s.sheetName}><b>{company || "Your company"}</b><small>{dom || "Add your website"}</small></span>
+                {dom || company ? <CompanyLogo domain={dom} name={company || "Your company"} size={36} /> : <span className={s.agentMark}><Icon name={goal.icon} size="md" /></span>}
+                <span className={s.sheetName}><b>{company || goal.title}</b><small>{dom || (company ? goal.title : "Your autopilot's plan")}</small></span>
               </header>
-              <dl className={s.sheet}>
-                <div><dt className="ledger-label">Goal</dt><dd><span className={s.goalMark}><Icon name={goal.icon} size="xs" /></span>{goal.title}</dd></div>
-                <div><dt className="ledger-label">Market</dt><dd><Flag market={market} size={18} />{MARKETS.find((m) => m.id === market)?.label}</dd></div>
-                {book === "raise" && <div><dt className="ledger-label">Round</dt><dd>{stage}</dd></div>}
-                <div><dt className="ledger-label">Signed by</dt><dd>{sender ? <><PersonMark name={sender} photo={account.avatar} size={20} />{sender}</> : <span className={s.unset}>Your name</span>}</dd></div>
-              </dl>
+              <div className={s.planList}>
+                <p className="ledger-label">What it will do</p>
+                <ol>
+                  {lines.map((l, i) => (
+                    <li key={i} data-done={l.done || undefined}><span>{l.done ? <Icon name="check" size="xs" /> : i + 1}</span>{l.t}</li>
+                  ))}
+                </ol>
+              </div>
               {plan && (
                 <div className={s.sheetFigures}>
                   <div><span className="ledger-label">People found</span><b className="figure">{plan.total.toLocaleString()}</b></div>
@@ -340,14 +418,14 @@ function NewCampaign() {
                 </div>
               )}
               <div className={s.sumNext}>
-                <p className="ledger-label">What happens next</p>
+                <p className="ledger-label">When</p>
                 <ol>
-                  <li><time>{day(0)}</time><span>We find the people and write each first email.</span></li>
-                  <li><time>{day(1)}</time><span>Emails go out from warmed inboxes, a few at a time.</span></li>
-                  <li><time>{day(3)}</time><span>Replies land in your Inbox, sorted, with answers drafted.</span></li>
+                  <li><time>{day(0)}</time><span>People found, first emails written.</span></li>
+                  <li><time>{day(1)}</time><span>Emails start going out, a few at a time.</span></li>
+                  <li><time>{day(3)}</time><span>Replies land in your inbox and pipeline.</span></li>
                 </ol>
               </div>
-              <p className={s.sumFoot}><Icon name="shield" size="xs" />Pause or stop any time, in one click.</p>
+              <p className={s.sumFoot}><Icon name="shield" size="xs" />Nothing sends until you press start. Pause any time.</p>
             </>
           );
         })()}
