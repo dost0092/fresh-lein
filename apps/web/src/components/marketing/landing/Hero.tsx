@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { backers } from "@/lib/proof";
 import { ReachMarquee } from "./ReachMarquee";
+import { WatchButton } from "@/components/Walkthrough";
 import s from "./landing.module.css";
 
 // The reach behind every search. Published figures from our data partner.
@@ -46,6 +47,8 @@ export function Hero() {
           <Link href="/signup" className={`btn btn-primary ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
           <Link href="#try" className={`btn btn-ghost ${s.ctaBtn}`}>Try it with your deck</Link>
         </div>
+
+        <WatchButton />
 
         <dl className={s.reachCard}>
           {REACH.map((r) => <div key={r.label}><dt>{r.label}</dt><dd className="tnum">{r.n}</dd></div>)}

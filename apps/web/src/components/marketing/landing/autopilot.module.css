@@ -13,3 +13,7 @@
 .timeline b { width: 44px; font-weight: 600; color: var(--muted); font-size: 11.5px; }
 
 @media (max-width: 960px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
+
+/* How it works: the walkthrough under the live tour. */
+.section[data-tight] { padding-top: 24px; }
+.howPlayer { margin-top: 40px; }

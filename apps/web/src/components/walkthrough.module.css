@@ -1,0 +1,84 @@
+/* ── The walkthrough player: the video, with chapters beside or under it ─────── */
+.player { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.player[data-layout="below"] { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+.screen {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #0f1426;
+  border: 1px solid var(--line-2); box-shadow: 0 1px 2px rgba(16, 24, 64, .05), 0 30px 70px -36px rgba(16, 24, 64, .45);
+}
+.screen video { display: block; width: 100%; height: 100%; object-fit: contain; background: #0f1426; }
+
+/* Before it plays: the poster, a big play button and what it is. */
+.cover {
+  position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 14px; border: 0; padding: 0; cursor: pointer;
+  background: linear-gradient(180deg, rgba(15, 20, 38, .08), rgba(15, 20, 38, .55)); color: #fff; font: inherit;
+}
+.playBtn {
+  width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--signal); color: #fff;
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, .16), 0 18px 40px -12px rgba(15, 20, 38, .6);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+.playBtn :global(.icon) { margin-left: 3px; fill: currentColor; }
+.cover:hover .playBtn, .cover:focus-visible .playBtn { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(255, 255, 255, .2), 0 18px 40px -12px rgba(15, 20, 38, .6); }
+.coverText { display: grid; gap: 2px; justify-items: center; padding: 8px 14px; border-radius: 12px; background: rgba(15, 20, 38, .62); backdrop-filter: blur(6px); }
+.coverText b { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.coverText small { font-size: 12.5px; color: rgba(255, 255, 255, .72); }
+
+/* Chapters: numbered, with the time, the current one marked. */
+.chapters { list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.player[data-layout="below"] .chapters { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px; }
+.chapter {
+  width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 10px; border: 0; border-radius: 10px;
+  background: none; font: inherit; text-align: left; color: var(--fg-2); cursor: pointer; transition: background-color var(--dur-fast);
+}
+.chapter:hover { background: var(--hover-tint); color: var(--fg); }
+.chapter[data-on] { background: var(--signal-soft); color: var(--fg); }
+.chNum { font-family: var(--font-mono); font-size: 11.5px; line-height: 20px; color: var(--faint); }
+.chapter[data-on] .chNum { color: var(--signal); }
+.chText { display: grid; gap: 2px; min-width: 0; }
+.chText b { font-size: 13.5px; font-weight: 500; line-height: 20px; }
+.chText small { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.chTime { font-size: 11.5px; line-height: 20px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.player[data-layout="below"] .chapter { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 10px; }
+.player[data-layout="below"] .chNum, .player[data-layout="below"] .chText small { display: none; }
+.player[data-layout="below"] .chText b { font-size: 12.5px; line-height: 1.35; }
+
+/* The "Watch how it works" button. */
+.watch {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 5px; border: 1px solid var(--line-2); border-radius: 99px;
+  background: var(--bg-2); font: inherit; font-size: 13.5px; font-weight: 500; color: var(--fg); cursor: pointer;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.watch:hover { border-color: var(--line-3); box-shadow: 0 6px 18px -10px rgba(16, 24, 64, .35); }
+.watchIcon { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--signal); color: #fff; }
+.watchIcon :global(.icon) { margin-left: 1px; fill: currentColor; }
+.watchLen { font-size: 12px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* The dialog. */
+.scrim {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px;
+  background: rgba(10, 13, 26, .62); backdrop-filter: blur(6px); animation: fade .18s var(--ease-out);
+}
+.dialog {
+  width: min(1040px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; padding: 18px; border-radius: 18px; outline: none;
+  background: var(--bg); border: 1px solid var(--line-2); box-shadow: var(--shadow-lg); animation: rise .22s var(--ease-out);
+}
+.dialogHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 2px 2px 14px; }
+.dialogHead h2 { margin: 0; font-family: var(--font-serif); font-weight: 500; font-size: 24px; letter-spacing: -0.02em; color: var(--fg); }
+.dialogHead p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.close { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 9px; background: none; color: var(--muted); cursor: pointer; }
+.close:hover { background: var(--hover-tint); color: var(--fg); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+
+@media (max-width: 960px) {
+  .player { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .player[data-layout="below"] .chapters { grid-template-columns: minmax(0, 1fr); }
+  .scrim { padding: 10px; }
+  .dialog { padding: 12px; border-radius: 14px; }
+  .playBtn { width: 56px; height: 56px; }
+  .coverText { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .scrim, .dialog { animation: none; } }

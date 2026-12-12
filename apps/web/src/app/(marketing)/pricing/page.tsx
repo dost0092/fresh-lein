@@ -1,3 +1,4 @@
+import { WatchButton } from "@/components/Walkthrough";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { PricingDial } from "@/components/marketing/PricingDial";
@@ -16,6 +17,7 @@ export default function PricingPage() {
             <span className="eyebrow-brand">Pricing</span>
             <h1 className="h-display">Start free.<br /><span className="serif">Pay per email.</span></h1>
             <p className="lead" style={{ maxWidth: 560 }}>100 emails free, no card. After that it's $0.08 an email, with finding, writing, follow-ups and replies included.</p>
+            <WatchButton />
           </div>
           <PricingDial />
         </div>
