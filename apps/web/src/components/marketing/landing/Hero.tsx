@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { backers } from "@/lib/proof";
-import { ProductTour } from "./ProductTour";
 import { ReachMarquee } from "./ReachMarquee";
 import s from "./landing.module.css";
 
@@ -52,8 +51,6 @@ export function Hero() {
           {REACH.map((r) => <div key={r.label}><dt>{r.label}</dt><dd className="tnum">{r.n}</dd></div>)}
         </dl>
       </div>
-
-      <ProductTour />
 
       <ReachMarquee />
 

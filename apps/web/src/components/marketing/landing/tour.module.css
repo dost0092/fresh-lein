@@ -1,5 +1,5 @@
 /* ── Product tour: the app, played like a short film ───────── */
-.tour { width: min(1160px, calc(100% - 40px)); margin: 64px auto 0; display: grid; gap: 22px; }
+.tour { width: 100%; margin: 48px auto 0; display: grid; gap: 22px; }
 .stage { position: relative; perspective: 1800px; }
 /* A soft light behind the window, in the brand colours. */
 .stage::before {
