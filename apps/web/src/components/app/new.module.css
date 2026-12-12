@@ -110,9 +110,12 @@
 .signed button:hover { background: var(--hover-tint); color: var(--fg); }
 .signInput { height: 24px; width: 160px; padding: 0 8px; border: 1px solid var(--signal-line); border-radius: 6px; background: var(--bg-2); font: inherit; font-size: 12.5px; color: var(--fg); outline: none; box-shadow: 0 0 0 3px var(--signal-soft); }
 
-.project { margin: 22px 0 0; text-align: center; font-size: 12.5px; }
+.project { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; margin: 28px 0 0; font-size: 12.5px; }
 .project a { color: var(--muted); }
 .project a:hover { color: var(--fg); }
+.learn { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; }
+.learn :global(.icon) { color: var(--signal); fill: currentColor; }
+.learn:hover { color: var(--fg); }
 
 /* Plan step. */
 .back { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; }

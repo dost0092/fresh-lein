@@ -1,5 +1,6 @@
 "use client";
 
+import { WALKTHROUGH, openWalkthrough } from "@/components/Walkthrough";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
@@ -44,6 +45,7 @@ export function CommandPalette() {
     const go = (href: string) => () => router.push(href);
     const campaigns = [...ws.campaigns, ...(remote?.campaigns ?? []).filter((r) => !ws.campaigns.some((l) => l.id === r.id))];
     return [
+      { id: "walkthrough", label: "Watch how it works", sub: `${WALKTHROUGH.length} walkthrough of the app`, kind: "Action", icon: "play", keywords: "video tutorial demo help learn walkthrough guide how", run: () => openWalkthrough() },
       { id: "new", label: "New campaign on autopilot", kind: "Action", icon: "plus", keywords: "start create launch website campaign autopilot", run: go("/app/new") },
       { id: "deck", label: "Build a deck", kind: "Action", icon: "slides", keywords: "pitch deck slides brochure pdf", run: go("/app/room/deck") },
       { id: "pipeline", label: "Open the pipeline", kind: "Action", icon: "kanban", keywords: "stages interested call committed offer", run: go("/app/pipeline") },

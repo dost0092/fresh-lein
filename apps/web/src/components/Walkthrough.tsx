@@ -1,0 +1,142 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
+import s from "./walkthrough.module.css";
+
+// The product walkthrough: one recorded run of the real app on sample data, from goal to booked call.
+// It plays inline where people come to learn (the landing section) and in a dialog from anywhere
+// else ("Watch how it works" buttons, the app's Guide, the command palette).
+
+export const WALKTHROUGH = { src: "/video/how-freshlien-works.mp4", poster: "/video/how-freshlien-works.jpg", length: "2:44" };
+
+/** Five chapters, grouped from the nineteen scenes in the recording. Times are in seconds. */
+export const WALKTHROUGH_CHAPTERS = [
+  { at: 0, title: "Start a campaign", line: "Open the composer and pick what you want: investors, buyers, partners or customers." },
+  { at: 27, title: "Write the brief", line: "Your website or one sentence, plus where to look. It builds a plan." },
+  { at: 51, title: "Check before it sends", line: "Who it will write to, the first email and both follow-ups." },
+  { at: 86, title: "Launch and watch", line: "Set a daily pace, approve, then see results. Pause any time." },
+  { at: 128, title: "From reply to call", line: "Replies sorted, a draft to edit, the pipeline, a call booked." },
+];
+
+const OPEN = "fl:walkthrough";
+
+/** Opens the walkthrough dialog from anywhere, optionally at a chapter. */
+export function openWalkthrough(at = 0) {
+  window.dispatchEvent(new CustomEvent(OPEN, { detail: { at } }));
+}
+
+const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+/** The video with its chapters. `autoPlay` starts it (the dialog); inline it waits for a click. */
+export function WalkthroughPlayer({ autoPlay = false, start = 0, layout = "side" }: { autoPlay?: boolean; start?: number; layout?: "side" | "below" }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(autoPlay);
+  const [now, setNow] = useState(start);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v || !autoPlay) return;
+    v.currentTime = start;
+    void v.play().catch(() => setStarted(false));
+  }, [autoPlay, start]);
+
+  function play(at?: number) {
+    const v = video.current;
+    if (!v) return;
+    if (at !== undefined) v.currentTime = at;
+    setStarted(true);
+    void v.play().catch(() => { /* the browser refused autoplay; the controls are there */ });
+  }
+
+  const current = WALKTHROUGH_CHAPTERS.reduce((n, c, i) => (now >= c.at ? i : n), 0);
+
+  return (
+    <div className={s.player} data-layout={layout}>
+      <div className={s.screen}>
+        <video
+          ref={video}
+          src={WALKTHROUGH.src}
+          poster={WALKTHROUGH.poster}
+          preload={autoPlay ? "auto" : "none"}
+          controls={started}
+          playsInline
+          onPlay={() => setStarted(true)}
+          onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}
+          aria-label="How FreshLien works, a walkthrough of the app"
+        />
+        {!started && (
+          <button type="button" className={s.cover} onClick={() => play()} aria-label={`Play how FreshLien works, ${WALKTHROUGH.length}`}>
+            <span className={s.playBtn}><Icon name="play" size="lg" /></span>
+            <span className={s.coverText}><b>How FreshLien works</b><small>{WALKTHROUGH.length} · sample data, real app</small></span>
+          </button>
+        )}
+      </div>
+      <ol className={s.chapters} aria-label="Chapters">
+        {WALKTHROUGH_CHAPTERS.map((c, i) => (
+          <li key={c.at}>
+            <button type="button" className={s.chapter} data-on={(started && i === current) || undefined} onClick={() => play(c.at)}>
+              <span className={s.chNum}>{String(i + 1).padStart(2, "0")}</span>
+              <span className={s.chText}><b>{c.title}</b><small>{c.line}</small></span>
+              <span className={s.chTime}>{clock(c.at)}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** A button that opens the walkthrough dialog. */
+export function WatchButton({ className, children, at = 0 }: { className?: string; children?: React.ReactNode; at?: number }) {
+  return (
+    <button type="button" className={className ?? s.watch} onClick={() => openWalkthrough(at)} aria-haspopup="dialog">
+      {children ?? <><span className={s.watchIcon}><Icon name="play" size="xs" /></span>Watch how it works<span className={s.watchLen}>{WALKTHROUGH.length}</span></>}
+    </button>
+  );
+}
+
+/** The dialog, mounted once at the root so any page can open it. */
+export function WalkthroughDialog() {
+  const [open, setOpen] = useState<{ at: number } | null>(null);
+  const back = useRef<HTMLElement | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const on = (e: Event) => {
+      back.current = document.activeElement as HTMLElement | null;
+      setOpen({ at: (e as CustomEvent<{ at?: number }>).detail?.at ?? 0 });
+    };
+    window.addEventListener(OPEN, on);
+    return () => window.removeEventListener(OPEN, on);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    window.addEventListener("keydown", key);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => box.current?.focus());
+    return () => { window.removeEventListener("keydown", key); document.body.style.overflow = prev; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  function close() { setOpen(null); back.current?.focus(); }
+
+  if (!open) return null;
+  return (
+    <div className={s.scrim} onClick={close}>
+      <div ref={box} className={s.dialog} role="dialog" aria-modal="true" aria-labelledby="walkthrough-title" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
+        <header className={s.dialogHead}>
+          <div>
+            <h2 id="walkthrough-title">How FreshLien works</h2>
+            <p>The real app on sample data, from a one-line brief to a booked call.</p>
+          </div>
+          <button type="button" className={s.close} onClick={close} aria-label="Close"><Icon name="x" size="sm" /></button>
+        </header>
+        <WalkthroughPlayer autoPlay start={open.at} layout="below" />
+      </div>
+    </div>
+  );
+}

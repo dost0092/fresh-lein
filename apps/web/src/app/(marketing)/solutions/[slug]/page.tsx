@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WatchButton } from "@/components/Walkthrough";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
@@ -38,6 +39,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
               <Link href={start} className="btn btn-signal btn-lg">Try it free <ArrowIcon size={11} /></Link>
               <Link href="/pricing" className="btn btn-outline btn-lg">Pricing</Link>
             </div>
+            <div style={{ marginTop: 4 }}><WatchButton /></div>
           </div>
         </div>
       </section>

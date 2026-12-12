@@ -34,3 +34,6 @@
   .pilotActions { width: 100%; }
   .campaignMain { padding-left: 16px; }
 }
+
+.watchLink { padding: 0; margin-left: 4px; border: 0; background: none; font: inherit; color: var(--signal); cursor: pointer; }
+.watchLink:hover { text-decoration: underline; text-underline-offset: 3px; }

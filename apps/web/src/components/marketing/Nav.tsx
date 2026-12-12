@@ -29,7 +29,7 @@ const MENUS: MenuDef[] = [
       { href: "/app/room", title: "Data Room", sub: "Deck, files, tracked links.", icon: "deal-room", img: "/product/leads.webp" },
       { href: "/app/analytics", title: "Analytics", sub: "What lands, by step and angle.", icon: "pitch-lab", img: "/product/analytics.webp" },
     ],
-    foot: { href: "/#tour", label: "Watch the product tour" },
+    foot: { href: "/#how-it-works", label: "Watch how it works · 2:44" },
   },
   {
     id: "cases", label: "Use cases",

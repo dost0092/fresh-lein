@@ -1,5 +1,6 @@
 "use client";
 
+import { WALKTHROUGH, WatchButton } from "@/components/Walkthrough";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -141,7 +142,10 @@ function Home() {
       eyebrow={project ? project.name : "Your workspace"}
       title={<>{greeting()}{first ? `, ${first}` : ""}.</>}
       sub="What your autopilot is doing, and the one thing it needs from you next."
-      actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>}>
+      actions={<>
+        <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
+        <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
+      </>}>
 
       {(launched || (!account.ready.sending && loaded) || next) && (
         <div className={h.notices}>
@@ -150,7 +154,7 @@ function Home() {
               <b>Autopilot is on.</b> It&apos;s finding the right people now. First emails usually go out within a few hours.
             </Notice>
           )}
-          {!account.ready.sending && loaded && <Notice>Sending isn&apos;t connected on this server yet. Campaigns start once the sending key is set.</Notice>}
+          {!account.ready.sending && loaded && <Notice>Campaigns can&apos;t start just yet: we&apos;re finishing the sending setup. Everything else works.</Notice>}
           {next && <Notice icon={next.icon} tone="warn" action={<Link href={next.href} className="btn btn-outline btn-xs">{next.cta}<Icon name="arrow-right" size="xs" /></Link>}>{next.text}</Notice>}
         </div>
       )}
@@ -220,7 +224,7 @@ function Home() {
                 <li key={x.t}><Row lead={<Lead icon={x.icon} />} title={x.t} detail={x.d} wrap aside={<span className={h.when}>{x.when}</span>} /></li>
               ))}
             </ol>
-            <div className={sheet.cardFoot}><span>Nothing sends until you approve the plan.</span><Link href="/app/new">Start a campaign →</Link></div>
+            <div className={sheet.cardFoot}><span>Nothing sends until you approve the plan. <WatchButton className={h.watchLink}>Watch it happen ({WALKTHROUGH.length})</WatchButton></span><Link href="/app/new">Start a campaign →</Link></div>
           </Panel>
         </Section>
       ) : null}

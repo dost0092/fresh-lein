@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { WALKTHROUGH, WatchButton } from "@/components/Walkthrough";
 import type { IconName } from "@/components/icons";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { refreshJourney } from "@/components/app/useJourney";
@@ -398,7 +399,10 @@ function NewCampaign() {
 
         {error && <p className={s.error} role="alert"><Icon name="alert" size="sm" />{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</p>}
 
-        {usingProject && <p className={s.project}><Link href="/app/new?project=new" onClick={() => setNewProject(true)}>Start a new project instead</Link></p>}
+        <p className={s.project}>
+          <WatchButton className={s.learn}><Icon name="play" size="xs" />New here? Watch how it works · {WALKTHROUGH.length}</WatchButton>
+          {usingProject && <Link href="/app/new?project=new" onClick={() => setNewProject(true)}>Start a new project instead</Link>}
+        </p>
       </form>
     </div>
   );
