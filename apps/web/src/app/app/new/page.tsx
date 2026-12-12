@@ -108,9 +108,8 @@ function EmailPreview({ book, plan, sender, market }: { book: Playbook; plan: Pl
   );
 }
 
-/** What the autopilot is doing while it builds the plan. Steps light up in order; nothing claims a percentage. */
-// The four things the autopilot does with a brief. Before you press go it reads as the plan;
-// while it builds, each line spins, then ticks, like the tour on the landing page.
+// What the autopilot is doing while it builds the plan: each line spins, then ticks, like the tour
+// on the landing page. Nothing claims a percentage.
 function AgentWork({ busy, steps }: { busy: boolean; steps: [string, string][] }) {
   const [at, setAt] = useState(0);
   useEffect(() => {
@@ -184,10 +183,11 @@ function NewCampaign() {
   const ready = Boolean(dom) || description.trim().length >= 12;
   const days = plan ? Math.max(1, Math.ceil(account.balance / Math.max(1, pace))) : 0;
   const marketLabel = MARKETS.find((m) => m.id === market)?.label ?? "";
-  const where = market === "worldwide" ? "anywhere" : marketLabel ? `in ${["US", "GB", "AE"].includes(market) ? "the " : ""}${market === "AE" ? "UAE" : marketLabel}` : "";
+  const where = ({ worldwide: "anywhere", gcc: "in the Gulf", US: "in the United States", GB: "in the United Kingdom", AE: "in the UAE" } as Record<string, string>)[market] ?? (marketLabel ? `in ${marketLabel}` : "");
   const reach = goal.reach.charAt(0).toLowerCase() + goal.reach.slice(1);
+  const source = dom && deckName ? `${dom} and your deck` : dom || deckName || "your brief";
   const steps: [string, string][] = [
-    [dom ? `Read ${dom}` : deckName ? `Read ${deckName}` : "Read your brief", dom ? `Reading ${dom}` : deckName ? `Reading ${deckName}` : "Reading your brief"],
+    [`Read ${source}`, `Reading ${source}`],
     [`Find ${reach}${where ? `, ${where}` : ""}`, `Working out which ${goal.who} fit`],
     ["Check each one against your do-not-contact list", `Searching decision-makers${where ? ` ${where}` : ""}`],
     ["Write a short first email to each, signed by you", "Drafting the first email"],
@@ -212,6 +212,7 @@ function NewCampaign() {
 
   async function build(e?: React.FormEvent) {
     e?.preventDefault();
+    if (busy || reading || !account.ready.sending) return;
     setError(null);
     if (!ready) { setError({ text: "Add your website or a deck, or describe what you offer in a sentence." }); text.current?.focus(); return; }
     setBusy("plan");
@@ -262,8 +263,6 @@ function NewCampaign() {
       setBusy("");
     }
   }
-
-  if (!loaded) return <div className={s.wrap}><div className="skel" style={{ height: 260, borderRadius: 16, marginTop: 120 }} /></div>;
 
   if (step === "plan" && plan) {
     return (
@@ -348,7 +347,8 @@ function NewCampaign() {
               {(dom || siteOpen) && (
                 <label className={s.siteChip}>
                   {dom ? <CompanyLogo domain={dom} name={dom} size={18} /> : <Icon name="link" size="sm" />}
-                  <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="yourcompany.com" autoFocus={siteOpen && !dom} inputMode="url" aria-label="Your website" size={Math.max(14, website.length)} />
+                  <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="yourcompany.com" autoFocus={siteOpen && !dom} inputMode="url" aria-label="Your website"
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); text.current?.focus(); } }} size={Math.max(14, website.length)} />
                   <button type="button" onClick={() => { setWebsite(""); setSiteOpen(false); }} aria-label="Remove website"><Icon name="x" size="xs" /></button>
                 </label>
               )}
@@ -382,20 +382,19 @@ function NewCampaign() {
           </div>
         </div>
 
-        <div className={s.plan}>
-          <AgentWork busy={busy === "plan"} steps={steps} />
-          <div className={s.planFoot}>
-            {account.ready.sending
-              ? <span><Icon name="shield" size="xs" />Nothing sends until you approve the plan.</span>
-              : <span><Icon name="info" size="xs" />Sending isn&apos;t connected on this server yet, so plans can&apos;t be built.</span>}
-            <span className={s.signed}>
-              Signed by{" "}
-              {editSender
-                ? <input value={sender} onChange={(e) => setSender(e.target.value)} onBlur={() => setEditSender(false)} autoFocus aria-label="Emails are signed by" className={s.signInput} />
-                : <button type="button" onClick={() => setEditSender(true)}><PersonMark name={sender || "You"} photo={account.avatar} size={18} />{sender || "you"}</button>}
-            </span>
-          </div>
+        <div className={s.meta}>
+          <span className={s.signed}>
+            Signed by{" "}
+            {editSender
+              ? <input value={sender} onChange={(e) => setSender(e.target.value)} onBlur={() => setEditSender(false)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); setEditSender(false); } }} autoFocus aria-label="Emails are signed by" className={s.signInput} />
+              : <button type="button" onClick={() => setEditSender(true)} title="Change who the emails are from"><PersonMark name={sender || "You"} photo={account.avatar} size={18} />{sender || "you"}</button>}
+          </span>
+          {!loaded ? null : account.ready.sending
+            ? <span><Icon name="shield" size="xs" />Nothing sends until you approve</span>
+            : <span data-tone="warn"><Icon name="info" size="xs" />Plan building is paused while we finish setup</span>}
         </div>
+
+        {busy === "plan" && <div className={s.plan}><AgentWork busy steps={steps} /></div>}
 
         {error && <p className={s.error} role="alert"><Icon name="alert" size="sm" />{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</p>}
 
