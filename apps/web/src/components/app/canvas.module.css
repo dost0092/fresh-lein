@@ -88,3 +88,14 @@
 .sendLine[data-tone="stop"] i { background: var(--muted); }
 @keyframes sendPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
 @media (prefers-reduced-motion: reduce) { .sendLine i { animation: none !important; } }
+
+.record {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;
+  border: 1px solid var(--line-2); border-radius: 14px; padding: 16px 20px;
+  margin-bottom: 18px; font-size: 13px; background: var(--surface);
+}
+.record div { display: grid; gap: 4px; flex: 1 0 134px; }
+.record small { color: var(--muted); font-size: 12px; }
+.record details { flex-basis: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+.record summary { cursor: pointer; font-weight: 500; }
+.record details[open] summary { margin-bottom: 8px; }

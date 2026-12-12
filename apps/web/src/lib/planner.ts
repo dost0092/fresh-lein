@@ -19,7 +19,7 @@ export const PLAYBOOKS: Record<Playbook, { goal: Goal; vertical: Vertical; label
   partners: { goal: "partners", vertical: "partners", label: "Find partners" },
 };
 
-export type PlanInput = { playbook: Playbook; website?: string; description?: string; market?: string; stage?: string };
+export type PlanInput = { companyName?: string; summary?: string; playbook: Playbook; website?: string; description?: string; market?: string; stage?: string };
 export type Plan = { company: string; oneLiner: string; sector: string; proposal: Proposal; people: Person[]; total: number };
 
 const domainOf = (url: string) => {
@@ -40,7 +40,7 @@ const DEFAULT_MARKET: Record<Playbook, string> = { raise: "US", re_buyers: "gcc"
 function searchFor(p: Playbook, sector: string, where: string, stage: string, about: string): string {
   switch (p) {
     case "raise":
-      return `Partners at ${stage || "pre-seed and seed"} venture funds and active angel investors who invest in ${sector} startups, based in ${where}`;
+      return `Partners at ${stage || "pre-seed and seed"} venture funds and active angel investors who invest in ${sector ? sector + " " : ""}startups, based in ${where}. Company and outreach context: ${about}`;
     case "re_buyers":
       return `Family office principals, private wealth managers and real estate investment directors who buy residential and commercial property, based in ${where}`;
     case "re_partners":
@@ -88,9 +88,9 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   // 1 · Who the client is: their company profile behind the domain.
   const co = domain ? (await explee.companiesByDomains([domain]).catch(() => ({ companies: [] }))).companies?.[0] : undefined;
   const about = (input.description ?? "").trim();
-  const company = co?.name || (domain ? domain.split(".")[0].replace(/^\w/, (c) => c.toUpperCase()) : about.split(/[.,\n]/)[0].slice(0, 60) || "Your company");
-  const oneLiner = (co?.description || about || co?.industry || "").split(/(?<=[.;])\s/)[0].slice(0, 200);
-  const sector = (co?.industry || (input.playbook.startsWith("re_") ? "real estate" : "B2B software")).toLowerCase();
+  const company = input.companyName || co?.name || (domain ? domain.split(".")[0].replace(/^\w/, (c) => c.toUpperCase()) : "Your company");
+  const oneLiner = (input.summary || co?.description || about || co?.industry || "").split(/(?<=[.;])\s/)[0].slice(0, 200);
+  const sector = (co?.industry || (input.playbook.startsWith("re_") ? "real estate" : "")).toLowerCase();
 
   // 2 · Where to look.
   const marketId = input.market || DEFAULT_MARKET[input.playbook];
@@ -99,12 +99,13 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   const where = market && countries.length ? market.label : "any country";
 
   // 3 · The search, read into filters, then real matches.
-  const searchQuery = searchFor(input.playbook, sector, where, input.stage ?? "", about || oneLiner);
+  const searchQuery = searchFor(input.playbook, sector, where, input.stage ?? "", [...new Set([oneLiner, about].filter(Boolean))].join(" "));
   const f = await explee.nlToFilters(searchQuery);
   const companyF: CompaniesFilters = { ...(f.companies_filters ?? {}) };
   const peopleF: PeopleFilters = { ...(f.people_filters ?? {}) };
   if (!peopleF.job_titles?.length) peopleF.job_titles = TITLES[input.playbook];
   if (countries.length) { companyF.geo_include = countries; peopleF.geo = countries; }
+  else if (marketId === "worldwide") { delete companyF.geo_include; delete peopleF.geo; }
   peopleF.people_per_company_limit ??= input.playbook === "raise" ? 2 : 1;
   const res = await explee.searchPeople({ people_filters: peopleF, company_filters: companyF, page_size: 8 });
   const people = (res.people ?? []).map(toPerson);

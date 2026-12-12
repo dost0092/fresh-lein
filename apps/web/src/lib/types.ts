@@ -15,6 +15,10 @@ export type Campaign = {
   createdAt?: string;
   projectId?: string;
   autopilot?: boolean;
+  approvedAt?: string;
+  syncedAt?: string;
+  dailyPace?: number;
+  brief?: string;
   /** Why it stopped on its own, e.g. "out_of_emails". */
   stopReason?: string | null;
 };
@@ -109,6 +113,7 @@ export type Person = {
 };
 
 export type Proposal = {
+  brief?: string;
   name: string;
   goal: Goal;
   audienceSummary: string;

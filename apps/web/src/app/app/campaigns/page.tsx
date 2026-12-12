@@ -32,7 +32,7 @@ export default function CampaignsPage() {
   }, [remote, ws.campaigns]);
 
   const shown = (data ?? []).filter((c) =>
-    (filter === "all" || (filter === "live" && (c.status === "active" || c.status === "launching")) || (filter === "paused" && (c.status === "paused" || c.status === "stopped")) || (filter === "attention" && (c.status === "failed" || c.status === "draft")))
+    (filter === "all" || (filter === "live" && (c.status === "active" || c.status === "launching")) || (filter === "paused" && (c.status === "paused" || c.status === "stopped")) || (filter === "attention" && (c.status === "review" || c.status === "failed" || c.status === "draft")))
     && (!q || c.name.toLowerCase().includes(q.toLowerCase())));
 
   async function setState(c: Campaign, action: "pause" | "resume", undo = true) {
@@ -59,7 +59,7 @@ export default function CampaignsPage() {
 
   const all = data ?? [];
   const totals = all.reduce((a, c) => ({ contacted: a.contacted + c.contacted, replies: a.replies + c.replies, interested: a.interested + c.interested }), { contacted: 0, replies: 0, interested: 0 });
-  const live = all.filter((c) => c.status === "active").length;
+  const live = all.filter((c) => c.status === "active" || c.status === "launching").length;
   const hasPeople = all.some((c) => c.volume);
   const cols = hasPeople ? 7 : 6;
   const daily = analytics?.daily ?? [];
@@ -69,15 +69,15 @@ export default function CampaignsPage() {
     const prev = sumOf(daily.slice(0, half), k);
     return daily.length >= 4 && prev > 0 ? sumOf(daily.slice(half), k) / prev - 1 : null;
   };
-  const count = (f: Filter) => all.filter((c) => f === "live" ? c.status === "active" || c.status === "launching" : f === "paused" ? c.status === "paused" || c.status === "stopped" : c.status === "failed" || c.status === "draft").length;
+  const count = (f: Filter) => all.filter((c) => f === "live" ? c.status === "active" || c.status === "launching" : f === "paused" ? c.status === "paused" || c.status === "stopped" : c.status === "review" || c.status === "failed" || c.status === "draft").length;
 
   const rate = (c: Campaign) => (c.contacted ? `${((c.replies / c.contacted) * 100).toFixed(1)}%` : "–");
-  const exportCsv = () => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People", "Emailed", "Contacted", "Replies", "Interested"], all.map((c) => [c.name, c.status, c.volume ?? "", c.sending ?? "", c.contacted, c.replies, c.interested])));
+  const exportCsv = () => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People", "Emailed", "Contacted", "Replies", "Interested", "Mode", "Daily pace", "Approved at", "Last sync"], shown.map((c) => [c.name, c.status, c.volume ?? "", c.sending ?? "", c.contacted, c.replies, c.interested, c.autopilot == null ? "" : c.autopilot ? "Autopilot" : "Manual review", c.dailyPace, c.approvedAt, c.syncedAt])));
 
   return (
-    <Sheet title="Campaigns" sub="Everything your autopilot is sending for you. Pause any of them at any time; nothing else changes."
+    <Sheet title="Campaigns" sub="Track outreach, review matches and manage Autopilot for each campaign."
       actions={<>
-        <button className="btn btn-ghost btn-sm" disabled={!all.length} onClick={exportCsv}><Icon name="export" size="sm" />Export</button>
+        <button className="btn btn-ghost btn-sm" disabled={!shown.length} title="Export visible campaigns" onClick={exportCsv}><Icon name="export" size="sm" />Export</button>
         <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
       <DemoBanner show={demo} />
@@ -135,6 +135,7 @@ export default function CampaignsPage() {
                       <td className={sheet.r}>{rate(c)}</td>
                       <td className={sheet.r}>{c.interested}</td>
                       <td className={sheet.r}>
+                        {c.status === "review" && <Link className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} href={`/app/campaigns/${c.id}`}>Review</Link>}
                         {(c.status === "active" || c.status === "paused") && (
                           <button className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} disabled={pending === c.id} onClick={() => setState(c, c.status === "paused" ? "resume" : "pause")} aria-label={c.status === "paused" ? `Resume ${c.name}` : `Pause ${c.name}`}>
                             {pending === c.id ? <Icon name="loader" size="sm" className="spin" /> : <Icon name={c.status === "paused" ? "play" : "pause"} size="sm" />}
