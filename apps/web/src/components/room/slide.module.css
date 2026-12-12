@@ -1,7 +1,7 @@
 /* A slide is a container; everything inside sizes in cqw so it scales with the frame. */
 .slide {
   container-type: inline-size; position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden;
-  display: flex; flex-direction: column; padding: 6.5cqw 7cqw 5cqw; background: #fff; color: #141a33;
+  display: flex; flex-direction: column; padding: 6.5% 7% 5%; background: #fff; color: #141a33;
   font-family: var(--font-sans); border-radius: inherit;
 }
 .kicker { font-size: 1.5cqw; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #e68f5c; }

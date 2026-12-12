@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Tutorial } from "./tutorials";
 import { Icon } from "@/components/Icon";
 import s from "./walkthrough.module.css";
 
@@ -19,17 +20,24 @@ export const WALKTHROUGH_CHAPTERS = [
   { at: 128, title: "From reply to call", line: "Replies sorted, a draft to edit, the pipeline, a call booked." },
 ];
 
+const overview: Tutorial = {
+  ...WALKTHROUGH,
+  title: "How FreshLien works",
+  description: "From a one-line brief to a booked call.",
+  chapters: WALKTHROUGH_CHAPTERS,
+};
+
 const OPEN = "fl:walkthrough";
 
 /** Opens the walkthrough dialog from anywhere, optionally at a chapter. */
-export function openWalkthrough(at = 0) {
-  window.dispatchEvent(new CustomEvent(OPEN, { detail: { at } }));
+export function openWalkthrough(at = 0, tutorial = overview) {
+  window.dispatchEvent(new CustomEvent(OPEN, { detail: { at, tutorial } }));
 }
 
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 /** The video with its chapters. `autoPlay` starts it (the dialog); inline it waits for a click. */
-export function WalkthroughPlayer({ autoPlay = false, start = 0, layout = "side" }: { autoPlay?: boolean; start?: number; layout?: "side" | "below" }) {
+export function WalkthroughPlayer({ tutorial = overview, autoPlay = false, start = 0, layout = "side" }: { tutorial?: Tutorial; autoPlay?: boolean; start?: number; layout?: "side" | "below" }) {
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(autoPlay);
   const [now, setNow] = useState(start);
@@ -49,31 +57,33 @@ export function WalkthroughPlayer({ autoPlay = false, start = 0, layout = "side"
     void v.play().catch(() => { /* the browser refused autoplay; the controls are there */ });
   }
 
-  const current = WALKTHROUGH_CHAPTERS.reduce((n, c, i) => (now >= c.at ? i : n), 0);
+  const current = tutorial.chapters.reduce((n, c, i) => (now >= c.at ? i : n), 0);
 
   return (
     <div className={s.player} data-layout={layout}>
       <div className={s.screen}>
         <video
           ref={video}
-          src={WALKTHROUGH.src}
-          poster={WALKTHROUGH.poster}
+          src={tutorial.src}
+          poster={tutorial.poster}
           preload={autoPlay ? "auto" : "none"}
           controls={started}
           playsInline
           onPlay={() => setStarted(true)}
           onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}
-          aria-label="How FreshLien works, a walkthrough of the app"
-        />
+          aria-label={tutorial.title}
+        >
+          {tutorial.captions && <track kind="captions" src={tutorial.captions} srcLang="en" label="English" />}
+        </video>
         {!started && (
-          <button type="button" className={s.cover} onClick={() => play()} aria-label={`Play how FreshLien works, ${WALKTHROUGH.length}`}>
+          <button type="button" className={s.cover} onClick={() => play()} aria-label={`Play ${tutorial.title}, ${tutorial.length}`}>
             <span className={s.playBtn}><Icon name="play" size="lg" /></span>
-            <span className={s.coverText}><b>How FreshLien works</b><small>{WALKTHROUGH.length} · sample data, real app</small></span>
+            <span className={s.coverText}><b>{tutorial.title}</b><small>{tutorial.length} · sample data, real app</small></span>
           </button>
         )}
       </div>
       <ol className={s.chapters} aria-label="Chapters">
-        {WALKTHROUGH_CHAPTERS.map((c, i) => (
+        {tutorial.chapters.map((c, i) => (
           <li key={c.at}>
             <button type="button" className={s.chapter} data-on={(started && i === current) || undefined} onClick={() => play(c.at)}>
               <span className={s.chNum}>{String(i + 1).padStart(2, "0")}</span>
@@ -98,14 +108,15 @@ export function WatchButton({ className, children, at = 0 }: { className?: strin
 
 /** The dialog, mounted once at the root so any page can open it. */
 export function WalkthroughDialog() {
-  const [open, setOpen] = useState<{ at: number } | null>(null);
+  const [open, setOpen] = useState<{ at: number; tutorial: Tutorial } | null>(null);
   const back = useRef<HTMLElement | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const on = (e: Event) => {
       back.current = document.activeElement as HTMLElement | null;
-      setOpen({ at: (e as CustomEvent<{ at?: number }>).detail?.at ?? 0 });
+      const detail = (e as CustomEvent<{ at: number; tutorial: Tutorial }>).detail;
+      setOpen({ at: detail?.at ?? 0, tutorial: detail?.tutorial ?? overview });
     };
     window.addEventListener(OPEN, on);
     return () => window.removeEventListener(OPEN, on);
@@ -130,12 +141,12 @@ export function WalkthroughDialog() {
       <div ref={box} className={s.dialog} role="dialog" aria-modal="true" aria-labelledby="walkthrough-title" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <header className={s.dialogHead}>
           <div>
-            <h2 id="walkthrough-title">How FreshLien works</h2>
-            <p>The real app on sample data, from a one-line brief to a booked call.</p>
+            <h2 id="walkthrough-title">{open.tutorial.title}</h2>
+            <p>{open.tutorial.description} · {open.tutorial.length} · Sample data</p>
           </div>
           <button type="button" className={s.close} onClick={close} aria-label="Close"><Icon name="x" size="sm" /></button>
         </header>
-        <WalkthroughPlayer autoPlay start={open.at} layout="below" />
+        <WalkthroughPlayer key={open.tutorial.src} tutorial={open.tutorial} autoPlay start={open.at} layout="below" />
       </div>
     </div>
   );
