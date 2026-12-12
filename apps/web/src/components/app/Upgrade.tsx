@@ -10,7 +10,7 @@ type Ctx = { openUpgrade: (reason?: string) => void };
 const UpgradeCtx = createContext<Ctx>({ openUpgrade: () => {} });
 export const useUpgrade = () => useContext(UpgradeCtx);
 
-async function checkout(body: { plan?: PlanId; topup?: TopupId }): Promise<string> {
+export async function checkout(body: { plan?: PlanId; topup?: TopupId }): Promise<string> {
   try {
     const res = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = await res.json();

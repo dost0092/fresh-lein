@@ -103,7 +103,7 @@ export function PitchLab() {
       </div>
 
       <p className={s.foot}>
-        Goes live once deck views are tracked per slide and the sending provider reports replies per angle. Slide titles are {deck ? "read from your deck" : "placeholders — drop a deck on the canvas"}.
+        This turns live once your deck is opened by readers and replies come in per angle. Slide titles are {deck ? "read from your deck" : "placeholders until you add a deck in the Data Room"}.
       </p>
     </section>
   );

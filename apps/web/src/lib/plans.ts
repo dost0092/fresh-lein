@@ -116,7 +116,9 @@ export function quote(monthlyEmails: number): { plan: PlanDef; extra: number; to
     const extra = Math.max(0, monthlyEmails - p.emails);
     return { plan: p, extra, total: p.price + Math.ceil(extra * PRICE_PER_EMAIL) };
   });
-  return options.reduce((a, b) => (b.total < a.total ? b : a));
+  // Every email costs the same on every plan, so totals often tie: then the plan that
+  // includes the most of what you asked for wins (fewer extras, more projects).
+  return options.reduce((a, b) => (b.total < a.total || (b.total === a.total && b.extra < a.extra) ? b : a));
 }
 
 /** USD, without trailing zeros: $40, $0.08. */

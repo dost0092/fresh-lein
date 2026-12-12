@@ -1,0 +1,181 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
+import s from "./sheet.module.css";
+
+export { s as sheet };
+
+/** A page in the app: a serif title, a short line under it, actions on the right. */
+export type TocItem = { id: string; label: string; icon: IconName };
+
+export function Sheet({ title, sub, eyebrow, actions, width, toc, children }: {
+  title: React.ReactNode; sub?: React.ReactNode; eyebrow?: React.ReactNode; actions?: React.ReactNode;
+  width?: "wide" | "full"; toc?: TocItem[]; children: React.ReactNode;
+}) {
+  return (
+    <div className={s.page} data-wide={width === "wide" || undefined} data-full={width === "full" || undefined}>
+      <header className={s.head}>
+        <div>
+          {eyebrow && <p className={s.eyebrow}>{eyebrow}</p>}
+          <h1 className={s.title}>{title}</h1>
+          {sub && <p className={s.sub}>{sub}</p>}
+        </div>
+        {actions && <div className={s.headActions}>{actions}</div>}
+      </header>
+      {toc ? (
+        <div className={s.layout}>
+          <Toc items={toc} />
+          <div className={s.body}>{children}</div>
+        </div>
+      ) : <div className={s.body}>{children}</div>}
+    </div>
+  );
+}
+
+/** The section list on the left, like a document outline. Follows your scroll. */
+function Toc({ items }: { items: TocItem[] }) {
+  const [active, setActive] = useState(items[0]?.id ?? "");
+  useEffect(() => {
+    const els = items.map((x) => document.getElementById(x.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver((es) => {
+      const top = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (top) setActive(top.target.id);
+    }, { rootMargin: "-20% 0px -65% 0px" });
+    els.forEach((el) => io.observe(el));
+    const onScroll = () => { if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) setActive(items.at(-1)?.id ?? ""); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
+  }, [items]);
+  return (
+    <nav className={s.toc} aria-label="On this page">
+      {items.map((x) => (
+        <a key={x.id} href={`#${x.id}`} className={s.tocLink} aria-current={active === x.id || undefined}>
+          <Icon name={x.icon} size="sm" />{x.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/** A setting-style row: what it is and why on the left, the value or control on the right. */
+export function Field({ label, help, children }: { label: React.ReactNode; help?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <div className={s.field}>
+      <div className={s.fieldText}><b>{label}</b>{help && <small>{help}</small>}</div>
+      <div className={s.fieldControl}>{children}</div>
+    </div>
+  );
+}
+
+/** A small heading over one card. `more` is a quiet link on the right. */
+export function Section({ title, note, more, id, children, label }: {
+  title?: React.ReactNode; note?: React.ReactNode; more?: { href: string; label: string } | React.ReactNode;
+  id?: string; label?: string; children: React.ReactNode;
+}) {
+  const link = more && typeof more === "object" && "href" in (more as object) ? (more as { href: string; label: string }) : null;
+  return (
+    <section className={s.section} id={id} aria-label={label ?? (typeof title === "string" ? title : undefined)}>
+      {(title || more) && (
+        <div className={s.sectionHead}>
+          <h2>{title}{note && <small>{note}</small>}</h2>
+          {link ? <Link href={link.href} className={s.sectionLink}>{link.label}<Icon name="arrow-right" size="xs" /></Link> : (more as React.ReactNode)}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`${s.card} ${className}`}>{children}</div>;
+}
+
+/** One line in a card. Pass `href` to make the whole row a link. */
+export function Row({ lead, title, detail, aside, href, onClick, wrap }: {
+  lead?: React.ReactNode; title: React.ReactNode; detail?: React.ReactNode; aside?: React.ReactNode;
+  href?: string; onClick?: () => void; wrap?: boolean;
+}) {
+  const inner = (
+    <>
+      {lead}
+      <span className={s.rowText}><b>{title}</b>{detail && <small data-wrap={wrap || undefined}>{detail}</small>}</span>
+      {aside !== undefined ? <span className={s.rowAside}>{aside}</span> : <span />}
+    </>
+  );
+  const nolead = lead ? undefined : true;
+  if (href) return <Link href={href} className={s.row} data-nolead={nolead}>{inner}</Link>;
+  if (onClick) return <button type="button" className={s.row} data-nolead={nolead} onClick={onClick}>{inner}</button>;
+  return <div className={s.row} data-nolead={nolead}>{inner}</div>;
+}
+
+export function Lead({ icon, tone, children }: { icon?: IconName; tone?: "signal" | "ok" | "warn" | "orange" | "quiet"; children?: React.ReactNode }) {
+  return <span className={s.lead} data-tone={tone}>{icon ? <Icon name={icon} size="sm" /> : children}</span>;
+}
+
+export type Figure = { label: string; value: React.ReactNode; unit?: string; hint?: React.ReactNode; on?: boolean; onClick?: () => void };
+
+/** A strip of numbers split by hairlines. */
+export function Figures({ items }: { items: Figure[] }) {
+  return (
+    <dl className={s.figures} style={{ ["--n" as string]: items.length }}>
+      {items.map((f) => (
+        <div key={f.label} data-on={f.on || undefined} data-click={f.onClick ? true : undefined} onClick={f.onClick}
+          role={f.onClick ? "button" : undefined} tabIndex={f.onClick ? 0 : undefined}
+          onKeyDown={f.onClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f.onClick?.(); } } : undefined}>
+          <dt>{f.label}</dt>
+          <dd>{f.value}{f.unit && <small>{f.unit}</small>}</dd>
+          {f.hint !== undefined && <span>{f.hint}</span>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function Notice({ icon = "info", tone, children, action, onClose }: {
+  icon?: IconName; tone?: "warn" | "ok"; children: React.ReactNode; action?: React.ReactNode; onClose?: () => void;
+}) {
+  return (
+    <div className={s.notice} data-tone={tone} role={tone === "ok" ? "status" : "note"}>
+      <Icon name={icon} size="sm" /><span>{children}</span>{action}
+      {onClose && <button className={s.x} onClick={onClose} aria-label="Dismiss"><Icon name="x" size="sm" /></button>}
+    </div>
+  );
+}
+
+export function Blank({ icon, title, children, actions }: { icon: IconName; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <div className={s.empty}>
+      <span className={s.emptyIcon}><Icon name={icon} size="md" /></span>
+      <b>{title}</b>
+      {children && <p>{children}</p>}
+      {actions && <div>{actions}</div>}
+    </div>
+  );
+}
+
+/** A segmented filter. */
+export function Seg<T extends string>({ value, options, onChange, label }: {
+  value: T; options: { id: T; label: string; n?: number }[]; onChange: (v: T) => void; label: string;
+}) {
+  return (
+    <div className={s.seg} role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={o.id === value} onClick={() => onChange(o.id)}>
+          {o.label}{o.n !== undefined && <em>{o.n}</em>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Find({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  return (
+    <label className={s.find}>
+      <Icon name="search" size="sm" />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
+    </label>
+  );
+}

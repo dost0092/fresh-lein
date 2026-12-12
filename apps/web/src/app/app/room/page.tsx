@@ -143,12 +143,14 @@ function RoomTab({ room, act, reload }: { room: RoomFull; act: (body: object) =>
       </div>
       <div className={s.panes}>
         <nav className={s.folders} aria-label="Folders">
-          <p className={s.paneLabel}>Folders</p>
+          <div className={s.foldersHead}><h3>Folders</h3><span>{folders.length}</span></div>
+          <div className={s.folderList}>
           {folders.map((f) => (
             <button key={f} className={s.folder} aria-current={f === folder || undefined} onClick={() => setFolder(f)}>
               <Icon name="folder" size="sm" /><span>{f}</span>{count(f) > 0 && <em>{count(f)}</em>}
             </button>
           ))}
+          </div>
         </nav>
 
         <div className={s.filePane}>
@@ -473,7 +475,14 @@ function DataRoom() {
       {!room || !shown ? <div className={s.skeleton} /> : (
         <>
           <div className={s.roomHead}>
-            <span className={s.roomMark}>{room.name.slice(0, 1).toUpperCase()}</span>
+            <span className={s.roomMark} data-kind={room.kind} aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3.5" y="4" width="17" height="16" rx="3" />
+                <path d="M3.5 9h17" />
+                <circle cx="12" cy="14.5" r="2.2" />
+                <path d="M12 16.7V18" />
+              </svg>
+            </span>
             <div><h1>{room.name}</h1><p>{room.summary || `${room.items.length} file${room.items.length === 1 ? "" : "s"} · ${shown.links.length} link${shown.links.length === 1 ? "" : "s"} · ${shown.visits.length} visit${shown.visits.length === 1 ? "" : "s"}`}</p></div>
             <div className={s.headActions}>
               <button className="btn btn-outline btn-sm" onClick={preview}><Icon name="eye" size="sm" />Preview</button>

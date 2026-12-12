@@ -11,6 +11,7 @@ import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } fro
 import { Person, workDomain } from "@/components/ui/Identity";
 import { useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/inbox.module.css";
+import { Blank, Lead, Panel, Row, Section, sheet } from "@/components/app/Sheet";
 
 type Filter = "all" | Reply["sentiment"];
 const FILTERS: { key: Filter; label: string }[] = [
@@ -215,20 +216,45 @@ export default function InboxPage() {
     }
   }
 
+  const empty = !loading && !error && !demo && (data?.length ?? 0) === 0;
   const subject = current?.subject ?? current?.messages?.find((m) => m.subject)?.subject?.replace(/^re:\s*/i, "");
   const lastId = thread.at(-1)?.id;
 
   return (
-    <div className={s.page}>
-      <div className={s.head}>
+    <div className={s.page} data-narrow={empty || undefined}>
+      <header className={sheet.head}>
         <div>
-          <h1 className={s.title}>Inbox</h1>
-          <p className={s.sub}>Every conversation from every campaign. Your autopilot drafts each answer; you read it and send.</p>
+          <h1 className={sheet.title}>Inbox</h1>
+          <p className={sheet.sub}>Every conversation from every campaign. Your autopilot drafts each answer; you read it and press send.</p>
         </div>
-        <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>
-      </div>
+        {!empty && <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>}
+      </header>
       <DemoBanner show={demo} />
 
+      {loading && !data ? <Skeleton h={420} r={12} /> : empty ? (
+        <div className={sheet.body}>
+          <Section title="Nothing here yet">
+            <Panel>
+              <Blank icon="inbox" title="Replies land here the moment people answer"
+                actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
+                Each one arrives sorted, with an answer already drafted in your voice. You read it and send.
+              </Blank>
+            </Panel>
+          </Section>
+          <Section title="How replies are sorted">
+            <Panel>
+              <ul className={sheet.rows}>
+                {[
+                  { icon: "calendar" as const, tone: "ok" as const, t: "Wants a call", d: "Asked for a time. Sits at the top, with your booking link in the draft." },
+                  { icon: "success" as const, tone: "signal" as const, t: "Interested", d: "Positive, wants more: the deck, numbers or a brochure." },
+                  { icon: "info" as const, tone: undefined, t: "Questions", d: "Needs an answer before deciding. The draft answers from your offer." },
+                  { icon: "pause" as const, tone: "quiet" as const, t: "Not now", d: "Polite no or later. Follow-ups stop on their own." },
+                ].map((x) => <li key={x.t}><Row lead={<Lead icon={x.icon} tone={x.tone} />} title={x.t} detail={x.d} wrap /></li>)}
+              </ul>
+            </Panel>
+          </Section>
+        </div>
+      ) : (
       <div className={s.mailbox} data-open={mobileOpen && Boolean(current)}>
         <aside className={s.list} aria-label="Conversations">
           <div className={s.listTop}>
@@ -349,7 +375,7 @@ export default function InboxPage() {
                       {state === "sent" ? "Sent" : state === "sending" ? "Sending…" : "Send"}
                     </button>
                     <button className="btn btn-ghost btn-sm" onClick={makeDraft} disabled={state === "drafting" || state === "sending"}>
-                      <Icon name="draft" size="sm" />{draft ? "Redraft with agent" : "Draft with agent"}
+                      <Icon name="draft" size="sm" />{draft ? "Redraft" : "Draft a reply"}
                     </button>
                   </div>
                   <div className={s.composeRight}>
@@ -365,6 +391,7 @@ export default function InboxPage() {
           ) : !loading && !error && list.length > 0 && <Empty icon="reply" title="Select a conversation">Pick one on the left to read the thread.</Empty>}
         </section>
       </div>
+      )}
     </div>
   );
 }

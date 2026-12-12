@@ -10,6 +10,7 @@ import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/pipeline.module.css";
+import { Blank, Find, Notice, Panel, Row, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
 
 type Stage = "won" | "diligence" | "call" | "interested" | "replied" | "passed";
 const ORDER: Stage[] = ["won", "diligence", "call", "interested", "replied", "passed"];
@@ -108,47 +109,49 @@ export default function PipelinePage() {
   const loading = replies.loading || campaigns.loading;
 
   return (
-    <div className={s.page}>
-      <header className={s.head}>
-        <div>
-          <p className="ledger-label">{project ? project.name : "All projects"}</p>
-          <h1 className={s.title}>Pipeline</h1>
-          <p className={s.sub}>Everyone who answered, from first reply to {property ? "offer" : "commitment"}. Your autopilot adds people here the moment they write back.</p>
-        </div>
-        <div className={s.headActions}>
-          <label className={s.search}>
-            <Icon name="search" size="sm" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or firm" aria-label="Search the pipeline" />
-          </label>
-          <button className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={!rows.length}><Icon name="export" size="sm" />Export</button>
-        </div>
-      </header>
+    <Sheet eyebrow={project ? project.name : "All projects"} title="Pipeline"
+      sub={`Everyone who answered, from first reply to ${property ? "offer" : "commitment"}. Your autopilot adds people the moment they write back.`}
+      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={!rows.length}><Icon name="export" size="sm" />Export</button>}>
 
-      <ol className={s.funnel} aria-label="Pipeline totals">
-        {funnel.map((f, i) => {
-          const prev = i > 0 ? funnel[i - 1].n : 0;
-          const rate = i > 0 && prev > 0 ? Math.round((f.n / prev) * 100) : null;
-          const on = f.key !== null && only === f.key;
-          return (
-            <li key={f.label}>
-              <button className={s.stage} data-on={on || undefined} disabled={f.key === null} onClick={() => setOnly(on ? null : f.key)} aria-pressed={on}>
-                <span className="ledger-label">{f.label}</span>
-                <b className="figure">{loading ? "–" : f.n.toLocaleString()}</b>
-                <small>{i === 0 ? "people written to" : rate === null ? "—" : `${rate}% of ${funnel[i - 1].label.toLowerCase()}`}</small>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-
+      {loading ? <Skeleton h={360} r={12} /> : !scoped.length ? (
+        <>
+          <Section title="Nothing here yet">
+            <Panel>
+              <Blank icon="kanban" title="Your pipeline fills itself"
+                actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
+                Everyone who answers lands here, sorted by how close they are to a yes. Move them along as the conversation goes.
+              </Blank>
+            </Panel>
+          </Section>
+          <Section title="The stages">
+            <Panel>
+              {[
+                { st: "replied" as Stage, icon: "reply" as IconName, d: "Answered, but hasn't said yes yet. Your autopilot drafts the follow-up." },
+                { st: "interested" as Stage, icon: "success" as IconName, d: "Wants more. Offer a time while it's warm." },
+                { st: "call" as Stage, icon: "calendar" as IconName, d: "A call is on the calendar." },
+                { st: "diligence" as Stage, icon: "deal-room" as IconName, d: property ? "Coming to see it. Share the brochure and floor plans." : "Looking closer. Share the data room." },
+                { st: "won" as Stage, icon: "check" as IconName, d: property ? "An offer is on the table." : "They're in." },
+                { st: "passed" as Stage, icon: "pause" as IconName, d: "Not now, or not a fit. Follow-ups stop on their own." },
+              ].map((x) => (
+                <Row key={x.st} lead={<span className={s.pill} data-stage={x.st} style={{ padding: 0, width: 32, height: 32, justifyContent: "center", borderRadius: 9 }}><Icon name={x.icon} size="sm" /></span>} title={L[x.st]} detail={x.d} wrap />
+              ))}
+            </Panel>
+          </Section>
+        </>
+      ) : (<>
       {due > 0 && (
-        <div className={s.due} role="status">
-          <span className={s.dueDot} aria-hidden />
-          <p><b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> A reply within the hour books the call far more often than one the next day.</p>
-          <Link href="/app/inbox" className="btn btn-signal btn-sm">Answer now<Icon name="arrow-right" size="sm" /></Link>
-        </div>
+        <Notice icon="reply" tone="warn" action={<Link href="/app/inbox" className="btn btn-signal btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
+          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> A reply within the hour books the call far more often than one the next day.
+        </Notice>
       )}
 
+      <Section title="People" note={`${emailed.toLocaleString()} emailed · ${scoped.length} replied`}>
+      <Panel>
+      <div className={sheet.toolbar}>
+        <Seg label="Stage" value={only ?? "all"} onChange={(v) => setOnly(v === "all" ? null : v as Stage)}
+          options={[{ id: "all", label: "All", n: scoped.length }, ...ORDER.filter((st) => st !== "passed" || count((x) => x === "passed")).map((st) => ({ id: st, label: L[st], n: count((x) => x === st) }))]} />
+        <Find value={query} onChange={setQuery} placeholder="Search by name or firm" />
+      </div>
       <section className={s.table} aria-label="People by stage">
         <div className={s.cols} aria-hidden="true">
           <span>Name</span><span>Next action</span><span>Campaign</span><span>Last reply</span><span>Stage</span>
@@ -157,13 +160,11 @@ export default function PipelinePage() {
         {loading ? (
           <div className={s.pad}><Skeleton h={44} /><Skeleton h={44} /><Skeleton h={44} /></div>
         ) : !groups.length ? (
-          <div className={s.empty}>
-            <span className={s.emptyMark}><Icon name="kanban" size="lg" /></span>
-            <h2>{scoped.length ? "Nobody matches" : "Your pipeline fills itself"}</h2>
-            <p>{scoped.length ? "Try another name, or clear the stage filter." : "Start a campaign and your autopilot writes to the right people. Each one who answers lands here, sorted by how close they are to a yes."}</p>
-            {scoped.length ? <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); setOnly(null); }}>Clear filters</button>
-              : <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>}
-          </div>
+          <Blank icon="kanban" title={scoped.length ? "Nobody matches" : "Your pipeline fills itself"}
+            actions={scoped.length ? <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); setOnly(null); }}>Clear filters</button>
+              : <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>}>
+            {scoped.length ? "Try another name, or clear the stage filter." : "Start a campaign and your autopilot writes to the right people. Each one who answers lands here, sorted by how close they are to a yes."}
+          </Blank>
         ) : groups.map((g) => {
           const isClosed = closed.has(g.st) && !only;
           return (
@@ -205,7 +206,10 @@ export default function PipelinePage() {
           );
         })}
       </section>
-      <p className={s.foot}><Icon name="info" size="xs" />Stages sync with your inbox. {property ? "Viewings and offers" : "Calls, diligence and commitments"} you mark here also go to HubSpot when it&apos;s connected.</p>
-    </div>
+      <div className={sheet.cardFoot}><span>Stages sync with your inbox. {property ? "Viewings and offers" : "Calls, diligence and commitments"} you mark here also go to HubSpot when it&apos;s connected.</span><Link href="/app/integrations">Integrations →</Link></div>
+      </Panel>
+      </Section>
+      </>)}
+    </Sheet>
   );
 }

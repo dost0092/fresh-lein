@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, StatusBadge, downloadFile, toCsv, useSourced } from "@/components/app/ui";
-import { Card, Empty, InlineError, Search, Segmented, Skeleton, Stat, StatRow, ui, useToast } from "@/components/ui/kit";
+import { InlineError, Skeleton, ui, useToast } from "@/components/ui/kit";
+import { Blank, Figures, Find, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
 import { useWorkspace } from "@/lib/workspace";
 import type { Analytics, Campaign } from "@/lib/types";
 import s from "@/components/app/app.module.css";
 
+const trendWord = (t: number | null) => (t === null ? "last 30 days" : `${t >= 0 ? "Up" : "Down"} ${Math.abs(Math.round(t * 100))}% on the period before`);
 const goalLabel: Record<string, string> = { investors: "Investors", buyers: "Buyers", customers: "Customers", partners: "Partners", hiring: "Hiring" };
 type Filter = "all" | "live" | "paused" | "attention";
 type Row = Campaign & { volume?: number; sending?: number; locked?: number };
@@ -58,9 +60,8 @@ export default function CampaignsPage() {
   const all = data ?? [];
   const totals = all.reduce((a, c) => ({ contacted: a.contacted + c.contacted, replies: a.replies + c.replies, interested: a.interested + c.interested }), { contacted: 0, replies: 0, interested: 0 });
   const live = all.filter((c) => c.status === "active").length;
-  const maxRate = Math.max(0.0001, ...all.map((c) => (c.contacted ? c.replies / c.contacted : 0)));
   const hasPeople = all.some((c) => c.volume);
-  const cols = hasPeople ? 8 : 7;
+  const cols = hasPeople ? 7 : 6;
   const daily = analytics?.daily ?? [];
   const half = Math.floor(daily.length / 2);
   const sumOf = (rows: typeof daily, k: "sent" | "replies") => rows.reduce((a, d) => a + d[k], 0);
@@ -68,102 +69,87 @@ export default function CampaignsPage() {
     const prev = sumOf(daily.slice(0, half), k);
     return daily.length >= 4 && prev > 0 ? sumOf(daily.slice(half), k) / prev - 1 : null;
   };
-  const rateSpark = daily.map((d) => (d.sent ? d.replies / d.sent : 0));
   const count = (f: Filter) => all.filter((c) => f === "live" ? c.status === "active" || c.status === "launching" : f === "paused" ? c.status === "paused" || c.status === "stopped" : c.status === "failed" || c.status === "draft").length;
 
+  const rate = (c: Campaign) => (c.contacted ? `${((c.replies / c.contacted) * 100).toFixed(1)}%` : "–");
+  const exportCsv = () => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People", "Emailed", "Contacted", "Replies", "Interested"], all.map((c) => [c.name, c.status, c.volume ?? "", c.sending ?? "", c.contacted, c.replies, c.interested])));
+
   return (
-    <div className={s.page}>
-      <div className={s.pageHead}>
-        <div>
-          <h1 className={s.pageTitle}>Campaigns</h1>
-          <p className={s.pageSub}>Everything your autopilot is sending for you.</p>
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button className="btn btn-ghost btn-sm" disabled={!all.length} onClick={() => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People", "Emailed", "Contacted", "Replies", "Interested"], all.map((c) => [c.name, c.status, c.volume ?? "", c.sending ?? "", c.contacted, c.replies, c.interested])))}>
-            <Icon name="export" size="sm" /> Export
-          </button>
-          <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" /> New campaign</Link>
-        </div>
-      </div>
+    <Sheet title="Campaigns" sub="Everything your autopilot is sending for you. Pause any of them at any time; nothing else changes."
+      actions={<>
+        <button className="btn btn-ghost btn-sm" disabled={!all.length} onClick={exportCsv}><Icon name="export" size="sm" />Export</button>
+        <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
+      </>}>
       <DemoBanner show={demo} />
 
-      <div style={{ display: "grid", gap: 16 }}>
-        <Card pad={false}>
-          <StatRow>
-            <Stat label="Live" value={loading ? <Skeleton w={40} h={24} /> : live} sub={`${all.length} campaigns in total`} />
-            <Stat label="Contacted" value={loading ? <Skeleton w={70} h={24} /> : totals.contacted.toLocaleString()} delta={loading ? undefined : trend("sent")} spark={daily.map((d) => d.sent)} />
-            <Stat label="Reply rate" value={loading ? <Skeleton w={60} h={24} /> : totals.contacted ? `${((totals.replies / totals.contacted) * 100).toFixed(1)}%` : "—"} sub={`${totals.replies.toLocaleString()} replies`} spark={rateSpark} />
-            <Stat label="Interested" value={loading ? <Skeleton w={40} h={24} /> : totals.interested} delta={loading ? undefined : trend("replies")} spark={daily.map((d) => d.replies)} sub={<Link href="/app/leads" className="link">See hot leads</Link>} />
-          </StatRow>
-        </Card>
+      {(loading || all.length > 0) && <Section title="Overview" note="all campaigns">
+        <Panel>
+          <Figures items={[
+            { label: "Running", value: loading ? <Skeleton w={30} h={22} /> : live, hint: `${all.length} in total` },
+            { label: "Contacted", value: loading ? <Skeleton w={60} h={22} /> : totals.contacted.toLocaleString(), hint: trendWord(trend("sent")) },
+            { label: "Reply rate", value: loading ? <Skeleton w={50} h={22} /> : totals.contacted ? `${((totals.replies / totals.contacted) * 100).toFixed(1)}%` : "–", hint: `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}` },
+            { label: "Interested", value: loading ? <Skeleton w={30} h={22} /> : totals.interested, hint: <Link href="/app/leads" className="link">See hot leads</Link> },
+          ]} />
+        </Panel>
+      </Section>}
 
-        <Card pad={false}>
-          <div className={ui.toolbar}>
-            <Segmented label="Filter" value={filter} onChange={setFilter} options={[
-              { value: "all", label: <>All <span className="muted num">{all.length}</span></> },
-              { value: "live", label: <>Live <span className="muted num">{count("live")}</span></> },
-              { value: "paused", label: <>Paused <span className="muted num">{count("paused")}</span></> },
-              { value: "attention", label: <>Needs you <span className="muted num">{count("attention")}</span></> },
+      <Section title={!loading && !all.length ? "Nothing here yet" : "All campaigns"} note={all.length ? `${shown.length} of ${all.length}` : undefined}>
+        <Panel>
+          {(loading || all.length > 0) && <div className={sheet.toolbar}>
+            <Seg label="Filter" value={filter} onChange={setFilter} options={[
+              { id: "all", label: "All", n: all.length },
+              { id: "live", label: "Running", n: count("live") },
+              { id: "paused", label: "Paused", n: count("paused") },
+              { id: "attention", label: "Needs you", n: count("attention") },
             ]} />
-            <Search value={q} onChange={setQ} placeholder="Search campaigns" />
-          </div>
-          <div className="table-wrap">
-            {error ? (
-              <div style={{ padding: 16 }}><InlineError title="Couldn’t load campaigns" onRetry={reload}>{error}</InlineError></div>
-            ) : !loading && !all.length ? (
-              <Empty icon="campaign" title="No campaigns yet" action={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
-                Give us your website and approve the plan once. Campaigns appear here.
-              </Empty>
-            ) : (
-              <table className={`table ${ui.stickyHead}`}>
+            <Find value={q} onChange={setQ} placeholder="Search campaigns" />
+          </div>}
+          {error ? (
+            <div style={{ padding: 16 }}><InlineError title="Couldn’t load campaigns" onRetry={reload}>{error}</InlineError></div>
+          ) : !loading && !all.length ? (
+            <Blank icon="campaign" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
+              Brief your autopilot and approve the plan once. Every campaign shows up here.
+            </Blank>
+          ) : !loading && !shown.length ? (
+            <Blank icon="search" title="Nothing matches" actions={<button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setFilter("all"); }}>Clear filters</button>}>Try another filter or search.</Blank>
+          ) : (
+            <div className="table-wrap">
+              <table className={sheet.table}>
                 <thead>
-                  <tr><th>Campaign</th><th>Status</th>{hasPeople && <th className="r">People</th>}<th className="r">Budget</th><th className="r">Contacted</th><th className="r">Reply rate</th><th className="r">Interested</th><th /></tr>
+                  <tr><th>Campaign</th><th>Status</th>{hasPeople && <th className={sheet.r}>People</th>}<th className={sheet.r}>Contacted</th><th className={sheet.r}>Reply rate</th><th className={sheet.r}>Interested</th><th aria-label="Actions" /></tr>
                 </thead>
                 <tbody>
-                  {loading ? [0, 1, 2, 3].map((i) => (
-                    <tr key={i}>{[180, 70, 50, 60, 50, 110, 30, 70].slice(0, cols).map((w, j) => <td key={j} className={j > 1 ? "r" : ""}><div style={{ display: "flex", justifyContent: j > 1 ? "flex-end" : "flex-start" }}><Skeleton w={w} /></div></td>)}</tr>
-                  )) : !shown.length ? (
-                    <tr><td colSpan={cols}><Empty icon="search" title="Nothing matches" action={<button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setFilter("all"); }}>Clear filters</button>}>Try another filter or search.</Empty></td></tr>
-                  ) : shown.map((c) => {
-                    const rate = c.contacted ? c.replies / c.contacted : 0;
-                    return (
-                      <tr key={c.id} className={ui.rowLink}>
-                        <td>
-                          <Link href={`/app/campaigns/${c.id}`} className={s.cellMain}>{c.name}</Link>
-                          <div className={s.cellSub}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot === false ? "Manual review · " : "Autopilot · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
-                        </td>
-                        <td><StatusBadge status={c.status} /></td>
-                        {hasPeople && <td className="r">
-                          {c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">—</span>}
-                        </td>}
-                        <td className="r">{c.dailyBudgetUsd !== undefined ? <>${c.dailyBudgetUsd}<span className={s.cellSub}>/day</span></> : <span className="muted">—</span>}</td>
-                        <td className="r">{c.contacted.toLocaleString()}</td>
-                        <td className="r">
-                          <div className={ui.rate} title={`${c.replies} replies of ${c.contacted}`}>
-                            <div className={ui.rateTrack}><span style={{ width: `${(rate / maxRate) * 100}%` }} /></div>
-                            <span>{c.contacted ? `${(rate * 100).toFixed(1)}%` : "—"}</span>
-                          </div>
-                        </td>
-                        <td className="r">{c.interested}</td>
-                        <td>
-                          <div className={s.rowActions} style={{ position: "relative", zIndex: 1 }}>
-                            {(c.status === "active" || c.status === "paused") && (
-                              <button className="btn btn-ghost btn-xs" disabled={pending === c.id} onClick={() => setState(c, c.status === "paused" ? "resume" : "pause")} aria-label={c.status === "paused" ? `Resume ${c.name}` : `Pause ${c.name}`}>
-                                {pending === c.id ? <Icon name="loader" size="sm" className="spin" /> : c.status === "paused" ? <Icon name="play" size="sm" /> : <Icon name="pause" size="sm" />}
-                                {c.status === "paused" ? "Resume" : "Pause"}
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {loading ? [0, 1, 2].map((i) => (
+                    <tr key={i}><td colSpan={cols}><Skeleton h={30} /></td></tr>
+                  )) : shown.map((c) => (
+                    <tr key={c.id} className={ui.rowLink}>
+                      <td>
+                        <Link href={`/app/campaigns/${c.id}`} className={s.cellMain}>{c.name}</Link>
+                        <div className={s.cellSub}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot === false ? "Manual review · " : "Autopilot · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
+                      </td>
+                      <td><StatusBadge status={c.status} /></td>
+                      {hasPeople && <td className={sheet.r}>
+                        {c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">–</span>}
+                      </td>}
+                      <td className={sheet.r}>{c.contacted.toLocaleString()}</td>
+                      <td className={sheet.r}>{rate(c)}</td>
+                      <td className={sheet.r}>{c.interested}</td>
+                      <td className={sheet.r}>
+                        {(c.status === "active" || c.status === "paused") && (
+                          <button className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} disabled={pending === c.id} onClick={() => setState(c, c.status === "paused" ? "resume" : "pause")} aria-label={c.status === "paused" ? `Resume ${c.name}` : `Pause ${c.name}`}>
+                            {pending === c.id ? <Icon name="loader" size="sm" className="spin" /> : <Icon name={c.status === "paused" ? "play" : "pause"} size="sm" />}
+                            {c.status === "paused" ? "Resume" : "Pause"}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
-            )}
-          </div>
-        </Card>
-      </div>
-    </div>
+            </div>
+          )}
+        </Panel>
+      </Section>
+    </Sheet>
   );
 }

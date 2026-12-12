@@ -7,8 +7,8 @@ import { LogoMark } from "@/components/Logo";
 import { pct, useSourced } from "@/components/app/ui";
 import { useWorkspace } from "@/lib/workspace";
 import type { Analytics, Campaign, Lead } from "@/lib/types";
-import a from "@/components/app/app.module.css";
-import s from "@/components/app/pages.module.css";
+import r from "@/components/app/report.module.css";
+import { sheet } from "@/components/app/Sheet";
 
 export default function Report() {
   const ws = useWorkspace();
@@ -22,59 +22,69 @@ export default function Report() {
   const [today, setToday] = useState("");
   useEffect(() => { setToday(new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })); }, []);
 
+  const rows = [
+    { label: "Contacted", value: (d?.contacted ?? 0).toLocaleString() },
+    { label: "Open rate", value: pct(d?.opened ?? 0, d?.delivered ?? 0) },
+    { label: "Reply rate", value: pct(d?.replied ?? 0, d?.contacted ?? 0) },
+    { label: "Interested", value: String(d?.interested ?? 0) },
+  ];
+  const word = (st: string) => st.charAt(0).toUpperCase() + st.slice(1).replace(/_/g, " ");
+
   return (
-    <div className={s.report}>
-      <div className={`${s.toolbar} no-print`} style={{ justifyContent: "space-between", marginBottom: 24 }}>
-        <Link href="/app/analytics" className="btn btn-quiet btn-sm"><Icon name="arrow-left" size="sm" /> Analytics</Link>
-        <button className="btn btn-primary btn-sm" onClick={() => window.print()}><Icon name="print" size="sm" /> Save as PDF</button>
+    <div className={r.wrap}>
+      <div className="no-print">
+        <header className={sheet.head}>
+          <div>
+            <p className={sheet.eyebrow}><Link href="/app/analytics" className={r.back}><Icon name="arrow-left" size="xs" />Analytics</Link></p>
+            <h1 className={sheet.title}>PDF report</h1>
+            <p className={sheet.sub}>A one-page summary for your board, partners or clients. What you see below is exactly what saves.</p>
+          </div>
+          <div className={sheet.headActions}>
+            <button className="btn btn-primary btn-sm" onClick={() => window.print()}><Icon name="print" size="sm" />Save as PDF</button>
+          </div>
+        </header>
       </div>
 
-      <header className={s.repHead}>
-        <div>
-          <span className="label-mono" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><LogoMark size={16} /> FreshLien · Outreach report</span>
-          <h1 className={s.repTitle}>Campaign <em>report</em></h1>
-        </div>
-        <div style={{ textAlign: "right", fontSize: 13 }} className="muted">{today}{demo && <><br />Contains demo data</>}</div>
-      </header>
+      <article className={r.paper} aria-label="Report preview">
+        <header className={r.top}>
+          <span className={r.brand}><LogoMark size={18} />FreshLien</span>
+          <span className={r.date}>{today}{demo && " · contains sample data"}</span>
+        </header>
+        <h2 className={r.title}>Outreach report</h2>
+        <p className={r.lede}>Every campaign, every reply, and the people who want to talk.</p>
 
-      <div className={s.repStats}>
-        <div className={s.repStat}><span className="label-mono">Contacted</span><b>{(d?.contacted ?? 0).toLocaleString()}</b></div>
-        <div className={s.repStat}><span className="label-mono">Open rate</span><b>{pct(d?.opened ?? 0, d?.delivered ?? 0)}</b></div>
-        <div className={s.repStat}><span className="label-mono">Reply rate</span><b>{pct(d?.replied ?? 0, d?.contacted ?? 0)}</b></div>
-        <div className={s.repStat}><span className="label-mono">Interested</span><b>{d?.interested ?? 0}</b></div>
-      </div>
+        <dl className={r.stats}>
+          {rows.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
+        </dl>
 
-      <section className={s.repSection}>
-        <h2>Campaigns</h2>
-        <div className="table-wrap" style={{ border: "1px solid var(--line-2)", borderRadius: 12 }}>
-          <table className="table">
-            <thead><tr><th>Campaign</th><th>Status</th><th>Contacted</th><th>Replies</th><th>Interested</th></tr></thead>
+        <section className={r.section}>
+          <h3>Campaigns</h3>
+          <table className={r.table}>
+            <thead><tr><th>Campaign</th><th>Status</th><th className={r.n}>Contacted</th><th className={r.n}>Replies</th><th className={r.n}>Interested</th></tr></thead>
             <tbody>
               {list.map((c) => (
-                <tr key={c.id}><td className={a.cellMain}>{c.name}</td><td style={{ textTransform: "capitalize" }}>{c.status}</td><td>{c.contacted}</td><td>{c.replies} ({pct(c.replies, c.contacted)})</td><td>{c.interested}</td></tr>
+                <tr key={c.id}><td><b>{c.name}</b></td><td>{word(c.status)}</td><td className={r.n}>{c.contacted.toLocaleString()}</td><td className={r.n}>{c.replies} <span>({pct(c.replies, c.contacted)})</span></td><td className={r.n}>{c.interested}</td></tr>
               ))}
-              {!list.length && <tr><td colSpan={5} className="muted">No campaigns yet.</td></tr>}
+              {!list.length && <tr><td colSpan={5} className={r.none}>No campaigns yet.</td></tr>}
             </tbody>
           </table>
-        </div>
-      </section>
+        </section>
 
-      <section className={s.repSection}>
-        <h2>Warm leads</h2>
-        <div className="table-wrap" style={{ border: "1px solid var(--line-2)", borderRadius: 12 }}>
-          <table className="table">
+        <section className={r.section}>
+          <h3>People who want to talk</h3>
+          <table className={r.table}>
             <thead><tr><th>Name</th><th>Company</th><th>Campaign</th><th>Status</th></tr></thead>
             <tbody>
               {(leads.data ?? []).map((l) => (
-                <tr key={l.id}><td className={a.cellMain}>{l.name}<div className={a.cellSub}>{l.title}</div></td><td>{l.company}</td><td>{l.campaignName}</td><td style={{ textTransform: "capitalize" }}>{l.status}</td></tr>
+                <tr key={l.id}><td><b>{l.name}</b>{l.title && <span className={r.sub}>{l.title}</span>}</td><td>{l.company}</td><td>{l.campaignName}</td><td>{word(l.status)}</td></tr>
               ))}
-              {!leads.data?.length && <tr><td colSpan={4} className="muted">No warm leads yet.</td></tr>}
+              {!leads.data?.length && <tr><td colSpan={4} className={r.none}>No warm leads yet.</td></tr>}
             </tbody>
           </table>
-        </div>
-      </section>
+        </section>
 
-      <footer className={s.repFoot}><span>Generated by FreshLien</span><span>Spend: ${(d?.spendUsd ?? 0).toLocaleString()}</span></footer>
+        <footer className={r.foot}><span>Generated by FreshLien</span><span>Spend ${(d?.spendUsd ?? 0).toLocaleString()}</span></footer>
+      </article>
     </div>
   );
 }

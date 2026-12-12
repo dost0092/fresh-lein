@@ -44,7 +44,17 @@
 .search span { flex: 1; }
 .search:hover { color: var(--fg); border-color: var(--line-3); }
 .search :global(.kbd) { height: 20px; font-size: 10.5px; }
-.newBtn { width: 100%; justify-content: center; }
+.newBtn {
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 10px 0 6px; border-radius: 10px;
+  background: var(--signal); color: var(--signal-ink, #fff); font-size: 13.5px; font-weight: 560; letter-spacing: -0.005em;
+  box-shadow: 0 1px 0 rgba(255,255,255,.14) inset, 0 1px 2px rgba(16,24,64,.18), 0 0 0 1px color-mix(in srgb, var(--signal) 80%, #000 20%);
+  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.newBtn:hover { background: var(--signal-2, var(--signal)); }
+.newBtn:active { transform: translateY(.5px); }
+.newPlus { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: rgba(255,255,255,.16); flex: none; }
+.newBtn span:nth-child(2) { flex: 1; }
+.newKey { font-family: var(--font-mono); font-size: 10.5px; opacity: .7; padding: 2px 5px; border-radius: 5px; background: rgba(255,255,255,.12); }
 
 .nav { display: grid; gap: 14px; margin-top: 6px; }
 .navGroup { display: grid; gap: 1px; }
@@ -119,3 +129,6 @@
 .upgrade { color: var(--signal); }
 .upgrade :global(.icon) { color: var(--signal); }
 .upgrade:hover { background: var(--signal-soft); color: var(--signal); }
+
+@media print { .side, .scrim { display: none !important; } }
+@media print { .mobileBar { display: none !important; } }
