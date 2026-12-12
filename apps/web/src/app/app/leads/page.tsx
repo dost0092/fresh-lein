@@ -75,7 +75,7 @@ export default function LeadsPage() {
                     <time className={h.when}>{timeAgo(l.lastActivity)} ago</time>
                     <span className={h.actions}>
                       {l.email && <Tooltip label="Copy email" align="end"><button className="btn btn-quiet btn-sm btn-icon" onClick={() => copy(l.email!)} aria-label={`Copy ${l.name}'s email`}><Icon name="copy" size="sm" /></button></Tooltip>}
-                      <Link href="/app/inbox" className="btn btn-ghost btn-xs">Open</Link>
+                      <Link href={`/app/inbox?id=${encodeURIComponent(l.id)}`} className="btn btn-ghost btn-xs" aria-label={`Open conversation with ${l.name}`}>Open</Link>
                     </span>
                   </li>
                 ))}

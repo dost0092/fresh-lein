@@ -30,7 +30,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     if (action === "autopilot-on" || action === "autopilot-off") {
       const db = supabaseAdmin();
-      if (db && ownerId) await db.from("campaigns").update({ autopilot: action === "autopilot-on" }).eq("owner_id", ownerId).eq("provider_campaign_id", id);
+      if (!db || !ownerId) return Response.json({ error: "Connect an account to save Autopilot settings." }, { status: 503 });
+      const { data, error } = await db.from("campaigns").update({ autopilot: action === "autopilot-on" })
+        .eq("owner_id", ownerId).eq("provider_campaign_id", id).neq("status", "archived").select("id").single();
+      if (error || !data) return Response.json({ error: "Couldn't save Autopilot settings. Refresh and try again." }, { status: 409 });
       return Response.json({ ok: true });
     }
     if (action === "archive") {

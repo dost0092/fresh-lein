@@ -8,6 +8,8 @@ import { useUpgrade } from "@/components/app/Upgrade";
 import { ReviewPanel } from "@/components/app/ReviewPanel";
 import { CopyEditor, StepPerformanceTable } from "@/components/app/CampaignInsights";
 import { DemoBanner, StatusBadge, downloadFile, pct, toCsv, useSourced } from "@/components/app/ui";
+import { useAccount } from "@/components/app/useAccount";
+import { handOffBrief } from "@/lib/brief";
 import { useWorkspace } from "@/lib/workspace";
 import type { Campaign } from "@/lib/types";
 import s from "@/components/app/canvas.module.css";
@@ -33,6 +35,7 @@ function SendingNow({ id }: { id: string }) {
 export default function CampaignCanvas({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const ws = useWorkspace();
+  const { account, project } = useAccount();
   const { openUpgrade } = useUpgrade();
   const remote = useSourced<Campaign[]>("/api/campaigns");
   const [open, setOpen] = useState<NodeId>("audience");
@@ -123,7 +126,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           <div>
             <Link href="/app/campaigns" className="label-mono" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Icon name="arrow-left" size="xs" /> Campaigns</Link>
             <h1 className={s.title}>{c.name}</h1>
-            <p className={s.sub}>{p?.audienceSummary ?? "Running on autopilot. Replies land in your inbox."}</p>
+            <p className={s.sub}>{p?.audienceSummary ?? "Replies land in your inbox."}</p>
             <SendingNow id={id} />
           </div>
           <div className={s.actions}>
@@ -142,6 +145,21 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             </button>
           </div>
         </div>
+        {server?.approvedAt && (
+          <section className={s.record} aria-label="Campaign record">
+            <div><small>Approved</small>{new Date(server.approvedAt).toLocaleString()}</div>
+            <div><small>Current mode</small>{server.autopilot ? "Autopilot" : "Manual review"}</div>
+            <div><small>Daily pace</small>{server.dailyPace ? server.dailyPace + " emails" : "Unset"}</div>
+            <div><small>Last sync</small>{server.syncedAt ? new Date(server.syncedAt).toLocaleString() : "Pending"}</div>
+            {server.brief && project?.id === server.projectId && account.email && (
+              <button className="btn btn-ghost btn-sm" onClick={() => {
+                handOffBrief(server.brief!, account.email, project?.id ?? "");
+                router.push("/app/new?from=reuse");
+              }}>Reuse brief</button>
+            )}
+            {server.brief && <details><summary>Original brief</summary>{server.brief}</details>}
+          </section>
+        )}
         {local?.demo && <DemoBanner show />}
         {c.status === "review" && (
           <ReviewPanel id={id} onApproved={(demo) => {

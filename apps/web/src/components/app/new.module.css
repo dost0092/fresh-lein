@@ -163,3 +163,5 @@
   .launchBar { flex-wrap: wrap; }
   .launchBar > span { flex-basis: 100%; }
 }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0; margin: 0; border: 0; }
+.menu input { margin-bottom: 6px; }

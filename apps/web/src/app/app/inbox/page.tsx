@@ -114,25 +114,20 @@ function Message({ m, r, me, open, onToggle }: {
 
 export default function InboxPage() {
   const { profile } = useProfile();
-  const { data, demo, error, loading, reload } = useSourced<Reply[]>("/api/inbox");
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [requested] = useState(() => typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("id"));
+  const { data, demo, error, loading, reload } = useSourced<Reply[]>(requested ? "/api/inbox?id=" + encodeURIComponent(requested) : "/api/inbox");
+  const [selected, setSelected] = useState<string | null>(requested);
+  const [deliveries, setDeliveries] = useState<Record<string, "sending" | "sent" | undefined>>({});
+  const drafts = useRef(new Map<string, string>());
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [draft, setDraft] = useState("");
-  const [agentDrafted, setAgentDrafted] = useState(false);
-  const [useSig, setUseSig] = useState(true);
-  const [state, setState] = useState<"idle" | "drafting" | "sending" | "sent">("idle");
-  const [note, setNote] = useState("");
-  const toast = useToast();
   const reader = useRef<HTMLElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
 
   const { account } = useAccount();
   const me = { name: profile.name || "You", email: profile.email, avatar: account.avatar };
-  const signature = profile.signature || [profile.name, profile.company].filter(Boolean).join("\n");
-
   const all = data ?? [];
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: all.length };
@@ -148,28 +143,19 @@ export default function InboxPage() {
       .sort((a, b) => rank(a) - rank(b) || b.receivedAt.localeCompare(a.receivedAt));
   }, [all, filter, query]);
   const index = Math.max(0, list.findIndex((r) => r.id === selected));
-  const current = list[index];
+  const missing = selected && selected === requested && !all.some((r) => r.id === requested);
+  const current = missing ? undefined : list[index];
   const thread = current ? threadOf(current) : [];
 
   function pick(id: string, openOnMobile = true) {
-    setSelected(id); setDraft(""); setAgentDrafted(false); setState("idle"); setNote(""); setExpanded(new Set());
+    setSelected(id); setExpanded(new Set());
     if (openOnMobile) setMobileOpen(true);
     reader.current?.scrollTo({ top: 0 });
   }
 
-  // Opened from Home with ?id=: select that conversation once the list is in.
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("id");
-    if (id && all.some((r) => r.id === id)) setSelected(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all.length]);
-
-  // Open a reply and the draft is already being written; anything you've typed is never replaced.
-  useEffect(() => {
-    if (!current || current.locked || current.sentiment === "unsubscribe" || draft.trim() || state !== "idle") return;
-    void makeDraft();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current?.id]);
+    if (requested && data?.some((r) => r.id === requested)) setMobileOpen(true);
+  }, [requested, data]);
 
   // j / k move through the list, r jumps to the reply box — like a mail client.
   useEffect(() => {
@@ -183,38 +169,6 @@ export default function InboxPage() {
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   });
-
-  async function makeDraft() {
-    if (!current) return;
-    setState("drafting"); setNote("");
-    try {
-      const res = await fetch("/api/inbox/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reply: current, profile: profileText(profile) }) });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Couldn't draft.");
-      setDraft(json.draft);
-      setAgentDrafted(true);
-    } catch (e) {
-      setNote((e as Error).message);
-    } finally {
-      setState("idle");
-    }
-  }
-
-  async function send() {
-    if (!current || !draft.trim()) return;
-    setState("sending"); setNote("");
-    try {
-      const body = withSignature(draft, signature, useSig);
-      const res = await fetch("/api/inbox/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: current.campaignId, personId: current.personId, body }) });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Couldn't send.");
-      setState("sent");
-      toast({ tone: "ok", title: `Reply sent to ${current.name}`, body: json.demo ? "Demo mode: nothing was actually sent." : undefined });
-    } catch (e) {
-      setState("idle");
-      setNote((e as Error).message);
-    }
-  }
 
   const empty = !loading && !error && !demo && (data?.length ?? 0) === 0;
   const subject = current?.subject ?? current?.messages?.find((m) => m.subject)?.subject?.replace(/^re:\s*/i, "");
@@ -260,7 +214,7 @@ export default function InboxPage() {
           <div className={s.listTop}>
             <label className={s.search}>
               <Icon name="search" size="sm" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, company or text" aria-label="Search conversations" />
+              <input value={query} onChange={(e) => { setSelected(null); setQuery(e.target.value); }} placeholder="Search name, company or text" aria-label="Search conversations" />
             </label>
             <div className={s.folders} role="tablist" aria-label="Filter">
               {FILTERS.map((f) => (
@@ -348,50 +302,125 @@ export default function InboxPage() {
                 ))}
               </div>
 
-              <div className={s.compose} data-busy={state === "drafting"}>
-                <div className={s.composeHead}>
-                  <Icon name="reply" size="sm" />
-                  <span><span className={s.k}>To</span> {current.name}{current.email ? <span className={s.addr}> &lt;{current.email}&gt;</span> : null}</span>
-                </div>
-                {subject && <div className={s.composeRow}><span className={s.k}>Subject</span> Re: {subject}</div>}
-                {agentDrafted && state !== "drafting" && (
-                  <p className={s.agentNote}><Icon name="agent" size="xs" />Drafted by your autopilot from this thread and your offer. Read it before you send.</p>
-                )}
-                {state === "drafting" ? (
-                  <div className={s.drafting} aria-busy="true" aria-label="Your autopilot is drafting a reply">
-                    <span className={s.draftingLabel}><Icon name="loader" size="xs" className="spin" />Reading the thread and drafting in your voice…</span>
-                    <Skeleton w="72%" h={12} /><Skeleton w="94%" h={12} /><Skeleton w="60%" h={12} />
-                  </div>
-                ) : (
-                  <textarea ref={editor} className={s.editor} rows={7} value={draft} placeholder={`Write to ${current.name.split(" ")[0]}…`} aria-label={`Reply to ${current.name}`}
-                    onChange={(e) => { setDraft(e.target.value); if (state === "sent") setState("idle"); }}
-                    onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } }} />
-                )}
-                {signature && useSig && state !== "drafting" && <pre className={s.signature} aria-label="Signature">{`-- \n${signature}`}</pre>}
-                <div className={s.composeBar}>
-                  <div className={s.composeLeft}>
-                    <button className="btn btn-primary btn-sm" onClick={send} disabled={!draft.trim() || state === "sending" || state === "sent" || state === "drafting"}>
-                      {state === "sending" ? <Icon name="loader" size="sm" className="spin" /> : state === "sent" ? <Icon name="check" size="sm" /> : <Icon name="send" size="sm" />}
-                      {state === "sent" ? "Sent" : state === "sending" ? "Sending…" : "Send"}
-                    </button>
-                    <button className="btn btn-ghost btn-sm" onClick={makeDraft} disabled={state === "drafting" || state === "sending"}>
-                      <Icon name="draft" size="sm" />{draft ? "Redraft" : "Draft a reply"}
-                    </button>
-                  </div>
-                  <div className={s.composeRight}>
-                    {signature && (
-                      <label className={s.sigToggle}><input type="checkbox" checked={useSig} onChange={(e) => setUseSig(e.target.checked)} />Signature</label>
-                    )}
-                    <span className={s.keys}><kbd className="kbd">⌘</kbd><kbd className="kbd">↵</kbd></span>
-                  </div>
-                </div>
-                {note && <p className="field-error" role="alert" style={{ margin: 0 }}><Icon name="alert" size="sm" />{note}</p>}
-              </div>
+              {current.sentiment === "unsubscribe"
+                ? <p className={s.agentNote}>This contact unsubscribed. Replies are disabled.</p>
+                : deliveries[current.id] === "sending" ? <p role="status" className={s.agentNote}>Sending reply to {current.name}…</p>
+                : <ReplyComposer sent={deliveries[current.id] === "sent"}
+                    onDelivery={(status) => setDeliveries((prev) => ({ ...prev, [current.id]: status }))}
+                    key={current.id} current={current} subject={subject} editor={editor} drafts={drafts.current} />}
             </>
-          ) : !loading && !error && list.length > 0 && <Empty icon="reply" title="Select a conversation">Pick one on the left to read the thread.</Empty>}
+          ) : !loading && !error && list.length > 0 && <Empty icon="reply" title={missing ? "This conversation is unavailable" : "Select a conversation"}>Pick one on the left to read the thread.</Empty>}
         </section>
       </div>
       )}
+    </div>
+  );
+}
+
+// Remount per recipient so delayed responses cannot overwrite a different conversation.
+function ReplyComposer({ current, subject, editor, drafts, sent, onDelivery }: {
+  sent: boolean;
+  onDelivery: (status?: "sending" | "sent") => void;
+  current: Reply;
+  subject?: string;
+  editor: React.RefObject<HTMLTextAreaElement | null>;
+  drafts: Map<string, string>;
+}) {
+  const { profile } = useProfile();
+  const sending = useRef(false);
+  const requested = useRef(false);
+  const [draft, setDraft] = useState(() => drafts.get(current.id) ?? "");
+  const [agentDrafted, setAgentDrafted] = useState(false);
+  const [useSig, setUseSig] = useState(true);
+  const [state, setState] = useState<"idle" | "drafting" | "sending" | "sent">(sent ? "sent" : "idle");
+  const [note, setNote] = useState("");
+  const toast = useToast();
+  const signature = profile.signature || [profile.name, profile.company].filter(Boolean).join("\n");
+
+  useEffect(() => {
+    if (sent || requested.current || drafts.has(current.id)) return;
+    requested.current = true;
+    void makeDraft();
+    // The parent keys this composer by reply ID.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function makeDraft() {
+    if (current.locked || current.sentiment === "unsubscribe") return;
+    if (sent) onDelivery();
+    setState("drafting"); setNote("");
+    try {
+      const res = await fetch("/api/inbox/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reply: current, profile: profileText(profile) }) });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Couldn't draft.");
+      setDraft(json.draft);
+      setAgentDrafted(true);
+    } catch (e) {
+      setNote((e as Error).message);
+    } finally {
+      setState("idle");
+    }
+  }
+
+  async function send() {
+    if (!draft.trim() || state !== "idle" || sending.current) return;
+    sending.current = true;
+    drafts.set(current.id, draft);
+    onDelivery("sending");
+    setState("sending"); setNote("");
+    try {
+      const body = withSignature(draft, signature, useSig);
+      const res = await fetch("/api/inbox/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: current.campaignId, personId: current.personId, body }) });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Couldn't send.");
+      drafts.delete(current.id);
+      onDelivery("sent");
+      toast({ tone: "ok", title: `Reply sent to ${current.name}`, body: json.demo ? "Demo mode: nothing was actually sent." : undefined });
+    } catch (e) {
+      onDelivery();
+      toast({ tone: "danger", title: "Couldn't send to " + current.name, body: (e as Error).message });
+    }
+  }
+
+  return (
+    <div className={s.compose} data-busy={state === "drafting"}>
+      <div className={s.composeHead}>
+        <Icon name="reply" size="sm" />
+        <span><span className={s.k}>To</span> {current.name}{current.email ? <span className={s.addr}> &lt;{current.email}&gt;</span> : null}</span>
+      </div>
+      {subject && <div className={s.composeRow}><span className={s.k}>Subject</span> Re: {subject}</div>}
+      {agentDrafted && state !== "drafting" && (
+        <p className={s.agentNote}><Icon name="agent" size="xs" />Drafted by your autopilot from this thread and your offer. Read it before you send.</p>
+      )}
+      {state === "drafting" ? (
+        <div className={s.drafting} aria-busy="true" aria-label="Your autopilot is drafting a reply">
+          <span className={s.draftingLabel}><Icon name="loader" size="xs" className="spin" />Reading the thread and drafting in your voice…</span>
+          <Skeleton w="72%" h={12} /><Skeleton w="94%" h={12} /><Skeleton w="60%" h={12} />
+        </div>
+      ) : (
+        <textarea ref={editor} className={s.editor} rows={7} value={draft} placeholder={`Write to ${current.name.split(" ")[0]}…`} aria-label={`Reply to ${current.name}`}
+          disabled={state === "sending"} onChange={(e) => { sending.current = false; drafts.set(current.id, e.target.value); setDraft(e.target.value); setAgentDrafted(false); if (state === "sent") { onDelivery(); setState("idle"); } }}
+          onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } }} />
+      )}
+      {signature && useSig && state !== "drafting" && <pre className={s.signature} aria-label="Signature">{`-- \n${signature}`}</pre>}
+      <div className={s.composeBar}>
+        <div className={s.composeLeft}>
+          <button className="btn btn-primary btn-sm" onClick={send} disabled={!draft.trim() || state === "sending" || state === "sent" || state === "drafting"}>
+            {state === "sending" ? <Icon name="loader" size="sm" className="spin" /> : state === "sent" ? <Icon name="check" size="sm" /> : <Icon name="send" size="sm" />}
+            {state === "sent" ? "Sent" : state === "sending" ? "Sending…" : "Send"}
+          </button>
+          <button className="btn btn-ghost btn-sm" onClick={makeDraft} disabled={state !== "idle"}>
+            <Icon name="draft" size="sm" />{draft ? "Redraft" : "Draft a reply"}
+          </button>
+        </div>
+        <div className={s.composeRight}>
+          {signature && (
+            <label className={s.sigToggle}><input type="checkbox" checked={useSig} onChange={(e) => setUseSig(e.target.checked)} />Signature</label>
+          )}
+          <span className={s.keys}><kbd className="kbd">⌘</kbd><kbd className="kbd">↵</kbd></span>
+        </div>
+      </div>
+      {note && <p className="field-error" role="alert" style={{ margin: 0 }}><Icon name="alert" size="sm" />{note}</p>}
     </div>
   );
 }

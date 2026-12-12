@@ -46,27 +46,31 @@ export async function getCampaigns(o: Owner = null): Promise<Sourced<Campaign[]>
   const db = o ? supabaseAdmin() : null;
   if (!db || !o) return { demo: false, data: rows };
   // Our own record adds the project, autopilot and why a campaign stopped by itself.
-  const { data: ours } = await db.from("campaigns").select("provider_campaign_id, project_id, autopilot, stop_reason, status, created_at").eq("owner_id", o.userId).neq("status", "archived");
+  const { data: ours, error } = await db.from("campaigns").select("provider_campaign_id, project_id, autopilot, stop_reason, status, created_at, goal, approved_at, synced_at, daily_pace, brief:proposal->>brief").eq("owner_id", o.userId).neq("status", "archived");
+  if (error) throw new Error("Could not load campaign records. Try again.");
   const byId = new Map((ours ?? []).map((r) => [String(r.provider_campaign_id), r]));
   return {
     demo: false,
     data: rows.filter((c) => byId.has(c.id)).map((c) => {
       const r = byId.get(c.id)!;
-      return { ...c, projectId: r.project_id ?? undefined, autopilot: r.autopilot, stopReason: r.stop_reason, createdAt: r.created_at, status: r.stop_reason ? "paused" : c.status };
+      return { ...c, goal: r.goal ?? undefined, approvedAt: r.approved_at ?? undefined,
+        syncedAt: r.synced_at ?? undefined, dailyPace: r.daily_pace ?? undefined,
+        brief: r.brief ?? undefined, projectId: r.project_id ?? undefined, autopilot: r.autopilot, stopReason: r.stop_reason, createdAt: r.created_at, status: r.stop_reason ? "paused" : c.status };
     }),
   };
 }
 
 function sentimentOf(intent: string | null | undefined, needsReply: boolean): Reply["sentiment"] {
   const i = (intent ?? "").toLowerCase();
-  if (i === "hot_lead" || needsReply) return "interested";
+
+  if (i.includes("unsub")) return "unsubscribe";
   if (i.includes("question") || i.includes("info")) return "question";
   if (i === "not_interested" || i.includes("later") || i.includes("not_now")) return "not_now";
-  if (i.includes("unsub")) return "unsubscribe";
+  if (i === "hot_lead" || needsReply) return "interested";
   return "other";
 }
 
-export async function getReplies(o: Owner = null): Promise<Sourced<Reply[]>> {
+export async function getReplies(o: Owner = null, requested?: string | null): Promise<Sourced<Reply[]>> {
   if (!hasExplee()) return { data: [], demo: false };
   const campaigns = await myCampaigns(o);
   const live = campaigns.filter((c) => c.status !== "discovery");
@@ -74,7 +78,7 @@ export async function getReplies(o: Owner = null): Promise<Sourced<Reply[]>> {
   const replied = inboxes
     .flatMap(({ c, contacts }) => contacts.filter((x) => x.reply_count > 0 && x.person_id && !x.erased).map((x) => ({ c, x })))
     .sort((a, b) => (b.x.latest_reply_at ?? "").localeCompare(a.x.latest_reply_at ?? ""))
-    .slice(0, 40);
+    .filter(({ c, x }, i) => i < 40 || (requested && `${c.id}-${x.person_id}` === requested));
 
   const all = await Promise.all(replied.map(async ({ c, x }): Promise<Reply> => {
     const t = await explee.thread(c.id, x.person_id!).catch(() => null);
