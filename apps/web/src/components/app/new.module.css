@@ -1,16 +1,16 @@
 /* ── New campaign: one composer, like starting a new chat ─────── */
-.wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 24px 96px; }
-.stage { display: grid; padding-top: min(12vh, 110px); }
+.wrap { width: 100%; max-width: 680px; margin: 0 auto; padding: 0 24px 96px; }
+.stage { display: grid; padding-top: min(14vh, 128px); }
 .eyebrow { margin: 0 0 10px; text-align: center; font-size: 13px; color: var(--muted); }
 .eyebrow b { color: var(--fg-2); font-weight: 500; }
-.title { margin: 0 0 26px; text-align: center; font-family: var(--font-serif); font-weight: 500; font-size: 40px; letter-spacing: -0.025em; line-height: 1.08; }
+.title { margin: 0 0 20px; text-align: center; font-family: var(--font-serif); font-weight: 500; font-size: 40px; letter-spacing: -0.025em; line-height: 1.08; }
 .title em { font-style: italic; color: var(--muted); }
 
 /* Goals: a quiet row of pills above the box. */
-.goals { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 -90px 14px; }
+.goals { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 -40px 16px; }
 .goal {
-  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line);
-  background: var(--bg-2); font: inherit; font-size: 13px; color: var(--fg-2); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line);
+  background: var(--bg-2); font: inherit; font-size: 12.5px; color: var(--fg-2); cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast);
 }
 .goal :global(.icon) { color: var(--muted); }
@@ -20,8 +20,8 @@
 
 /* The composer. */
 .composer {
-  position: relative; display: grid; border: 1px solid var(--line-2); border-radius: 18px; background: var(--bg-2);
-  box-shadow: 0 1px 2px rgba(16, 24, 64, .04), 0 12px 32px -16px rgba(16, 24, 64, .16);
+  position: relative; display: grid; border: 1px solid var(--line-2); border-radius: 16px; background: var(--bg-2);
+  box-shadow: 0 1px 2px rgba(16, 24, 64, .04), 0 14px 34px -16px rgba(16, 24, 64, .2);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .composer:focus-within { border-color: var(--line-3); box-shadow: 0 1px 2px rgba(16, 24, 64, .05), 0 16px 40px -16px rgba(16, 24, 64, .22); }
@@ -40,7 +40,7 @@
 .fileChip small { font-size: 11.5px; color: var(--muted); }
 .fileIcon { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; background: var(--signal-soft); color: var(--signal); }
 .input {
-  width: 100%; min-height: 124px; max-height: 260px; padding: 16px 18px 8px; border: 0; outline: none; resize: none; background: none;
+  width: 100%; min-height: 104px; max-height: 260px; padding: 14px 16px 6px; border: 0; outline: none; resize: none; background: none;
   font: inherit; font-size: 15px; line-height: 1.55; color: var(--fg);
 }
 .input::placeholder { color: var(--faint); }
@@ -80,31 +80,33 @@
 .menuText b { font-size: 13px; font-weight: 500; }
 .menuText small { font-size: 11.5px; color: var(--muted); }
 
-/* What the autopilot is doing while it builds. */
-.work { list-style: none; margin: 0 18px 6px; padding: 10px 12px; display: grid; gap: 7px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
-.work li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--faint); transition: color var(--dur) var(--ease-out); }
-.work li span { width: 16px; height: 16px; display: grid; place-items: center; flex: none; }
-.work li span i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .6; }
-.work li[data-state="past"] { color: var(--muted); }
+/* The plan card under the composer: what happens next, then live progress while it builds. */
+.plan { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); overflow: hidden; }
+.work { list-style: none; margin: 0; padding: 14px 16px; display: grid; gap: 10px; }
+.work li { display: flex; align-items: center; gap: 11px; font-size: 13px; line-height: 1.4; color: var(--fg-2); }
+.mark {
+  width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line-2); background: var(--bg); color: var(--muted); transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+.mark b { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.work li[data-state="next"] { color: var(--faint); }
 .work li[data-state="now"] { color: var(--fg); font-weight: 500; }
-.work li[data-state="now"] span { color: var(--signal); }
+.work li[data-state="now"] .mark { border-color: transparent; background: none; color: var(--signal); }
+.work li[data-state="done"] .mark { border-color: transparent; background: var(--ok); color: #fff; animation: pop .3s var(--ease-out) both; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+.planFoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--bg); font-size: 12.5px; color: var(--muted); }
+.planFoot > span:first-child { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
 
 .error { display: flex; align-items: center; gap: 8px; margin: 12px 4px 0; font-size: 13px; color: var(--danger); }
 .error :global(.icon) { flex: none; }
 .error[data-tone="info"] { color: var(--muted); }
 
 /* Under the box: who it targets, who signs. */
-.meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 12px 6px 0; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
 .signed { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .signed button { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px 2px 2px; border: 0; border-radius: 99px; background: none; font: inherit; color: var(--fg-2); cursor: pointer; }
 .signed button:hover { background: var(--hover-tint); color: var(--fg); }
 .signInput { height: 24px; width: 160px; padding: 0 8px; border: 1px solid var(--signal-line); border-radius: 6px; background: var(--bg-2); font: inherit; font-size: 12.5px; color: var(--fg); outline: none; box-shadow: 0 0 0 3px var(--signal-soft); }
 
-.after { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.after li { display: flex; gap: 10px; padding: 16px 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-.after li + li { padding-left: 14px; border-left: 1px solid var(--line); }
-.after li > :global(.icon) { color: var(--fg-2); flex: none; margin-top: 1px; }
-.after b { display: block; color: var(--fg); font-weight: 500; font-size: 13px; margin-bottom: 2px; }
 .project { margin: 22px 0 0; text-align: center; font-size: 12.5px; }
 .project a { color: var(--muted); }
 .project a:hover { color: var(--fg); }
@@ -150,8 +152,7 @@
   .goals { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px 12px; padding: 0 14px; }
   .goal { flex: none; }
   .tool span { display: none; }
-  .after { grid-template-columns: 1fr; }
-  .after li + li { padding-left: 0; border-left: 0; }
+  .planFoot { flex-direction: column; align-items: flex-start; }
   .launchBar { flex-wrap: wrap; }
   .launchBar > span { flex-basis: 100%; }
 }

@@ -109,22 +109,28 @@ function EmailPreview({ book, plan, sender, market }: { book: Playbook; plan: Pl
 }
 
 /** What the autopilot is doing while it builds the plan. Steps light up in order; nothing claims a percentage. */
-function AgentWork({ who, site, market }: { who: string; site: string; market: string }) {
+// The four things the autopilot does with a brief. Before you press go it reads as the plan;
+// while it builds, each line spins, then ticks, like the tour on the landing page.
+function AgentWork({ busy, steps }: { busy: boolean; steps: [string, string][] }) {
   const [at, setAt] = useState(0);
-  useEffect(() => { const t = setInterval(() => setAt((n) => Math.min(n + 1, 3)), 3200); return () => clearInterval(t); }, []);
-  const lines = [
-    site ? `Reading ${site}` : "Reading your brief",
-    `Working out which ${who} fit`,
-    `Searching decision-makers${market ? ` in ${market}` : ""}`,
-    "Drafting the first email",
-  ];
+  useEffect(() => {
+    if (!busy) { setAt(0); return; }
+    const t = setInterval(() => setAt((n) => Math.min(n + 1, steps.length - 1)), 2600);
+    return () => clearInterval(t);
+  }, [busy, steps.length]);
   return (
-    <ol className={s.work} aria-live="polite">
-      {lines.map((l, i) => (
-        <li key={l} data-state={i < at ? "past" : i === at ? "now" : "next"}>
-          <span>{i === at ? <Icon name="loader" size="xs" className="spin" /> : <i />}</span>{l}
-        </li>
-      ))}
+    <ol className={s.work} aria-live="polite" data-busy={busy || undefined}>
+      {steps.map(([idle, doing], i) => {
+        const state = !busy ? "idle" : i < at ? "done" : i === at ? "now" : "next";
+        return (
+          <li key={i} data-state={state}>
+            <span className={s.mark}>
+              {state === "done" ? <Icon name="check" size="xs" /> : state === "now" ? <Icon name="loader" size="xs" className="spin" /> : <b>{i + 1}</b>}
+            </span>
+            {busy ? doing : idle}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -178,6 +184,14 @@ function NewCampaign() {
   const ready = Boolean(dom) || description.trim().length >= 12;
   const days = plan ? Math.max(1, Math.ceil(account.balance / Math.max(1, pace))) : 0;
   const marketLabel = MARKETS.find((m) => m.id === market)?.label ?? "";
+  const where = market === "worldwide" ? "anywhere" : marketLabel ? `in ${["US", "GB", "AE"].includes(market) ? "the " : ""}${market === "AE" ? "UAE" : marketLabel}` : "";
+  const reach = goal.reach.charAt(0).toLowerCase() + goal.reach.slice(1);
+  const steps: [string, string][] = [
+    [dom ? `Read ${dom}` : deckName ? `Read ${deckName}` : "Read your brief", dom ? `Reading ${dom}` : deckName ? `Reading ${deckName}` : "Reading your brief"],
+    [`Find ${reach}${where ? `, ${where}` : ""}`, `Working out which ${goal.who} fit`],
+    ["Check each one against your do-not-contact list", `Searching decision-makers${where ? ` ${where}` : ""}`],
+    ["Write a short first email to each, signed by you", "Drafting the first email"],
+  ];
 
   async function readDeck(f: File) {
     setError(null); setDeckName(f.name); setReading(true);
@@ -317,7 +331,7 @@ function NewCampaign() {
   return (
     <div className={s.wrap}>
       <form className={s.stage} onSubmit={build}>
-        <p className={s.eyebrow}>{usingProject ? <>New campaign for <b>{project!.name}</b></> : "New campaign"}</p>
+        {usingProject && <p className={s.eyebrow}>New campaign for <b>{project!.name}</b></p>}
         <h1 className={s.title}>What should your autopilot <em>do?</em></h1>
 
         <div className={s.goals} role="radiogroup" aria-label="Goal">
@@ -352,8 +366,6 @@ function NewCampaign() {
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void build(); } }}
             placeholder={`Describe what you offer, or add your website or deck.\n\ne.g. ${goal.hint}`} aria-label="What you offer" autoFocus />
 
-          {busy === "plan" && <AgentWork who={goal.who} site={dom} market={marketLabel} />}
-
           <div className={s.bar}>
             <div className={s.tools}>
               <button type="button" className={s.tool} onClick={() => setSiteOpen(true)} disabled={siteOpen || Boolean(dom)} title="Add your website"><Icon name="link" size="sm" /><span>Website</span></button>
@@ -370,24 +382,22 @@ function NewCampaign() {
           </div>
         </div>
 
-        {error && <p className={s.error} role="alert"><Icon name="alert" size="sm" />{error.text}</p>}
-        {!account.ready.sending && <p className={s.error} data-tone="info"><Icon name="info" size="sm" />Sending isn&apos;t connected on this server yet, so plans can&apos;t be built.</p>}
-
-        <div className={s.meta}>
-          <span>{goal.reach}{market === "worldwide" ? ", anywhere" : marketLabel ? `, in ${["US", "GB", "AE"].includes(market) ? "the " : ""}${market === "AE" ? "UAE" : marketLabel}` : ""}.</span>
-          <span className={s.signed}>
-            Signed by{" "}
-            {editSender
-              ? <input value={sender} onChange={(e) => setSender(e.target.value)} onBlur={() => setEditSender(false)} autoFocus aria-label="Emails are signed by" className={s.signInput} />
-              : <button type="button" onClick={() => setEditSender(true)}><PersonMark name={sender || "You"} photo={account.avatar} size={18} />{sender || "you"}</button>}
-          </span>
+        <div className={s.plan}>
+          <AgentWork busy={busy === "plan"} steps={steps} />
+          <div className={s.planFoot}>
+            {account.ready.sending
+              ? <span><Icon name="shield" size="xs" />Nothing sends until you approve the plan.</span>
+              : <span><Icon name="info" size="xs" />Sending isn&apos;t connected on this server yet, so plans can&apos;t be built.</span>}
+            <span className={s.signed}>
+              Signed by{" "}
+              {editSender
+                ? <input value={sender} onChange={(e) => setSender(e.target.value)} onBlur={() => setEditSender(false)} autoFocus aria-label="Emails are signed by" className={s.signInput} />
+                : <button type="button" onClick={() => setEditSender(true)}><PersonMark name={sender || "You"} photo={account.avatar} size={18} />{sender || "you"}</button>}
+            </span>
+          </div>
         </div>
 
-        <ol className={s.after}>
-          <li><Icon name="research" size="sm" /><span><b>It finds the people</b>Checked against your do-not-contact list.</span></li>
-          <li><Icon name="pen" size="sm" /><span><b>Writes to each one</b>A short email per person, signed by you.</span></li>
-          <li><Icon name="shield" size="sm" /><span><b>Waits for you</b>Nothing sends until you approve the plan.</span></li>
-        </ol>
+        {error && <p className={s.error} role="alert"><Icon name="alert" size="sm" />{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</p>}
 
         {usingProject && <p className={s.project}><Link href="/app/new?project=new" onClick={() => setNewProject(true)}>Start a new project instead</Link></p>}
       </form>

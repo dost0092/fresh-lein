@@ -8,7 +8,7 @@ import { Flag, Person } from "@/components/ui/Identity";
 import s from "./tour.module.css";
 
 // The product, played like a short film: four chapters of the real workflow, on sample data.
-// Each chapter re-mounts so its animations start from the top. Hover pauses; any chapter can be picked.
+// Each chapter re-mounts so its animations start from the top. It plays on its own while in view; any chapter can be picked.
 
 type ChapterId = "brief" | "autopilot" | "replies" | "pipeline";
 const CHAPTERS: { id: ChapterId; label: string; title: string; nav: string; crumb: [string, string]; toast: { icon: IconName; title: string; sub: string } }[] = [
@@ -184,7 +184,6 @@ const SCENES = { brief: Brief, autopilot: Autopilot, replies: Replies, pipeline:
 
 export function ProductTour() {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [seen, setSeen] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -196,7 +195,7 @@ export function ProductTour() {
     if (box.current) io.observe(box.current);
     return () => io.disconnect();
   }, []);
-  const playing = seen && !paused && !reduced;
+  const playing = seen && !reduced;
   // Time left in this chapter, so a pause resumes where the progress bar stopped.
   const left = useRef(LENGTH);
   useEffect(() => { left.current = LENGTH; }, [i]);
@@ -211,7 +210,7 @@ export function ProductTour() {
   const Scene = SCENES[ch.id];
 
   return (
-    <div id="tour" className={s.tour} ref={box} data-entered={entered || undefined} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div id="tour" className={s.tour} ref={box} data-entered={entered || undefined}>
       <div className={s.stage}>
         <div className={s.window} aria-label={`Product tour: ${ch.title}`} role="img">
           <div className={s.bar}>
