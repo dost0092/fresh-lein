@@ -63,3 +63,12 @@
 @media (max-width: 900px) { .bar { display: none; } }
 
 @media print { .bar { display: none !important; } }
+
+.tutorial {
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; min-height: 32px;
+  color: var(--signal); background: var(--signal-soft); border: 1px solid var(--signal-line);
+  padding: 0 10px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.tutorial:hover { border-color: var(--signal); }
+@media (max-width: 1260px) { .search { min-width: 0; } .chipSub { display: none; } }
+@media (max-width: 900px) { .tutorial { margin-left: auto; } }

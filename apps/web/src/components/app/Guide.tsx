@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
+import { tutorials } from "@/components/tutorials";
 import { WALKTHROUGH, openWalkthrough } from "@/components/Walkthrough";
 import s from "./guide.module.css";
 
@@ -235,11 +236,19 @@ export function GuidePanel({ replies }: { replies: number }) {
           <button type="button" className={s.close} onClick={close} aria-label="Close guide"><Icon name="x" size="sm" /></button>
         </header>
 
-        <button type="button" className={s.video} onClick={() => { setOpen(false); openWalkthrough(); }}>
+        <button type="button" className={s.video} onClick={() => { close(); openWalkthrough(); }}>
           <span className={s.thumb} style={{ backgroundImage: `url(${WALKTHROUGH.poster})` }}><span className={s.thumbPlay}><Icon name="play" size="sm" /></span></span>
           <span className={s.videoText}><b>Watch how it works</b><small>The whole flow in the real app, from brief to booked call · {WALKTHROUGH.length}</small></span>
           <Icon name="arrow-right" size="sm" />
         </button>
+
+        <div className={s.lessons} role="group" aria-label="Feature tutorials">
+          {tutorials.map((video) => (
+            <button type="button" key={video.path} onClick={() => { close(); openWalkthrough(0, video); }} aria-haspopup="dialog">
+              <Icon name="play" size="xs" />{video.title}<small>{video.length}</small>
+            </button>
+          ))}
+        </div>
 
         <div className={s.progress}>
           <div className={s.progressText}><b className="tnum">{done} of {required.length}</b> steps done{now ? <> · up next: <span>{now.title}</span></> : null}</div>

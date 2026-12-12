@@ -1,5 +1,7 @@
 "use client";
 
+import { TutorialButton } from "./TutorialButton";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -98,6 +100,7 @@ export function Topbar() {
         <kbd className="kbd">⌘K</kbd>
       </button>
       <div className={s.right}>
+        <TutorialButton />
         <Setup />
         <button className={s.chip} onClick={() => openGuide()}><Icon name="info" size="sm" /><span>Help</span></button>
       </div>

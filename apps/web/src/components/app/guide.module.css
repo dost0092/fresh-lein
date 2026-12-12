@@ -83,3 +83,11 @@
 .videoText b { font-size: 14px; font-weight: 600; color: var(--fg); }
 .videoText small { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 @media (max-width: 480px) { .video { margin: 0 16px 12px; grid-template-columns: 88px minmax(0, 1fr); } .video > :last-child { display: none; } }
+
+.lessons { margin: 0 24px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 6px; }
+.lessons button {
+  display: flex; align-items: center; gap: 6px; color: var(--fg); background: var(--bg-2); border: 1px solid var(--line);
+  padding: 10px; border-radius: 9px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.lessons button:hover { color: var(--signal); border-color: var(--signal-line); }
+.lessons small { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }

@@ -177,3 +177,8 @@
   .linkRow { flex-direction: column; align-items: stretch; }
   .detail { padding-left: 16px; }
 }
+
+@media (max-width: 560px) {
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; border: 0; }
+  .tab { justify-content: center; }
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import { TutorialButton } from "./TutorialButton";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -197,6 +199,7 @@ export function Sidebar() {
       <header className={s.mobileBar}>
         <button className={s.menuBtn} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Icon name="menu" size="md" /></button>
         <Link href="/app" className={s.mobileBrand}><LogoMark size={20} />FreshLien</Link>
+        <TutorialButton />
         <button className={s.menuBtn} onClick={openPalette} aria-label="Search"><Icon name="search" size="md" /></button>
       </header>
       <div className={s.scrim} data-open={open} onClick={close} aria-hidden="true" />

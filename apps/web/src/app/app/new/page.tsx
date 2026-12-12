@@ -329,11 +329,18 @@ function NewCampaign() {
   }
 
   return (
-    <div className={s.wrap}>
+    <div className={sheet.page}>
       <form className={s.stage} onSubmit={build}>
-        {usingProject && <p className={s.eyebrow}>New campaign for <b>{project!.name}</b></p>}
-        <h1 className={s.title}>What should your autopilot <em>do?</em></h1>
+        <header className={sheet.head}>
+          <div>
+            {usingProject && <p className={sheet.eyebrow}>{project!.name}</p>}
+            <h1 className={sheet.title}>New campaign</h1>
+            <p className={sheet.sub}>Choose a goal and describe your offer. Review the audience and emails before you approve anything.</p>
+          </div>
+          <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="xs" />Watch tutorial · {WALKTHROUGH.length}</WatchButton>
+        </header>
 
+        <h2 className={s.label}>Campaign goal</h2>
         <div className={s.goals} role="radiogroup" aria-label="Goal">
           {BOOKS.map((b) => (
             <button key={b.id} type="button" role="radio" aria-checked={book === b.id} className={s.goal} onClick={() => setBook(b.id)}>
@@ -342,6 +349,9 @@ function NewCampaign() {
           ))}
         </div>
 
+        <p className={s.reach} aria-live="polite">{goal.reach}</p>
+
+        <label className={s.label} htmlFor="campaign-brief">Your brief</label>
         <div className={s.composer} data-busy={busy === "plan" || undefined}>
           {(dom || siteOpen || deckName) && (
             <div className={s.attachments}>
@@ -363,9 +373,9 @@ function NewCampaign() {
             </div>
           )}
 
-          <textarea ref={text} className={s.input} rows={3} value={description} onChange={(e) => setDescription(e.target.value)}
+          <textarea id="campaign-brief" ref={text} className={s.input} rows={3} value={description} onChange={(e) => setDescription(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void build(); } }}
-            placeholder={`Describe what you offer, or add your website or deck.\n\ne.g. ${goal.hint}`} aria-label="What you offer" autoFocus />
+            placeholder={`Describe what you offer, or add your website or deck.\n\ne.g. ${goal.hint}`} aria-label="What you offer" />
 
           <div className={s.bar}>
             <div className={s.tools}>
@@ -378,7 +388,8 @@ function NewCampaign() {
               {book === "raise" && <Picker label="Your round" value={stage} onChange={setStage} icon={<Icon name="raise" size="xs" />} options={STAGES.map((x) => ({ id: x, label: x }))} />}
             </div>
             <button className={s.go} disabled={busy === "plan" || reading || !account.ready.sending || !ready} aria-label="Build the plan" title={ready ? "Build the plan (⌘↵)" : "Add your website, a deck or a sentence first"}>
-              {busy === "plan" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="arrow-up" size="sm" />}
+              {busy === "plan" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="arrow-right" size="sm" />}
+              {busy === "plan" ? "Building…" : "Build plan"}
             </button>
           </div>
         </div>
@@ -391,7 +402,7 @@ function NewCampaign() {
               : <button type="button" onClick={() => setEditSender(true)} title="Change who the emails are from"><PersonMark name={sender || "You"} photo={account.avatar} size={18} />{sender || "you"}</button>}
           </span>
           {!loaded ? null : account.ready.sending
-            ? <span><Icon name="shield" size="xs" />Nothing sends until you approve</span>
+            ? <span><Icon name="shield" size="xs" />Nothing sends until you approve the plan.</span>
             : <span data-tone="warn"><Icon name="info" size="xs" />Plan building is paused while we finish setup</span>}
         </div>
 
@@ -399,10 +410,9 @@ function NewCampaign() {
 
         {error && <p className={s.error} role="alert"><Icon name="alert" size="sm" />{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</p>}
 
-        <p className={s.project}>
-          <WatchButton className={s.learn}><Icon name="play" size="xs" />New here? Watch how it works · {WALKTHROUGH.length}</WatchButton>
-          {usingProject && <Link href="/app/new?project=new" onClick={() => setNewProject(true)}>Start a new project instead</Link>}
-        </p>
+        {usingProject && <p className={s.project}>
+          <Link href="/app/new?project=new" onClick={() => setNewProject(true)}>Start a new project instead</Link>
+        </p>}
       </form>
     </div>
   );
