@@ -10,7 +10,12 @@
 .updated { font-size: 12.5px; color: var(--muted); }
 
 .roomHead { display: flex; align-items: center; gap: 14px; padding: 4px 0 18px; flex-wrap: wrap; }
-.roomMark { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--fg); color: var(--bg); font-weight: 650; font-size: 17px; flex: none; }
+.roomMark {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; color: var(--signal);
+  background: linear-gradient(180deg, var(--bg-2), var(--signal-soft)); border: 1px solid var(--signal-line);
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 1px 2px rgba(16,24,64,.06);
+}
+.roomMark[data-kind="property"] { color: var(--orange); background: linear-gradient(180deg, var(--bg-2), var(--orange-soft, var(--bg-3))); border-color: var(--orange-line, var(--line-2)); }
 .roomHead h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.03em; }
 .roomHead p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 .headActions { margin-left: auto; display: flex; gap: 8px; }
@@ -33,7 +38,11 @@
 .contents { position: relative; }
 .contents[data-drag]::after { content: "Drop to upload"; position: absolute; inset: 40px 0 0; display: grid; place-items: center; border: 2px dashed var(--signal); border-radius: 14px; background: color-mix(in srgb, var(--signal) 8%, var(--bg)); color: var(--signal); font-weight: 600; z-index: 5; }
 .panes { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
-.folders { display: grid; gap: 1px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); }
+.folders { border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); overflow: hidden; }
+.foldersHead { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.foldersHead h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.foldersHead span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.folderList { display: grid; gap: 1px; padding: 6px; }
 .paneLabel { margin: 0 8px 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .folder { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; color: var(--fg-2); cursor: pointer; text-align: left; }
 .folder :global(.icon) { color: var(--muted); flex: none; }
@@ -43,10 +52,10 @@
 .folder[aria-current] { background: var(--bg-4); color: var(--fg); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
 
 .filePane, .card { border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); overflow: hidden; }
-.fileHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.crumb { margin: 0 0 4px; display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.fileHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.crumb { margin: 0 0 2px; display: flex; align-items: center; gap: 5px; font-size: 11.5px; line-height: 1.3; color: var(--muted); }
 .crumb span { color: var(--line-3); }
-.fileHead h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+.fileHead h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
 .fileActions { display: flex; gap: 8px; }
 
 .table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -159,8 +168,8 @@
 
 @media (max-width: 900px) {
   .panes { grid-template-columns: minmax(0, 1fr); }
-  .folders { display: flex; overflow-x: auto; padding: 8px; }
-  .paneLabel { display: none; }
+  .foldersHead { display: none; }
+  .folderList { display: flex; overflow-x: auto; }
   .folder { flex: none; }
   .kinds { grid-template-columns: minmax(0, 1fr); }
   .hideSm { display: none; }

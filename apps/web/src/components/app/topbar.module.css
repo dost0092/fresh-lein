@@ -61,3 +61,5 @@
 @media (max-width: 1180px) { .chipSub { display: none; } }
 @media (max-width: 1000px) { .search span { display: none; } .search { flex: none; width: 32px; padding: 0; justify-content: center; } .search :global(.kbd) { display: none; } }
 @media (max-width: 900px) { .bar { display: none; } }
+
+@media print { .bar { display: none !important; } }

@@ -7,6 +7,8 @@ import type { IconName } from "@/components/icons";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Logo } from "@/components/Logo";
 import { solutions } from "@/lib/site";
+import { Person } from "@/components/ui/Identity";
+import { supabaseBrowser } from "@/lib/supabase/client";
 import s from "./marketing.module.css";
 
 type Item = { href: string; title: string; sub: string; icon: IconName; img?: string };
@@ -59,8 +61,28 @@ function Chevron() {
   );
 }
 
+/** Who is signed in, read from the local session (no network). Null while signed out. */
+function useSignedIn() {
+  const [me, setMe] = useState<{ name: string; email: string } | null>(null);
+  useEffect(() => {
+    const sb = supabaseBrowser();
+    if (!sb) return;
+    const read = (u: { email?: string; user_metadata?: Record<string, unknown> } | null | undefined) => {
+      if (!u?.email) return setMe(null);
+      const meta = u.user_metadata ?? {};
+      const name = String(meta.full_name || meta.name || u.email.split("@")[0]);
+      setMe({ name, email: u.email });
+    };
+    sb.auth.getSession().then(({ data }) => read(data.session?.user));
+    const { data } = sb.auth.onAuthStateChange((_e, session) => read(session?.user));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return me;
+}
+
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const me = useSignedIn();
   const [open, setOpen] = useState<string | null>(null);
   const [geo, setGeo] = useState<{ x: number; w: number; h: number } | null>(null);
   const [morph, setMorph] = useState(false);
@@ -269,9 +291,21 @@ export function Nav() {
                 </div>
               </div>
               <span className={s.pillSep} aria-hidden="true" />
-              <Link href="/login" className={s.navLink}>Log in</Link>
-              <Link href="/book" className={s.pillBook}>Book a call</Link>
-              <Link href="/signup" className={s.pillCta}>Start free</Link>
+              {me ? (
+                <>
+                  <Link href="/app" className={s.meChip} title={me.email} aria-label={`Signed in as ${me.email}`}>
+                    <Person name={me.name} size={24} />
+                    <span>{me.name.split(" ")[0]}</span>
+                  </Link>
+                  <Link href="/app" className={s.pillCta}>Open app <ArrowIcon size={10} /></Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className={s.navLink}>Log in</Link>
+                  <Link href="/book" className={s.pillBook}>Book a call</Link>
+                  <Link href="/signup" className={s.pillCta}>Start free</Link>
+                </>
+              )}
             </nav>
           </div>
           <button
@@ -303,9 +337,11 @@ export function Nav() {
           </details>
         ))}
         <Link href="/pricing" className={s.sheetRow} onClick={close}>Pricing <ArrowIcon size={11} /></Link>
-        <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>
+        {!me && <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>}
         <div className={s.sheetFoot}>
-          <Link href="/signup" className="btn btn-primary btn-lg" onClick={close}>Start free <ArrowIcon size={12} /></Link>
+          {me
+            ? <Link href="/app" className="btn btn-primary btn-lg" onClick={close}>Open app <ArrowIcon size={12} /></Link>
+            : <Link href="/signup" className="btn btn-primary btn-lg" onClick={close}>Start free <ArrowIcon size={12} /></Link>}
           <Link href="/book" className="btn btn-ghost btn-lg" onClick={close}>Book a call</Link>
         </div>
       </div>

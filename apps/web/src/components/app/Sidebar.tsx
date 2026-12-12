@@ -177,7 +177,13 @@ export function Sidebar() {
   const router = useRouter();
   // ⌘, opens Settings, as in any desktop app.
   useEffect(() => {
-    const on = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === ",") { e.preventDefault(); router.push("/app/settings"); } };
+    const on = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === ",") { e.preventDefault(); router.push("/app/settings"); return; }
+      // "C" starts a campaign, unless you're typing somewhere.
+      const t = e.target as HTMLElement | null;
+      const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "c" || e.key === "C")) { e.preventDefault(); router.push("/app/new"); }
+    };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, [router]);
@@ -196,7 +202,7 @@ export function Sidebar() {
       <div className={s.scrim} data-open={open} onClick={close} aria-hidden="true" />
       <aside className={s.side} data-open={open} aria-label="Workspace">
         <ProjectSwitcher />
-        <Link href="/app/new" className={`btn btn-signal btn-sm ${s.newBtn}`} onClick={close}><Icon name="plus" size="sm" />New campaign</Link>
+        <Link href="/app/new" className={s.newBtn} onClick={close} title="New campaign (C)"><span className={s.newPlus}><Icon name="plus" size="sm" /></span><span>New campaign</span><kbd className={s.newKey}>C</kbd></Link>
         <nav className={s.nav} aria-label="Pages">
           {navGroups.map((g) => (
             <div key={g.label} className={s.navGroup}>

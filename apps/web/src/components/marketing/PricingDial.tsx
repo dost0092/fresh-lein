@@ -12,10 +12,14 @@ import styles from "./marketing.module.css";
 // The plan we'd point most people to. Not a popularity claim: there's no usage data to back one yet.
 const RECOMMENDED = "growth";
 
-const STEPS = [100, 250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000];
+// Each plan's size gets a labelled stop under the dial.
+const TICKS: [number, string][] = [[0, "Free"], [1, "500"], [4, "2,000"], [7, "5,000"], [11, "20,000"]];
+
+// Plan sizes sit on the dial so each plan has a stop where it fits exactly.
+const STEPS = [100, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000];
 
 export function PricingDial() {
-  const [i, setI] = useState(2);
+  const [i, setI] = useState(4);
   const volume = STEPS[i];
   const q = quote(volume);
 
@@ -28,12 +32,17 @@ export function PricingDial() {
             <div className={styles.dialNum}><RollingNumber value={volume.toLocaleString()} rank={i} /><small>emails</small></div>
           </div>
           <div className={styles.dialQuote}>
-            <div className="label-mono" style={{ marginBottom: 8 }}>{q.plan.name}{q.extra ? ` + ${q.extra.toLocaleString()} extra emails` : ""}</div>
+            <div className="label-mono" style={{ marginBottom: 8 }}>{q.total === 0 ? `Free · ${q.plan.emails} emails, once` : q.extra ? `${q.plan.name} + ${q.extra.toLocaleString()} extra emails` : volume < q.plan.emails ? `${q.plan.name} · includes ${q.plan.emails.toLocaleString()}` : q.plan.name}</div>
             <b><RollingNumber value={q.total === 0 ? "Free" : `$${q.total.toLocaleString()}`} rank={q.total} /></b>{q.total > 0 && <span className="muted"> / month</span>}
           </div>
         </div>
         <input className="range" type="range" min={0} max={STEPS.length - 1} value={i} onChange={(e) => setI(Number(e.target.value))} aria-label="Emails per month" />
-        <div className={styles.dialTicks}><span>100</span><span>1k</span><span>3k</span><span>7.5k</span><span>20k</span></div>
+        <div className={styles.dialTicks}>
+          {TICKS.map(([at, label]) => (
+            <button key={at} type="button" onClick={() => setI(at)} data-on={at === i || undefined}
+              style={{ left: `${(at / (STEPS.length - 1)) * 100}%` }}>{label}</button>
+          ))}
+        </div>
         <p className="muted" style={{ margin: 0, fontSize: 13 }}>Every email is {usd(PRICE_PER_EMAIL)}: finding the person, writing to them, follow-ups and replies included. Extra emails cost the same, and unused ones carry over.</p>
       </div>
 

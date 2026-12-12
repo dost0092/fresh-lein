@@ -16,6 +16,13 @@ export function RollingNumber({ value, rank }: { value: string; rank: number }) 
     last.current = { value, rank };
   }, [value, rank]);
 
+  // If the animation never runs (background tab, reduced motion), never leave both values showing.
+  useEffect(() => {
+    if (shown.prev === null) return;
+    const t = setTimeout(() => setShown((st) => ({ ...st, prev: null })), 400);
+    return () => clearTimeout(t);
+  }, [shown.n, shown.prev]);
+
   return (
     <span className={s.roll} data-dir={shown.dir > 0 ? "up" : "down"}>
       {shown.prev !== null && (
