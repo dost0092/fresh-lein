@@ -62,7 +62,7 @@ export function CommandPalette() {
           try { localStorage.setItem("fl-theme", next); } catch { /* ignore */ }
         },
       },
-      ...allNav.map((n): Cmd => ({ id: n.href, label: n.label, kind: "Page", icon: n.icon, keywords: n.keywords ?? "", run: go(n.href) })),
+      ...allNav.filter((n) => !n.adminOnly).map((n): Cmd => ({ id: n.href, label: n.label, kind: "Page", icon: n.icon, keywords: n.keywords ?? "", run: go(n.href) })),
       ...campaigns.map((c): Cmd => ({ id: `c:${c.id}`, label: c.name, sub: `${c.contacted.toLocaleString()} contacted · ${c.replies} replies`, kind: "Campaign", icon: "campaign", keywords: c.status, run: go(`/app/campaigns/${c.id}`) })),
       ...(remote?.leads ?? []).map((l): Cmd => ({ id: `l:${l.id}`, label: l.name, sub: [l.title, l.company].filter(Boolean).join(" · "), kind: "Lead", icon: "people", keywords: `${l.email ?? ""} ${l.campaignName}`, run: go("/app/leads") })),
     ];

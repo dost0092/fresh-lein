@@ -1,4 +1,5 @@
 import "server-only";
+import { hasAccess } from "@/lib/access";
 import { isBlockedEmail } from "@/lib/blocked";
 
 import { createServerClient } from "@supabase/ssr";
@@ -33,6 +34,8 @@ export async function currentUser(): Promise<{ db: SupabaseClient | null; user: 
   if (error || !c?.sub) return { db, user: null };
   if (isBlockedEmail(c.email as string | undefined)) return { db, user: null };
   const user = { id: c.sub, email: c.email, phone: c.phone, user_metadata: c.user_metadata ?? {}, app_metadata: c.app_metadata ?? {}, aud: c.aud, created_at: "" } as unknown as User;
+  // Invite-only: an account waiting for approval is treated as signed out by every API.
+  if (!(await hasAccess(user))) return { db, user: null };
   return { db, user };
 }
 

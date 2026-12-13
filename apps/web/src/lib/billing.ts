@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isAdminEmail } from "./access";
 import { toStatus } from "./providerStatus";
 import { replyCard } from "./replyCard";
 import { explee, hasExplee } from "./explee";
@@ -54,7 +55,7 @@ export async function accountSummary(user: { id: string; email?: string | null; 
   const metaName = typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : "";
   const ready = { sending: hasExplee(), accounts: hasSupabase && Boolean(supabaseAdmin()), billing: billingReady() };
   const empty: AccountSummary = {
-    signedIn: Boolean(user), email: user?.email ?? "", name: metaName, avatar, plan: "free", paid: false, balance: 0, sentThisMonth: 0,
+    signedIn: Boolean(user), operator: isAdminEmail(user?.email), email: user?.email ?? "", name: metaName, avatar, plan: "free", paid: false, balance: 0, sentThisMonth: 0,
     freeRepliesLeft: FREE_REPLIES, renewsAt: null, projects: [], ready,
   };
   const db = supabaseAdmin();
@@ -73,6 +74,7 @@ export async function accountSummary(user: { id: string; email?: string | null; 
   const paid = Boolean(p.paid_ever);
   return {
     signedIn: true,
+    operator: isAdminEmail(user.email),
     email: p.email || user.email || "",
     name: p.name || metaName,
     avatar,

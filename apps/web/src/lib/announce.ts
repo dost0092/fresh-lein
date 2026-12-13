@@ -5,5 +5,5 @@ export const ANNOUNCEMENT = {
   lead: "New",
   body: "Drop any deck, document or website and get real matches",
   cta: "Try it free",
-  href: "/signup",
+  href: "/#try",
 } as const;

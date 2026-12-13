@@ -33,15 +33,15 @@ const MENUS: MenuDef[] = [
   },
   {
     id: "cases", label: "Use cases",
-    feature: { href: "/signup", img: "/photos/handshake.webp", eyebrow: "The point of all of it", title: "Less time on lists.", em: "More time in the room.", cta: "Start with 100 free emails" },
+    feature: { href: "/book", img: "/photos/handshake.webp", eyebrow: "The point of all of it", title: "Less time on lists.", em: "More time in the room.", cta: "Book your setup call" },
     items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target", img: `/photos/${x.slug}.webp` })),
-    foot: { href: "/signup", label: "Something else? Brief your autopilot" },
+    foot: { href: "/#try", label: "Something else? Try it on your deck" },
   },
   {
     id: "resources", label: "Resources",
     feature: { href: "/book", img: "/photos/agencies.webp", eyebrow: "Talk to us", title: "Thirty minutes.", em: "Bring your list.", cta: "Book a call" },
     items: [
-      { href: "/pricing", title: "Pricing", sub: "$0.08 an email. 100 free.", icon: "upgrade" },
+      { href: "/pricing", title: "Pricing", sub: "$0.08 an email. Set up on a call.", icon: "upgrade" },
       { href: "/app/integrations", title: "Integrations & MCP", sub: "Gmail, Slack, HubSpot, Claude.", icon: "integrations" },
       { href: "/#compare", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
@@ -302,8 +302,8 @@ export function Nav() {
               ) : (
                 <>
                   <Link href="/login" className={s.navLink}>Log in</Link>
-                  <Link href="/book" className={s.pillBook}>Book a call</Link>
-                  <Link href="/signup" className={s.pillCta}>Start free</Link>
+                  <Link href="/#try" className={s.pillBook}>Try your deck</Link>
+                  <Link href="/book" className={s.pillCta}>Book a call</Link>
                 </>
               )}
             </nav>
@@ -341,8 +341,8 @@ export function Nav() {
         <div className={s.sheetFoot}>
           {me
             ? <Link href="/app" className="btn btn-primary btn-lg" onClick={close}>Open app <ArrowIcon size={12} /></Link>
-            : <Link href="/signup" className="btn btn-primary btn-lg" onClick={close}>Start free <ArrowIcon size={12} /></Link>}
-          <Link href="/book" className="btn btn-ghost btn-lg" onClick={close}>Book a call</Link>
+            : <Link href="/book" className="btn btn-primary btn-lg" onClick={close}>Book a call <ArrowIcon size={12} /></Link>}
+          <Link href="/#try" className="btn btn-ghost btn-lg" onClick={close}>Try it on your deck</Link>
         </div>
       </div>
     </>

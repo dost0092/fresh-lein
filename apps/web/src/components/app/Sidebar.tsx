@@ -176,6 +176,7 @@ function AccountRow() {
 /** The app's left sidebar: project, pages, emails left, account. A drawer on small screens. */
 export function Sidebar({ collapsed }: { collapsed: boolean }) {
   const path = usePathname();
+  const operator = Boolean(useAccount().account.operator);
   const router = useRouter();
   // ⌘, opens Settings, as in any desktop app.
   useEffect(() => {
@@ -240,7 +241,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
           {navGroups.map((g) => (
             <div key={g.label} className={s.navGroup}>
               <p className={s.group}>{g.label}</p>
-              {g.items.map((n) => <NavLink key={n.href} item={n} badge={n.href === "/app/inbox" ? replies : undefined} onNavigate={close} />)}
+              {g.items.filter((n) => !n.adminOnly || operator).map((n) => <NavLink key={n.href} item={n} badge={n.href === "/app/inbox" ? replies : undefined} onNavigate={close} />)}
             </div>
           ))}
         </nav>

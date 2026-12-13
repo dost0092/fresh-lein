@@ -47,12 +47,12 @@ export default function Home() {
         <div className="container">
           <div className={s.finalCard} data-reveal>
             <div className={s.finalCopy}>
-              <h2 className="h-section">100 emails, free.</h2>
-              <p>Tell us your website and who you want to reach. Approve the plan once and it finds the people, writes to each one and follows up on its own. No card needed.</p>
+              <h2 className="h-section">Start with a call.</h2>
+              <p>Thirty minutes: we agree who you’ll reach and read the first emails together. Your first 100 are free. Then it finds the people, writes to each one and follows up on its own.</p>
             </div>
             <div className={s.finalActions}>
-              <Link href="/signup" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
-              <Link href="/book" className={`btn ${s.btnOnDark} ${s.ctaBtn}`}>Book a 30-minute call</Link>
+              <Link href="/book" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Book a 30-minute call <ArrowIcon size={11} /></Link>
+              <Link href="#try" className={`btn ${s.btnOnDark} ${s.ctaBtn}`}>Try it on your deck</Link>
             </div>
             <img className={s.finalShot} src="/product/campaigns.webp" alt="" width={2400} height={1300} loading="lazy" decoding="async" />
           </div>

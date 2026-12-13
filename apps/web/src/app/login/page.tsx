@@ -89,7 +89,7 @@ export default function LoginPage() {
         </button>
         {!hasSupabase && <p className="field-help" style={{ margin: 0 }}><Icon name="info" size="sm" />Accounts aren&apos;t connected on this server yet.</p>}
         <div className={s.or}>New to FreshLien?</div>
-        <Link href="/signup" className="btn btn-outline btn-lg">Start free</Link>
+        <Link href="/book" className="btn btn-outline btn-lg">Book a call to get access</Link>
       </form>
     </AuthShell>
   );

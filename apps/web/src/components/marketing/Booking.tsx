@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
-import { BOOKING, DISPLAY_ZONES, googleUrl, icsFile, localKey, mailtoUrl, openSlots, sendBooking, type Guest, type Slot } from "@/lib/booking";
+import { BOOK_PREFILL, BOOKING, DISPLAY_ZONES, googleUrl, icsFile, localKey, mailtoUrl, openSlots, sendBooking, type Guest, type Slot } from "@/lib/booking";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "./booking.module.css";
 
@@ -31,6 +31,15 @@ export function Booking() {
   const top = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Arriving from the access page or the free preview: who they are and what they need, filled in.
+    // Handed over in session storage, so an email address never sits in a URL.
+    try {
+      const pre = JSON.parse(sessionStorage.getItem(BOOK_PREFILL) ?? "null") as Partial<Guest> | null;
+      const str = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
+      const note = new URLSearchParams(window.location.search).get("note");
+      if (note && !pre?.note) setGuest((g) => ({ ...g, note: note.slice(0, 1500) }));
+      if (pre) setGuest((g) => ({ ...g, name: str(pre.name, 120) || g.name, email: str(pre.email, 200) || g.email, note: str(pre.note, 1500) || g.note }));
+    } catch { /* storage unavailable */ }
     const all = openSlots();
     setSlots(all);
     // US Eastern by default; a visitor already in one of the listed zones sees their own.
