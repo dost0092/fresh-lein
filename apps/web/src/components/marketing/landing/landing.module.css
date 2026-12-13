@@ -539,3 +539,19 @@
 .slideBarsArt span[data-top] i { background: var(--fg); }
 .slideBarsArt small { font-size: 10px; color: var(--muted); text-align: center; }
 @media (max-width: 560px) { .viewers li { grid-template-columns: 28px minmax(0, 1fr) auto; } .vPct, .vWhen { display: none; } }
+
+.workflow {
+  display: flex; align-items: center; padding: 0; margin: 18px 0 0; list-style: none;
+  color: var(--fg-2); font-size: 14px; font-weight: 500; gap: 18px;
+}
+.workflow li { display: flex; align-items: center; gap: 9px; }
+.workflow span {
+  display: grid; place-items: center; width: 26px; height: 26px; font-size: 13px;
+  border-radius: 50%; color: var(--signal); border: 1px solid var(--signal-line); background: var(--signal-soft);
+}
+.workflow li + li::before { content: ""; width: 42px; height: 1px; margin-right: 9px; background: var(--line-2); }
+@media (max-width: 720px) {
+  .workflow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13px; margin-top: 10px; }
+  .workflow li { flex-direction: column; text-wrap: balance; }
+  .workflow li + li::before { display: none; }
+}

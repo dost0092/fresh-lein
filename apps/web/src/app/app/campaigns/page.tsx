@@ -114,7 +114,7 @@ export default function CampaignsPage() {
             <Blank icon="search" title="Nothing matches" actions={<button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setFilter("all"); }}>Clear filters</button>}>Try another filter or search.</Blank>
           ) : (
             <div className="table-wrap">
-              <table className={sheet.table}>
+              <table className={`${sheet.table} ${s.campaignList}`}>
                 <thead>
                   <tr><th>Campaign</th><th>Status</th>{hasPeople && <th className={sheet.r}>People</th>}<th className={sheet.r}>Contacted</th><th className={sheet.r}>Reply rate</th><th className={sheet.r}>Interested</th><th aria-label="Actions" /></tr>
                 </thead>
@@ -128,12 +128,12 @@ export default function CampaignsPage() {
                         <div className={s.cellSub}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot === false ? "Manual review · " : "Autopilot · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
                       </td>
                       <td><StatusBadge status={c.status} /></td>
-                      {hasPeople && <td className={sheet.r}>
+                      {hasPeople && <td data-metric="People" className={sheet.r}>
                         {c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">–</span>}
                       </td>}
-                      <td className={sheet.r}>{c.contacted.toLocaleString()}</td>
-                      <td className={sheet.r}>{rate(c)}</td>
-                      <td className={sheet.r}>{c.interested}</td>
+                      <td data-metric="Contacted" className={sheet.r}>{c.contacted.toLocaleString()}</td>
+                      <td data-metric="Reply rate" className={sheet.r}>{rate(c)}</td>
+                      <td data-metric="Interested" className={sheet.r}>{c.interested}</td>
                       <td className={sheet.r}>
                         {c.status === "review" && <Link className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} href={`/app/campaigns/${c.id}`}>Review</Link>}
                         {(c.status === "active" || c.status === "paused") && (

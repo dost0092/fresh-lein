@@ -186,9 +186,9 @@
    Indigo is for the one action that matters on a screen; the orange dot marks a person. */
 .shell { --font-display: var(--font-serif); }
 
-/* Titles read like a document, not a dashboard. */
+/* Keep workspace headings distinct from report and deck typography. */
 .main h1 {
-  font-family: var(--font-display); font-weight: 400; letter-spacing: -0.022em;
+  font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.04em; overflow-wrap: anywhere;
   font-optical-sizing: auto; font-variant-numeric: lining-nums;
 }
 .main h1 em { font-style: italic; color: var(--muted); }
@@ -218,4 +218,24 @@
 }
 :global([data-theme="light"]) .shell :global(.btn-ghost:not(:disabled):hover), :global([data-theme="light"]) .shell :global(.btn-outline:not(:disabled):hover) {
   background: var(--bg); border-color: var(--line-3);
+}
+
+.main :focus-visible { outline-offset: 3px; }
+@media (max-width: 760px) {
+  .campaignList { display: block; }
+  .campaignList thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .campaignList tbody { display: block; }
+  .campaignList tbody tr {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
+    padding: 16px; gap: 14px 8px; border-bottom: 1px solid var(--line);
+  }
+  .campaignList tbody tr:last-child { border: 0; }
+  .campaignList tbody tr td { padding: 0; border: 0; min-width: 0; text-align: left; }
+  .campaignList td:first-child { grid-column: 1 / -1; overflow-wrap: anywhere; }
+  .campaignList td:nth-child(2) { grid-column: span 2; }
+  .campaignList tbody tr td:last-child { grid-column: 3; grid-row: 2; justify-self: end; }
+  .campaignList td[data-metric]::before {
+    content: attr(data-metric); display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px;
+  }
+  .campaignList td[data-metric="People"] { grid-column: 1 / -1; }
 }

@@ -72,7 +72,7 @@ function Setup() {
 }
 
 /** The bar above every app page: where you are, search, setup progress, help. */
-export function Topbar() {
+export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void }) {
   const path = usePathname();
   const crumbs = crumbsFor(path);
   // Client pages share one layout title; name the tab after where you are.
@@ -86,6 +86,14 @@ export function Topbar() {
   }, [here, path]);
   return (
     <header className={s.bar}>
+      <button type="button" id="sidebar-toggle" className={s.sidebarToggle} onClick={toggle}
+        title={collapsed ? "Show sidebar (Ctrl/⌘ B)" : "Hide sidebar (Ctrl/⌘ B)"}
+        aria-label={collapsed ? "Show sidebar" : "Hide sidebar"} aria-controls="workspace-sidebar" aria-expanded={!collapsed}>
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <rect x="2" y="3" width="16" height="14" rx="3" /><path d="M8 3v14" />
+          {!collapsed && <path d="M4.5 7h1M4.5 10h1" strokeLinecap="round" />}
+        </svg>
+      </button>
       <nav className={s.crumbs} aria-label="Breadcrumb">
         {crumbs.map((c, i) => (
           <Fragment key={i}>
@@ -94,7 +102,7 @@ export function Topbar() {
           </Fragment>
         ))}
       </nav>
-      <button className={s.search} onClick={openPalette}>
+      <button className={s.search} aria-label="Search campaigns, people and pages" onClick={openPalette}>
         <Icon name="search" size="sm" />
         <span>Search campaigns, people and pages</span>
         <kbd className="kbd">⌘K</kbd>
