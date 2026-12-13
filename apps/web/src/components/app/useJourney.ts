@@ -30,7 +30,12 @@ function load(): Promise<Facts> {
 /** Call after something that changes a step (a launch, a new room). */
 export function refreshJourney() { cache = null; }
 
-export function useJourney(): { steps: JourneyStep[]; done: number; ready: boolean } {
+/**
+ * `ready`: every fact is in (the top bar's setup count waits for it). `pending`: the account or the
+ * campaign and room facts are still loading, so a step can't say yet whether it's done. Home shows
+ * the path at once and lets only each step's status wait.
+ */
+export function useJourney(): { steps: JourneyStep[]; done: number; ready: boolean; pending: boolean } {
   const { account, loaded, project } = useAccount();
   const { profile } = useProfile();
   const [f, setF] = useState<Facts | null>(null);
@@ -43,5 +48,6 @@ export function useJourney(): { steps: JourneyStep[]; done: number; ready: boole
     { key: "launch", n: 4, title: "Autopilot on", we: "We find each person, write to them one by one and follow up twice.", href: "/app/new", cta: "Start", done: (f?.running ?? 0) > 0 || (f?.sent ?? 0) > 0 },
     { key: "replies", n: 5, title: "First replies", we: "Sorted by intent in your inbox and pipeline, with an answer drafted.", href: "/app/pipeline", cta: "Open", done: (f?.replies ?? 0) > 0 },
   ];
-  return { steps, done: steps.filter((t) => t.done).length, ready: loaded && account.signedIn && f !== null };
+  const pending = !loaded || (account.signedIn && f === null);
+  return { steps, done: steps.filter((t) => t.done).length, ready: loaded && account.signedIn && f !== null, pending };
 }
