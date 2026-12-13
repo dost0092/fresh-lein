@@ -19,6 +19,8 @@ export default function RoomLink({ params }: { params: Promise<{ token: string }
   const [error, setError] = useState("");
   const [visit, setVisit] = useState("");
   const [items, setItems] = useState<Item[] | null>(null);
+  const [query, setQuery] = useState("");
+  const [opening, setOpening] = useState("");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,17 +54,30 @@ export default function RoomLink({ params }: { params: Promise<{ token: string }
   async function enter(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setFormErr("");
-    const { ok, j } = await api({ op: "enter", email, name });
+    const result = await api({ op: "enter", email, name }).catch(() => null);
     setBusy(false);
+    if (!result) { setFormErr("Couldn’t reach the room. Check your connection and retry."); return; }
+    const { ok, j } = result;
     if (!ok) { setFormErr(j.error ?? "Couldn't open the room."); return; }
     try { localStorage.setItem(key, j.data.visit); } catch { /* ignore */ }
     setVisit(j.data.visit); setItems(j.data.items);
   }
 
   async function view(item: Item) {
-    const { ok, j } = await api({ op: "open", visit, item: item.id });
+    if (opening) return;
+    setOpening(item.id);
+    setFormErr("");
+    const result = await api({ op: "open", visit, item: item.id }).catch(() => null);
+    setOpening("");
+    if (!result) { setFormErr("Couldn’t open the file. Check your connection and retry."); return; }
+    const { ok, j } = result;
     if (!ok) {
+      setFormErr(j.error || "This file is unavailable.");
       if (j.error === "Open the room again.") { try { localStorage.removeItem(key); } catch { /* ignore */ } setVisit(""); setItems(null); }
+      return;
+    }
+    if (item.kind === "deck" && !item.deck?.slides.length) {
+      setFormErr("There are no slides in this deck yet.");
       return;
     }
     setPage(0);
@@ -74,6 +89,7 @@ export default function RoomLink({ params }: { params: Promise<{ token: string }
     const slides = open.item.deck?.slides.length ?? 0;
     const k = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(null);
+      if (e.key === " " && e.target instanceof HTMLButtonElement) return;
       if (slides && ["ArrowRight", " "].includes(e.key)) { e.preventDefault(); setPage((p) => Math.min(slides - 1, p + 1)); }
       if (slides && e.key === "ArrowLeft") setPage((p) => Math.max(0, p - 1));
     };
@@ -94,36 +110,47 @@ export default function RoomLink({ params }: { params: Promise<{ token: string }
           {info.room.summary && <p className={s.sub}>{info.room.summary}</p>}
           <label className="field"><span className="label">Your name</span><input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} /></label>
           {info.requireEmail && <label className="field"><span className="label">Work email</span><input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={160} /></label>}
-          {formErr && <p className={s.err}>{formErr}</p>}
+          {formErr && <p className={s.err} role="alert">{formErr}</p>}
           <button className="btn btn-signal" disabled={busy}>{busy ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="lock" size="sm" />}Open the room</button>
-          <p className={s.fine}>The owner can see who opened the room and which files were viewed.</p>
+          <p className={s.fine}>The owner can see who visited, which files you opened and how long you viewed them.</p>
         </form>
       </Shell>
     );
   }
 
-  const folders = Array.from(new Set(items.map((i) => i.folder)));
+  const term = query.trim().toLowerCase();
+  const visible = items.filter((i) => !term || [i.name, i.folder, i.kind].some((field) => field?.toLowerCase().includes(term)));
+  const folders = Array.from(new Set(visible.map((i) => i.folder)));
   return (
     <Shell>
       <div className={s.room}>
         <header className={s.roomHead}>
           <span className={s.mark}>{info.room.name.slice(0, 1).toUpperCase()}</span>
-          <div><h1>{info.room.name}</h1>{info.room.summary && <p>{info.room.summary}</p>}</div>
+          <div><span className={s.kicker}>Data room</span><h1>{info.room.name}</h1>{info.room.summary && <p>{info.room.summary}</p>}</div>
           <span className={s.count}>{items.length} item{items.length === 1 ? "" : "s"}</span>
         </header>
+        {items.length > 0 && <div className={s.toolbar}>
+          <label className={s.search}><Icon name="search" size="sm" />
+            <input type="search" aria-label="Search files and folders" placeholder="Search files and folders" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </label>
+          <span className={s.access}>{info.allowDownload ? "Downloads enabled" : "Preview access"}</span>
+        </div>}
+        {formErr && <p className={s.err} role="alert">{formErr}</p>}
+        {term && !visible.length && <div className={s.center}><h1>No matching files</h1><button className="btn btn-outline" onClick={() => setQuery("")}>Clear search</button></div>}
         {items.length === 0 && <p className={s.empty}>Nothing has been shared here yet.</p>}
         {folders.map((f) => (
           <section key={f} className={s.folder}>
             <h2><Icon name="folder" size="sm" />{f}</h2>
             <ul>
-              {items.filter((i) => i.folder === f).map((i) => {
+              {visible.filter((i) => i.folder === f).map((i) => {
                 const t = i.kind === "deck" ? { label: "Deck", tone: "deck" } : fileType(i.name, i.mime);
                 return (
                   <li key={i.id}>
-                    <button onClick={() => view(i)}>
+                    <button disabled={!!opening} aria-busy={opening === i.id} onClick={() => view(i)}>
                       <span className={s.icon} data-tone={t.tone}><Icon name={i.kind === "deck" ? "slides" : t.tone === "sheet" ? "file-sheet" : "file"} size="sm" /></span>
                       <span className={s.name}><b>{i.name}</b><small>{i.kind === "deck" ? `${i.deck?.slides.length ?? 0} slides` : `${t.label} · ${fmtBytes(i.size)}`}</small></span>
-                      <Icon name="arrow-right" size="sm" />
+                      {i.updated_at && Number.isFinite(Date.parse(i.updated_at)) && <time dateTime={i.updated_at}>{new Date(i.updated_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time>}
+                      {opening === i.id ? <Icon name="loader" className="spin" size="sm" /> : <Icon name="arrow-right" size="sm" />}
                     </button>
                   </li>
                 );
@@ -173,7 +200,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className={s.shell}>
       <main className={s.main}>{children}</main>
-      <footer className={s.foot}><LogoMark size={14} />Shared securely with FreshLien</footer>
+      <footer className={s.foot}><LogoMark size={14} />Shared with FreshLien</footer>
     </div>
   );
 }

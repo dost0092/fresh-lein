@@ -55,3 +55,16 @@
   .table td[data-label]::before { content: attr(data-label); color: var(--p-muted); flex: none; }
   .top, .foot { flex-wrap: wrap; gap: 8px; }
 }
+
+.options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 24px; font-size: 13px; color: var(--muted); }
+.paper { border-top: 4px solid #4257a6; }
+.paper h2 { font-family: var(--font-sans); font-size: clamp(25px, 4vw, 34px); letter-spacing: -.045em; font-weight: 620; }
+.paper h3 { font-size: 15px; letter-spacing: -.02em; }
+.paper tr { break-inside: avoid; }
+.stats dd { color: #1b2350; }
+.table th.n { text-align: right; }
+@media print {
+  .paper { border: 0; }
+  .section { break-inside: auto; }
+  .section h3 { break-after: avoid; }
+}

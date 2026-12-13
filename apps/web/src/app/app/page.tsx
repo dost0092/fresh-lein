@@ -6,12 +6,12 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { timeAgo, useSourced } from "@/components/app/ui";
-import { Blank, Figures, Lead, Notice, Panel, Row, Section, Sheet, sheet } from "@/components/app/Sheet";
+import { Blank, Lead, Notice, Panel, Row, Section, Sheet, sheet } from "@/components/app/Sheet";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { useJourney, type JourneyStep } from "@/components/app/useJourney";
 import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
-import { FREE_EMAILS, PRICE_PER_EMAIL, usd } from "@/lib/plans";
+
 import type { Campaign, Reply } from "@/lib/types";
 import h from "@/components/app/home.module.css";
 
@@ -41,13 +41,15 @@ function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
         <Lead icon={c.autopilot ? "launch" : "campaign"} tone={live ? "signal" : undefined} />
         <span className={sheet.rowText}>
           <b>{c.name}</b>
-          <small>{c.stopReason ? (STOP_COPY[c.stopReason] ?? "Paused") : STATUS_WORD[c.status] ?? "Draft"} · {c.contacted.toLocaleString()} sent · {c.replies.toLocaleString()} {c.replies === 1 ? "reply" : "replies"}{c.interested ? ` · ${c.interested} interested` : ""}</small>
+          <small>{c.stopReason ? (STOP_COPY[c.stopReason] ?? "Paused") : STATUS_WORD[c.status] ?? "Draft"}{c.metricsUnavailable ? " · Metrics unavailable" : ` · ${c.contacted.toLocaleString()} sent · ${c.replies.toLocaleString()} ${c.replies === 1 ? "reply" : "replies"}`}</small>
         </span>
       </Link>
       {c.stopReason === "out_of_emails"
         ? <Link href="/app/billing#emails" className="btn btn-signal btn-xs">Add emails</Link>
         : c.status === "review" && !c.autopilot
         ? <Link className="btn btn-signal btn-xs" href={`/app/campaigns/${c.id}`}>Review</Link>
+        : !live && c.status !== "paused"
+        ? <Link className="btn btn-ghost btn-xs" href={`/app/campaigns/${c.id}`}>Details</Link>
         : <button className="btn btn-ghost btn-xs" disabled={busy} onClick={() => act(live ? "pause" : "resume")} aria-label={`${live ? "Pause" : "Resume"} ${c.name}`}>
             <Icon name={live ? "pause" : "play"} size="sm" />{live ? "Pause" : "Resume"}
           </button>}
@@ -124,83 +126,90 @@ function Home() {
   const locked = conversations.filter((r) => r.locked).length;
   const running = list.filter((c) => c.status === "active" || c.status === "launching" || (c.status === "review" && c.autopilot));
   const reviews = list.filter((c) => c.status === "review" && !c.autopilot);
-  const failed = list.find((c) => c.status === "failed" || c.status === "draft");
+  const failed = list.filter((c) => c.status === "failed" || c.status === "draft");
 
   const journey = useJourney();
   const steps = journey.steps;
   const allDone = steps.every((t) => t.done);
 
-  const next: { icon: Parameters<typeof Icon>[0]["name"]; text: string; href: string; cta: string } | null =
-    loaded && account.signedIn && account.balance <= 0 && list.length ? { icon: "billing", text: "You're out of emails, so your campaigns are paused.", href: "/app/billing#emails", cta: "Add emails" }
-    : reviews.length ? { icon: "campaign", text: `${reviews[0].name} is waiting for approval. Check the people and email previews.`, href: `/app/campaigns/${reviews[0].id}`, cta: "Review campaign" }
-    : failed ? { icon: "alert", text: `${failed.name} needs attention before it can run.`, href: `/app/campaigns/${failed.id}`, cta: "Check campaign" }
-    : locked > 0 && !account.paid ? { icon: "lock", text: `${locked} ${locked === 1 ? "reply is" : "replies are"} waiting. Any plan or email pack opens them all.`, href: "/app/billing", cta: "Open replies" }
-    : unanswered.length ? { icon: "reply", text: `${unanswered.length} ${unanswered.length === 1 ? "conversation needs" : "conversations need"} a reply.`, href: `/app/inbox?id=${encodeURIComponent(unanswered[0].id)}`, cta: "Review reply" }
-    : null;
-
-  const state = !loaded || campaigns.loading ? "loading" : campaigns.error ? "error" : running.length ? "on"
-    : reviews.length || failed ? "attention" : list.length ? "paused" : "ready";
-  const stateWord = { on: "Running", paused: "Paused", ready: "Ready", loading: "Checking", attention: "Needs you", error: "Unavailable" }[state];
-  const headline = {
-    on: `${running.length} ${running.length === 1 ? "campaign is" : "campaigns are"} running.`,
-    attention: "No campaigns are sending right now.",
-    paused: "Outreach is paused.",
-    error: "Campaign status unavailable.",
-    ready: "Ready to plan your outreach.",
-    loading: "Checking your campaigns…",
-  }[state];
-  const detail = state === "on" ? "Follow progress here and review replies in your inbox."
-    : state === "attention" ? "Open the campaign to check the next step."
-    : state === "paused" ? "Review your campaigns before resuming." : "Start with a brief or set up a campaign manually.";
-
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [project?.id]);
+  const checking = !loaded || campaigns.loading;
+  const missing = campaigns.error || list.some((c) => c.metricsUnavailable);
+  const show = (n: number) => checking || missing ? "—" : n.toLocaleString();
+  const tasks: { icon: Parameters<typeof Icon>[0]["name"]; title: string; note: string; href: string }[] = [];
+  if (account.signedIn && account.balance <= 0 && list.length)
+    tasks.push({ icon: "billing", title: "Add emails", note: "No emails left in your account", href: "/app/billing#emails" });
+  for (const c of reviews) tasks.push({ icon: "people", title: "Review campaign", note: c.name, href: `/app/campaigns/${c.id}` });
+  for (const c of failed) tasks.push({ icon: "alert", title: c.status === "failed" ? "Check campaign" : "Review draft", note: c.name, href: `/app/campaigns/${c.id}` });
+  if (locked && !account.paid) tasks.push({ icon: "lock", title: "Unlock replies", note: `${locked} waiting in your inbox`, href: "/app/billing" });
+  for (const r of unanswered) tasks.push({ icon: "reply", title: r.name, note: r.subject || r.campaignName, href: `/app/inbox?id=${encodeURIComponent(r.id)}` });
+  const lastPage = Math.max(0, Math.ceil(tasks.length / 3) - 1);
+  const currentPage = Math.min(page, lastPage);
+  const offset = currentPage * 3;
+  const metrics = [
+    { label: "Active campaigns", value: checking || campaigns.error ? "—" : running.length, hint: `${list.length} total`, icon: "campaign", href: "/app/campaigns" },
+    { label: "Emails sent", value: show(totals.sent), hint: "Across campaigns", icon: "send", href: "/app/analytics" },
+    { label: "Replies", value: show(totals.replies), hint: totals.sent && !missing ? `${(100 * totals.replies / totals.sent).toFixed(1)}% reply rate` : "View inbox", icon: "reply", href: "/app/inbox" },
+    { label: "Interested", value: show(totals.hot), hint: "View hot leads", icon: "leads", href: "/app/leads" },
+  ] as const;
   const hasWork = list.length > 0 || recent.length > 0 || campaigns.error || replies.error;
 
   return (
     <Sheet
-      eyebrow={project ? project.name : "Your workspace"}
+      width="wide"
       title="Autopilot"
-      sub="Find the right people, review your plan and let Autopilot handle follow-ups."
+      sub={project ? `Outreach for ${project.name}` : "Plan outreach and manage replies across your campaigns."}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
         <Link href="/app/new" className="btn btn-outline btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
 
-      <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded && account.ready.sending} />
-
-      {(launched || (!account.ready.sending && loaded) || next) && (
-        <div className={h.notices}>
-          {launched && (
-            <Notice tone="ok" icon="success" onClose={() => setLaunched("")}>
-              {launched === "review" ? "Search requested. Review the people before sending." : launched === "queued" ? "Campaign saved. Waiting for the search to start." : "Autopilot started. Check Campaigns for progress."}
-            </Notice>
-          )}
-          {!account.ready.sending && loaded && <Notice>Campaigns can&apos;t start just yet: we&apos;re finishing the sending setup. Everything else works.</Notice>}
-          {next && <Notice icon={next.icon} tone="warn" action={<Link href={next.href} className="btn btn-outline btn-xs">{next.cta}<Icon name="arrow-right" size="xs" /></Link>}>{next.text}</Notice>}
-        </div>
+      {launched && (
+        <Notice tone="ok" icon="success" onClose={() => setLaunched("")}>
+          {launched === "review" ? "Search requested. Review the people before sending." : launched === "queued" ? "Campaign saved. Waiting for the search to start." : "Autopilot started. Check Campaigns for progress."}
+        </Notice>
       )}
+      {!account.ready.sending && loaded && <Notice>Sending setup is still in progress. You can prepare a brief while you wait.</Notice>}
 
-      <Section title="Campaign overview" note={<span className={sheet.status} data-tone={state === "on" ? "ok" : state === "paused" ? "warn" : "signal"}><i />{stateWord}</span>}>
-        <Panel>
-          {state === "error" ? <Notice tone="warn" action={<button className="btn btn-ghost btn-xs" onClick={campaigns.reload}>Retry</button>}>{campaigns.error}</Notice> :
-          <div className={`${sheet.cardHead} ${h.pilot}`} data-state={state}>
-            <span className={h.pilotMark} aria-hidden="true"><Icon name="launch" size="md" /></span>
-            {state === "loading"
-              ? <div><Skeleton h={18} w="55%" /><Skeleton h={13} w="80%" /></div>
-              : <div><b>{headline}</b><small>{detail}</small></div>}
-            <div className={h.pilotActions} hidden={state === "loading"}>
-              <Link href="/app/pipeline" className="btn btn-ghost btn-sm">Pipeline</Link>
-              {state === "ready" ? <Link href="/app/new" className="btn btn-primary btn-sm">Start autopilot<Icon name="arrow-right" size="sm" /></Link>
-                : <Link href="/app/campaigns" className="btn btn-primary btn-sm">Campaigns<Icon name="arrow-right" size="sm" /></Link>}
+      <div className={h.workspace}>
+        <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded && account.ready.sending} />
+        <section className={h.queue} aria-label="Review queue">
+          <header><h2>Review queue</h2>
+            {!checking && !replies.loading && !campaigns.error && !replies.error && <span>{tasks.length}</span>}
+            <div className={h.pager}>
+              {lastPage > 0 && <>
+                <span aria-live="polite">{currentPage + 1} / {lastPage + 1}</span>
+                <button type="button" disabled={!currentPage} aria-label="Previous review items" onClick={() => setPage(currentPage - 1)}><Icon name="arrow-left" size="xs" /></button>
+                <button type="button" disabled={currentPage === lastPage} aria-label="Next review items" onClick={() => setPage(currentPage + 1)}><Icon name="arrow-right" size="xs" /></button>
+              </>}
+              <button type="button" disabled={checking || replies.loading} onClick={() => { setPage(0); campaigns.reload(); replies.reload(); }}>Refresh</button>
             </div>
-          </div>}
-          <Figures items={[
-            { label: "Emails left", value: loaded ? account.balance.toLocaleString() : "–", hint: account.plan === "free" ? `of ${FREE_EMAILS} free` : `${account.sentThisMonth.toLocaleString()} sent this month` },
-            { label: "Sent", value: campaigns.error ? "–" : totals.sent.toLocaleString(), hint: project ? "in this project" : "all campaigns" },
-            { label: "Replies", value: campaigns.error ? "–" : totals.replies.toLocaleString(), hint: totals.sent ? `${((totals.replies / totals.sent) * 100).toFixed(1)}% reply rate` : "none yet" },
-            { label: "Interested", value: campaigns.error ? "–" : totals.hot.toLocaleString(), hint: totals.hot ? `${usd((totals.sent * PRICE_PER_EMAIL) / totals.hot)} each` : "want to talk" },
-          ]} />
-        </Panel>
-      </Section>
+          </header>
+          {checking || replies.loading ? <div className={h.pad}><Skeleton h={36} /><Skeleton h={36} /></div> : <>
+            {(campaigns.error || replies.error) && <p role="alert" className={h.pad}>Some items couldn’t load. Refresh to try again.</p>}
+            {tasks.length ? <ul aria-label="Items to review">{tasks.slice(offset, offset + 3).map((task) => (
+              <li key={task.href}><Link href={task.href}>
+                <span className={h.taskIcon}><Icon name={task.icon} size="sm" /></span>
+                <span><b>{task.title}</b><small>{task.note}</small></span>
+                <Icon name="chevron-right" size="xs" />
+              </Link></li>
+            ))}</ul> : !campaigns.error && !replies.error &&
+              <div className={h.clear}><Icon name="check" size="md" /><b>{list.length ? "Nothing waiting for review" : "Your first campaign starts here"}</b>
+                <small>{list.length ? "Approvals and recent replies that need you will appear here." : "Describe your audience, then check the matches and messages before you launch."}</small>
+              </div>}
+          </>}
+        </section>
+      </div>
+
+      {hasWork && <section aria-label="Campaign performance" className={h.performance}>
+        {metrics.map((m) => <Link key={m.label} href={m.href}>
+          <span><Icon name={m.icon} size="sm" />{m.label}<Icon name="arrow-up-right" size="xs" /></span>
+          <strong>{m.value}</strong>
+          <small>{checking || campaigns.error ? "—" : m.hint}</small>
+        </Link>)}
+      </section>}
+      {missing && <Notice tone="warn">Campaign totals are incomplete. Refresh the review queue to retry.</Notice>}
 
       {!journey.ready ? <Skeleton h={360} r={12} /> : !allDone && <Journey steps={steps} />}
 
