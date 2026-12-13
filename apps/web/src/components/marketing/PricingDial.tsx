@@ -61,8 +61,8 @@ export function PricingDial() {
               </div>
               <div className={styles.price}><b>${p.price}</b><small>{p.price ? "/ month" : `${p.emails} emails`}</small></div>
               <p className="muted" style={{ margin: "0 0 20px", fontSize: 14 }}>{p.tagline}</p>
-              <Link href={id === "free" ? "/signup" : `/signup?plan=${id}`} className={`btn ${on ? "btn-signal" : "btn-ghost"}`} style={{ width: "100%", marginBottom: 22 }}>
-                {id === "free" ? "Start free" : `Choose ${p.name}`} <ArrowIcon />
+              <Link href={`/book?${new URLSearchParams({ note: `Interested in the ${p.name} plan (${volume.toLocaleString()} emails a month).` })}`} className={`btn ${on ? "btn-signal" : "btn-ghost"}`} style={{ width: "100%", marginBottom: 22 }}>
+                {id === "free" ? "Book a call" : `Choose ${p.name}`} <ArrowIcon />
               </Link>
               <ul className={styles.planList}>
                 {p.features.map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}

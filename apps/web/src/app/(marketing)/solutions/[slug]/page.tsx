@@ -23,7 +23,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const sol = solutions.find((x) => x.slug === slug);
   if (!sol) notFound();
-  const start = `/signup?prompt=${encodeURIComponent(sol.examplePrompt)}`;
+  const start = `/book?${new URLSearchParams({ note: sol.examplePrompt })}`;
 
   return (
     <>
@@ -36,7 +36,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
             <h1 className="h-display">{sol.headline}<br /><span className="serif signal">{sol.headlineSerif}</span></h1>
             <p className="lead" style={{ maxWidth: 640 }}>{sol.sub}</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
-              <Link href={start} className="btn btn-signal btn-lg">Try it free <ArrowIcon size={11} /></Link>
+              <Link href={start} className="btn btn-signal btn-lg">Book a call <ArrowIcon size={11} /></Link>
               <Link href="/pricing" className="btn btn-outline btn-lg">Pricing</Link>
             </div>
             <div style={{ marginTop: 4 }}><WatchButton /></div>
@@ -69,9 +69,9 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
       <section className={s.sectionTight}>
         <div className={`container ${s.free}`}>
           <div>
-            <span className="label-mono">Start free</span>
+            <span className="label-mono">Start with a call</span>
             <h2 className="h-section" style={{ marginTop: 16 }}>100 emails. 2 replies. <span className="serif signal">Free.</span></h2>
-            <p className="lead" style={{ marginTop: 18 }}>We send your first 100 emails free and you read the first two replies in full. Pay only once it's working.</p>
+            <p className="lead" style={{ marginTop: 18 }}>Book a 30-minute call and we set it up with you. Your first 100 emails are free and you read the first two replies in full. Pay only once it's working.</p>
           </div>
           <FreeCells />
         </div>

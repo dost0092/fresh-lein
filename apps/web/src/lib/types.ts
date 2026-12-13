@@ -43,6 +43,8 @@ export type Project = {
 /** What the account can do right now. Read from the server, never trusted from the browser. */
 export type AccountSummary = {
   signedIn: boolean;
+  /** Runs FreshLien itself (FRESHLIEN_ADMIN_EMAILS): sees the operator pages. */
+  operator?: boolean;
   email: string;
   name: string;
   /** Profile photo from Google sign-in, when there is one. */

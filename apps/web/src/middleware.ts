@@ -1,3 +1,4 @@
+import { hasAccess } from "@/lib/access";
 import { isBlockedEmail } from "@/lib/blocked";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
@@ -50,9 +51,30 @@ export async function middleware(req: NextRequest) {
     req.cookies.getAll().filter((c) => c.name.startsWith("sb-")).forEach((c) => out.cookies.set(c.name, "", { path: "/", maxAge: 0 }));
     return out;
   }
-  const signedIn = Boolean(data?.claims?.sub);
-
+  const claims = data?.claims;
+  const signedIn = Boolean(claims?.sub);
   const path = req.nextUrl.pathname;
+
+  // Invite-only: a signed-in account waiting for approval sees the access page, not the app.
+  // Only the app and the access page pay for this check; login and sign-up stay as they were.
+  const go = (pathname: string) => {
+    const to = req.nextUrl.clone();
+    to.pathname = pathname;
+    to.search = "";
+    const out = NextResponse.redirect(to);
+    res.cookies.getAll().forEach((c) => out.cookies.set(c));
+    return out;
+  };
+  if (path === "/access") {
+    if (!signedIn) return go("/login");
+    const ok = await hasAccess({ id: claims!.sub as string, email: claims!.email as string | undefined, app_metadata: claims!.app_metadata as Record<string, unknown> | undefined });
+    return ok ? go("/app") : res;
+  }
+  if (signedIn && path.startsWith("/app")) {
+    const ok = await hasAccess({ id: claims!.sub as string, email: claims!.email as string | undefined, app_metadata: claims!.app_metadata as Record<string, unknown> | undefined });
+    if (!ok) return go("/access");
+  }
+
   if (!signedIn && path.startsWith("/app")) {
     const to = req.nextUrl.clone();
     to.pathname = "/login";
@@ -70,4 +92,4 @@ export async function middleware(req: NextRequest) {
 
 // Pages only. API routes check the user themselves (and refresh the session there), so running
 // the middleware on them too would pay for the same Supabase round trip twice on every request.
-export const config = { matcher: ["/", "/app/:path*", "/login", "/signup"] };
+export const config = { matcher: ["/", "/app/:path*", "/access", "/login", "/signup"] };

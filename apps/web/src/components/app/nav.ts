@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/icons";
 
-export type NavItem = { href: string; label: string; icon: IconName; keywords?: string; operator?: boolean };
+export type NavItem = { href: string; label: string; icon: IconName; keywords?: string; operator?: boolean; /** Shown only to operators. */ adminOnly?: boolean };
 
 /** The sidebar, in the order work happens: reach people, talk to them, prove the deal, run the account. */
 export const navGroups: { label: string; items: NavItem[] }[] = [
@@ -33,6 +33,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/app/integrations", label: "Integrations", icon: "integrations", keywords: "mcp crm hubspot slack sheets webhook api zapier" },
       { href: "/app/sending", label: "Sending", icon: "send", keywords: "balance mailboxes sender name do not contact block suppress live events webhook deliverability", operator: true },
+      { href: "/app/clients", label: "Clients", icon: "people", keywords: "access approve invite waiting list accounts who can use", adminOnly: true },
     ],
   },
 ];

@@ -27,6 +27,14 @@ export const BOOKING = {
 
 export type Slot = { start: number; end: number };
 
+/** Session-storage key other pages use to hand the booking form a name, email and note. */
+export const BOOK_PREFILL = "freshlien:book";
+
+/** Fills the booking form on the next visit to /book in this tab. */
+export function prefillBooking(g: { name?: string; email?: string; note?: string }) {
+  try { sessionStorage.setItem(BOOK_PREFILL, JSON.stringify(g)); } catch { /* storage unavailable */ }
+}
+
 /** Milliseconds the zone is ahead of UTC at instant `ts`. */
 function tzOffset(tz: string, ts: number) {
   const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -153,6 +161,31 @@ export async function sendBooking(slot: Slot, g: Guest, guestWhen: string): Prom
         Company: g.company || "—",
         "What to cover": g.note || "—",
         "Add to your calendar": googleUrl(slot, g),
+      }),
+    });
+    const j = await res.json().catch(() => null);
+    return res.ok && (j?.success === true || j?.success === "true");
+  } catch {
+    return false;
+  }
+}
+
+/** Someone asking for access without booking a time: lands in the host's inbox the same way. */
+export async function sendAccessRequest(r: { name: string; email: string; note: string; source: string }): Promise<boolean> {
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${BOOKING.hostEmail}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: `Access request: ${r.name || r.email}`,
+        _template: "table",
+        _captcha: "false",
+        _replyto: r.email,
+        Name: r.name || "—",
+        email: r.email,
+        "Who they need to reach": r.note || "—",
+        From: r.source,
+        "Approve them": "freshlien.com/app/clients",
       }),
     });
     const j = await res.json().catch(() => null);

@@ -76,7 +76,8 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
       if (onReady) onReady(board.id);
       else {
         try { localStorage.setItem(ACTIVE_BOARD, board.id); } catch { /* storage unavailable */ }
-        router.push("/app/canvas");
+        // On the front page the result opens as a public preview; the app is invite-only.
+        router.push(hero ? "/preview" : "/app/canvas");
       }
     } catch (e) {
       setErr((e as Error).message);
@@ -97,7 +98,8 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
   function goAsk() {
     const text = ask.trim();
     if (!text) return;
-    router.push(`/app/agent?prompt=${encodeURIComponent(text)}`);
+    if (hero) router.push(`/book?${new URLSearchParams({ note: text })}`);
+    else router.push(`/app/agent?prompt=${encodeURIComponent(text)}`);
   }
 
   function pickGoal(text: string) {
@@ -217,7 +219,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
                   aria-label="Describe who you need"
                   rows={2}
                 />
-                <button className="btn btn-signal btn-sm" type="submit" disabled={!ask.trim()}>Ask the agent <Icon name="arrow-right" size="xs" /></button>
+                <button className="btn btn-signal btn-sm" type="submit" disabled={!ask.trim()}>{hero ? "Plan it on a call" : "Ask the agent"} <Icon name="arrow-right" size="xs" /></button>
               </form>
             </div>
           )}
@@ -237,7 +239,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
 
       <div className={s.dropFoot}>
         <span><Icon name="shield" size="sm" />Nothing sends until you approve</span>
-        {ws.boards.length > 0 && <Link href="/app/canvas">{landing ? "Open your canvas" : "Back to canvas"} <Icon name="arrow-right" size="xs" /></Link>}
+        {ws.boards.length > 0 && <Link href={hero ? "/preview" : "/app/canvas"}>{hero ? "See your preview" : landing ? "Open your canvas" : "Back to canvas"} <Icon name="arrow-right" size="xs" /></Link>}
       </div>
     </div>
   );

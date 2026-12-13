@@ -45,7 +45,7 @@ const CASES: Case[] = partners.length
         { label: "Who it finds", value: x.audience.slice(0, 3).join(", ") },
         { label: "How it opens", value: OPENER[x.slug] ?? "A line about them, then one about you" },
         { label: "What you get", value: GETS[x.slug] ?? "Replies sorted, answers drafted" },
-        { label: "To start", value: "100 emails free, no card" },
+        { label: "To start", value: "A 30-minute call, then 100 emails free" },
       ],
       href: `/solutions/${x.slug}`,
       icon: ICON[x.slug] ?? "target",

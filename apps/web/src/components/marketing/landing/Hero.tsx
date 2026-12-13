@@ -15,9 +15,9 @@ export function Hero() {
             {backers.map((b) => <img key={b.name} src={b.src} alt={b.name} height={16} />)}
           </div>
         ) : (
-          <Link href="/signup" className={s.newPill}>
-            <span className={s.newTag}>Free</span>
-            <span className={s.newText}>100 emails · No card required</span>
+          <Link href="/book" className={s.newPill}>
+            <span className={s.newTag}>Invite-only</span>
+            <span className={s.newText}>Set up with you on a 30-minute call</span>
             <ArrowIcon size={9} />
           </Link>
         )}
@@ -36,7 +36,7 @@ export function Hero() {
         </p>
 
         <div className={s.heroActions}>
-          <Link href="/signup" className={`btn btn-primary ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
+          <Link href="/book" className={`btn btn-primary ${s.ctaBtn}`}>Book a call <ArrowIcon size={11} /></Link>
           <Link href="#try" className={`btn btn-ghost ${s.ctaBtn}`}>Try it with your deck</Link>
         </div>
 
