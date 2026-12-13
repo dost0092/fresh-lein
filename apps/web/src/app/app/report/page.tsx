@@ -8,7 +8,7 @@ import { pct, useSourced } from "@/components/app/ui";
 import { useWorkspace } from "@/lib/workspace";
 import type { Analytics, Campaign, Lead } from "@/lib/types";
 import r from "@/components/app/report.module.css";
-import { Seg, sheet } from "@/components/app/Sheet";
+import { sheet } from "@/components/app/Sheet";
 
 export default function Report() {
   const ws = useWorkspace();
@@ -47,11 +47,15 @@ export default function Report() {
             <button className="btn btn-primary btn-sm" disabled={busy || !!incomplete} onClick={() => window.print()}><Icon name="print" size="sm" />Save as PDF</button>
           </div>
         </header>
-        <div className={r.options}>
-          <Seg label="Report format" value={format} onChange={setFormat} options={[
-            { id: "full", label: "Full report" }, { id: "summary", label: "Investor summary" },
-          ]} />
-          <span aria-live="polite">{summary ? "Campaign names, contact details and spend are hidden." : "Includes contact details, campaign names and spend."}</span>
+        <div className={r.options} role="group" aria-label="Report format">
+          <button type="button" aria-pressed={!summary} onClick={() => setFormat("full")}>
+            <Icon name="report" size="md" /><b>Full report</b>
+            <span>Includes contacts, campaign names and spend.</span>
+          </button>
+          <button type="button" aria-pressed={summary} onClick={() => setFormat("summary")}>
+            <Icon name="shield" size="md" /><b>Investor summary</b>
+            <span>Hides contact details, campaign names and spend.</span>
+          </button>
         </div>
       </div>
 

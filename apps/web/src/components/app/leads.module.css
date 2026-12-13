@@ -7,3 +7,10 @@
   .lead { grid-template-columns: 34px minmax(0, 1fr) auto; }
   .camp, .when, .lead > span:nth-child(4) { display: none; }
 }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+.filters select { min-width: 0; max-width: 185px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--fg); padding: 7px; font: inherit; font-size: 13px; cursor: pointer; }
+@media(max-width:760px) {
+  .filters { width: 100%; }
+  .filters select { flex: 1; max-width: none; height: 40px; }
+  .filters button { flex-basis: 100%; }
+}

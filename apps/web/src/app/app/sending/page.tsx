@@ -1,5 +1,7 @@
 "use client";
 
+import { Overview as Cards } from "@/components/app/Overview";
+
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, timeAgo } from "@/components/app/ui";
@@ -24,6 +26,7 @@ export default function SendingPage() {
   const [savingSender, setSavingSender] = useState(false);
   const [block, setBlock] = useState("");
   const [blocking, setBlocking] = useState(false);
+  const [listError, setListError] = useState(false);
   const [blockErr, setBlockErr] = useState("");
   const [connecting, setConnecting] = useState(false);
   const toast = useToast();
@@ -31,11 +34,12 @@ export default function SendingPage() {
   const load = useCallback(async () => {
     const [a, b] = await Promise.all([
       fetch("/api/sending", { cache: "no-store" }).then((r) => r.json() as Promise<Overview>).catch((e: Error): Overview => ({ operator: true, error: e.message })),
-      fetch("/api/sending/suppress", { cache: "no-store" }).then((r) => r.json() as Promise<{ data: Blocked[] }>).catch(() => ({ data: [] })),
+      fetch("/api/sending/suppress", { cache: "no-store" }).then(async r => r.ok ? (await r.json()).data as Blocked[] : null).catch(() => null),
     ]);
     setO(a);
     setSender(a.data?.senderName ?? "");
-    setBlocked(b.data ?? []);
+    setListError(!Array.isArray(b));
+    setBlocked(Array.isArray(b) ? b : null);
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -54,14 +58,19 @@ export default function SendingPage() {
     setBlockErr("");
     if (!block.trim()) return;
     setBlocking(true);
-    const r = await fetch("/api/sending/suppress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: block }) });
-    const j = await r.json().catch(() => ({}));
-    setBlocking(false);
-    if (!r.ok) { setBlockErr(j.error ?? "Couldn’t add."); return; }
-    const added: Blocked[] = [...(j.domains ?? []).map((value: string) => ({ kind: "domain", value, created_at: new Date().toISOString() })), ...(j.emails ?? []).map((value: string) => ({ kind: "email", value, created_at: new Date().toISOString() }))];
-    setBlocked((x) => [...added, ...(x ?? []).filter((b) => !added.some((a) => a.value === b.value))]);
-    setBlock("");
-    toast({ tone: "ok", title: `${added.length} added to do-not-contact`, body: j.demo ? "Demo mode: saved here only." : "Never emailed by any campaign." });
+    try {
+      const r = await fetch("/api/sending/suppress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: block }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setBlockErr(j.error ?? "Couldn’t add."); return; }
+      const added: Blocked[] = [...(j.domains ?? []).map((value: string) => ({ kind: "domain", value, created_at: new Date().toISOString() })), ...(j.emails ?? []).map((value: string) => ({ kind: "email", value, created_at: new Date().toISOString() }))];
+      setBlocked((x) => [...added, ...(x ?? []).filter((b) => !added.some((a) => a.value === b.value))]);
+      setBlock("");
+      toast({ tone: "ok", title: `${added.length} added to do-not-contact`, body: j.demo ? "Demo mode: saved here only." : "Never emailed by any campaign." });
+    } catch {
+      setBlockErr("Couldn’t confirm the change. Reload to check the list.");
+    } finally {
+      setBlocking(false);
+    }
   }
 
   async function connect() {
@@ -150,14 +159,21 @@ export default function SendingPage() {
       )}
 
       <div id="do-not-contact">
+        {blocked && !listError && <div style={{ marginBottom: 16 }}>
+          <Cards label="Do-not-contact overview" items={[
+            { label: "Blocked", icon: "block", value: blocked.length.toLocaleString() },
+            { label: "Domains", icon: "company", tone: "violet", value: blocked.filter(b => b.kind === "domain").length.toLocaleString() },
+            { label: "Addresses", icon: "mail", tone: "green", value: blocked.filter(b => b.kind === "email").length.toLocaleString() },
+          ]} />
+        </div>}
         <Card title="Do-not-contact" sub="Emails and whole companies no campaign will ever email. Unsubscribes are added automatically." pad={false}>
           <form onSubmit={addBlock} className={s.blockForm}>
             <input className="input" value={block} onChange={(e) => setBlock(e.target.value)} placeholder="competitor.com, jane@client.com" aria-label="Emails or domains to block" />
             <button className="btn btn-signal btn-sm" type="submit" disabled={blocking || !block.trim()}>{blocking ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="block" size="sm" />}Block</button>
           </form>
           {blockErr && <p className="field-error" role="alert" style={{ margin: "0 16px 12px" }}><Icon name="alert" size="sm" />{blockErr}</p>}
-          {blocked === null ? <div style={{ padding: 16 }}><Skeleton h={60} /></div> : blocked.length === 0 ? (
-            <Empty icon="block" title="Nobody blocked yet">Add competitors, current clients or anyone who asked not to hear from you. Or tell the agent: “Don’t contact acme.com”.</Empty>
+          {listError ? <div role="alert" style={{ padding: 16 }}>Couldn’t load blocked contacts. <button className="btn btn-ghost btn-xs" onClick={() => void load()}>Retry</button></div> : blocked === null ? <div style={{ padding: 16 }}><Skeleton h={60} /></div> : blocked.length === 0 ? (
+            <Empty icon="block" title="Nobody blocked yet">Add competitors, current clients or anyone who asked not to hear from you. Use a domain to block everyone at a company.</Empty>
           ) : (
             <ul className={s.blockList}>
               {blocked.map((b) => (

@@ -1,11 +1,13 @@
 "use client";
 
+import { Overview } from "@/components/app/Overview";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, StatusBadge, downloadFile, toCsv, useSourced } from "@/components/app/ui";
 import { InlineError, Skeleton, ui, useToast } from "@/components/ui/kit";
-import { Blank, Figures, Find, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
+import { Blank, Find, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
 import { useWorkspace } from "@/lib/workspace";
 import type { Campaign } from "@/lib/types";
 import s from "@/components/app/app.module.css";
@@ -79,14 +81,12 @@ export default function CampaignsPage() {
       <DemoBanner show={demo} />
 
       {(loading || all.length > 0) && <Section title="Overview" note="all campaigns">
-        <Panel>
-          <Figures items={[
-            { label: "Running", value: loading ? <Skeleton w={30} h={22} /> : live, hint: `${all.length} in total` },
-            { label: "Emails sent", value: loading ? <Skeleton w={60} h={22} /> : unavailable ? "—" : totals.contacted.toLocaleString(), hint: unavailable ? "Incomplete data" : "All time" },
-            { label: "Reply rate", value: loading ? <Skeleton w={50} h={22} /> : unavailable ? "—" : totals.contacted ? `${((totals.replies / totals.contacted) * 100).toFixed(1)}%` : "–", hint: unavailable ? "Incomplete data" : `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}` },
-            { label: "Interested", value: loading ? <Skeleton w={30} h={22} /> : unavailable ? "—" : totals.interested, hint: <Link href="/app/leads" className="link">See hot leads</Link> },
-          ]} />
-        </Panel>
+        <Overview label="Campaign results" items={[
+          { label: "Running", icon: "campaign", value: loading ? "—" : live, hint: `${all.filter(c => c.autopilot && group(c) === "live").length} on Autopilot`, selected: filter === "live", select: () => setFilter(filter === "live" ? "all" : "live") },
+          { label: "Emails sent", icon: "send", value: loading || unavailable ? "—" : totals.contacted.toLocaleString(), hint: unavailable ? "Incomplete data" : "All time", href: "/app/analytics" },
+          { label: "Reply rate", icon: "reply", tone: "violet", value: loading || unavailable || !totals.contacted ? "—" : `${((totals.replies / totals.contacted) * 100).toFixed(1)}%`, hint: unavailable ? "Incomplete data" : `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}`, href: "/app/inbox" },
+          { label: "Interested", icon: "leads", tone: "green", value: loading || unavailable ? "—" : totals.interested.toLocaleString(), hint: "See hot leads", href: "/app/leads" },
+        ]} />
       </Section>}
 
       <Section title={!loading && !all.length ? "Nothing here yet" : "All campaigns"} note={all.length ? `${shown.length} of ${all.length}` : undefined}>
@@ -128,7 +128,7 @@ export default function CampaignsPage() {
                         {c.peopleFound != null ? c.peopleFound.toLocaleString() : c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">–</span>}
                       </td>}
                       <td data-metric="Emails sent" className={sheet.r}>{c.metricsUnavailable ? "—" : c.contacted.toLocaleString()}</td>
-                      <td data-metric="Reply rate" className={sheet.r}>{rate(c)}</td>
+                      <td data-metric="Reply rate" className={sheet.r}>{c.metricsUnavailable ? "—" : rate(c)}</td>
                       <td data-metric="Interested" className={sheet.r}>{c.metricsUnavailable ? "—" : c.interested}</td>
                       <td className={sheet.r}>
                         {c.status === "review" && !c.autopilot && <Link className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} href={`/app/campaigns/${c.id}`}>Review</Link>}

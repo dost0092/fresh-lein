@@ -91,7 +91,7 @@ export default function Billing() {
       </Section>
 
       <Section id="plans" title="Monthly plans" note="emails refill every month">
-        <Panel>
+        <div className={b.plans}>
           {PAID_PLANS.map((id) => {
             const p = PLANS[id];
             const current = account.plan === id;
@@ -115,7 +115,7 @@ export default function Billing() {
             );
           })}
           {off && <div className={sheet.cardFoot}><span>Payments aren&apos;t switched on for this server yet. The free plan works without them.</span></div>}
-        </Panel>
+        </div>
       </Section>
 
       <Section id="rules" title="How you pay">

@@ -1,11 +1,13 @@
 "use client";
 
+import { Overview, companyCount } from "@/components/app/Overview";
+
 import { WALKTHROUGH, WatchButton } from "@/components/Walkthrough";
 import { AutopilotBrief } from "@/components/app/AutopilotBrief";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { timeAgo, useSourced } from "@/components/app/ui";
+import { DemoBanner, timeAgo, useSourced } from "@/components/app/ui";
 import { Blank, Lead, Notice, Panel, Row, Section, Sheet, sheet } from "@/components/app/Sheet";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { useJourney, type JourneyStep } from "@/components/app/useJourney";
@@ -147,11 +149,12 @@ function Home() {
   const lastPage = Math.max(0, Math.ceil(tasks.length / 3) - 1);
   const currentPage = Math.min(page, lastPage);
   const offset = currentPage * 3;
+  const automatic = running.filter(c => c.autopilot).length;
   const metrics = [
-    { label: "Active campaigns", value: checking || campaigns.error ? "—" : running.length, hint: `${list.length} total`, icon: "campaign", href: "/app/campaigns" },
-    { label: "Emails sent", value: show(totals.sent), hint: "Across campaigns", icon: "send", href: "/app/analytics" },
-    { label: "Replies", value: show(totals.replies), hint: totals.sent && !missing ? `${(100 * totals.replies / totals.sent).toFixed(1)}% reply rate` : "View inbox", icon: "reply", href: "/app/inbox" },
-    { label: "Interested", value: show(totals.hot), hint: "View hot leads", icon: "leads", href: "/app/leads" },
+    { label: "Active campaigns", value: checking || campaigns.error ? "—" : running.length, hint: `${automatic} on Autopilot`, icon: "campaign", href: "/app/campaigns" },
+    { label: "Emails sent", value: show(totals.sent), hint: list.length && list.every(c => c.peopleFound != null) && !missing ? `${list.reduce((n,c) => n + (c.peopleFound ?? 0), 0).toLocaleString()} matches found` : "View analytics", icon: "send", href: "/app/analytics" },
+    { label: "Replies", value: show(totals.replies), hint: totals.sent && !missing ? `${(100 * totals.replies / totals.sent).toFixed(1)}% reply rate` : "View inbox", icon: "reply", tone: "violet", href: "/app/inbox" },
+    { label: "Interested", value: show(totals.hot), hint: "View hot leads", tone: "green", icon: "leads", href: "/app/leads" },
   ] as const;
   const hasWork = list.length > 0 || recent.length > 0 || campaigns.error || replies.error;
 
@@ -159,12 +162,14 @@ function Home() {
     <Sheet
       width="wide"
       title="Autopilot"
-      sub={project ? `Outreach for ${project.name}` : "Plan outreach and manage replies across your campaigns."}
+      sub={automatic ? `Autopilot is running on ${automatic} ${automatic === 1 ? "campaign" : "campaigns"}. Check the queue for replies and approvals.`
+        : project ? `Outreach for ${project.name}` : "Describe your audience. Review the plan before Autopilot starts."}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
         <Link href="/app/new" className="btn btn-outline btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
 
+      <DemoBanner show={campaigns.demo || replies.demo} />
       {launched && (
         <Notice tone="ok" icon="success" onClose={() => setLaunched("")}>
           {launched === "review" ? "Search requested. Review the people before sending." : launched === "queued" ? "Campaign saved. Waiting for the search to start." : "Autopilot started. Check Campaigns for progress."}
@@ -199,16 +204,17 @@ function Home() {
                 <small>{list.length ? "Approvals and recent replies that need you will appear here." : "Describe your audience, then check the matches and messages before you launch."}</small>
               </div>}
           </>}
+          <Link className={h.alerts} href="/app/integrations?connect=slack">
+            <Icon name="integrations" size="sm" /> Slack reply alerts <Icon name="arrow-right" size="xs" />
+          </Link>
         </section>
       </div>
 
-      {hasWork && <section aria-label="Campaign performance" className={h.performance}>
-        {metrics.map((m) => <Link key={m.label} href={m.href}>
-          <span><Icon name={m.icon} size="sm" />{m.label}<Icon name="arrow-up-right" size="xs" /></span>
-          <strong>{m.value}</strong>
-          <small>{checking || campaigns.error ? "—" : m.hint}</small>
-        </Link>)}
-      </section>}
+      {hasWork && <Section title="Campaign performance"
+        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} companies in recent replies`}
+        more={{ href: "/app/pipeline", label: "Open pipeline" }}>
+        <Overview label="Campaign performance" items={metrics} />
+      </Section>}
       {missing && <Notice tone="warn">Campaign totals are incomplete. Refresh the review queue to retry.</Notice>}
 
       {!journey.ready ? <Skeleton h={360} r={12} /> : !allDone && <Journey steps={steps} />}
