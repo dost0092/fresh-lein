@@ -23,7 +23,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const sol = solutions.find((x) => x.slug === slug);
   if (!sol) notFound();
-  const start = `/book?${new URLSearchParams({ note: sol.examplePrompt })}`;
+  const start = `/demo?${new URLSearchParams({ note: sol.examplePrompt })}`;
 
   return (
     <>
@@ -36,7 +36,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
             <h1 className="h-display">{sol.headline}<br /><span className="serif signal">{sol.headlineSerif}</span></h1>
             <p className="lead" style={{ maxWidth: 640 }}>{sol.sub}</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
-              <Link href={start} className="btn btn-signal btn-lg">Book a call <ArrowIcon size={11} /></Link>
+              <Link href={start} className="btn btn-signal btn-lg">Book a demo <ArrowIcon size={11} /></Link>
               <Link href="/pricing" className="btn btn-outline btn-lg">Pricing</Link>
             </div>
             <div style={{ marginTop: 4 }}><WatchButton /></div>

@@ -1,3 +1,4 @@
+import { hasAccess } from "@/lib/access";
 import { isBlockedEmail } from "@/lib/blocked";
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -28,6 +29,12 @@ export async function GET(req: Request) {
   if (isBlockedEmail(data.user?.email)) {
     await db.auth.signOut().catch(() => {});
     return NextResponse.redirect(new URL("/login?error=blocked", url.origin));
+  }
+  // No self-serve accounts: a Google sign-in with no approved FreshLien account ends here.
+  // The attempt still shows on the Clients page, so the operator sees who tried.
+  if (data.user && !(await hasAccess(data.user))) {
+    await db.auth.signOut().catch(() => {});
+    return NextResponse.redirect(new URL("/login?error=no_account", url.origin));
   }
   return NextResponse.redirect(new URL(safeNext, url.origin));
 }

@@ -303,7 +303,7 @@ export function Nav() {
                 <>
                   <Link href="/login" className={s.navLink}>Log in</Link>
                   <Link href="/#try" className={s.pillBook}>Try your deck</Link>
-                  <Link href="/book" className={s.pillCta}>Book a call</Link>
+                  <Link href="/demo" className={s.pillCta}>Book a demo</Link>
                 </>
               )}
             </nav>
@@ -341,7 +341,7 @@ export function Nav() {
         <div className={s.sheetFoot}>
           {me
             ? <Link href="/app" className="btn btn-primary btn-lg" onClick={close}>Open app <ArrowIcon size={12} /></Link>
-            : <Link href="/book" className="btn btn-primary btn-lg" onClick={close}>Book a call <ArrowIcon size={12} /></Link>}
+            : <Link href="/demo" className="btn btn-primary btn-lg" onClick={close}>Book a demo <ArrowIcon size={12} /></Link>}
           <Link href="/#try" className="btn btn-ghost btn-lg" onClick={close}>Try it on your deck</Link>
         </div>
       </div>

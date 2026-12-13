@@ -38,7 +38,7 @@ export function Booking() {
       const str = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
       const note = new URLSearchParams(window.location.search).get("note");
       if (note && !pre?.note) setGuest((g) => ({ ...g, note: note.slice(0, 1500) }));
-      if (pre) setGuest((g) => ({ ...g, name: str(pre.name, 120) || g.name, email: str(pre.email, 200) || g.email, note: str(pre.note, 1500) || g.note }));
+      if (pre) setGuest((g) => ({ ...g, name: str(pre.name, 120) || g.name, email: str(pre.email, 200) || g.email, company: str(pre.company, 160) || g.company, note: str(pre.note, 1500) || g.note }));
     } catch { /* storage unavailable */ }
     const all = openSlots();
     setSlots(all);

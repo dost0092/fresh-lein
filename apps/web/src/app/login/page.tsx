@@ -13,7 +13,10 @@ import { hasSupabase } from "@/lib/supabase/config";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "@/components/auth/auth.module.css";
 
-// Google, or a 6-digit code sent by email. No passwords.
+const NO_ACCOUNT = "There's no FreshLien account for that email yet.";
+
+// Log in only: Google, or a 6-digit code sent by email. No passwords, and no self-serve
+// sign-up: new people book a demo and are given an account after the call.
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -34,6 +37,7 @@ export default function LoginPage() {
       cancelled: "Google sign-in was cancelled. You can try again or use your email.",
       provider: "Google couldn't sign you in just now. Try again, or use your email.",
       blocked: BLOCKED_MESSAGE,
+      no_account: NO_ACCOUNT,
     };
     const e = q.get("error");
     if (e) setError(why[e] ?? why.link);
@@ -83,13 +87,13 @@ export default function LoginPage() {
           />
           {invalid && <span id="login-email-err" className="field-error"><Icon name="alert" size="sm" />Enter a full email address, like you@company.com.</span>}
         </label>
-        {error && <p className="field-error" role="alert" style={{ margin: 0 }}><Icon name="alert" size="sm" />{error}</p>}
+        {error && <p className="field-error" role="alert" style={{ margin: 0 }}><Icon name="alert" size="sm" /><span>{error}{(error === NO_ACCOUNT || /no account/i.test(error)) && <> <Link href="/demo" className="link">Book a demo</Link> to get one.</>}</span></p>}
         <button className="btn btn-signal btn-lg" type="submit" disabled={busy}>
           {busy ? <><Icon name="loader" size="md" className="spin" /> Sending your code…</> : <>{hasSupabase ? "Email me a sign-in code" : "Continue"} <ArrowIcon size={11} /></>}
         </button>
         {!hasSupabase && <p className="field-help" style={{ margin: 0 }}><Icon name="info" size="sm" />Accounts aren&apos;t connected on this server yet.</p>}
-        <div className={s.or}>New to FreshLien?</div>
-        <Link href="/book" className="btn btn-outline btn-lg">Book a call to get access</Link>
+        <div className={s.or}>Don’t have an account?</div>
+        <Link href="/demo" className="btn btn-outline btn-lg">Book a demo</Link>
       </form>
     </AuthShell>
   );

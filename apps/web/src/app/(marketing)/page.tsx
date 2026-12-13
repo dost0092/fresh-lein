@@ -51,7 +51,7 @@ export default function Home() {
               <p>Thirty minutes: we agree who you’ll reach and read the first emails together. Your first 100 are free. Then it finds the people, writes to each one and follows up on its own.</p>
             </div>
             <div className={s.finalActions}>
-              <Link href="/book" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Book a 30-minute call <ArrowIcon size={11} /></Link>
+              <Link href="/demo" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Book a demo <ArrowIcon size={11} /></Link>
               <Link href="#try" className={`btn ${s.btnOnDark} ${s.ctaBtn}`}>Try it on your deck</Link>
             </div>
             <img className={s.finalShot} src="/product/campaigns.webp" alt="" width={2400} height={1300} loading="lazy" decoding="async" />
