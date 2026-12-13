@@ -77,7 +77,7 @@
 }
 .video:hover { border-color: var(--line-3); box-shadow: 0 8px 22px -14px rgba(16, 24, 64, .35); color: var(--fg); }
 .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; background: #0f1426 center / cover no-repeat; display: grid; place-items: center; overflow: hidden; }
-.thumbPlay { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--signal); color: #fff; box-shadow: 0 0 0 5px rgba(255, 255, 255, .25); }
+.thumbPlay { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--signal); color: var(--signal-ink); box-shadow: 0 0 0 5px rgba(255, 255, 255, .25); }
 .thumbPlay :global(.icon) { margin-left: 2px; fill: currentColor; }
 .videoText { display: grid; gap: 2px; min-width: 0; }
 .videoText b { font-size: 14px; font-weight: 600; color: var(--fg); }

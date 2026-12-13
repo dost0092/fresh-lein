@@ -159,15 +159,13 @@ function Home() {
     <Sheet
       eyebrow={project ? project.name : "Your workspace"}
       title="Autopilot"
-      sub="Describe who you need to reach. Autopilot finds matches, drafts emails and follows up after you approve."
+      sub="Find the right people, review your plan and let Autopilot handle follow-ups."
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
-        <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
+        <Link href="/app/new" className="btn btn-outline btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
 
-      <Panel>
-        <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded && account.ready.sending} />
-      </Panel>
+      <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded && account.ready.sending} />
 
       {(launched || (!account.ready.sending && loaded) || next) && (
         <div className={h.notices}>

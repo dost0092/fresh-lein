@@ -41,6 +41,7 @@ function stageOf(r: Reply): Stage {
 
 type Next = { text: string; icon: IconName; href?: string; tone: "due" | "go" | "calm" };
 function nextFor(r: Reply, stage: Stage, property: boolean): Next {
+  if (r.sentiment === "unsubscribe") return { text: "Unsubscribed", icon: "lock", tone: "calm" };
   if (r.locked) return { text: "Open reply", icon: "lock", href: "/app/billing#emails", tone: "go" };
   if (r.needsReply && stage !== "passed") return { text: "Answer", icon: "reply", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "due" };
   switch (stage) {
@@ -86,7 +87,8 @@ export default function PipelinePage() {
     { key: "call" as Stage, label: "Calls", n: count((st) => st === "call" || st === "diligence" || st === "won") },
     { key: "won" as Stage, label: L.won, n: count((st) => st === "won") },
   ];
-  const due = scoped.filter((r) => r.needsReply && !r.locked && stageFor(r) !== "passed").length;
+  const waiting = scoped.filter((r) => r.needsReply && !r.locked && r.sentiment !== "unsubscribe" && stageFor(r) !== "passed");
+  const due = waiting.length;
 
   async function move(r: Reply, to: Stage) {
     const from = stageFor(r);
@@ -101,8 +103,9 @@ export default function PipelinePage() {
     toast({ title: `${r.name.split(" ")[0]} moved to ${L[to]}.`, tone: "ok" });
   }
 
+  const exportable = groups.flatMap((group) => group.list).filter((r) => !r.locked);
   function exportCsv() {
-    const data = rows.filter((r) => !r.locked).map((r) => [r.name, r.title, r.company, r.email, L[stageFor(r)], r.campaignName, r.receivedAt]);
+    const data = exportable.map((r) => [r.name, r.title, r.company, r.email, L[stageFor(r)], r.campaignName, r.receivedAt]);
     downloadFile("pipeline.csv", toCsv(["Name", "Title", "Company", "Email", "Stage", "Campaign", "Last reply"], data));
   }
 
@@ -111,7 +114,7 @@ export default function PipelinePage() {
   return (
     <Sheet eyebrow={project ? project.name : "All projects"} title="Pipeline"
       sub={`Everyone who answered, from first reply to ${property ? "offer" : "commitment"}. Your autopilot adds people the moment they write back.`}
-      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={!rows.length}><Icon name="export" size="sm" />Export</button>}>
+      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export filtered people" disabled={!exportable.length}><Icon name="export" size="sm" />Export</button>}>
 
       {loading ? <Skeleton h={360} r={12} /> : !scoped.length ? (
         <>
@@ -140,8 +143,8 @@ export default function PipelinePage() {
         </>
       ) : (<>
       {due > 0 && (
-        <Notice icon="reply" tone="warn" action={<Link href="/app/inbox" className="btn btn-signal btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
-          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> A reply within the hour books the call far more often than one the next day.
+        <Notice icon="reply" tone="warn" action={<Link href={`/app/inbox?id=${encodeURIComponent(waiting[0].id)}`} className="btn btn-signal btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
+          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> Review the conversation and send a reply when you’re ready.
         </Notice>
       )}
 

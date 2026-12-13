@@ -54,7 +54,7 @@ function usePopover() {
   return { open, setOpen, wrap, trigger, onMenuKey };
 }
 
-function ProjectSwitcher() {
+function ProjectSwitcher({ onPick }: { onPick: () => void }) {
   const { account, project, pickProject } = useAccount();
   const m = usePopover();
   const name = project?.name || "FreshLien";
@@ -72,7 +72,7 @@ function ProjectSwitcher() {
         <p className={s.popLabel}>Projects</p>
         {account.projects.length === 0 && <p className={s.popEmpty}>No projects yet. Your first one takes a minute.</p>}
         {account.projects.map((p) => (
-          <button key={p.id} role="menuitem" className={s.popItem} onClick={() => { pickProject(p.id); m.setOpen(false); }}>
+          <button key={p.id} role="menuitem" className={s.popItem} onClick={() => { pickProject(p.id); m.setOpen(false); onPick(); }}>
             <CompanyLogo domain={p.website} name={p.name} size={20} />
             <span className={s.popName}>{p.name}</span>
             {project?.id === p.id && <Icon name="check" size="sm" />}
@@ -174,7 +174,7 @@ function AccountRow() {
 }
 
 /** The app's left sidebar: project, pages, emails left, account. A drawer on small screens. */
-export function Sidebar() {
+export function Sidebar({ collapsed }: { collapsed: boolean }) {
   const path = usePathname();
   const router = useRouter();
   // ⌘, opens Settings, as in any desktop app.
@@ -192,19 +192,48 @@ export function Sidebar() {
   const replies = useReplyCount();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
+  const opener = useRef<HTMLButtonElement>(null);
+  const dismiss = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const mobile = matchMedia("(max-width: 900px)");
+    const main = document.getElementById("workspace-main");
+    const previous = document.body.style.overflow;
+    const trigger = opener.current;
+    const resize = () => { if (!mobile.matches) setOpen(false); };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector('#workspace-sidebar [aria-haspopup="menu"][aria-expanded="true"]')) setOpen(false);
+    };
+    mobile.addEventListener("change", resize);
+    window.addEventListener("keydown", escape, true);
+    if (main) main.inert = true;
+    document.body.style.overflow = "hidden";
+    dismiss.current?.focus();
+    return () => {
+      mobile.removeEventListener("change", resize);
+      window.removeEventListener("keydown", escape, true);
+      if (main) main.inert = false;
+      document.body.style.overflow = previous;
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [open]);
   const close = () => setOpen(false);
 
   return (
     <>
-      <header className={s.mobileBar}>
-        <button className={s.menuBtn} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Icon name="menu" size="md" /></button>
+      <header className={s.mobileBar} inert={open}>
+        <button ref={opener} aria-controls="workspace-sidebar" className={s.menuBtn} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Icon name="menu" size="md" /></button>
         <Link href="/app" className={s.mobileBrand}><LogoMark size={20} />FreshLien</Link>
         <TutorialButton />
         <button className={s.menuBtn} onClick={openPalette} aria-label="Search"><Icon name="search" size="md" /></button>
       </header>
       <div className={s.scrim} data-open={open} onClick={close} aria-hidden="true" />
-      <aside className={s.side} data-open={open} aria-label="Workspace">
-        <ProjectSwitcher />
+      <aside id="workspace-sidebar" className={s.side} data-collapsed={collapsed} data-open={open} aria-label="Workspace">
+        <div className={s.drawerHead}>
+          <LogoMark size={20} />FreshLien
+          <button ref={dismiss} type="button" className={s.menuBtn} onClick={close} aria-label="Close menu"><Icon name="x" size="md" /></button>
+        </div>
+        <ProjectSwitcher onPick={close} />
         <Link href="/app/new" className={s.newBtn} onClick={close} title="New campaign (C)"><span className={s.newPlus}><Icon name="plus" size="sm" /></span><span>New campaign</span><kbd className={s.newKey}>C</kbd></Link>
         <nav className={s.nav} aria-label="Pages">
           {navGroups.map((g) => (

@@ -38,16 +38,35 @@
 .watchLink { padding: 0; margin-left: 4px; border: 0; background: none; font: inherit; color: var(--signal); cursor: pointer; }
 .watchLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.brief { display: grid; gap: 12px; padding: 20px; border-bottom: 1px solid var(--line); }
-.brief label { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
-.brief textarea {
-  width: 100%; min-height: 90px; resize: vertical; padding: 14px 16px; font: inherit;
-  font-size: 15px; line-height: 1.55; color: var(--fg); border-radius: 12px;
-  border: 1px solid var(--line-2); background: var(--bg);
+.brief {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; padding: 20px;
+  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 16px;
+  box-shadow: 0 3px 14px rgb(16 24 64 / .045), var(--shadow);
 }
-.brief textarea:focus { outline: 3px solid var(--signal-soft); border-color: var(--signal); }
-.briefFooter { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.brief:focus-within { border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-soft); }
+.brief label { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
+.brief label :global(.icon) { color: var(--signal); }
+.brief textarea {
+  width: 100%; min-height: 66px; resize: vertical; padding: 2px; font: inherit;
+  font-size: 16px; line-height: 1.55; color: var(--fg); border: none; background: transparent;
+}
+.brief textarea:focus { outline: none; }
+.brief textarea::placeholder { color: var(--muted); }
+.examples { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 12px; }
+.examples span { margin-right: 4px; }
+.examples button {
+  padding: 6px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg-2);
+  cursor: pointer; border-radius: 8px; font: inherit; font-weight: 500;
+}
+.examples button:hover { background: var(--signal-soft); border-color: var(--signal-line); color: var(--signal); }
+.briefFooter { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding-top: 14px; border-top: 1px solid var(--line); }
 .briefFooter div { display: grid; gap: 4px; }
 .briefFooter strong { font-size: 13px; font-weight: 550; color: var(--signal); }
 .briefFooter small { font-size: 13px; color: var(--muted); }
-@media (max-width: 620px) { .brief { padding: 14px; } .briefFooter { display: grid; } }
+@media (max-width: 620px) {
+  .brief { padding: 16px; gap: 12px; }
+  .briefFooter { display: grid; grid-template-columns: 1fr; }
+  .examples { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .examples span { grid-column: 1 / -1; }
+  .examples button { min-height: 36px; padding-inline: 2px; }
+}

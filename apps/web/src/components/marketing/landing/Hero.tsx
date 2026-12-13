@@ -5,14 +5,6 @@ import { ReachMarquee } from "./ReachMarquee";
 import { WatchButton } from "@/components/Walkthrough";
 import s from "./landing.module.css";
 
-// The reach behind every search. Published figures from our data partner.
-const REACH = [
-  { n: "80M+", label: "decision-makers" },
-  { n: "105M+", label: "companies" },
-  { n: "97%", label: "inbox rate" },
-];
-
-/** The promise, then the product itself: a real screen from the app, with a real reply floating over it. */
 export function Hero() {
   return (
     <section className={s.hero}>
@@ -25,22 +17,22 @@ export function Hero() {
         ) : (
           <Link href="/signup" className={s.newPill}>
             <span className={s.newTag}>Free</span>
-            <span className={s.newText}>100 emails free, no card</span>
+            <span className={s.newText}>100 emails · No card required</span>
             <ArrowIcon size={9} />
           </Link>
         )}
 
         <h1 className={`h-display ${s.heroTitle}`}>
-          Find the investors and buyers who say{" "}
+          Reach investors and buyers on{" "}
           <span className={s.yes}>
-            yes.
+            Autopilot.
             <svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
               <path d="M3 13 C 70 4, 160 3, 297 9" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </span>
         </h1>
         <p className={s.heroSub}>
-          Share your deck or a property. We email the right people for you and send you the ones who want to talk.
+          Tell FreshLien who you want to reach. Review the matches and emails, then approve your campaign. Autopilot sends and follows up for you.
         </p>
 
         <div className={s.heroActions}>
@@ -50,9 +42,11 @@ export function Hero() {
 
         <WatchButton />
 
-        <dl className={s.reachCard}>
-          {REACH.map((r) => <div key={r.label}><dt>{r.label}</dt><dd className="tnum">{r.n}</dd></div>)}
-        </dl>
+        <ol className={s.workflow} aria-label="How Autopilot works">
+          <li><span>1</span>Describe your goal</li>
+          <li><span>2</span>Approve the plan</li>
+          <li><span>3</span>Review replies</li>
+        </ol>
       </div>
 
       <ReachMarquee />

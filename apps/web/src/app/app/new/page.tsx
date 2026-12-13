@@ -141,6 +141,7 @@ function NewCampaign() {
   const [deckName, setDeckName] = useState("");
   const [description, setDescription] = useState("");
   const [market, setMarket] = useState("US");
+  const marketChosen = useRef(false);
   const [stage, setStage] = useState("Seed");
   const [sender, setSender] = useState("");
   const [editSender, setEditSender] = useState(false);
@@ -173,6 +174,7 @@ function NewCampaign() {
     const choice = request ? suggestBrief(request) : { book: selected, market: defaultMarket[selected], stage: "Seed" };
     setBook(choice.book);
     setMarket(choice.market);
+    marketChosen.current = Boolean(request);
     setStage(choice.stage);
     setWebsite(source?.website ?? "");
     setDescription(request || source?.summary || source?.offer || "");
@@ -192,6 +194,7 @@ function NewCampaign() {
   function startFresh() {
     createdProject.current = "";
     setOrigin("");
+    marketChosen.current = false;
     setWebsite(""); setSiteOpen(false); setDeckName(""); setDescription("");
     setError(null); setNewProject(true); setSuggested(false); setPlan(null);
     setSender(profile.name || account.name);
@@ -387,10 +390,10 @@ function NewCampaign() {
 
         <fieldset className={s.fields} disabled={!!busy || reading}>
         <h2 className={s.label}>Campaign goal</h2>
-        <div className={s.goals} role="radiogroup" aria-label="Goal">
+        <div className={s.goals} role="group" aria-label="Goal">
           {BOOKS.map((b) => (
-            <button key={b.id} type="button" role="radio" aria-checked={book === b.id} className={s.goal} onClick={() => { setBook(b.id); setMarket(defaultMarket[b.id]); setSuggested(false); }}>
-              <Icon name={b.icon} size="sm" />{b.title}
+            <button key={b.id} type="button" aria-pressed={book === b.id} className={s.goal} onClick={() => { setBook(b.id); if (!marketChosen.current) setMarket(defaultMarket[b.id]); setSuggested(false); }}>
+              <Icon name={b.icon} size="md" /><span>{b.title}</span>{book === b.id && <Icon name="check" size="xs" className={s.selected} />}
             </button>
           ))}
         </div>
@@ -420,7 +423,7 @@ function NewCampaign() {
           )}
 
           {!usingProject && <Field label="Company name" help="Optional if your website identifies your company.">
-            <input aria-label="Company name" className={sheet.value} value={companyName} maxLength={80} placeholder="Company name" onChange={(e) => setCompanyName(e.target.value)} />
+            <input aria-label="Company name" className={s.companyName} value={companyName} maxLength={80} placeholder="Company name" onChange={(e) => setCompanyName(e.target.value)} />
           </Field>}
           <textarea id="campaign-brief" ref={text} className={s.input} rows={3} value={description} onChange={(e) => setDescription(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void build(); } }}
@@ -432,7 +435,7 @@ function NewCampaign() {
               <button type="button" className={s.tool} onClick={() => file.current?.click()} disabled={reading} title="Add a deck or brochure"><Icon name="upload" size="sm" /><span>Deck</span></button>
               <input ref={file} type="file" hidden accept=".pdf,.pptx,.docx,.txt,.md" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readDeck(f); e.target.value = ""; }} />
               <span className={s.sep} aria-hidden="true" />
-              <Picker label="Where to look" value={market} onChange={setMarket} icon={<Flag market={market} size={14} />}
+              <Picker label="Where to look" value={market} onChange={(value) => { marketChosen.current = true; setMarket(value); }} icon={<Flag market={market} size={14} />}
                 options={MARKETS.map((m) => ({ id: m.id, label: m.label, icon: <Flag market={m.id} size={15} /> }))} />
               {book === "raise" && <Picker label="Your round" value={stage} onChange={setStage} icon={<Icon name="raise" size="xs" />} options={STAGES.map((x) => ({ id: x, label: x }))} />}
             </div>

@@ -17,10 +17,10 @@ export default function LeadsPage() {
   const toast = useToast();
 
   function exportCsv() {
-    if (!data) return;
+    if (!shown.length) return;
     downloadFile("freshlien-hot-leads.csv", toCsv(["Name", "Title", "Company", "Email", "Campaign", "Status", "Last activity"],
-      data.map((r) => [r.name, r.title, r.company, r.email, r.campaignName, r.status, r.lastActivity])));
-    toast({ tone: "ok", title: `Exported ${data.length} leads`, body: "freshlien-hot-leads.csv" });
+      shown.map((r) => [r.name, r.title, r.company, r.email, r.campaignName, r.status, r.lastActivity])));
+    toast({ tone: "ok", title: `Exported ${shown.length} ${shown.length === 1 ? "lead" : "leads"}`, body: "freshlien-hot-leads.csv" });
   }
 
   async function copy(email: string) {
@@ -42,8 +42,8 @@ export default function LeadsPage() {
   const word = (l: Lead) => (l.status === "meeting" ? "Meeting" : l.status === "interested" ? "Interested" : "Replied");
 
   return (
-    <Sheet title="Hot leads" sub="People who said yes or asked a question. Call these first; the rest can wait."
-      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={!data?.length}><Icon name="export" size="sm" />Export CSV</button>}>
+    <Sheet title="Hot leads" sub="Start with people who showed interest or asked a question. Open a conversation to follow up."
+      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export visible leads" disabled={!shown.length}><Icon name="export" size="sm" />Export CSV</button>}>
       <DemoBanner show={demo} />
       <Section title={!loading && !data?.length ? "Nothing here yet" : "Call these first"} note={loading || !data?.length ? undefined : `${data.length} ${data.length === 1 ? "person" : "people"}`}>
         <Panel>

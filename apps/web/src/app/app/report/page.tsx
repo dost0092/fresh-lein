@@ -37,7 +37,7 @@ export default function Report() {
           <div>
             <p className={sheet.eyebrow}><Link href="/app/analytics" className={r.back}><Icon name="arrow-left" size="xs" />Analytics</Link></p>
             <h1 className={sheet.title}>PDF report</h1>
-            <p className={sheet.sub}>A one-page summary for your board, partners or clients. What you see below is exactly what saves.</p>
+            <p className={sheet.sub}>Preview campaign results and warm leads. Choose Save as PDF in the print dialog to download your report.</p>
           </div>
           <div className={sheet.headActions}>
             <button className="btn btn-primary btn-sm" onClick={() => window.print()}><Icon name="print" size="sm" />Save as PDF</button>
@@ -63,7 +63,7 @@ export default function Report() {
             <thead><tr><th>Campaign</th><th>Status</th><th className={r.n}>Contacted</th><th className={r.n}>Replies</th><th className={r.n}>Interested</th></tr></thead>
             <tbody>
               {list.map((c) => (
-                <tr key={c.id}><td><b>{c.name}</b></td><td>{word(c.status)}</td><td className={r.n}>{c.contacted.toLocaleString()}</td><td className={r.n}>{c.replies} <span>({pct(c.replies, c.contacted)})</span></td><td className={r.n}>{c.interested}</td></tr>
+                <tr key={c.id}><td><b>{c.name}</b></td><td data-label="Status">{word(c.status)}</td><td data-label="Contacted" className={r.n}>{c.contacted.toLocaleString()}</td><td data-label="Replies" className={r.n}><div>{c.replies} <span>({pct(c.replies, c.contacted)})</span></div></td><td data-label="Interested" className={r.n}>{c.interested}</td></tr>
               ))}
               {!list.length && <tr><td colSpan={5} className={r.none}>No campaigns yet.</td></tr>}
             </tbody>
@@ -76,7 +76,7 @@ export default function Report() {
             <thead><tr><th>Name</th><th>Company</th><th>Campaign</th><th>Status</th></tr></thead>
             <tbody>
               {(leads.data ?? []).map((l) => (
-                <tr key={l.id}><td><b>{l.name}</b>{l.title && <span className={r.sub}>{l.title}</span>}</td><td>{l.company}</td><td>{l.campaignName}</td><td>{word(l.status)}</td></tr>
+                <tr key={l.id}><td><b>{l.name}</b>{l.title && <span className={r.sub}>{l.title}</span>}</td><td data-label="Company">{l.company}</td><td data-label="Campaign">{l.campaignName}</td><td data-label="Status">{word(l.status)}</td></tr>
               ))}
               {!leads.data?.length && <tr><td colSpan={4} className={r.none}>No warm leads yet.</td></tr>}
             </tbody>

@@ -11,8 +11,8 @@ export function HowItWorks() {
         <SectionHead
           center
           eyebrow="How it works"
-          title={<>From one brief to a booked call, <em>in under three minutes.</em></>}
-          sub="Watch the whole thing in the real app: the brief, the people it finds, the emails it writes, the replies and the call. Jump to any part."
+          title={<>See a campaign <em>from brief to reply.</em></>}
+          sub="Follow a sample campaign in FreshLien. Watch the full walkthrough in under three minutes or jump to any step."
         />
         <div className={s.howPlayer} data-reveal>
           <WalkthroughPlayer />
