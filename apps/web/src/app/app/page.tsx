@@ -75,22 +75,25 @@ function ReplyRow({ r }: { r: Reply }) {
 }
 
 /** The path to a first reply, in the order it happens. Each row says what we do for you there. */
-function Journey({ steps }: { steps: JourneyStep[] }) {
-  const now = steps.findIndex((t) => !t.done);
+function Journey({ steps, pending }: { steps: JourneyStep[]; pending: boolean }) {
+  // While the facts load, the rows and their words are already there; only the status on the
+  // right waits, as a small placeholder, so nothing jumps when it arrives.
+  const now = pending ? -1 : steps.findIndex((t) => !t.done);
   const done = steps.filter((t) => t.done).length;
   return (
-    <Section title="Your path to the first reply" note={`${done} of ${steps.length} done`}>
+    <Section title="Your path to the first reply" note={pending ? undefined : `${done} of ${steps.length} done`}>
       <Panel>
-        <div className={h.progress} aria-hidden="true"><i style={{ width: `${(done / steps.length) * 100}%` }} /></div>
-        <ol className={sheet.rows}>
+        <div className={h.progress} aria-hidden="true"><i style={{ width: `${pending ? 0 : (done / steps.length) * 100}%` }} /></div>
+        <ol className={sheet.rows} aria-busy={pending || undefined}>
           {steps.map((t, i) => {
-            const state = t.done ? "done" : i === now ? "now" : "next";
+            const state = pending ? "next" : t.done ? "done" : i === now ? "now" : "next";
             return (
               <li key={t.key} data-state={state} className={h.step}>
                 <Row href={t.href}
-                  lead={<span className={sheet.num} data-state={state}>{t.done ? <Icon name="check" size="xs" /> : t.n}</span>}
+                  lead={<span className={sheet.num} data-state={state}>{state === "done" ? <Icon name="check" size="xs" /> : t.n}</span>}
                   title={t.title} detail={t.we}
-                  aside={t.done ? <span className={sheet.status} data-tone="ok"><i />Done</span>
+                  aside={pending ? <Skeleton w={52} h={22} r={6} />
+                    : t.done ? <span className={sheet.status} data-tone="ok"><i />Done</span>
                     : i === now ? <span className="btn btn-signal btn-xs">{t.cta}<Icon name="arrow-right" size="xs" /></span>
                     : <span className={h.later}>{t.cta}</span>} />
               </li>
@@ -218,7 +221,7 @@ function Home() {
       </Section>}
       {missing && <Notice tone="warn">Campaign totals are incomplete. Refresh the review queue to retry.</Notice>}
 
-      {!journey.ready ? <Skeleton h={360} r={12} /> : !allDone && <Journey steps={steps} />}
+      {!(journey.ready && allDone) && <Journey steps={steps} pending={journey.pending} />}
 
       {hasWork ? (
         <div className={sheet.cols}>
