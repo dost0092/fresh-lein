@@ -11,8 +11,8 @@ import s from "./leadTools.module.css";
 const STAGES = ["Hot", "Call booked", "Demo", "Won", "Lost", "Unqualified"] as const;
 
 /** Work a lead from the thread: pipeline stage, a private note, and "answered elsewhere". */
-export function LeadTools({ reply }: { reply: Reply }) {
-  const [stage, setStage] = useState<string>("");
+export function LeadTools({ reply, onChange }: { reply: Reply; onChange: (patch: Partial<Reply>) => void }) {
+  const [stage, setStage] = useState<string>(reply.leadStatus ?? "");
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState("");
   const [openNote, setOpenNote] = useState(false);
@@ -22,7 +22,7 @@ export function LeadTools({ reply }: { reply: Reply }) {
   const key = `${reply.campaignId}:${reply.personId}`;
 
   useEffect(() => {
-    setStage(""); setNote(""); setSaved(""); setOpenNote(false);
+    setNote(""); setSaved(""); setOpenNote(false);
     loaded.current = key;
     fetch(`/api/inbox/lead?campaignId=${encodeURIComponent(reply.campaignId)}&personId=${encodeURIComponent(reply.personId)}`)
       .then((r) => r.json()).then((j: { note?: string }) => {
@@ -48,6 +48,7 @@ export function LeadTools({ reply }: { reply: Reply }) {
     const prev = stage;
     setStage(next);
     const r = await post({ status: next || null }, "stage");
+    if (r) onChange({ leadStatus: next || null });
     if (!r) setStage(prev);
     else if (next) toast({ tone: "ok", title: `${reply.name}: ${next}`, body: r.demo ? "Demo mode: saved here only." : /Hot|Call booked|Won|Demo/.test(next) ? "Also sent to your CRM if one is connected." : undefined });
   }
@@ -60,6 +61,7 @@ export function LeadTools({ reply }: { reply: Reply }) {
 
   async function markReplied() {
     const r = await post({ replied: true }, "replied");
+    if (r) onChange({ needsReply: false });
     if (r) toast({ tone: "ok", title: "Marked as answered", body: "Follow-ups to this person stop." });
   }
 

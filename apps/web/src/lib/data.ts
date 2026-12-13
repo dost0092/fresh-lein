@@ -124,6 +124,7 @@ export async function getLeads(o: Owner = null): Promise<Sourced<Lead[]>> {
     demo: false,
     data: mine(o, leads ?? [], (l) => l.campaign_id).filter((l) => !l.erased && (!open || open.has(`${l.campaign_id}:${l.person_id}`))).map((l) => ({
       id: `${l.campaign_id}-${l.person_id}`,
+      campaignId: String(l.campaign_id),
       name: l.name || "Unknown",
       title: l.job_title || undefined,
       company: l.company_name || undefined,

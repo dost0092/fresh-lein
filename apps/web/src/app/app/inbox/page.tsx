@@ -13,13 +13,16 @@ import { useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/inbox.module.css";
 import { Blank, Lead, Panel, Row, Section, sheet } from "@/components/app/Sheet";
 
-type Filter = "all" | Reply["sentiment"];
+type Filter = "all" | "waiting" | Reply["sentiment"];
 const FILTERS: { key: Filter; label: string }[] = [
   { key: "all", label: "All" },
+  { key: "waiting", label: "Needs reply" },
   { key: "interested", label: "Interested" },
   { key: "question", label: "Questions" },
   { key: "not_now", label: "Not now" },
 ];
+
+const waiting = (r: Reply) => r.needsReply && !r.locked && r.sentiment !== "unsubscribe" && r.sentiment !== "not_now";
 
 const SENTIMENT: Record<Reply["sentiment"], [TagTone, string]> = {
   interested: ["ok", "Interested"],
@@ -117,7 +120,7 @@ export default function InboxPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [requested] = useState(() => typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("id"));
-  const { data, demo, error, loading, reload } = useSourced<Reply[]>(requested ? "/api/inbox?id=" + encodeURIComponent(requested) : "/api/inbox");
+  const { data, demo, error, loading, reload, setData } = useSourced<Reply[]>(requested ? "/api/inbox?id=" + encodeURIComponent(requested) : "/api/inbox");
   const [selected, setSelected] = useState<string | null>(requested);
   const [deliveries, setDeliveries] = useState<Record<string, "sending" | "sent" | undefined>>({});
   const drafts = useRef(new Map<string, string>());
@@ -128,9 +131,12 @@ export default function InboxPage() {
 
   const { account } = useAccount();
   const me = { name: profile.name || "You", email: profile.email, avatar: account.avatar };
+  function updateReply(id: string, patch: Partial<Reply>) {
+    setData(prev => prev?.map(r => r.id === id ? { ...r, ...patch } : r) ?? null);
+  }
   const all = data ?? [];
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: all.length };
+    const c: Record<string, number> = { all: all.length, waiting: all.filter(waiting).length };
     for (const r of all) c[r.sentiment] = (c[r.sentiment] ?? 0) + 1;
     return c;
   }, [all]);
@@ -138,7 +144,7 @@ export default function InboxPage() {
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     const rank = (r: Reply) => (wantsCall(r) ? 0 : r.sentiment === "interested" ? 1 : r.sentiment === "question" ? 2 : 3);
-    return all.filter((r) => (filter === "all" || r.sentiment === filter)
+    return all.filter((r) => (filter === "all" || (filter === "waiting" ? waiting(r) : r.sentiment === filter))
       && (!q || [r.name, r.company, r.subject, r.body, r.campaignName].some((v) => v?.toLowerCase().includes(q))))
       .sort((a, b) => rank(a) - rank(b) || b.receivedAt.localeCompare(a.receivedAt));
   }, [all, filter, query]);
@@ -179,7 +185,7 @@ export default function InboxPage() {
       <header className={sheet.head}>
         <div>
           <h1 className={sheet.title}>Inbox</h1>
-          <p className={sheet.sub}>Every conversation from every campaign. Your autopilot drafts each answer; you read it and press send.</p>
+          <p className={sheet.sub}>Autopilot drafts replies. You review and send them.{all.length >= 40 && " Showing recent conversations."}</p>
         </div>
         {!empty && <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>}
       </header>
@@ -291,7 +297,7 @@ export default function InboxPage() {
                   <b>{current.name}</b>
                   <span>{[current.title, current.company].filter(Boolean).join(" · ")}</span>
                 </div>
-                <LeadTools reply={current} />
+                <LeadTools key={current.id} reply={current} onChange={patch => updateReply(current.id, patch)} />
               </div>
 
               <div className={s.thread}>
@@ -306,7 +312,10 @@ export default function InboxPage() {
                 ? <p className={s.agentNote}>This contact unsubscribed. Replies are disabled.</p>
                 : deliveries[current.id] === "sending" ? <p role="status" className={s.agentNote}>Sending reply to {current.name}…</p>
                 : <ReplyComposer sent={deliveries[current.id] === "sent"}
-                    onDelivery={(status) => setDeliveries((prev) => ({ ...prev, [current.id]: status }))}
+                    onDelivery={(status) => {
+                      setDeliveries(prev => ({ ...prev, [current.id]: status }));
+                      if (status === "sent") updateReply(current.id, { needsReply: false });
+                    }}
                     key={current.id} current={current} subject={subject} editor={editor} drafts={drafts.current} />}
             </>
           ) : !loading && !error && list.length > 0 && <Empty icon="reply" title={missing ? "This conversation is unavailable" : "Select a conversation"}>Pick one on the left to read the thread.</Empty>}

@@ -95,6 +95,7 @@ export type Reply = {
 export type ReplyMessage = { id: string; direction: "sent" | "received"; subject?: string; body: string; at: string };
 
 export type Lead = {
+  campaignId?: string;
   id: string;
   name: string;
   title?: string;

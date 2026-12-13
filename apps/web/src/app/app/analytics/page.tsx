@@ -1,5 +1,7 @@
 "use client";
 
+import { Overview } from "@/components/app/Overview";
+
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -8,7 +10,7 @@ import { PitchLab } from "@/components/app/PitchLab";
 import { DemoBanner, useSourced } from "@/components/app/ui";
 import { AreaChart, Legend, type Row, type Series } from "@/components/ui/charts";
 import { InlineError, Skeleton } from "@/components/ui/kit";
-import { Blank, Field, Figures, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
+import { Blank, Field, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
 import type { Analytics, Campaign } from "@/lib/types";
 import a from "@/components/app/analytics.module.css";
 
@@ -125,31 +127,27 @@ function Performance() {
       <DemoBanner show={demo} />
       {!cur.length ? (
         <Section title="Outreach" note="all time">
-          <Panel>
-            <Figures items={[
-              { label: "Emails sent", value: data.contacted.toLocaleString() },
-              { label: "Replies", value: data.replied.toLocaleString() },
-              { label: "Reply rate", value: data.contacted ? pctStr(data.replied / data.contacted) : "—" },
-              { label: "Interested", value: data.interested.toLocaleString() },
-            ]} />
-            <div className={sheet.cardFoot}>Daily history is unavailable. These totals cover all campaigns.</div>
-          </Panel>
+          <Overview label="All-time outreach" items={[
+            { label: "Emails sent", icon: "send", value: data.contacted.toLocaleString(), href: "/app/campaigns" },
+            { label: "Replies", icon: "reply", tone: "violet", value: data.replied.toLocaleString(), href: "/app/inbox" },
+            { label: "Reply rate", icon: "pitch-lab", value: data.contacted ? pctStr(data.replied / data.contacted) : "—" },
+            { label: "Interested", icon: "leads", tone: "green", value: data.interested.toLocaleString(), href: "/app/leads" },
+          ]} />
+          <small className={a.history}>Daily history is unavailable. These totals cover all campaigns.</small>
         </Section>
       ) : <Section title="Outreach" note={`${span}${hasPrev ? ` · vs the ${range} days before` : ""}`}
         more={<Seg label="Range" value={range} onChange={setRange} options={[{ id: "7", label: "7 days" }, { id: "14", label: "14 days" }, { id: "30", label: "30 days" }]} />}>
-        <Panel>
-          {([
+        <Overview label="Choose chart metric" items={([
             { k: "sent" as const, label: "Emails sent", v: c.sent.toLocaleString(), d: change(c.sent, p?.sent ?? null) },
             { k: "replies" as const, label: "Replies", v: c.replies.toLocaleString(), d: change(c.replies, p?.replies ?? null) },
             { k: "rate" as const, label: "Reply rate", v: pctStr(rateOf(c)), d: p ? change(rateOf(c), rateOf(p)) : null },
-          ]).map((m) => (
-            <button key={m.k} type="button" className={a.metric} aria-pressed={metric === m.k} onClick={() => setMetric(m.k)}>
-              <span className={a.radio} aria-hidden="true" />
-              <span className={a.metricLabel}>{m.label}</span>
-              {m.d !== null && <span className={a.delta} data-up={m.d >= 0 || undefined}>{m.d >= 0 ? "+" : "−"}{Math.abs(Math.round(m.d * 100))}%</span>}
-              <span className={a.metricValue}>{m.v}</span>
-            </button>
-          ))}
+          ]).map(m => ({
+            label: m.label, value: m.v, selected: metric === m.k, select: () => setMetric(m.k),
+            icon: m.k === "sent" ? "send" : m.k === "replies" ? "reply" : "pitch-lab",
+            tone: m.k === "sent" ? undefined : m.k === "replies" ? "violet" : "green",
+            hint: m.d !== null ? <span className={a.delta} data-up={m.d >= 0 || undefined}>{m.d >= 0 ? "+" : "−"}{Math.abs(Math.round(m.d * 100))}%</span> : undefined,
+          }))} />
+        <Panel>
           <div className={a.chartBar}>
             <Legend series={series} />
             <Seg label="Display" value={mode} onChange={setMode} options={[{ id: "chart", label: "Chart" }, { id: "table", label: "Table" }]} />

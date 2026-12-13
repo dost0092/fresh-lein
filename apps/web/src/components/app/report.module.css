@@ -56,7 +56,7 @@
   .top, .foot { flex-wrap: wrap; gap: 8px; }
 }
 
-.options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 24px; font-size: 13px; color: var(--muted); }
+.options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 24px; }
 .paper { border-top: 4px solid #4257a6; }
 .paper h2 { font-family: var(--font-sans); font-size: clamp(25px, 4vw, 34px); letter-spacing: -.045em; font-weight: 620; }
 .paper h3 { font-size: 15px; letter-spacing: -.02em; }
@@ -68,3 +68,8 @@
   .section { break-inside: auto; }
   .section h3 { break-after: avoid; }
 }
+.options button { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: start; gap: 4px 12px; text-align: left; border: 1px solid var(--line-2); border-radius: 14px; padding: 16px; background: var(--bg-2); color: var(--fg); cursor: pointer; font: inherit; font-size: 14px; }
+.options button[aria-pressed="true"] { border-color: var(--signal); box-shadow: 0 0 0 2px var(--signal-soft); }
+.options :global(.icon) { color: var(--signal); grid-row: span 2; }
+.options button span { color: var(--muted); font-size: 12.5px; }
+@media (max-width:600px) { .options { grid-template-columns: 1fr; } }
