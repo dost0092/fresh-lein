@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, timeAgo } from "@/components/app/ui";
 import { AreaChart } from "@/components/ui/charts";
-import { Card, Empty, InlineError, Skeleton, Stat, StatRow, StatusDot, Tag, useToast, type Tone } from "@/components/ui/kit";
+import { InlineError, Skeleton, StatusDot, Tag, useToast, type Tone } from "@/components/ui/kit";
+import { Blank, Field, Figures, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
 import type { SendingOverview } from "@/lib/sending";
 import s from "@/components/app/app.module.css";
 
@@ -77,42 +78,59 @@ export default function SendingPage() {
   const operator = o?.operator !== false;
   const chart = (d?.usage ?? []).map((u) => ({ x: u.date, label: new Date(`${u.date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }), emails: u.emails_sent }));
 
+  const blockedPanel = (
+    <Panel>
+      <form onSubmit={addBlock} className={s.blockForm}>
+        <input className="input" value={block} onChange={(e) => setBlock(e.target.value)} placeholder="competitor.com, jane@client.com" aria-label="Emails or domains to block" />
+        <button className="btn btn-signal btn-sm" type="submit" disabled={blocking || !block.trim()}>{blocking ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="block" size="sm" />}Block</button>
+      </form>
+      {blockErr && <p className="field-error" role="alert" style={{ margin: "0 16px 12px" }}><Icon name="alert" size="sm" />{blockErr}</p>}
+      {blocked === null ? <div style={{ padding: 16 }}><Skeleton h={60} /></div> : blocked.length === 0 ? (
+        <Blank icon="block" title="Nobody blocked yet">Add competitors, current clients or anyone who asked not to hear from you. Or tell the agent: “Don’t contact acme.com”.</Blank>
+      ) : (
+        <ul className={s.blockList}>
+          {blocked.map((b) => (
+            <li key={`${b.kind}-${b.value}`}>
+              <Icon name={b.kind === "domain" ? "company" : "user"} size="sm" />
+              <span className={s.cellMain}>{b.value}</span>
+              <span className={s.cellSub}>{b.kind === "domain" ? "Whole company" : "Person"} · {timeAgo(b.created_at)} ago</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+
   return (
-    <div className={s.page}>
-      <div className={s.pageHead}>
-        <div>
-          <h1 className={s.pageTitle}>Sending</h1>
-          <p className={s.pageSub}>{operator ? "Balance, mailboxes and the rules every campaign follows." : "The people and companies your campaigns never email."}</p>
-        </div>
-      </div>
+    <Sheet title="Sending" sub={operator ? "Balance, mailboxes and the rules every campaign follows." : "How your emails go out, and the people and companies they never reach."}>
       <DemoBanner show={Boolean(o?.demo)} />
-      <div className={s.stack}>
 
-      {operator && (
+      {operator && (o?.error ? <InlineError title="Couldn’t load sending" onRetry={load}>{o.error}</InlineError> : (
         <>
-          {o?.error ? <InlineError title="Couldn’t load sending" onRetry={load}>{o.error}</InlineError> : (
-            <StatRow>
-              <Stat label="Balance" value={d ? money(d.balanceUsd) : <Skeleton w={80} h={24} />} sub={d ? (d.sendStatus === "ok" ? "Sending normally" : d.sendStatus === "no_funds" ? "Top up to keep sending" : "Add a card to keep sending") : undefined} />
-              <Stat label="Spent today" value={d ? money(d.spentTodayUsd) : <Skeleton w={60} h={24} />} sub={d ? `of ${money(d.dailyBudgetUsd)} daily budget` : undefined} />
-              <Stat label="Emails, 30 days" value={d ? d.totals.emails.toLocaleString() : <Skeleton w={60} h={24} />} sub={d ? `${money(d.totals.spendUsd)} spent` : undefined} />
-              <Stat label="Per email" value={d ? money(d.emailPriceUsd) : <Skeleton w={50} h={24} />} sub="Writing, sending and follow-ups" />
-            </StatRow>
-          )}
+          <Section title="Account" note="sending provider">
+            <Panel>
+              <Figures items={[
+                { label: "Balance", value: d ? money(d.balanceUsd) : <Skeleton w={80} h={22} />, hint: d ? (d.sendStatus === "ok" ? "Sending normally" : d.sendStatus === "no_funds" ? "Top up to keep sending" : "Add a card to keep sending") : "" },
+                { label: "Spent today", value: d ? money(d.spentTodayUsd) : <Skeleton w={60} h={22} />, hint: d ? `of ${money(d.dailyBudgetUsd)} daily budget` : "" },
+                { label: "Emails, 30 days", value: d ? d.totals.emails.toLocaleString() : <Skeleton w={60} h={22} />, hint: d ? `${money(d.totals.spendUsd)} spent` : "" },
+                { label: "Per email", value: d ? money(d.emailPriceUsd) : <Skeleton w={50} h={22} />, hint: "Writing, sending, follow-ups" },
+              ]} />
+              <div className={sheet.cardFoot} style={{ display: "block", background: "var(--bg-2)", padding: "16px 20px" }}>
+                {!d ? <Skeleton h={200} /> : chart.some((c) => c.emails > 0)
+                  ? <AreaChart data={chart} series={[{ key: "emails", label: "Emails", color: "var(--series-1)", area: true }]} height={200} ariaLabel="Emails sent per day, last 30 days" />
+                  : <Blank icon="send" title="Nothing sent yet">Your first campaign’s emails show up here day by day.</Blank>}
+              </div>
+            </Panel>
+          </Section>
 
-          <Card title="Emails sent" sub="Last 30 days">
-            {!d ? <Skeleton h={220} /> : chart.some((c) => c.emails > 0)
-              ? <AreaChart data={chart} series={[{ key: "emails", label: "Emails", color: "var(--series-1)", area: true }]} height={220} ariaLabel="Emails sent per day, last 30 days" />
-              : <Empty icon="send" title="Nothing sent yet">Your first campaign’s emails show up here day by day.</Empty>}
-          </Card>
-
-          <div className={s.grid2}>
-            <Card title="Mailboxes" sub={d?.warmup ? `New mailboxes warm up for ${d.warmup.days} days before full volume.` : "The addresses your emails go out from."} pad={false}>
+          <Section title="Mailboxes" note={d?.warmup ? `new ones warm up for ${d.warmup.days} days` : undefined}>
+            <Panel>
               {!d ? <div style={{ padding: 16 }}><Skeleton h={120} /></div> : d.mailboxes.length === 0 ? (
-                <Empty icon="mail" title="No mailboxes yet">They’re set up automatically with your first campaign.</Empty>
+                <Blank icon="mail" title="No mailboxes yet">They’re set up and warmed automatically with your first campaign.</Blank>
               ) : (
                 <div className="table-wrap">
-                  <table className="table">
-                    <thead><tr><th>Address</th><th>Status</th><th className="r">Per day</th></tr></thead>
+                  <table className={sheet.table}>
+                    <thead><tr><th>Address</th><th>Status</th><th className={sheet.r}>Per day</th></tr></thead>
                     <tbody>
                       {d.mailboxes.map((m) => {
                         const [tone, label] = BOX[m.status] ?? ["neutral", m.status];
@@ -120,7 +138,7 @@ export default function SendingPage() {
                           <tr key={m.email}>
                             <td><div className={s.cellMain}>{m.email}</div><div className={s.cellSub}>{m.kind === "own" ? "Your domain" : "Shared pool"}{m.ready_on ? ` · full volume ${new Date(m.ready_on).toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : ""}</div></td>
                             <td><StatusDot tone={tone} label={label} pulse={m.status === "sending"} /></td>
-                            <td className="r"><div className={s.cellMain}>{m.daily_limit ?? "—"}</div>{m.emails_sent_14d != null && <div className={s.cellSub}>{m.emails_sent_14d.toLocaleString()} in 14d</div>}</td>
+                            <td className={sheet.r}><div className={s.cellMain}>{m.daily_limit ?? "—"}</div>{m.emails_sent_14d != null && <div className={s.cellSub}>{m.emails_sent_14d.toLocaleString()} in 14d</div>}</td>
                           </tr>
                         );
                       })}
@@ -128,50 +146,39 @@ export default function SendingPage() {
                   </table>
                 </div>
               )}
-            </Card>
+            </Panel>
+          </Section>
 
-            <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
-              <Card title="Sender name" sub="How your name appears in the recipient’s inbox.">
-                <form onSubmit={saveSender} style={{ display: "flex", gap: 8 }}>
+          <Section title="Sender">
+            <Panel>
+              <Field label="Sender name" help="How your name appears in the recipient’s inbox.">
+                <form onSubmit={saveSender} style={{ display: "flex", gap: 8, width: "100%", maxWidth: 320 }}>
                   <input className="input" value={sender} onChange={(e) => setSender(e.target.value)} placeholder="Jane from Acme" maxLength={60} aria-label="Sender name" style={{ flex: 1, minWidth: 0 }} />
                   <button className="btn btn-signal btn-sm" type="submit" disabled={savingSender || sender.trim().length < 2}>{savingSender ? <Icon name="loader" size="sm" className="spin" /> : "Save"}</button>
                 </form>
-              </Card>
-              <Card title="Live events" sub="Replies, hot leads and booked calls arrive the moment they happen, instead of on refresh." actions={d?.live ? <Tag tone="ok" live>Connected</Tag> : undefined}>
-                {d?.live ? (
-                  <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>Every reply is saved to your workspace as it lands. People who ask to be forgotten are erased automatically.</p>
-                ) : (
-                  <button className="btn btn-ghost btn-sm" onClick={connect} disabled={connecting || !d}>{connecting ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="webhook" size="sm" />}Connect live events</button>
+              </Field>
+              <Field label="Live events" help={d?.live ? "Every reply is saved as it lands. People who ask to be forgotten are erased automatically." : "Replies, hot leads and booked calls arrive the moment they happen, instead of on refresh."}>
+                {d?.live ? <Tag tone="ok" live>Connected</Tag> : (
+                  <button className="btn btn-ghost btn-sm" onClick={connect} disabled={connecting || !d}>{connecting ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="webhook" size="sm" />}Connect</button>
                 )}
-              </Card>
-            </div>
-          </div>
+              </Field>
+            </Panel>
+          </Section>
         </>
-      )}
+      ))}
 
-      <div id="do-not-contact">
-        <Card title="Do-not-contact" sub="Emails and whole companies no campaign will ever email. Unsubscribes are added automatically." pad={false}>
-          <form onSubmit={addBlock} className={s.blockForm}>
-            <input className="input" value={block} onChange={(e) => setBlock(e.target.value)} placeholder="competitor.com, jane@client.com" aria-label="Emails or domains to block" />
-            <button className="btn btn-signal btn-sm" type="submit" disabled={blocking || !block.trim()}>{blocking ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="block" size="sm" />}Block</button>
-          </form>
-          {blockErr && <p className="field-error" role="alert" style={{ margin: "0 16px 12px" }}><Icon name="alert" size="sm" />{blockErr}</p>}
-          {blocked === null ? <div style={{ padding: 16 }}><Skeleton h={60} /></div> : blocked.length === 0 ? (
-            <Empty icon="block" title="Nobody blocked yet">Add competitors, current clients or anyone who asked not to hear from you. Or tell the agent: “Don’t contact acme.com”.</Empty>
-          ) : (
-            <ul className={s.blockList}>
-              {blocked.map((b) => (
-                <li key={`${b.kind}-${b.value}`}>
-                  <Icon name={b.kind === "domain" ? "company" : "user"} size="sm" />
-                  <span className={s.cellMain}>{b.value}</span>
-                  <span className={s.cellSub}>{b.kind === "domain" ? "Whole company" : "Person"} · {timeAgo(b.created_at)} ago</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
-      </div>
-    </div>
+      <Section title="How your emails go out">
+        <Tiles min={230} items={[
+          { icon: "mail-check", tone: "ok", tag: "97% inbox", title: "Warmed-up mailboxes", text: "Sent from dedicated addresses that warm up before full volume, so your own inbox stays clean." },
+          { icon: "budget", title: "A daily cap", text: "A few at a time, inside the budget you set. It stops on its own when your emails run out." },
+          { icon: "followup", title: "Two follow-ups, then quiet", text: "A reply or an opt-out ends that person’s sequence at once." },
+          { icon: "shield", tone: "signal", title: "Opt-outs honoured", text: "Anyone who unsubscribes is added to the list below automatically, for every campaign." },
+        ]} />
+      </Section>
+
+      <Section title="Do-not-contact" id="do-not-contact" note={blocked?.length ? `${blocked.length} blocked` : "no campaign ever emails these"}>
+        {blockedPanel}
+      </Section>
+    </Sheet>
   );
 }

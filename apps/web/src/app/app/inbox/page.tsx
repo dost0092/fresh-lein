@@ -11,7 +11,7 @@ import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } fro
 import { Person, workDomain } from "@/components/ui/Identity";
 import { useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/inbox.module.css";
-import { Blank, Lead, Panel, Row, Section, sheet } from "@/components/app/Sheet";
+import { Blank, Panel, Section, Tiles, sheet } from "@/components/app/Sheet";
 
 type Filter = "all" | Reply["sentiment"];
 const FILTERS: { key: Filter; label: string }[] = [
@@ -242,16 +242,12 @@ export default function InboxPage() {
             </Panel>
           </Section>
           <Section title="How replies are sorted">
-            <Panel>
-              <ul className={sheet.rows}>
-                {[
-                  { icon: "calendar" as const, tone: "ok" as const, t: "Wants a call", d: "Asked for a time. Sits at the top, with your booking link in the draft." },
-                  { icon: "success" as const, tone: "signal" as const, t: "Interested", d: "Positive, wants more: the deck, numbers or a brochure." },
-                  { icon: "info" as const, tone: undefined, t: "Questions", d: "Needs an answer before deciding. The draft answers from your offer." },
-                  { icon: "pause" as const, tone: "quiet" as const, t: "Not now", d: "Polite no or later. Follow-ups stop on their own." },
-                ].map((x) => <li key={x.t}><Row lead={<Lead icon={x.icon} tone={x.tone} />} title={x.t} detail={x.d} wrap /></li>)}
-              </ul>
-            </Panel>
+            <Tiles items={[
+              { icon: "calendar", tone: "ok", tag: "Top of the list", title: "Wants a call", text: "Asked for a time. Your booking link is already in the draft." },
+              { icon: "success", tone: "signal", tag: "Hot lead", title: "Interested", text: "Positive and wants more: the deck, the numbers or a brochure." },
+              { icon: "info", title: "Questions", tag: "Answer drafted", text: "Needs an answer before deciding. The draft answers from your offer." },
+              { icon: "pause", tone: "quiet", title: "Not now", tag: "Follow-ups stop", text: "A polite no, or later. Nobody gets chased after saying so." },
+            ]} />
           </Section>
         </div>
       ) : (

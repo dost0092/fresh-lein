@@ -10,7 +10,7 @@ import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/pipeline.module.css";
-import { Blank, Find, Notice, Panel, Row, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
+import { Blank, Find, Notice, Panel, Section, Seg, Sheet, Tiles, sheet } from "@/components/app/Sheet";
 
 type Stage = "won" | "diligence" | "call" | "interested" | "replied" | "passed";
 const ORDER: Stage[] = ["won", "diligence", "call", "interested", "replied", "passed"];
@@ -124,18 +124,14 @@ export default function PipelinePage() {
             </Panel>
           </Section>
           <Section title="The stages">
-            <Panel>
-              {[
-                { st: "replied" as Stage, icon: "reply" as IconName, d: "Answered, but hasn't said yes yet. Your autopilot drafts the follow-up." },
-                { st: "interested" as Stage, icon: "success" as IconName, d: "Wants more. Offer a time while it's warm." },
-                { st: "call" as Stage, icon: "calendar" as IconName, d: "A call is on the calendar." },
-                { st: "diligence" as Stage, icon: "deal-room" as IconName, d: property ? "Coming to see it. Share the brochure and floor plans." : "Looking closer. Share the data room." },
-                { st: "won" as Stage, icon: "check" as IconName, d: property ? "An offer is on the table." : "They're in." },
-                { st: "passed" as Stage, icon: "pause" as IconName, d: "Not now, or not a fit. Follow-ups stop on their own." },
-              ].map((x) => (
-                <Row key={x.st} lead={<span className={s.pill} data-stage={x.st} style={{ padding: 0, width: 32, height: 32, justifyContent: "center", borderRadius: 9 }}><Icon name={x.icon} size="sm" /></span>} title={L[x.st]} detail={x.d} wrap />
-              ))}
-            </Panel>
+            <Tiles min={240} items={([
+              { st: "replied", icon: "reply", d: "Answered, but hasn't said yes yet. Your autopilot drafts the follow-up." },
+              { st: "interested", icon: "success", tone: "signal", d: "Wants more. Offer a time while it's warm." },
+              { st: "call", icon: "calendar", tone: "ok", d: "A call is on the calendar." },
+              { st: "diligence", icon: "deal-room", d: property ? "Coming to see it. Share the brochure and floor plans." : "Looking closer. Share the data room." },
+              { st: "won", icon: "check", tone: "ok", d: property ? "An offer is on the table." : "They're in." },
+              { st: "passed", icon: "pause", tone: "quiet", d: "Not now, or not a fit. Follow-ups stop on their own." },
+            ] as { st: Stage; icon: IconName; tone?: "signal" | "ok" | "quiet"; d: string }[]).map((x, i) => ({ icon: x.icon, tone: x.tone, tag: `Stage ${i + 1}`, title: L[x.st], text: x.d }))} />
           </Section>
         </>
       ) : (<>

@@ -1,6 +1,6 @@
 "use client";
 
-import { WALKTHROUGH, WatchButton } from "@/components/Walkthrough";
+import { WatchButton } from "@/components/Walkthrough";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -13,6 +13,7 @@ import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
 import { FREE_EMAILS, PRICE_PER_EMAIL, usd } from "@/lib/plans";
 import type { Campaign, Reply } from "@/lib/types";
+import { Engine } from "@/components/app/Engine";
 import h from "@/components/app/home.module.css";
 
 const greeting = () => {
@@ -212,21 +213,7 @@ function Home() {
           </Section>
         </div>
       ) : loaded && !campaigns.loading ? (
-        <Section title="What happens after you press start">
-          <Panel>
-            <ol className={sheet.rows}>
-              {[
-                { when: "Minute 1", icon: "research" as const, t: "It finds the people", d: "Matched on role, firm and market from 80M+ decision-makers, checked against your do-not-contact list." },
-                { when: "Hour 1", icon: "pen" as const, t: "It writes to each one", d: "A short, specific email per person, in plain words, signed by you." },
-                { when: "Day 1–5", icon: "followup" as const, t: "It sends and follows up", d: "A few at a time from warmed inboxes, then two polite follow-ups. A reply or opt-out stops it." },
-                { when: "Day 2+", icon: "inbox" as const, t: "You get the replies", d: "Sorted by intent, calls first, with an answer already drafted." },
-              ].map((x) => (
-                <li key={x.t}><Row lead={<Lead icon={x.icon} />} title={x.t} detail={x.d} wrap aside={<span className={h.when}>{x.when}</span>} /></li>
-              ))}
-            </ol>
-            <div className={sheet.cardFoot}><span>Nothing sends until you approve the plan. <WatchButton className={h.watchLink}>Watch it happen ({WALKTHROUGH.length})</WatchButton></span><Link href="/app/new">Start a campaign →</Link></div>
-          </Panel>
-        </Section>
+        <Engine state="ready" />
       ) : null}
     </Sheet>
   );

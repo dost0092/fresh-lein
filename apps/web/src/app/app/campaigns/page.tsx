@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { DemoBanner, StatusBadge, downloadFile, toCsv, useSourced } from "@/components/app/ui";
 import { InlineError, Skeleton, ui, useToast } from "@/components/ui/kit";
 import { Blank, Figures, Find, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
+import { Engine } from "@/components/app/Engine";
 import { useWorkspace } from "@/lib/workspace";
 import type { Analytics, Campaign } from "@/lib/types";
 import s from "@/components/app/app.module.css";
@@ -150,6 +151,8 @@ export default function CampaignsPage() {
           )}
         </Panel>
       </Section>
+
+      {!loading && !error && <Engine state={live ? "on" : all.length ? "paused" : "ready"} />}
     </Sheet>
   );
 }

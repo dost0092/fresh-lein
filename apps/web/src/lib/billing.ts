@@ -134,6 +134,8 @@ export async function syncUsage(ownerId: string, force = false): Promise<{ balan
   }));
 
   const balance = await balanceOf(ownerId);
+  // Campaigns waiting to resume after a top-up whose restart didn't take the first time.
+  if (balance > 0 && force) await resumeAfterPayment(ownerId).catch((e) => console.error("[sync] resume retry failed", ownerId, e));
   if (balance <= 0 && live.length) {
     await Promise.all(live.map(async (c) => {
       await explee.stopCampaign(c.provider_campaign_id).catch((e) => console.error("[billing] stop failed", c.id, e));
@@ -154,11 +156,16 @@ export async function resumeAfterPayment(ownerId: string) {
   const db = supabaseAdmin();
   if (!db) return;
   const { data } = await db.from("campaigns").select("id, provider_campaign_id, daily_pace").eq("owner_id", ownerId).eq("stop_reason", "out_of_emails");
+  if (!data?.length) return;
   const balance = await balanceOf(ownerId);
-  for (const c of data ?? []) {
+  if (balance <= 0) return;
+  for (const c of data) {
     if (hasExplee() && c.provider_campaign_id) {
       await explee.setCampaignBudget(c.provider_campaign_id, dailyBudgetUsd(c.daily_pace ?? 40, balance)).catch(() => {});
-      await explee.startCampaign(c.provider_campaign_id).catch((e) => console.error("[billing] resume failed", c.id, e));
+      const ok = await explee.startCampaign(c.provider_campaign_id).then(() => true).catch((e) => { console.error("[billing] resume failed", c.id, e); return false; });
+      // Only call it running once the provider took the start. Otherwise the stop reason stays,
+      // which is the intent to resume: the next sync tries again instead of showing a false "Running".
+      if (!ok) continue;
     }
     await db.from("campaigns").update({ status: "active", stop_reason: null }).eq("id", c.id);
   }

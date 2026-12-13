@@ -8,7 +8,7 @@ import { PitchLab } from "@/components/app/PitchLab";
 import { DemoBanner, useSourced } from "@/components/app/ui";
 import { AreaChart, Legend, type Row, type Series } from "@/components/ui/charts";
 import { InlineError, Skeleton } from "@/components/ui/kit";
-import { Blank, Field, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
+import { Blank, Field, Panel, Section, Seg, Sheet, Tiles, sheet } from "@/components/app/Sheet";
 import type { Analytics, Campaign } from "@/lib/types";
 import a from "@/components/app/analytics.module.css";
 
@@ -103,15 +103,14 @@ function Performance() {
           </Panel>
         </Section>
         <Section title="What you'll see here">
-          <Panel>
-            <Field label="Replies per day" help="Sent and answered, day by day, against the period before." />
-            <Field label="Where people drop off" help="From emailed to delivered, opened, replied and interested." />
-            <Field label="Best campaigns" help="Ranked by reply rate, so you know which pitch to keep." />
-            <Field label="What a reply costs" help="Spend divided by replies and by people who want to talk." />
-            <Field label="Pitch lab" help="Two versions of your first line, tested against each other.">
-              <Link href="/app/analytics?view=lab" className="btn btn-ghost btn-sm">Open</Link>
-            </Field>
-          </Panel>
+          <Tiles min={240} items={[
+            { icon: "volume", title: "Replies per day", text: "Sent and answered, day by day, against the period before." },
+            { icon: "target", title: "Where people drop off", text: "From emailed to delivered, opened, replied and interested." },
+            { icon: "campaign", title: "Best campaigns", text: "Ranked by reply rate, so you know which pitch to keep." },
+            { icon: "budget", title: "What a reply costs", text: "Spend divided by replies, and by people who want to talk." },
+            { icon: "pitch-lab", tone: "signal", tag: "Test", title: "Pitch lab", text: "Two versions of your first line, tested against each other.", href: "/app/analytics?view=lab", foot: <>Open pitch lab<Icon name="arrow-right" size="xs" /></> },
+            { icon: "report", title: "PDF report", text: "One page for your board, partners or clients.", href: "/app/report", foot: <>Open report<Icon name="arrow-right" size="xs" /></> },
+          ]} />
         </Section>
       </>
     );

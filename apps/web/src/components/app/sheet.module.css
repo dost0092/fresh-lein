@@ -153,3 +153,25 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
   .rowAside .hideSm { display: none; }
   .find { width: 100%; }
 }
+
+/* Tiles: the Integrations card, for anything that reads best side by side. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--min, 220px), 100%), 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.tiles > li { min-width: 0; display: grid; }
+.tile { display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; padding: 18px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-2); color: inherit; min-width: 0;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.tile[data-link]:hover { border-color: var(--line-3); box-shadow: 0 8px 24px -12px rgba(27, 35, 80, .18); transform: translateY(-1px); }
+.tile[data-link]:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.tileTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.tileTag { font-size: 11.5px; color: var(--muted); padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+.tile > b { font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; }
+.tile > p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.tileFoot { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--fg-2); }
+@media (prefers-reduced-motion: reduce) { .tile[data-link]:hover { transform: none; } }
+@media (max-width: 760px) {
+  /* On a phone a tile reads as a row: mark on the left, words on the right. */
+  .tiles { gap: 8px; }
+  .tile { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: none; column-gap: 12px; row-gap: 3px; padding: 14px 16px; border-radius: 12px; }
+  .tileTop { grid-row: span 3; margin: 0; }
+  .tileTag { display: none; }
+  .tileFoot { grid-column: 2; margin-top: 4px; padding-top: 0; border-top: 0; }
+}

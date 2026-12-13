@@ -27,7 +27,14 @@ export default function LoginPage() {
     const q = new URLSearchParams(window.location.search);
     const n = q.get("next");
     if (n && n.startsWith("/") && !n.startsWith("//")) setNext(n);
-    if (q.get("error") === "link") setError("That link has expired or was already used. Sign in again.");
+    const why: Record<string, string> = {
+      link: "That sign-in link has expired or was already used. Sign in again.",
+      browser: "Sign-in has to finish in the same browser it started in. Try again here.",
+      cancelled: "Google sign-in was cancelled. You can try again or use your email.",
+      provider: "Google couldn't sign you in just now. Try again, or use your email.",
+    };
+    const e = q.get("error");
+    if (e) setError(why[e] ?? why.link);
   }, []);
 
   async function submit(e: React.FormEvent) {
