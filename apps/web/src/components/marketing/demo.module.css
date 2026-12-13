@@ -1,0 +1,32 @@
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 56px; align-items: start; }
+.copy { display: grid; gap: 18px; padding-top: 8px; }
+.copy :global(.lead) { margin: 0; }
+.steps { display: grid; gap: 14px; margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; counter-increment: step; }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--signal-soft); color: var(--signal); font-size: 13px; font-weight: 600; }
+.steps b { display: block; font-weight: 600; }
+.steps span { color: var(--muted); font-size: 14.5px; }
+.login { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+
+.card { display: grid; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -18px rgb(0 0 0 / 0.18); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.chips legend { margin-bottom: 8px; padding: 0; }
+.chips button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg-2); font: inherit; font-size: 13.5px; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+.chips button:hover { border-color: var(--line-3); background: var(--hover-tint); }
+.chips button[aria-pressed="true"] { border-color: var(--signal-line); background: var(--signal-soft); color: var(--signal); }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.alt { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
+
+.done { justify-items: start; text-align: left; }
+.done h2 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+.done p { margin: 0; color: var(--muted); line-height: 1.55; }
+.doneIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--signal-soft); color: var(--signal); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 520px) {
+  .card { padding: 20px; }
+  .row { grid-template-columns: 1fr; }
+}

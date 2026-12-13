@@ -31,7 +31,7 @@ export type Slot = { start: number; end: number };
 export const BOOK_PREFILL = "freshlien:book";
 
 /** Fills the booking form on the next visit to /book in this tab. */
-export function prefillBooking(g: { name?: string; email?: string; note?: string }) {
+export function prefillBooking(g: { name?: string; email?: string; company?: string; note?: string }) {
   try { sessionStorage.setItem(BOOK_PREFILL, JSON.stringify(g)); } catch { /* storage unavailable */ }
 }
 
@@ -170,22 +170,27 @@ export async function sendBooking(slot: Slot, g: Guest, guestWhen: string): Prom
   }
 }
 
-/** Someone asking for access without booking a time: lands in the host's inbox the same way. */
-export async function sendAccessRequest(r: { name: string; email: string; note: string; source: string }): Promise<boolean> {
+export type DemoRequest = { firstName: string; lastName: string; email: string; company: string; website: string; interests: string[]; note: string };
+
+/** A "Book a demo" form: lands in the host's inbox the same way a booking does. */
+export async function sendDemoRequest(r: DemoRequest): Promise<boolean> {
+  const name = `${r.firstName} ${r.lastName}`.trim();
   try {
     const res = await fetch(`https://formsubmit.co/ajax/${BOOKING.hostEmail}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
-        _subject: `Access request: ${r.name || r.email}`,
+        _subject: `Demo request: ${name}${r.company ? ` (${r.company})` : ""}`,
         _template: "table",
         _captcha: "false",
         _replyto: r.email,
-        Name: r.name || "—",
+        Name: name,
         email: r.email,
+        Company: r.company || "—",
+        Website: r.website || "—",
+        "Wants to use": r.interests.length ? r.interests.join(", ") : "—",
         "Who they need to reach": r.note || "—",
-        From: r.source,
-        "Approve them": "freshlien.com/app/clients",
+        "Give them access": "freshlien.com/app/clients",
       }),
     });
     const j = await res.json().catch(() => null);

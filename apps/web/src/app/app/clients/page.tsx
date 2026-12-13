@@ -87,7 +87,7 @@ export default function ClientsPage() {
           <Panel>
             {clients === null ? <div style={{ padding: 16 }}><Skeleton h={60} /></div> : shown.length === 0 ? (
               <Blank icon="people" title={view === "pending" ? "Nobody waiting" : "Nobody here"}>
-                {view === "pending" ? "When someone signs in with Google before you’ve let them in, they appear here." : q ? "No one matches that search." : undefined}
+                {view === "pending" ? "When someone without access tries to sign in with Google, they appear here. Demo requests arrive in your inbox." : q ? "No one matches that search." : undefined}
               </Blank>
             ) : shown.map((c) => (
               <Row
@@ -105,7 +105,7 @@ export default function ClientsPage() {
         )}
       </Section>
 
-      <Notice>Accounts made before invite-only started keep their access. Booking and access requests arrive in your inbox; approve the same email here.</Notice>
+      <Notice>Accounts made before invite-only started keep their access. Demo requests and bookings arrive in your inbox; give access to the same email here.</Notice>
     </Sheet>
   );
 }

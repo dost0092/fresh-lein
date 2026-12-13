@@ -30,7 +30,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: "mailto:hello@freshlien.com", label: "Contact" },
       { href: "/login", label: "Log in" },
-      { href: "/#try", label: "Try it on your deck" },
+      { href: "/demo", label: "Book a demo" },
     ],
   },
   {
