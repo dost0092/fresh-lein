@@ -1,5 +1,7 @@
 "use client";
 
+import { Overview } from "@/components/app/Overview";
+
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -44,7 +46,7 @@ function AnalyticsPage() {
 }
 
 function Performance() {
-  const { data, demo, error, loading } = useSourced<Analytics>("/api/analytics");
+  const { data, demo, error, loading, reload } = useSourced<Analytics>("/api/analytics");
   const camps = useSourced<Campaign[]>("/api/campaigns");
   const [range, setRange] = useState<Range>("14");
   const [metric, setMetric] = useState<Metric>("sent");
@@ -69,7 +71,7 @@ function Performance() {
   }, [data, range, metric]);
 
   if (loading) return <PerfSkeleton />;
-  if (error || !data) return <Panel><div style={{ padding: 16 }}><InlineError title="Couldn’t load analytics">{error}</InlineError></div></Panel>;
+  if (error || !data) return <Panel><div style={{ padding: 16 }}><InlineError title="Couldn’t load analytics" onRetry={reload}>{error}</InlineError></div></Panel>;
 
   const { c, p, rows, cur, rateOf, hasPrev } = calc;
   const metricLabel = { sent: "Emails sent", replies: "Replies", rate: "Reply rate" }[metric];
@@ -80,10 +82,10 @@ function Performance() {
   ];
 
   const funnel = [
-    { key: "c", label: "Contacted", value: data.contacted },
-    { key: "d", label: "Delivered", value: data.delivered },
-    { key: "o", label: "Opened", value: data.opened },
-    { key: "r", label: "Replied", value: data.replied },
+    { key: "c", label: "Emails sent", value: data.contacted },
+    ...(data.deliveryTracked === false ? [] : [{ key: "d", label: "Delivered", value: data.delivered },
+    { key: "o", label: "Opened", value: data.opened }]),
+    { key: "r", label: "Replies", value: data.replied },
     { key: "i", label: "Interested", value: data.interested },
   ];
   const campaigns = (camps.data ?? []).filter((x) => x.contacted > 0).sort((a, b) => b.replies / b.contacted - a.replies / a.contacted).slice(0, 6);
@@ -122,21 +124,29 @@ function Performance() {
   return (
     <>
       <DemoBanner show={demo} />
-      <Section title="Outreach" note={`${span}${hasPrev ? ` · vs the ${range} days before` : ""}`}
+      {!cur.length ? (
+        <Section title="Outreach" note="all time">
+          <Overview label="All-time outreach" items={[
+            { label: "Emails sent", icon: "send", value: data.contacted.toLocaleString(), href: "/app/campaigns" },
+            { label: "Replies", icon: "reply", tone: "violet", value: data.replied.toLocaleString(), href: "/app/inbox" },
+            { label: "Reply rate", icon: "pitch-lab", value: data.contacted ? pctStr(data.replied / data.contacted) : "—" },
+            { label: "Interested", icon: "leads", tone: "green", value: data.interested.toLocaleString(), href: "/app/leads" },
+          ]} />
+          <small className={a.history}>Daily history is unavailable. These totals cover all campaigns.</small>
+        </Section>
+      ) : <Section title="Outreach" note={`${span}${hasPrev ? ` · vs the ${range} days before` : ""}`}
         more={<Seg label="Range" value={range} onChange={setRange} options={[{ id: "7", label: "7 days" }, { id: "14", label: "14 days" }, { id: "30", label: "30 days" }]} />}>
-        <Panel>
-          {([
+        <Overview label="Choose chart metric" items={([
             { k: "sent" as const, label: "Emails sent", v: c.sent.toLocaleString(), d: change(c.sent, p?.sent ?? null) },
             { k: "replies" as const, label: "Replies", v: c.replies.toLocaleString(), d: change(c.replies, p?.replies ?? null) },
             { k: "rate" as const, label: "Reply rate", v: pctStr(rateOf(c)), d: p ? change(rateOf(c), rateOf(p)) : null },
-          ]).map((m) => (
-            <button key={m.k} type="button" className={a.metric} aria-pressed={metric === m.k} onClick={() => setMetric(m.k)}>
-              <span className={a.radio} aria-hidden="true" />
-              <span className={a.metricLabel}>{m.label}</span>
-              {m.d !== null && <span className={a.delta} data-up={m.d >= 0 || undefined}>{m.d >= 0 ? "+" : "−"}{Math.abs(Math.round(m.d * 100))}%</span>}
-              <span className={a.metricValue}>{m.v}</span>
-            </button>
-          ))}
+          ]).map(m => ({
+            label: m.label, value: m.v, selected: metric === m.k, select: () => setMetric(m.k),
+            icon: m.k === "sent" ? "send" : m.k === "replies" ? "reply" : "pitch-lab",
+            tone: m.k === "sent" ? undefined : m.k === "replies" ? "violet" : "green",
+            hint: m.d !== null ? <span className={a.delta} data-up={m.d >= 0 || undefined}>{m.d >= 0 ? "+" : "−"}{Math.abs(Math.round(m.d * 100))}%</span> : undefined,
+          }))} />
+        <Panel>
           <div className={a.chartBar}>
             <Legend series={series} />
             <Seg label="Display" value={mode} onChange={setMode} options={[{ id: "chart", label: "Chart" }, { id: "table", label: "Table" }]} />
@@ -160,24 +170,24 @@ function Performance() {
             )}
           </div>
         </Panel>
-      </Section>
+      </Section>}
 
-      <Section title="Where people drop off" note="all time, every campaign">
+      <Section title="Outreach breakdown" note="all time, every campaign">
         <Panel>
           {funnel.map((f, i) => (
-            <Field key={f.key} label={f.label} help={i === 0 ? "People your autopilot emailed" : funnel[i - 1].value ? `${pctStr(f.value / funnel[i - 1].value)} of ${funnel[i - 1].label.toLowerCase()}` : undefined}>
-              <span className={a.bar} aria-hidden="true"><i style={{ width: `${(f.value / top) * 100}%` }} /></span>
+            <Field key={f.key} label={f.label} help={i === 0 ? "Includes follow-ups" : funnel[i - 1].value ? `${pctStr(f.value / funnel[i - 1].value)} of ${funnel[i - 1].label.toLowerCase()}` : undefined}>
+              <span className={a.bar} aria-hidden="true"><i style={{ width: `${Math.min(100, (f.value / top) * 100)}%` }} /></span>
               <span className={sheet.value}>{f.value.toLocaleString()}</span>
             </Field>
           ))}
-          <div className={sheet.cardFoot}><span>Opens are approximate: some mail apps hide them.</span><span>{pctStr(data.interested / top)} end to end</span></div>
+          <div className={sheet.cardFoot}><span>{data.deliveryTracked === false ? "Delivery and opens aren’t reported." : "Some mail apps hide opens."}</span><span>{pctStr(data.interested / top)} interested per email</span></div>
         </Panel>
       </Section>
 
       <Section title="Best campaigns" note="by reply rate" more={{ href: "/app/campaigns", label: "All campaigns" }}>
         <Panel>
           {camps.loading ? <div className={a.pad}><Skeleton h={36} /><Skeleton h={36} /></div>
-            : !campaigns.length ? <Blank icon="campaign" title="No campaign has sent yet" />
+            : camps.error ? <div className={a.pad}><InlineError title="Campaigns unavailable" onRetry={camps.reload}>{camps.error}</InlineError></div> : !campaigns.length ? <Blank icon="campaign" title="No campaign has sent yet" />
             : campaigns.map((x) => (
               <Link key={x.id} href={`/app/campaigns/${x.id}`} className={a.link}>
                 <Field label={x.name} help={`${x.replies} of ${x.contacted.toLocaleString()} replied · ${x.interested} interested`}>
@@ -191,7 +201,7 @@ function Performance() {
 
       <Section title="Spend" note="every campaign">
         <Panel>
-          <Field label="Total spend" help="Emails sent at $0.08 each."><span className={sheet.value}>${data.spendUsd.toLocaleString()}</span></Field>
+          <Field label="Total spend" help="Reported campaign spend across all time."><span className={sheet.value}>${data.spendUsd.toLocaleString()}</span></Field>
           <Field label="Cost per reply"><span className={sheet.value}>{data.replied ? `$${(data.spendUsd / data.replied).toFixed(2)}` : "–"}</span></Field>
           <Field label="Cost per interested person" help="What one real conversation cost you."><span className={sheet.value}>{data.interested ? `$${(data.spendUsd / data.interested).toFixed(2)}` : "–"}</span></Field>
         </Panel>

@@ -1,25 +1,29 @@
 "use client";
 
+import { Overview } from "@/components/app/Overview";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, StatusBadge, downloadFile, toCsv, useSourced } from "@/components/app/ui";
 import { InlineError, Skeleton, ui, useToast } from "@/components/ui/kit";
-import { Blank, Figures, Find, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
+import { Blank, Find, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
 import { Engine } from "@/components/app/Engine";
 import { useWorkspace } from "@/lib/workspace";
-import type { Analytics, Campaign } from "@/lib/types";
+import type { Campaign } from "@/lib/types";
 import s from "@/components/app/app.module.css";
 
-const trendWord = (t: number | null) => (t === null ? "last 30 days" : `${t >= 0 ? "Up" : "Down"} ${Math.abs(Math.round(t * 100))}% on the period before`);
 const goalLabel: Record<string, string> = { investors: "Investors", buyers: "Buyers", customers: "Customers", partners: "Partners", hiring: "Hiring" };
 type Filter = "all" | "live" | "paused" | "attention";
 type Row = Campaign & { volume?: number; sending?: number; locked?: number };
 
+function group(c: Campaign): Exclude<Filter, "all"> {
+  if (c.status === "active" || c.status === "launching" || (c.status === "review" && c.autopilot)) return "live";
+  return c.status === "paused" || c.status === "stopped" ? "paused" : "attention";
+}
+
 export default function CampaignsPage() {
   const { data: remote, demo, error, loading, setData, reload } = useSourced<Campaign[]>("/api/campaigns");
-  // Daily sends and replies drive the sparklines and the period-over-period deltas on the stat tiles.
-  const { data: analytics } = useSourced<Analytics>("/api/analytics");
   const ws = useWorkspace();
   const toast = useToast();
   const [pending, setPending] = useState<string | null>(null);
@@ -33,7 +37,7 @@ export default function CampaignsPage() {
   }, [remote, ws.campaigns]);
 
   const shown = (data ?? []).filter((c) =>
-    (filter === "all" || (filter === "live" && (c.status === "active" || c.status === "launching")) || (filter === "paused" && (c.status === "paused" || c.status === "stopped")) || (filter === "attention" && (c.status === "failed" || c.status === "draft")))
+    (filter === "all" || group(c) === filter)
     && (!q || c.name.toLowerCase().includes(q.toLowerCase())));
 
   async function setState(c: Campaign, action: "pause" | "resume", undo = true) {
@@ -60,38 +64,30 @@ export default function CampaignsPage() {
 
   const all = data ?? [];
   const totals = all.reduce((a, c) => ({ contacted: a.contacted + c.contacted, replies: a.replies + c.replies, interested: a.interested + c.interested }), { contacted: 0, replies: 0, interested: 0 });
-  const live = all.filter((c) => c.status === "active").length;
-  const hasPeople = all.some((c) => c.volume);
+  const live = all.filter((c) => group(c) === "live").length;
+  const hasPeople = all.some((c) => c.peopleFound != null || c.volume != null);
   const cols = hasPeople ? 7 : 6;
-  const daily = analytics?.daily ?? [];
-  const half = Math.floor(daily.length / 2);
-  const sumOf = (rows: typeof daily, k: "sent" | "replies") => rows.reduce((a, d) => a + d[k], 0);
-  const trend = (k: "sent" | "replies") => {
-    const prev = sumOf(daily.slice(0, half), k);
-    return daily.length >= 4 && prev > 0 ? sumOf(daily.slice(half), k) / prev - 1 : null;
-  };
-  const count = (f: Filter) => all.filter((c) => f === "live" ? c.status === "active" || c.status === "launching" : f === "paused" ? c.status === "paused" || c.status === "stopped" : c.status === "failed" || c.status === "draft").length;
+  const unavailable = all.some((c) => c.metricsUnavailable);
+  const count = (f: Filter) => all.filter((c) => group(c) === f).length;
 
   const rate = (c: Campaign) => (c.contacted ? `${((c.replies / c.contacted) * 100).toFixed(1)}%` : "–");
-  const exportCsv = () => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People", "Emailed", "Contacted", "Replies", "Interested"], all.map((c) => [c.name, c.status, c.volume ?? "", c.sending ?? "", c.contacted, c.replies, c.interested])));
+  const exportCsv = () => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People found", "Emails sent", "Replies", "Interested", "Mode", "Daily pace", "Approved at", "Last sync"], shown.map((c) => [c.name, c.status, c.peopleFound ?? c.volume ?? "", c.metricsUnavailable ? "" : c.contacted, c.metricsUnavailable ? "" : c.replies, c.metricsUnavailable ? "" : c.interested, c.autopilot == null ? "" : c.autopilot ? "Autopilot" : "Manual review", c.dailyPace, c.approvedAt, c.syncedAt])));
 
   return (
-    <Sheet title="Campaigns" sub="Everything your autopilot is sending for you. Pause any of them at any time; nothing else changes."
+    <Sheet title="Campaigns" sub="Track outreach, review matches and manage Autopilot for each campaign."
       actions={<>
-        <button className="btn btn-ghost btn-sm" disabled={!all.length} onClick={exportCsv}><Icon name="export" size="sm" />Export</button>
+        <button className="btn btn-ghost btn-sm" disabled={!shown.length} title="Export visible campaigns" onClick={exportCsv}><Icon name="export" size="sm" />Export</button>
         <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
       <DemoBanner show={demo} />
 
       {(loading || all.length > 0) && <Section title="Overview" note="all campaigns">
-        <Panel>
-          <Figures items={[
-            { label: "Running", value: loading ? <Skeleton w={30} h={22} /> : live, hint: `${all.length} in total` },
-            { label: "Contacted", value: loading ? <Skeleton w={60} h={22} /> : totals.contacted.toLocaleString(), hint: trendWord(trend("sent")) },
-            { label: "Reply rate", value: loading ? <Skeleton w={50} h={22} /> : totals.contacted ? `${((totals.replies / totals.contacted) * 100).toFixed(1)}%` : "–", hint: `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}` },
-            { label: "Interested", value: loading ? <Skeleton w={30} h={22} /> : totals.interested, hint: <Link href="/app/leads" className="link">See hot leads</Link> },
-          ]} />
-        </Panel>
+        <Overview label="Campaign results" items={[
+          { label: "Running", icon: "campaign", value: loading ? "—" : live, hint: `${all.filter(c => c.autopilot && group(c) === "live").length} on Autopilot`, selected: filter === "live", select: () => setFilter(filter === "live" ? "all" : "live") },
+          { label: "Emails sent", icon: "send", value: loading || unavailable ? "—" : totals.contacted.toLocaleString(), hint: unavailable ? "Incomplete data" : "All time", href: "/app/analytics" },
+          { label: "Reply rate", icon: "reply", tone: "violet", value: loading || unavailable || !totals.contacted ? "—" : `${((totals.replies / totals.contacted) * 100).toFixed(1)}%`, hint: unavailable ? "Incomplete data" : `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}`, href: "/app/inbox" },
+          { label: "Interested", icon: "leads", tone: "green", value: loading || unavailable ? "—" : totals.interested.toLocaleString(), hint: "See hot leads", href: "/app/leads" },
+        ]} />
       </Section>}
 
       <Section title={!loading && !all.length ? "Nothing here yet" : "All campaigns"} note={all.length ? `${shown.length} of ${all.length}` : undefined}>
@@ -115,9 +111,9 @@ export default function CampaignsPage() {
             <Blank icon="search" title="Nothing matches" actions={<button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setFilter("all"); }}>Clear filters</button>}>Try another filter or search.</Blank>
           ) : (
             <div className="table-wrap">
-              <table className={sheet.table}>
+              <table className={`${sheet.table} ${s.campaignList}`}>
                 <thead>
-                  <tr><th>Campaign</th><th>Status</th>{hasPeople && <th className={sheet.r}>People</th>}<th className={sheet.r}>Contacted</th><th className={sheet.r}>Reply rate</th><th className={sheet.r}>Interested</th><th aria-label="Actions" /></tr>
+                  <tr><th>Campaign</th><th>Status</th>{hasPeople && <th className={sheet.r}>People</th>}<th className={sheet.r}>Sent</th><th className={sheet.r}>Reply rate</th><th className={sheet.r}>Interested</th><th aria-label="Actions" /></tr>
                 </thead>
                 <tbody>
                   {loading ? [0, 1, 2].map((i) => (
@@ -126,16 +122,17 @@ export default function CampaignsPage() {
                     <tr key={c.id} className={ui.rowLink}>
                       <td>
                         <Link href={`/app/campaigns/${c.id}`} className={s.cellMain}>{c.name}</Link>
-                        <div className={s.cellSub}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot === false ? "Manual review · " : "Autopilot · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
+                        <div className={s.cellSub}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot == null ? "" : c.autopilot ? "Autopilot · " : "Manual review · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
                       </td>
-                      <td><StatusBadge status={c.status} /></td>
-                      {hasPeople && <td className={sheet.r}>
-                        {c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">–</span>}
+                      <td><StatusBadge automatic={c.autopilot} status={c.status} /></td>
+                      {hasPeople && <td data-metric="People" className={sheet.r}>
+                        {c.peopleFound != null ? c.peopleFound.toLocaleString() : c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">–</span>}
                       </td>}
-                      <td className={sheet.r}>{c.contacted.toLocaleString()}</td>
-                      <td className={sheet.r}>{rate(c)}</td>
-                      <td className={sheet.r}>{c.interested}</td>
+                      <td data-metric="Emails sent" className={sheet.r}>{c.metricsUnavailable ? "—" : c.contacted.toLocaleString()}</td>
+                      <td data-metric="Reply rate" className={sheet.r}>{c.metricsUnavailable ? "—" : rate(c)}</td>
+                      <td data-metric="Interested" className={sheet.r}>{c.metricsUnavailable ? "—" : c.interested}</td>
                       <td className={sheet.r}>
+                        {c.status === "review" && !c.autopilot && <Link className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} href={`/app/campaigns/${c.id}`}>Review</Link>}
                         {(c.status === "active" || c.status === "paused") && (
                           <button className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} disabled={pending === c.id} onClick={() => setState(c, c.status === "paused" ? "resume" : "pause")} aria-label={c.status === "paused" ? `Resume ${c.name}` : `Pause ${c.name}`}>
                             {pending === c.id ? <Icon name="loader" size="sm" className="spin" /> : <Icon name={c.status === "paused" ? "play" : "pause"} size="sm" />}

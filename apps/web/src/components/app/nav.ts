@@ -7,7 +7,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "Outreach",
     items: [
-      { href: "/app", label: "Home", icon: "home", keywords: "overview dashboard start today next" },
+      { href: "/app", label: "Autopilot", icon: "agent", keywords: "home overview dashboard start today next" },
       { href: "/app/campaigns", label: "Campaigns", icon: "campaign", keywords: "list running paused autopilot" },
     ],
   },
@@ -20,7 +20,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
-    label: "Proof",
+    label: "Materials & reports",
     items: [
       { href: "/app/room/deck", label: "Deck builder", icon: "slides", keywords: "pitch deck slides presentation build create investor property offering pdf" },
       { href: "/app/room", label: "Data Room", icon: "deal-room", keywords: "data room files deck share link viewers analytics verified stripe github proof" },
@@ -46,7 +46,7 @@ export const accountItems: NavItem[] = [
 
 export const allNav: NavItem[] = [...primaryNav, ...accountItems];
 
-const EXTRA: Record<string, string> = { new: "New campaign", welcome: "Welcome" };
+const EXTRA: Record<string, string> = { canvas: "Canvas", agent: "Agent", new: "New campaign", welcome: "Welcome" };
 
 /** Breadcrumbs for a path: the nav item it sits under, then any deeper segment. */
 export function crumbsFor(path: string): { label: string; href?: string }[] {

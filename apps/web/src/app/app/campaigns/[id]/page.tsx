@@ -8,10 +8,12 @@ import { useUpgrade } from "@/components/app/Upgrade";
 import { ReviewPanel } from "@/components/app/ReviewPanel";
 import { CopyEditor, StepPerformanceTable } from "@/components/app/CampaignInsights";
 import { DemoBanner, StatusBadge, downloadFile, pct, toCsv, useSourced } from "@/components/app/ui";
+import { useAccount } from "@/components/app/useAccount";
+import { handOffBrief } from "@/lib/brief";
 import { useWorkspace } from "@/lib/workspace";
 import type { Campaign } from "@/lib/types";
 import s from "@/components/app/canvas.module.css";
-import a from "@/components/app/app.module.css";
+
 
 type NodeId = "brief" | "audience" | "emails" | "sending" | "replies";
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
@@ -33,6 +35,7 @@ function SendingNow({ id }: { id: string }) {
 export default function CampaignCanvas({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const ws = useWorkspace();
+  const { account, project } = useAccount();
   const { openUpgrade } = useUpgrade();
   const remote = useSourced<Campaign[]>("/api/campaigns");
   const [open, setOpen] = useState<NodeId>("audience");
@@ -46,19 +49,25 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   const c = local ? { ...local, ...(server ?? {}) } : server;
 
   if (!ws.ready || (remote.loading && !local)) return <div className={s.missing}><span className="spin" style={{ width: 16, height: 16, border: "2px solid var(--line-2)", borderTopColor: "var(--signal)", borderRadius: "50%" }} /></div>;
+  if (remote.error) return <div className={s.missing} role="alert">
+    <b>Campaign details unavailable</b><span>{remote.error}</span>
+    <button className="btn btn-outline" onClick={remote.reload}>Try again</button>
+  </div>;
   if (!c) {
     return (
       <div className={s.missing}>
         <h2 style={{ margin: 0, letterSpacing: "-0.04em" }}>Campaign not found</h2>
-        <p className="muted" style={{ margin: 0 }}>It may have been launched from another browser.</p>
+        <p className="muted" style={{ margin: 0 }}>Check the campaign link and the account you’re signed in to.</p>
         <Link href="/app/campaigns" className="btn btn-ghost btn-sm"><Icon name="arrow-left" size="sm" /> All campaigns</Link>
       </div>
     );
   }
 
   const p = local?.proposal;
-  const volume = local?.volume ?? c.contacted;
-  const sending = local?.sending ?? c.contacted;
+  const volume = c.peopleFound ?? local?.volume;
+  const sent = c.metricsUnavailable ? "—" : c.contacted.toLocaleString();
+  const goal = p?.goal ?? c.goal;
+  const target = goal ? goal[0].toUpperCase() + goal.slice(1) : "Outreach";
   const locked = local?.locked ?? 0;
   const people = local?.people ?? [];
 
@@ -105,46 +114,58 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   const unlock = () => openUpgrade(`${locked} people in “${c!.name}” are found and waiting. Add emails to reach them too.`);
 
   const nodes: { id: NodeId; name: string; icon: React.ReactNode; value: string; hint: string }[] = [
-    { id: "brief", name: "Brief", icon: <Icon name="target" size="sm" />, value: p ? p.goal[0].toUpperCase() + p.goal.slice(1) : "Outreach", hint: "What you asked for" },
-    { id: "audience", name: "Audience", icon: <Icon name="people" size="sm" />, value: volume.toLocaleString(), hint: locked ? `${locked} locked` : "people found" },
-    { id: "emails", name: "Emails", icon: <Icon name="mail" size="sm" />, value: String(p?.emailPlan.length ?? 3), hint: "step sequence" },
-    { id: "sending", name: "Sending", icon: <Icon name="send" size="sm" />, value: `${c.contacted}/${sending}`, hint: c.status === "paused" ? "paused" : "emailed so far" },
-    { id: "replies", name: "Replies", icon: <Icon name="reply" size="sm" />, value: String(c.replies), hint: `${pct(c.replies, c.contacted)} reply rate` },
+    { id: "brief", name: "Brief", icon: <Icon name="target" size="sm" />, value: target, hint: "What you asked for" },
+    { id: "audience", name: "Audience", icon: <Icon name="people" size="sm" />, value: volume?.toLocaleString() ?? "—", hint: locked ? `${locked} locked` : "people found" },
+    { id: "emails", name: "Emails", icon: <Icon name="mail" size="sm" />, value: p ? String(p.emailPlan.length) : "View", hint: p ? "sequence steps" : "campaign copy" },
+    { id: "sending", name: "Sending", icon: <Icon name="send" size="sm" />, value: sent, hint: c.status === "paused" ? "paused" : "emails sent" },
+    { id: "replies", name: "Replies", icon: <Icon name="reply" size="sm" />, value: c.metricsUnavailable ? "—" : String(c.replies), hint: c.metricsUnavailable ? "unavailable" : `${pct(c.replies, c.contacted)} reply rate` },
   ];
-
-  const cells = Math.min(volume, 200);
-  const sendCells = Math.round((sending / Math.max(volume, 1)) * cells);
-  const replyCells = Math.min(sendCells, Math.round((c.replies / Math.max(volume, 1)) * cells));
 
   return (
     <div className={s.wrap}>
-      <section className={`${s.board} dots`}>
+      <section className={s.board}>
         <div className={s.head}>
           <div>
-            <Link href="/app/campaigns" className="label-mono" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Icon name="arrow-left" size="xs" /> Campaigns</Link>
+            <Link href="/app/campaigns" className={s.back} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Icon name="arrow-left" size="xs" /> Campaigns</Link>
             <h1 className={s.title}>{c.name}</h1>
-            <p className={s.sub}>{p?.audienceSummary ?? "Running on autopilot. Replies land in your inbox."}</p>
+            <p className={s.sub}>{p?.audienceSummary ?? "Replies land in your inbox."}</p>
             <SendingNow id={id} />
           </div>
           <div className={s.actions}>
-            <StatusBadge status={c.status} />
+            <StatusBadge automatic={c.autopilot} status={c.status} />
             <label className="btn btn-ghost btn-sm" style={{ gap: 8 }} title="Autopilot approves new leads and keeps sending at your daily pace">
-              <input type="checkbox" checked={c.autopilot !== false} disabled={busy} onChange={(e) => setAutopilot(e.target.checked)} /> Autopilot
+              <input type="checkbox" checked={c.autopilot === true} disabled={busy} onChange={(e) => setAutopilot(e.target.checked)} /> Autopilot
             </label>
             {(c.status === "active" || c.status === "paused" || c.status === "launching") && (
               <button className="btn btn-ghost btn-sm" onClick={toggle} disabled={busy}>
                 {c.status === "paused" ? <><Icon name="play" size="sm" /> Resume</> : <><Icon name="pause" size="sm" /> Pause</>}
               </button>
             )}
-            <Link href="/app/report" className="btn btn-ghost btn-sm"><Icon name="file" size="sm" /> PDF</Link>
+            <Link href="/app/report" className="btn btn-ghost btn-sm"><Icon name="file" size="sm" /> Account report</Link>
             <button className="btn btn-quiet btn-sm" onClick={archive} disabled={busy} aria-live="polite">
               <Icon name="archive" size="sm" />{confirmArchive ? "Click again to archive" : "Archive"}
             </button>
           </div>
         </div>
+        {server?.approvedAt && (
+          <section className={s.record} aria-label="Campaign record">
+            <div><small>Approved</small>{new Date(server.approvedAt).toLocaleString()}</div>
+            <div><small>Current mode</small>{server.autopilot ? "Autopilot" : "Manual review"}</div>
+            <div><small>Daily pace</small>{server.dailyPace ? server.dailyPace + " emails" : "Unset"}</div>
+            <div><small>Last sync</small>{server.syncedAt ? new Date(server.syncedAt).toLocaleString() : "Pending"}</div>
+            {server.brief && project?.id === server.projectId && account.email && (
+              <button className="btn btn-ghost btn-sm" onClick={() => {
+                handOffBrief(server.brief!, account.email, project?.id ?? "");
+                router.push("/app/new?from=reuse");
+              }}>Reuse brief</button>
+            )}
+            {server.brief && <details><summary>Original brief</summary>{server.brief}</details>}
+          </section>
+        )}
         {local?.demo && <DemoBanner show />}
+        {c.metricsUnavailable && <p className={s.note} role="alert">Performance data couldn’t load. <button className="btn btn-ghost btn-xs" onClick={remote.reload}>Try again</button></p>}
         {c.status === "review" && (
-          <ReviewPanel id={id} onApproved={(demo) => {
+          <ReviewPanel key={id} automatic={!!c.autopilot} id={id} onApproved={(demo) => {
             ws.patchCampaign(id, { status: "active" });
             remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, status: "active" } : x)) ?? null);
             setNote(demo ? "Demo mode: approval is only shown here." : "Approved. The first emails go out within the day.");
@@ -157,50 +178,38 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
         )}
         {note && <p className={s.note} style={{ marginBottom: 12 }}>{note}</p>}
 
-        <div className={s.flow}>
-          {nodes.map((n, i) => (
-            <button key={n.id} className={`${s.node} ${open === n.id ? s.nodeOn : ""} fade-up`} style={{ animationDelay: `${i * 0.05}s` }} onClick={() => { setOpen(n.id); if (window.innerWidth < 1100) setTimeout(() => document.getElementById("node-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30); }}>
-              <div className={s.nodeTop}><span className={s.nodeIcon}>{n.icon}</span><span className={s.nodeStep}>0{i + 1}</span></div>
-              <span className={s.nodeName}>{n.name}</span>
-              <span className={s.nodeVal}>{n.value}</span>
-              <span className={s.nodeHint}>{n.hint}</span>
+      </section>
+      <div className={s.inspector}>
+        <nav className={s.flow} aria-label="Campaign details">
+          {nodes.map((n) => (
+            <button type="button" key={n.id} className={s.node} aria-pressed={open === n.id} aria-controls="node-panel" onClick={() => setOpen(n.id)}>
+              <span className={s.nodeIcon}>{n.icon}</span>
+              <span>{n.name}<small>{n.hint}</small></span>
+              <strong>{n.value}</strong>
             </button>
           ))}
-        </div>
-
-        <div className={s.strip}>
-          <div className={s.stripTop}>
-            <span>Every square is a person. <b>{sending}</b> emailed{locked ? <>, <b>{locked}</b> waiting</> : null}{c.replies ? <>, <b>{c.replies}</b> replied</> : null}.</span>
-            {locked > 0 && <button className="btn btn-signal btn-sm" onClick={unlock}><Icon name="lock" size="sm" /> Unlock {locked}</button>}
-          </div>
-          <div className={s.cells} aria-hidden="true">
-            {Array.from({ length: cells }, (_, i) => (
-              <span key={i} className={`${s.cell} ${i < replyCells ? s.cellReply : i < sendCells ? s.cellSend : ""}`} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <aside id="node-panel" className={s.panel} style={{ scrollMarginTop: 64 }}>
+        </nav>
+        <section id="node-panel" aria-label="Selected campaign details" className={s.panel}>
         {open === "brief" && (
           <>
-            <div><span className="label-mono">01 · Brief</span><h2 className={s.panelTitle}>What your autopilot is going after</h2></div>
+            <div><span className={s.back}>01 · Brief</span><h2 className={s.panelTitle}>Target audience</h2></div>
+            {server?.brief && <p className={s.original}>{server.brief}</p>}
             {p ? (
               <div className={s.kv}>
                 <div className={s.kvRow}><span>Roles</span><div className={s.tags}>{p.targetTitles.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
                 <div className={s.kvRow}><span>Industries</span><div className={s.tags}>{p.targetIndustries.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
                 <div className={s.kvRow}><span>Where</span><div className={s.tags}>{p.locations.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
                 <div className={s.kvRow}><span>Company size</span><span>{p.companySize ?? "Any"}</span></div>
-                <div className={s.kvRow}><span>Budget</span><span>${c.dailyBudgetUsd}/day</span></div>
+                <div className={s.kvRow}><span>Budget</span><span>{c.dailyBudgetUsd != null ? `$${c.dailyBudgetUsd}/day` : "—"}</span></div>
               </div>
-            ) : <p className={s.note}>This campaign was created outside this browser, so its brief isn’t stored here.</p>}
+            ) : !server?.brief && <p className={s.note}>No original brief was saved with this campaign.</p>}
           </>
         )}
 
         {open === "audience" && (
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
-              <div><span className="label-mono">02 · Audience</span><h2 className={s.panelTitle}>{volume.toLocaleString()} people found</h2></div>
+              <div><span className={s.back}>02 · Audience</span><h2 className={s.panelTitle}>{volume == null ? "Audience" : `${volume.toLocaleString()} people found`}</h2></div>
               {people.length > 0 && <button className="btn btn-ghost btn-sm" onClick={exportPeople}><Icon name="export" size="sm" /> CSV</button>}
             </div>
             {people.length > 0 ? (
@@ -213,7 +222,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                   </div>
                 ))}
               </div>
-            ) : <p className={s.note}>Your autopilot picks the best {sending} matches when sending starts.</p>}
+            ) : <p className={s.note}>{c.status === "review" ? "See the review section above for matches and first emails." : "Individual matches aren’t available in this view. Open Replies to see responses."}</p>}
             {locked > 0 && (
               <div className={`${s.list} ${s.lockedList}`}>
                 {Array.from({ length: 5 }, (_, i) => (
@@ -235,7 +244,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
 
         {open === "emails" && (
           <>
-            <div><span className="label-mono">03 · Emails</span><h2 className={s.panelTitle}>The sequence</h2></div>
+            <div><span className={s.back}>03 · Emails</span><h2 className={s.panelTitle}>The sequence</h2></div>
             {p ? (
               <>
                 <div className={s.seq}>{p.emailPlan.map((e, i) => <div key={i} className={s.seqRow}><span className={s.seqDay}>Day {e.day}</span><span>{e.angle}</span></div>)}</div>
@@ -249,12 +258,11 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
 
         {open === "sending" && (
           <>
-            <div><span className="label-mono">04 · Sending</span><h2 className={s.panelTitle}>{c.contacted} of {sending} emailed</h2></div>
-            <div className={a.meter} style={{ height: 8 }}><span style={{ width: `${Math.min(100, (c.contacted / Math.max(sending, 1)) * 100)}%` }} /></div>
+            <div><span className={s.back}>04 · Sending</span><h2 className={s.panelTitle}>{sent} emails sent</h2></div>
             <div className={s.kv}>
-              <div className={s.kvRow}><span>Plan</span><span style={{ textTransform: "capitalize" }}>{ws.plan}</span></div>
-              <div className={s.kvRow}><span>Daily budget</span><span>${c.dailyBudgetUsd ?? "—"}/day</span></div>
-              <div className={s.kvRow}><span>Status</span><StatusBadge status={c.status} /></div>
+              <div className={s.kvRow}><span>Plan</span><span style={{ textTransform: "capitalize" }}>{account.plan}</span></div>
+              <div className={s.kvRow}><span>Daily budget</span><span>{c.dailyBudgetUsd != null ? `$${c.dailyBudgetUsd}/day` : "—"}</span></div>
+              <div className={s.kvRow}><span>Status</span><StatusBadge automatic={c.autopilot} status={c.status} /></div>
             </div>
             <p className={s.note}>Emails go out gradually during working hours in each person’s time zone, a few at a time, the way a person would send them.</p>
             {locked > 0 && <button className="btn btn-signal" onClick={unlock}><Icon name="lock" size="sm" /> Send to the other {locked}</button>}
@@ -263,13 +271,14 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
 
         {open === "replies" && (
           <>
-            <div><span className="label-mono">05 · Replies</span><h2 className={s.panelTitle}>{c.replies} replies · {c.interested} interested</h2></div>
+            <div><span className={s.back}>05 · Replies</span><h2 className={s.panelTitle}>{c.metricsUnavailable ? "Replies unavailable" : `${c.replies} replies · ${c.interested} interested`}</h2></div>
             <StepPerformanceTable id={id} />
-            <p className={s.note}>{c.replies ? "Replies are sorted by intent in your inbox. Your autopilot drafts an answer; you press send." : "Nothing yet. Replies usually start 2–4 days after the first email."}</p>
+            <p className={s.note}>{c.metricsUnavailable ? "Refresh campaign metrics to check for new replies." : c.replies ? "Replies are sorted by intent in your inbox. Your autopilot drafts an answer; you press send." : "Nothing yet. Replies usually start 2–4 days after the first email."}</p>
             <Link href="/app/inbox" className="btn btn-primary btn-sm" style={{ justifySelf: "start" }}><Icon name="reply" size="sm" /> Open inbox</Link>
           </>
         )}
-      </aside>
+        </section>
+      </div>
     </div>
   );
 }

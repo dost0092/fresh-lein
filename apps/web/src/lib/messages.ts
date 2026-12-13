@@ -3,7 +3,7 @@
 
 export type Playbook = "raise" | "re_buyers" | "re_partners" | "customers" | "partners";
 export type Email = { day: number; subject: string; body: string };
-type Fill = { company: string; oneLiner: string; sector: string; sender: string; market: string };
+type Fill = { stage?: string; company: string; oneLiner: string; sector: string; sender: string; market: string };
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || "Sam";
 const lower = (s: string) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s).replace(/\.$/, "");
@@ -16,9 +16,9 @@ export function sequence(p: Playbook, f: Fill): Email[] {
   switch (p) {
     case "raise":
       return [
-        { day: 1, subject: `${co} — ${sector} seed`, body: `Hi {first},\n\nYou've backed {portfolio_example}, so I thought this might be worth a minute.\n\n${co} ${what}. [One line of traction, e.g. $40k MRR, up 15% a month.]\n\nWould you like to see the deck?\n\n${me}` },
-        { day: 5, subject: `Re: ${co} — ${sector} seed`, body: `Hi {first},\n\nOne update since my note: [a new number or a customer win].\n\nHappy to send the deck, or a two-minute summary if that's easier.\n\n${me}` },
-        { day: 11, subject: `Re: ${co} — ${sector} seed`, body: `Hi {first},\n\nI'll close the loop here. If ${sector} at this stage isn't a fit right now, no need to reply.\n\nIf it is, the deck is one reply away.\n\n${me}` },
+        { day: 1, subject: `${co} — ${sector} ${f.stage || "seed"}`, body: `Hi {first},\n\nYou've backed {portfolio_example}, so I thought this might be worth a minute.\n\n${co} ${what}. [One line of traction, e.g. $40k MRR, up 15% a month.]\n\nWould you like to see the deck?\n\n${me}` },
+        { day: 5, subject: `Re: ${co} — ${sector} ${f.stage || "seed"}`, body: `Hi {first},\n\nOne update since my note: [a new number or a customer win].\n\nHappy to send the deck, or a two-minute summary if that's easier.\n\n${me}` },
+        { day: 11, subject: `Re: ${co} — ${sector} ${f.stage || "seed"}`, body: `Hi {first},\n\nI'll close the loop here. If ${sector} at this stage isn't a fit right now, no need to reply.\n\nIf it is, the deck is one reply away.\n\n${me}` },
       ];
     case "re_buyers":
       return [

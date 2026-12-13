@@ -1,16 +1,18 @@
 "use client";
 
+import { companyCount } from "@/components/app/Overview";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
-import { downloadFile, timeAgo, toCsv, useSourced } from "@/components/app/ui";
+import { DemoBanner, downloadFile, timeAgo, toCsv, useSourced } from "@/components/app/ui";
 import { useAccount } from "@/components/app/useAccount";
 import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/pipeline.module.css";
-import { Blank, Find, Notice, Panel, Section, Seg, Sheet, Tiles, sheet } from "@/components/app/Sheet";
+import { Blank, Find, Notice, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
 
 type Stage = "won" | "diligence" | "call" | "interested" | "replied" | "passed";
 const ORDER: Stage[] = ["won", "diligence", "call", "interested", "replied", "passed"];
@@ -41,6 +43,7 @@ function stageOf(r: Reply): Stage {
 
 type Next = { text: string; icon: IconName; href?: string; tone: "due" | "go" | "calm" };
 function nextFor(r: Reply, stage: Stage, property: boolean): Next {
+  if (r.sentiment === "unsubscribe") return { text: "Unsubscribed", icon: "lock", tone: "calm" };
   if (r.locked) return { text: "Open reply", icon: "lock", href: "/app/billing#emails", tone: "go" };
   if (r.needsReply && stage !== "passed") return { text: "Answer", icon: "reply", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "due" };
   switch (stage) {
@@ -60,7 +63,8 @@ export default function PipelinePage() {
   const campaigns = useSourced<Campaign[]>("/api/campaigns");
   const [query, setQuery] = useState("");
   const [only, setOnly] = useState<Stage | null>(null);
-  const [closed, setClosed] = useState<Set<Stage>>(new Set(["passed"]));
+  const [closed, setClosed] = useState<Set<Stage>>(new Set());
+  const [saving, setSaving] = useState<Set<string>>(new Set());
   const [moved, setMoved] = useState<Record<string, Stage>>({});
   const property = project?.vertical === "real_estate";
   const L = labels(property);
@@ -77,43 +81,53 @@ export default function PipelinePage() {
   const groups = ORDER.map((st) => ({ st, list: rows.filter((r) => stageFor(r) === st).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)) }))
     .filter((g) => g.list.length && (!only || g.st === only));
 
-  const emailed = (campaigns.data ?? []).filter((c) => !project || !c.projectId || c.projectId === project.id).reduce((n, c) => n + c.contacted, 0);
-  const count = (f: (st: Stage) => boolean) => scoped.filter((r) => f(stageFor(r))).length;
-  const funnel = [
-    { key: null, label: "Emailed", n: emailed },
-    { key: "replied" as Stage, label: "Replied", n: scoped.length },
-    { key: "interested" as Stage, label: "Interested", n: count((st) => st !== "replied" && st !== "passed") },
-    { key: "call" as Stage, label: "Calls", n: count((st) => st === "call" || st === "diligence" || st === "won") },
-    { key: "won" as Stage, label: L.won, n: count((st) => st === "won") },
-  ];
-  const due = scoped.filter((r) => r.needsReply && !r.locked && stageFor(r) !== "passed").length;
+  const stages: Stage[] = ["replied", "interested", "call", "diligence", "won", "passed"];
+  const counts = new Map<Stage, number>();
+  for (const r of scoped) {
+    const st = stageFor(r);
+    counts.set(st, (counts.get(st) ?? 0) + 1);
+  }
+  const waiting = scoped.filter((r) => r.needsReply && !r.locked && r.sentiment !== "unsubscribe" && stageFor(r) !== "passed");
+  const due = waiting.length;
 
   async function move(r: Reply, to: Stage) {
     const from = stageFor(r);
-    setMoved((m) => ({ ...m, [r.id]: to }));
-    const res = await fetch("/api/inbox/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: r.campaignId, personId: r.personId, status: STATUS_OF[to] }) });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setMoved((m) => ({ ...m, [r.id]: from }));
-      toast({ title: j.error ?? "Couldn't move them.", tone: "danger" });
-      return;
+    if (saving.has(r.id)) return;
+    setSaving(prev => new Set(prev).add(r.id));
+    setMoved(m => ({ ...m, [r.id]: to }));
+    try {
+      const res = await fetch("/api/inbox/lead", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ campaignId: r.campaignId, personId: r.personId, status: STATUS_OF[to] }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error ?? "Couldn’t save this stage.");
+      toast({ title: `${r.name.split(" ")[0]} moved to ${L[to]}.`, tone: "ok" });
+    } catch (err) {
+      setMoved(m => ({ ...m, [r.id]: from }));
+      toast({ title: "Stage change reverted", body: (err as Error).message, tone: "danger" });
+    } finally {
+      setSaving(prev => { const next = new Set(prev); next.delete(r.id); return next; });
     }
-    toast({ title: `${r.name.split(" ")[0]} moved to ${L[to]}.`, tone: "ok" });
   }
 
+  const exportable = replies.error || campaigns.error || replies.loading || campaigns.loading ? [] : groups.flatMap((group) => group.list).filter((r) => !r.locked);
   function exportCsv() {
-    const data = rows.filter((r) => !r.locked).map((r) => [r.name, r.title, r.company, r.email, L[stageFor(r)], r.campaignName, r.receivedAt]);
+    const data = exportable.map((r) => [r.name, r.title, r.company, r.email, L[stageFor(r)], r.campaignName, r.receivedAt]);
     downloadFile("pipeline.csv", toCsv(["Name", "Title", "Company", "Email", "Stage", "Campaign", "Last reply"], data));
   }
 
   const loading = replies.loading || campaigns.loading;
 
   return (
-    <Sheet eyebrow={project ? project.name : "All projects"} title="Pipeline"
-      sub={`Everyone who answered, from first reply to ${property ? "offer" : "commitment"}. Your autopilot adds people the moment they write back.`}
-      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={!rows.length}><Icon name="export" size="sm" />Export</button>}>
+    <Sheet width="wide" eyebrow={project ? project.name : "All projects"} title="Pipeline"
+      sub="Autopilot sorts your latest replies by stage. Select a stage to see the next action."
+      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export filtered people" disabled={!exportable.length}><Icon name="export" size="sm" />Export</button>}>
 
-      {loading ? <Skeleton h={360} r={12} /> : !scoped.length ? (
+      <DemoBanner show={replies.demo || campaigns.demo} />
+      {loading ? <Skeleton h={360} r={12} /> : replies.error || campaigns.error ? (
+        <Notice tone="warn" action={<button className="btn btn-ghost btn-sm" onClick={() => { replies.reload(); campaigns.reload(); }}>Retry</button>}>Couldn’t load the pipeline.</Notice>
+      ) : !scoped.length ? (
         <>
           <Section title="Nothing here yet">
             <Panel>
@@ -136,16 +150,30 @@ export default function PipelinePage() {
         </>
       ) : (<>
       {due > 0 && (
-        <Notice icon="reply" tone="warn" action={<Link href="/app/inbox" className="btn btn-signal btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
-          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> A reply within the hour books the call far more often than one the next day.
+        <Notice icon="reply" tone="warn" action={<Link href={`/app/inbox?id=${encodeURIComponent(waiting[0].id)}`} className="btn btn-signal btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
+          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> Review the conversation and send a reply when you’re ready.
         </Notice>
       )}
 
-      <Section title="People" note={`${emailed.toLocaleString()} emailed · ${scoped.length} replied`}>
+      {(replies.data?.length ?? 0) >= 40 && <small className={sheet.rowAside}>Based on the latest 40 conversations across all projects.</small>}
+      <Section title="Pipeline stages" note={`${scoped.length.toLocaleString()} recent conversations · ${companyCount(scoped).toLocaleString()} named companies`}>
+        <div className={s.stages} role="group" aria-label="Filter by stage">
+          {stages.map(st => {
+            const total = counts.get(st) ?? 0;
+            return (
+              <button key={st} type="button" aria-pressed={only === st} onClick={() => setOnly(only === st ? null : st)}>
+                <span className={s.pill} data-stage={st}><i />{L[st]}</span>
+                <strong>{total.toLocaleString()}</strong>
+                <span className={s.track} aria-hidden="true"><i style={{ width: `${100 * total / scoped.length}%` }} /></span>
+              </button>
+            );
+          })}
+        </div>
+      </Section>
+      <Section title={only ? L[only] : "People"} note={`${groups.reduce((n,g) => n + g.list.length, 0)} shown`}>
       <Panel>
       <div className={sheet.toolbar}>
-        <Seg label="Stage" value={only ?? "all"} onChange={(v) => setOnly(v === "all" ? null : v as Stage)}
-          options={[{ id: "all", label: "All", n: scoped.length }, ...ORDER.filter((st) => st !== "passed" || count((x) => x === "passed")).map((st) => ({ id: st, label: L[st], n: count((x) => x === st) }))]} />
+        {only || query ? <button className="btn btn-ghost btn-xs" onClick={() => { setOnly(null); setQuery(""); }}>Show everyone</button> : <span className={sheet.rowAside}>Grouped by stage</span>}
         <Find value={query} onChange={setQuery} placeholder="Search by name or firm" />
       </div>
       <section className={s.table} aria-label="People by stage">
@@ -162,10 +190,10 @@ export default function PipelinePage() {
             {scoped.length ? "Try another name, or clear the stage filter." : "Start a campaign and your autopilot writes to the right people. Each one who answers lands here, sorted by how close they are to a yes."}
           </Blank>
         ) : groups.map((g) => {
-          const isClosed = closed.has(g.st) && !only;
+          const isClosed = closed.has(g.st) && !only && !q;
           return (
             <div key={g.st} className={s.group}>
-              <button className={s.groupHead} aria-expanded={!isClosed} onClick={() => setClosed((c) => { const n = new Set(c); if (n.has(g.st)) n.delete(g.st); else n.add(g.st); return n; })}>
+              <button className={s.groupHead} disabled={!!only || !!q} aria-expanded={!isClosed} onClick={() => setClosed((c) => { const n = new Set(c); if (n.has(g.st)) n.delete(g.st); else n.add(g.st); return n; })}>
                 <Icon name="chevron-down" size="xs" className={s.chev} />
                 <span className={s.pill} data-stage={g.st}><i />{L[g.st]}</span>
                 <span className={s.count}>{g.list.length}</span>
@@ -187,10 +215,10 @@ export default function PipelinePage() {
                         : <span className={s.next} data-tone="calm"><Icon name={nx.icon} size="xs" />{nx.text}</span>}
                     </span>
                     <span className={s.camp}>{r.campaignName}</span>
-                    <time className={s.when} dateTime={r.receivedAt}>{timeAgo(r.receivedAt)} ago</time>
+                    <time className={s.when} dateTime={r.receivedAt}>{timeAgo(r.receivedAt)}</time>
                     <span className={s.pick}>
                       <span className={s.pill} data-stage={st}><i /></span>
-                      <select value={st} disabled={r.locked} onChange={(e) => void move(r, e.target.value as Stage)} aria-label={`Stage for ${r.locked ? "locked reply" : r.name}`}>
+                      <select value={st} disabled={r.locked || saving.has(r.id)} onChange={(e) => void move(r, e.target.value as Stage)} aria-label={`Stage for ${r.locked ? "locked reply" : r.name}`}>
                         {ORDER.map((o) => <option key={o} value={o}>{L[o]}</option>)}
                       </select>
                       <Icon name="chevron-down" size="xs" className={s.pickChev} />

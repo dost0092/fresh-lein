@@ -9,12 +9,18 @@ export type Campaign = {
   goal?: Goal;
   status: CampaignStatus;
   dailyBudgetUsd?: number;
+  peopleFound?: number;
+  metricsUnavailable?: boolean;
   contacted: number;
   replies: number;
   interested: number;
   createdAt?: string;
   projectId?: string;
   autopilot?: boolean;
+  approvedAt?: string;
+  syncedAt?: string;
+  dailyPace?: number;
+  brief?: string;
   /** Why it stopped on its own, e.g. "out_of_emails". */
   stopReason?: string | null;
 };
@@ -89,6 +95,7 @@ export type Reply = {
 export type ReplyMessage = { id: string; direction: "sent" | "received"; subject?: string; body: string; at: string };
 
 export type Lead = {
+  campaignId?: string;
   id: string;
   name: string;
   title?: string;
@@ -109,6 +116,7 @@ export type Person = {
 };
 
 export type Proposal = {
+  brief?: string;
   name: string;
   goal: Goal;
   audienceSummary: string;
@@ -129,6 +137,7 @@ export type Proposal = {
 };
 
 export type Analytics = {
+  deliveryTracked?: boolean;
   contacted: number;
   delivered: number;
   opened: number;

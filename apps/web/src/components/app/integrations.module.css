@@ -45,7 +45,13 @@
 .sheetHead h2 { margin: 6px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
 .sheetHead p { margin: 0; font-size: 13.5px; color: var(--muted); }
 .pair { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
-.fl { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; background: var(--signal); color: #fff; font-weight: 700; font-size: 18px; }
+.fl { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; background: var(--signal); color: var(--signal-ink); font-weight: 700; font-size: 18px; }
 .steps { margin: 0; padding: 14px 14px 14px 32px; display: grid; gap: 6px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; color: var(--fg-2); }
 .sheetActions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 900px) { .mcp { grid-template-columns: 1fr; } .code { border-left: 0; border-top: 1px solid var(--line); } .search { min-width: 0; flex: 1; } }
+@media (max-width: 760px) {
+  .tabs { flex-wrap: wrap; width: 100%; }
+  .tab { height: 36px; justify-content: center; flex: 1 0 auto; }
+  .search { width: 100%; min-width: 0; height: 40px; }
+  .search input { min-width: 0; font-size: 16px; }
+}

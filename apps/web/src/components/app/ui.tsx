@@ -28,7 +28,8 @@ const STATUS: Record<CampaignStatus, [TagTone, string]> = {
   draft: ["warn", "Draft"],
 };
 
-export function StatusBadge({ status }: { status: CampaignStatus }) {
+export function StatusBadge({ status, automatic }: { status: CampaignStatus; automatic?: boolean }) {
+  if (status === "review" && automatic) return <Tag tone="neutral">Autopilot review</Tag>;
   const [tone, label] = STATUS[status];
   return <Tag tone={tone} live={status === "active"}>{label}</Tag>;
 }

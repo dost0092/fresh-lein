@@ -1,5 +1,7 @@
 "use client";
 
+import { Overview } from "@/components/app/Overview";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -306,12 +308,12 @@ function AnalyticsTab({ room }: { room: RoomFull }) {
 
   return (
     <div className={s.analytics}>
-      <div className={a.stats}>
-        <div className={a.stat}><span className={a.statLabel}>Visits</span><span className={a.statValue}>{room.visits.length}</span></div>
-        <div className={a.stat}><span className={a.statLabel}>Unique viewers</span><span className={a.statValue}>{people}</span></div>
-        <div className={a.stat}><span className={a.statLabel}>Total time</span><span className={a.statValue}>{fmtDuration(totalSecs)}</span></div>
-        <div className={a.stat}><span className={a.statLabel}>Last viewed</span><span className={a.statValue} style={{ fontSize: 20 }}>{ago(room.visits[0].last_seen_at)}</span></div>
-      </div>
+      <Overview label="Room activity" items={[
+        { label: "Visits", icon: "eye", value: room.visits.length.toLocaleString() },
+        { label: "Viewer IDs", icon: "people", tone: "violet", value: people.toLocaleString(), hint: "Anonymous visits counted separately" },
+        { label: "Total time", icon: "calendar", tone: "green", value: fmtDuration(totalSecs) },
+        { label: "Last viewed", icon: "file", value: ago(room.visits[0].last_seen_at) },
+      ]} />
 
       <div className={s.card}>
         <div className={s.cardHead}><h3>All visits</h3><span className={s.muted}>Click a row for the file-by-file breakdown</span></div>
@@ -483,13 +485,20 @@ function DataRoom() {
                 <path d="M12 16.7V18" />
               </svg>
             </span>
-            <div><h1>{room.name}</h1><p>{room.summary || `${room.items.length} file${room.items.length === 1 ? "" : "s"} · ${shown.links.length} link${shown.links.length === 1 ? "" : "s"} · ${shown.visits.length} visit${shown.visits.length === 1 ? "" : "s"}`}</p></div>
+            <div><h1>{room.name}</h1>{room.summary && <p>{room.summary}</p>}</div>
             <div className={s.headActions}>
               <button className="btn btn-outline btn-sm" onClick={preview}><Icon name="eye" size="sm" />Preview</button>
               <button className="btn btn-signal btn-sm" onClick={() => go({ tab: "share" })}><Icon name="plus" size="sm" />Create link</button>
             </div>
           </div>
 
+          {tab === "room" && <div style={{ marginBottom: 18 }}>
+            <Overview label="Room overview" items={[
+              { label: "Files", icon: "folder", value: room.items.length.toLocaleString() },
+              { label: "Share links", icon: "link", tone: "violet", value: shown.links.length.toLocaleString(), select: () => go({ tab: "share" }) },
+              { label: "Visits", icon: "eye", tone: "green", value: shown.visits.length.toLocaleString(), select: () => go({ tab: "analytics" }) },
+            ]} />
+          </div>}
           <div className={s.tabs} role="tablist">
             {TABS.map((t) => (
               <button key={t.k} role="tab" aria-selected={tab === t.k} className={s.tab} onClick={() => go({ tab: t.k })}>

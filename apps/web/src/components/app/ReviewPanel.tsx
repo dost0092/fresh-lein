@@ -12,7 +12,7 @@ type Review = { people: Person[]; emails: { to: string; subject: string; body: s
  * The approval gate for a campaign in review: the leads it found and the first emails
  * exactly as they'll go out. Nothing sends until Approve.
  */
-export function ReviewPanel({ id, onApproved }: { id: string; onApproved: (demo: boolean) => void }) {
+export function ReviewPanel({ id, automatic = false, onApproved }: { id: string; automatic?: boolean; onApproved: (demo: boolean) => void }) {
   const [data, setData] = useState<Review | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,11 +41,11 @@ export function ReviewPanel({ id, onApproved }: { id: string; onApproved: (demo:
     <section className={s.panel} aria-labelledby="review-title">
       <header className={s.head}>
         <div>
-          <span className={s.eyebrow}><span className="dot dot-live" />Leads found · waiting for you</span>
-          <h2 id="review-title">Review before anything sends</h2>
-          <p>These are the people this campaign will email, best match first, with their first emails as they'll arrive.</p>
+          <span className={s.eyebrow}><span className="dot dot-live" />{automatic ? "Autopilot enabled" : "Manual approval"}</span>
+          <h2 id="review-title">{automatic ? "Autopilot can approve these matches" : "Review your audience"}</h2>
+          <p>{automatic ? "Sending can start automatically. Turn off Autopilot to review new matches yourself." : "Check the people and first emails before you approve sending."}</p>
         </div>
-        <button className="btn btn-signal" onClick={approve} disabled={busy || !data}>
+        <button className="btn btn-signal" onClick={approve} disabled={busy || !data?.people.length}>
           {busy ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="approve" size="sm" />}Approve & start sending
         </button>
       </header>
@@ -78,7 +78,7 @@ export function ReviewPanel({ id, onApproved }: { id: string; onApproved: (demo:
               <p>{e.body}</p>
             </article>
           ) : (
-            <p className={s.mailEmpty}>{data ? "Previews are being written. They appear here in a moment; you can approve now or come back." : "Loading previews…"}</p>
+            <p className={s.mailEmpty}>{data ? "No previews available yet. Refresh the page to check again." : "Loading previews…"}</p>
           )}
         </div>
       </div>

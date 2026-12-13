@@ -77,9 +77,17 @@
 }
 .video:hover { border-color: var(--line-3); box-shadow: 0 8px 22px -14px rgba(16, 24, 64, .35); color: var(--fg); }
 .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; background: #0f1426 center / cover no-repeat; display: grid; place-items: center; overflow: hidden; }
-.thumbPlay { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--signal); color: #fff; box-shadow: 0 0 0 5px rgba(255, 255, 255, .25); }
+.thumbPlay { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--signal); color: var(--signal-ink); box-shadow: 0 0 0 5px rgba(255, 255, 255, .25); }
 .thumbPlay :global(.icon) { margin-left: 2px; fill: currentColor; }
 .videoText { display: grid; gap: 2px; min-width: 0; }
 .videoText b { font-size: 14px; font-weight: 600; color: var(--fg); }
 .videoText small { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 @media (max-width: 480px) { .video { margin: 0 16px 12px; grid-template-columns: 88px minmax(0, 1fr); } .video > :last-child { display: none; } }
+
+.lessons { margin: 0 24px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 6px; }
+.lessons button {
+  display: flex; align-items: center; gap: 6px; color: var(--fg); background: var(--bg-2); border: 1px solid var(--line);
+  padding: 10px; border-radius: 9px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.lessons button:hover { color: var(--signal); border-color: var(--signal-line); }
+.lessons small { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
