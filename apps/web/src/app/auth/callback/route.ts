@@ -1,3 +1,4 @@
+import { isBlockedEmail } from "@/lib/blocked";
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -22,6 +23,11 @@ export async function GET(req: Request) {
   if (error) {
     console.error("[auth/callback] exchange failed:", error.message);
     return fail(/verifier/i.test(error.message) ? "browser" : "link");
+  }
+  const { data } = await db.auth.getUser();
+  if (isBlockedEmail(data.user?.email)) {
+    await db.auth.signOut().catch(() => {});
+    return NextResponse.redirect(new URL("/login?error=blocked", url.origin));
   }
   return NextResponse.redirect(new URL(safeNext, url.origin));
 }

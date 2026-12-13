@@ -1,5 +1,6 @@
 "use client";
 
+import { BLOCKED_MESSAGE } from "@/lib/blocked";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -32,6 +33,7 @@ export default function LoginPage() {
       browser: "Sign-in has to finish in the same browser it started in. Try again here.",
       cancelled: "Google sign-in was cancelled. You can try again or use your email.",
       provider: "Google couldn't sign you in just now. Try again, or use your email.",
+      blocked: BLOCKED_MESSAGE,
     };
     const e = q.get("error");
     if (e) setError(why[e] ?? why.link);
