@@ -1,4 +1,5 @@
 import "server-only";
+import { isBlockedEmail } from "@/lib/blocked";
 
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
@@ -30,6 +31,7 @@ export async function currentUser(): Promise<{ db: SupabaseClient | null; user: 
   const { data, error } = await db.auth.getClaims();
   const c = data?.claims;
   if (error || !c?.sub) return { db, user: null };
+  if (isBlockedEmail(c.email as string | undefined)) return { db, user: null };
   const user = { id: c.sub, email: c.email, phone: c.phone, user_metadata: c.user_metadata ?? {}, app_metadata: c.app_metadata ?? {}, aud: c.aud, created_at: "" } as unknown as User;
   return { db, user };
 }

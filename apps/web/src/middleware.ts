@@ -1,3 +1,4 @@
+import { isBlockedEmail } from "@/lib/blocked";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/config";
@@ -37,6 +38,18 @@ export async function middleware(req: NextRequest) {
   });
   // Verified locally when the project uses asymmetric signing keys; refreshes an expired session.
   const { data } = await db.auth.getClaims();
+  if (data?.claims?.sub && isBlockedEmail(data.claims.email as string | undefined)) {
+    // A blocked account: end the session and land on the login page with a plain message.
+    await db.auth.signOut().catch(() => {});
+    const onLogin = req.nextUrl.pathname === "/login";
+    const to = req.nextUrl.clone();
+    to.pathname = "/login";
+    to.search = "?error=blocked";
+    const out = onLogin ? NextResponse.next() : NextResponse.redirect(to);
+    res.cookies.getAll().forEach((c) => out.cookies.set(c));
+    req.cookies.getAll().filter((c) => c.name.startsWith("sb-")).forEach((c) => out.cookies.set(c.name, "", { path: "/", maxAge: 0 }));
+    return out;
+  }
   const signedIn = Boolean(data?.claims?.sub);
 
   const path = req.nextUrl.pathname;

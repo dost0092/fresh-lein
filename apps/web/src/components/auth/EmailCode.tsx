@@ -1,5 +1,6 @@
 "use client";
 
+import { BLOCKED_MESSAGE, isBlockedEmail } from "@/lib/blocked";
 import { useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Icon } from "@/components/Icon";
@@ -10,6 +11,7 @@ const LENGTH = 6;
 
 /** Sends a one-time code to `email`. Signup creates the account; login only signs in existing ones. */
 export async function sendCode(email: string, opts: { create: boolean; name?: string }): Promise<string> {
+  if (isBlockedEmail(email)) return BLOCKED_MESSAGE;
   const db = supabaseBrowser();
   if (!db) return "Accounts aren't connected on this server yet.";
   const { error } = await db.auth.signInWithOtp({
