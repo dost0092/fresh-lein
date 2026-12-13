@@ -44,8 +44,8 @@ function Setup() {
     <div className={s.setup} ref={wrap}>
       <button className={s.chip} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
         <Ring value={done / steps.length} />
-        <span className={all ? s.ok : s.warnText}>{all ? "Ready" : `Setup ${done}/${steps.length}`}</span>
-        <span className={s.chipSub}>{all ? "First replies are in" : next?.title}</span>
+        <span className={all ? s.ok : s.warnText}>{all ? "Setup complete" : `Setup ${done}/${steps.length}`}</span>
+        {!all && <span className={s.chipSub}>{next?.title}</span>}
       </button>
       <div className={s.pop} role="dialog" aria-label="Setup" data-open={open} inert={!open}>
         <div className={s.popHead}>

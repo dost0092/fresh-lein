@@ -30,7 +30,7 @@ export function AutopilotBrief({ owner, project, ready }: { owner: string; proje
 
   return (
     <form className={h.brief} onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <label htmlFor="autopilot-request"><Icon name="agent" size="md" />Who do you want to reach?</label>
+      <label htmlFor="autopilot-request"><span className={h.orbit} aria-hidden="true" />Who do you want to reach?</label>
       <textarea ref={input} id="autopilot-request" maxLength={1200} rows={2} value={text}
         placeholder="We help clinics reduce missed appointments. Find seed investors in the UK."
         onChange={(e) => setText(e.target.value)}
@@ -45,7 +45,7 @@ export function AutopilotBrief({ owner, project, ready }: { owner: string; proje
       <div className={h.briefFooter}>
         <div aria-live="polite">
           {valid && <strong>{goals[book]} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}
-          <small>{brief && !valid ? "Add a few more words about who you want to reach." : "Nothing sends until you approve."}</small>
+          <small>{brief && !valid ? "Add a few more words about who you want to reach." : "You approve before sending."}</small>
         </div>
         <button className="btn btn-signal" disabled={!valid || !ready}>Build my plan <Icon name="arrow-right" size="sm" /></button>
       </div>

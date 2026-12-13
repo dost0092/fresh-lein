@@ -9,6 +9,8 @@ export type Campaign = {
   goal?: Goal;
   status: CampaignStatus;
   dailyBudgetUsd?: number;
+  peopleFound?: number;
+  metricsUnavailable?: boolean;
   contacted: number;
   replies: number;
   interested: number;
@@ -134,6 +136,7 @@ export type Proposal = {
 };
 
 export type Analytics = {
+  deliveryTracked?: boolean;
   contacted: number;
   delivered: number;
   opened: number;

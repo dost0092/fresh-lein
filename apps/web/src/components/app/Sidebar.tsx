@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { LogoMark } from "@/components/Logo";
+import { Logo, LogoMark } from "@/components/Logo";
 import { CompanyLogo, Person } from "@/components/ui/Identity";
 import { useTheme } from "@/components/ThemeToggle";
 import { clearLocalAccount } from "@/lib/accountSync";
@@ -23,8 +23,8 @@ export function useReplyCount() {
   const [n, setN] = useState(0);
   useEffect(() => {
     fetch("/api/inbox").then((r) => r.json()).then((j) => {
-      const list = Array.isArray(j?.data) ? j.data as { sentiment: string; locked?: boolean }[] : [];
-      setN(list.filter((r) => r.sentiment === "interested" || r.sentiment === "question").length);
+      const list = Array.isArray(j?.data) ? j.data as { sentiment: string; locked?: boolean; needsReply?: boolean }[] : [];
+      setN(list.filter((r) => r.needsReply && !r.locked && !["unsubscribe", "not_now"].includes(r.sentiment)).length);
     }).catch(() => {});
   }, []);
   return n;
@@ -229,6 +229,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
       </header>
       <div className={s.scrim} data-open={open} onClick={close} aria-hidden="true" />
       <aside id="workspace-sidebar" className={s.side} data-collapsed={collapsed} data-open={open} aria-label="Workspace">
+        <div className={s.desktopBrand}><Logo href="/app" size={23} /></div>
         <div className={s.drawerHead}>
           <LogoMark size={20} />FreshLien
           <button ref={dismiss} type="button" className={s.menuBtn} onClick={close} aria-label="Close menu"><Icon name="x" size="md" /></button>

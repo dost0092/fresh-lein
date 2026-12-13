@@ -33,6 +33,8 @@ async function campaignRow(c: ExpleeCampaign): Promise<Campaign> {
     name: c.name || "Untitled campaign",
     status: toStatus(a?.status ?? c.status, a?.status_reason),
     dailyBudgetUsd: c.daily_limit_usd ?? a?.daily_budget_usd ?? undefined,
+    peopleFound: a?.collected_leads_total ?? undefined,
+    metricsUnavailable: !a,
     contacted: a?.emails_sent ?? 0,
     replies: a?.total_replies ?? 0,
     interested: a?.hot_leads ?? 0,
@@ -137,11 +139,12 @@ export async function getAnalytics(o: Owner = null): Promise<Sourced<Analytics>>
   if (!hasExplee()) return { data: emptyAnalytics, demo: false };
   const campaigns = await myCampaigns(o);
   const rows = await Promise.all(campaigns.map((c) => explee.campaignAnalytics(c.id).catch(() => null)));
+  if (rows.some((row) => !row)) throw new Error("Some campaigns could not be measured. Refresh to retry.");
   const sum = (f: (a: NonNullable<(typeof rows)[number]>) => number) => rows.reduce((n, a) => n + (a ? f(a) : 0), 0);
   const contacted = sum((a) => a.emails_sent);
   return {
     demo: false,
-    data: { contacted, delivered: contacted, opened: 0, replied: sum((a) => a.total_replies), interested: sum((a) => a.hot_leads), spendUsd: sum((a) => a.spend_usd), daily: [] },
+    data: { contacted, deliveryTracked: false, delivered: 0, opened: 0, replied: sum((a) => a.total_replies), interested: sum((a) => a.hot_leads), spendUsd: sum((a) => a.spend_usd), daily: [] },
   };
 }
 
