@@ -7,6 +7,22 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/con
 export async function middleware(req: NextRequest) {
   if (!hasSupabase) return NextResponse.next();
 
+  // A sign-in code that landed anywhere but the callback (Supabase falls back to its Site URL
+  // when a redirect isn't on its allow list) is forwarded there, so the sign-in still finishes.
+  const code = req.nextUrl.searchParams.get("code");
+  if (code && req.nextUrl.pathname !== "/auth/callback") {
+    const to = req.nextUrl.clone();
+    to.pathname = "/auth/callback";
+    to.search = "";
+    to.searchParams.set("code", code);
+    const flow = req.nextUrl.searchParams.get("sb_flow_id");
+    if (flow) to.searchParams.set("sb_flow_id", flow);
+    to.searchParams.set("next", req.nextUrl.searchParams.get("next") ?? "/app");
+    return NextResponse.redirect(to);
+  }
+  // The landing page only needs the check above; it stays fast for everyone else.
+  if (req.nextUrl.pathname === "/") return NextResponse.next();
+
   let res = NextResponse.next({ request: req });
   const db = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
@@ -19,16 +35,18 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  const { data } = await db.auth.getUser();
+  // Verified locally when the project uses asymmetric signing keys; refreshes an expired session.
+  const { data } = await db.auth.getClaims();
+  const signedIn = Boolean(data?.claims?.sub);
 
   const path = req.nextUrl.pathname;
-  if (!data.user && path.startsWith("/app")) {
+  if (!signedIn && path.startsWith("/app")) {
     const to = req.nextUrl.clone();
     to.pathname = "/login";
     to.search = `?next=${encodeURIComponent(path + req.nextUrl.search)}`;
     return NextResponse.redirect(to);
   }
-  if (data.user && (path === "/login" || path === "/signup")) {
+  if (signedIn && (path === "/login" || path === "/signup")) {
     const to = req.nextUrl.clone();
     to.pathname = "/app";
     to.search = "";
@@ -37,4 +55,6 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/app/:path*", "/login", "/signup", "/api/me", "/api/account", "/api/projects", "/api/campaigns/:path*", "/api/inbox/:path*", "/api/billing/:path*", "/api/plan", "/api/integrations", "/api/rooms/:path*"] };
+// Pages only. API routes check the user themselves (and refresh the session there), so running
+// the middleware on them too would pay for the same Supabase round trip twice on every request.
+export const config = { matcher: ["/", "/app/:path*", "/login", "/signup"] };

@@ -179,3 +179,27 @@ export function Find({ value, onChange, placeholder }: { value: string; onChange
     </label>
   );
 }
+
+export type Tile = {
+  icon: IconName; tone?: "signal" | "ok" | "warn" | "orange" | "quiet"; title: React.ReactNode; text: React.ReactNode;
+  tag?: React.ReactNode; foot?: React.ReactNode; href?: string;
+};
+
+/** The Integrations card, for things that read best side by side: what shows up, the stages, what you get. */
+export function Tiles({ items, min = 220 }: { items: Tile[]; min?: number }) {
+  return (
+    <ul className={s.tiles} style={{ ["--min" as string]: `${min}px` }}>
+      {items.map((t, i) => {
+        const inner = (
+          <>
+            <span className={s.tileTop}><Lead icon={t.icon} tone={t.tone} />{t.tag !== undefined && <span className={s.tileTag}>{t.tag}</span>}</span>
+            <b>{t.title}</b>
+            <p>{t.text}</p>
+            {t.foot && <span className={s.tileFoot}>{t.foot}</span>}
+          </>
+        );
+        return <li key={i}>{t.href ? <Link href={t.href} className={s.tile} data-link>{inner}</Link> : <div className={s.tile}>{inner}</div>}</li>;
+      })}
+    </ul>
+  );
+}

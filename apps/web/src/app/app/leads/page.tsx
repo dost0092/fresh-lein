@@ -8,7 +8,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { useEffect, useState } from "react";
 import { DemoBanner, downloadFile, timeAgo, toCsv, useSourced } from "@/components/app/ui";
 import { InlineError, Skeleton, useToast } from "@/components/ui/kit";
-import { Blank, Find, Lead as Mark, Panel, Row, Section, Sheet, sheet } from "@/components/app/Sheet";
+import { Blank, Find, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
 import { Person, workDomain } from "@/components/ui/Identity";
 import type { Lead } from "@/lib/types";
 import h from "@/components/app/leads.module.css";
@@ -116,12 +116,12 @@ export default function LeadsPage() {
       </Section>
       {!loading && !error && !data?.length && (
         <Section title="Who shows up here">
-          <Panel>
-            <Row lead={<Mark icon="calendar" tone="ok" />} title="Asked for a call" detail="Open the conversation to offer a time." wrap />
-            <Row lead={<Mark icon="success" tone="signal" />} title="Said yes" detail="Interested, asked for the deck, the numbers or the brochure." wrap />
-            <Row lead={<Mark icon="info" />} title="Asked a real question" detail="Fees, terms, timing. One good answer often turns into a call." wrap />
-            <div className={sheet.cardFoot}><span>Everyone else who replies stays in the inbox and the pipeline.</span><Link href="/app/pipeline">Pipeline →</Link></div>
-          </Panel>
+          <Tiles min={240} items={[
+            { icon: "calendar", tone: "ok", tag: "First", title: "Asked for a call", text: "Open the conversation to offer a time." },
+            { icon: "success", tone: "signal", title: "Said yes", text: "Interested, and asked for the deck, the numbers or the brochure." },
+            { icon: "info", title: "Asked a real question", text: "Fees, terms, timing. One good answer often turns into a call." },
+            { icon: "kanban", tone: "quiet", title: "Everyone else", text: "Every other reply stays in the inbox and the pipeline.", href: "/app/pipeline", foot: <>Open pipeline<Icon name="arrow-right" size="xs" /></> },
+          ]} />
         </Section>
       )}
     </Sheet>

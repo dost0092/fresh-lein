@@ -24,8 +24,14 @@ export async function supabaseServer(): Promise<SupabaseClient | null> {
 export async function currentUser(): Promise<{ db: SupabaseClient | null; user: User | null }> {
   const db = await supabaseServer();
   if (!db) return { db: null, user: null };
-  const { data } = await db.auth.getUser();
-  return { db, user: data.user ?? null };
+  // getClaims verifies the session token locally when the project signs with asymmetric keys
+  // (no network round trip), and falls back to asking Supabase when it doesn't. Either way the
+  // token is verified, not just decoded, and an expired session is refreshed first.
+  const { data, error } = await db.auth.getClaims();
+  const c = data?.claims;
+  if (error || !c?.sub) return { db, user: null };
+  const user = { id: c.sub, email: c.email, phone: c.phone, user_metadata: c.user_metadata ?? {}, app_metadata: c.app_metadata ?? {}, aud: c.aud, created_at: "" } as unknown as User;
+  return { db, user };
 }
 
 let admin: SupabaseClient | null = null;
