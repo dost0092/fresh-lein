@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
 import { BOOK_PREFILL, BOOKING, DISPLAY_ZONES, googleUrl, icsFile, localKey, mailtoUrl, openSlots, sendBooking, type Guest, type Slot } from "@/lib/booking";
-import { BLOCKED_MESSAGE, isBlockedEmail } from "@/lib/blocked";
+import { BLOCKED_MESSAGE, closeSiteNow, isBlockedEmail } from "@/lib/blocked";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "./booking.module.css";
 
@@ -112,6 +112,7 @@ export function Booking() {
   const confirm = async (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
+    if (isBlockedEmail(guest.email)) { setSending(true); await closeSiteNow(guest.email, "booking"); return; }
     if (!slot || !valid || sending) return;
     const g = { ...guest, name: guest.name.trim(), email: guest.email.trim(), company: guest.company.trim(), note: guest.note.trim() };
     setGuest(g);
