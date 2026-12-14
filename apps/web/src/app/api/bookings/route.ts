@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { BLOCKED_MESSAGE, isBlockedEmail } from "@/lib/blocked";
+import { isBlockedEmail } from "@/lib/blocked";
+import { blockedResponse } from "@/lib/siteBlock";
 import { EMAIL_RE } from "@/lib/validate";
 
 // A call booked on /book, kept in the database next to the email the host receives.
@@ -9,7 +10,7 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const name = str(b.name, 120), email = str(b.email, 200), startsAt = str(b.startsAt, 40);
-  if (isBlockedEmail(email)) return Response.json({ error: BLOCKED_MESSAGE }, { status: 403 });
+  if (isBlockedEmail(email)) return blockedResponse(req, "booking");
   const when = Date.parse(startsAt);
   // Only plausible bookings: a real address and a time within the booking horizon.
   if (!name || !EMAIL_RE.test(email) || !Number.isFinite(when) || when < Date.now() - 3_600_000 || when > Date.now() + 60 * 86_400_000) {

@@ -1,13 +1,33 @@
-import { hasAccess } from "@/lib/access";
+import { hasAccess, isAdminEmail } from "@/lib/access";
 import { isBlockedEmail } from "@/lib/blocked";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/config";
+import { BLOCK_COOKIE, BLOCK_COOKIE_OPTIONS, clientIp, closeIp, closedPage, isClosedIp } from "@/lib/siteBlock";
+
+// Pages that need the session; every other page only gets the closed-site check below.
+const SESSION_PATHS = (p: string) => p === "/" || p === "/login" || p === "/signup" || p === "/app" || p.startsWith("/app/");
+
+/** A signed-in operator (FRESHLIEN_ADMIN_EMAILS) is never shut out by an address block. */
+async function isOperatorSession(req: NextRequest) {
+  if (!hasSupabase) return false;
+  const db = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, { cookies: { getAll: () => req.cookies.getAll(), setAll: () => {} } });
+  const { data } = await db.auth.getClaims().catch(() => ({ data: null }));
+  return isAdminEmail(data?.claims?.email as string | undefined);
+}
 
 // Keeps the account session fresh and puts the workspace behind sign-in once accounts are
 // connected. Without them it does nothing and the workspace runs in the browser as before.
 export async function middleware(req: NextRequest) {
-  if (!hasSupabase) return NextResponse.next();
+  const path = req.nextUrl.pathname;
+  // Closed to blocked-domain visitors (lib/siteBlock.ts): this browser, or this internet address.
+  // An address block still lets the login page through, so an operator who shares the address
+  // can sign in; once signed in as an operator, every page opens.
+  if (req.cookies.get(BLOCK_COOKIE)) return closedPage();
+  const ip = clientIp(req.headers);
+  if (ip && path !== "/login" && !path.startsWith("/auth/") && (await isClosedIp(ip)) && !(await isOperatorSession(req))) return closedPage();
+
+  if (!hasSupabase || !SESSION_PATHS(path)) return NextResponse.next();
 
   // A sign-in code that landed anywhere but the callback (Supabase falls back to its Site URL
   // when a redirect isn't on its allow list) is forwarded there, so the sign-in still finishes.
@@ -41,19 +61,17 @@ export async function middleware(req: NextRequest) {
   const { data } = await db.auth.getClaims();
   if (data?.claims?.sub && isBlockedEmail(data.claims.email as string | undefined)) {
     // A blocked account: end the session and land on the login page with a plain message.
+    // A blocked account: end the session and close the whole site to this browser and address.
     await db.auth.signOut().catch(() => {});
-    const onLogin = req.nextUrl.pathname === "/login";
-    const to = req.nextUrl.clone();
-    to.pathname = "/login";
-    to.search = "?error=blocked";
-    const out = onLogin ? NextResponse.next() : NextResponse.redirect(to);
-    res.cookies.getAll().forEach((c) => out.cookies.set(c));
-    req.cookies.getAll().filter((c) => c.name.startsWith("sb-")).forEach((c) => out.cookies.set(c.name, "", { path: "/", maxAge: 0 }));
+    await closeIp(ip, "signed-in session");
+    const out = closedPage();
+    const cookies = [`${BLOCK_COOKIE}=1; Path=/; Max-Age=${BLOCK_COOKIE_OPTIONS.maxAge}; HttpOnly; Secure; SameSite=Lax`,
+      ...req.cookies.getAll().filter((c) => c.name.startsWith("sb-")).map((c) => `${c.name}=; Path=/; Max-Age=0`)];
+    cookies.forEach((c) => out.headers.append("Set-Cookie", c));
     return out;
   }
   const claims = data?.claims;
   const signedIn = Boolean(claims?.sub);
-  const path = req.nextUrl.pathname;
 
   // Invite-only: only approved accounts reach the app. Only /app pays for this check.
   const go = (pathname: string, search = "") => {
@@ -90,6 +108,6 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-// Pages only. API routes check the user themselves (and refresh the session there), so running
-// the middleware on them too would pay for the same Supabase round trip twice on every request.
-export const config = { matcher: ["/", "/app/:path*", "/login", "/signup"] };
+// Every page and API route except static files, so a closed visitor gets nothing. The session work
+// above still runs only on SESSION_PATHS; API routes check the user themselves.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon|icon|apple-icon|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|mp4|woff2?|txt|xml)$).*)"] };

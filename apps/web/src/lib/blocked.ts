@@ -19,3 +19,9 @@ export function isBlockedEmail(email: string | null | undefined): boolean {
 
 /** What a blocked person is told. Plain, no detail about why. */
 export const BLOCKED_MESSAGE = "This email can't be used with FreshLien.";
+
+/** Browser side: tell the server, then reload so the closed page shows straight away. */
+export async function closeSiteNow(email: string, where: string): Promise<void> {
+  await fetch("/api/blocked", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, where }) }).catch(() => {});
+  window.location.reload();
+}

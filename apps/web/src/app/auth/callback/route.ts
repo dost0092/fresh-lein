@@ -2,6 +2,7 @@ import { hasAccess } from "@/lib/access";
 import { isBlockedEmail } from "@/lib/blocked";
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
+import { BLOCK_COOKIE, BLOCK_COOKIE_OPTIONS, clientIp, closeIp } from "@/lib/siteBlock";
 
 // Where Google sign-in and email links land: trade the code for a session, then go on.
 // The session cookies are written by the server client before the redirect, so the next page
@@ -27,8 +28,12 @@ export async function GET(req: Request) {
   }
   const { data } = await db.auth.getUser();
   if (isBlockedEmail(data.user?.email)) {
+    // A blocked domain: sign out and close the whole site to this browser and address.
     await db.auth.signOut().catch(() => {});
-    return NextResponse.redirect(new URL("/login?error=blocked", url.origin));
+    await closeIp(clientIp(req.headers), "sign-in");
+    const out = NextResponse.redirect(new URL("/", url.origin));
+    out.cookies.set(BLOCK_COOKIE, "1", BLOCK_COOKIE_OPTIONS);
+    return out;
   }
   // No self-serve accounts: a Google sign-in with no approved FreshLien account ends here.
   // The attempt still shows on the Clients page, so the operator sees who tried.

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Icon } from "@/components/Icon";
 import { prefillBooking, sendDemoRequest, type DemoRequest } from "@/lib/booking";
-import { BLOCKED_MESSAGE, isBlockedEmail } from "@/lib/blocked";
+import { BLOCKED_MESSAGE, closeSiteNow, isBlockedEmail } from "@/lib/blocked";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "./demo.module.css";
 
@@ -33,6 +33,7 @@ export function Demo() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setTried(true);
+    if (blocked) { setState("sending"); await closeSiteNow(f.email, "demo"); return; }
     if (Object.values(missing).some(Boolean) || state === "sending") return;
     // A filled hidden field means a bot: act as if it went through.
     if (trap) { setState("sent"); return; }
