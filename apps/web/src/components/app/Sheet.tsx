@@ -8,7 +8,7 @@ import s from "./sheet.module.css";
 
 export { s as sheet };
 
-/** A page in the app: a serif title, a short line under it, actions on the right. */
+/** A page in the app: a title, a short line under it, actions on the right. */
 export type TocItem = { id: string; label: string; icon: IconName };
 
 export function Sheet({ title, sub, eyebrow, actions, width, toc, children }: {
@@ -148,7 +148,7 @@ export function Notice({ icon = "info", tone, children, action, onClose }: {
 export function Blank({ icon, title, children, actions }: { icon: IconName; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <div className={s.empty}>
-      <span className={s.emptyIcon}><Icon name={icon} size="md" /></span>
+      <span className={s.emptyIcon}><Icon name={icon} size="lg" /></span>
       <b>{title}</b>
       {children && <p>{children}</p>}
       {actions && <div>{actions}</div>}

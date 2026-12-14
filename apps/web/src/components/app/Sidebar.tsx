@@ -230,7 +230,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
       </header>
       <div className={s.scrim} data-open={open} onClick={close} aria-hidden="true" />
       <aside id="workspace-sidebar" className={s.side} data-collapsed={collapsed} data-open={open} aria-label="Workspace">
-        <div className={s.desktopBrand}><Logo href="/app" size={23} /></div>
+        <div className={s.desktopBrand}><Logo href="/app" size={26} /></div>
         <div className={s.drawerHead}>
           <LogoMark size={20} />FreshLien
           <button ref={dismiss} type="button" className={s.menuBtn} onClick={close} aria-label="Close menu"><Icon name="x" size="md" /></button>

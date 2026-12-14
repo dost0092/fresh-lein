@@ -1,3 +1,4 @@
+import { isBlockedEmail } from "@/lib/blocked";
 // Intro-call booking. Availability is defined in the host's own time zone and shown to
 // visitors in theirs. There is no calendar sync: a booked slot becomes a Google Calendar
 // invite (or .ics / email) addressed to the host, so check the inbox for double bookings.
@@ -139,6 +140,7 @@ export function icsFile(slot: Slot, g: Guest) {
  * clicks "Activate" in FormSubmit's first email once). Resolves true when it was accepted.
  */
 export async function sendBooking(slot: Slot, g: Guest, guestWhen: string): Promise<boolean> {
+  if (isBlockedEmail(g.email)) return false;
   const hostWhen = new Intl.DateTimeFormat("en-GB", { timeZone: BOOKING.hostTz, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(slot.start));
   // Also saved to the database when accounts are connected; the email is what must succeed.
   void fetch("/api/bookings", {
@@ -174,6 +176,7 @@ export type DemoRequest = { firstName: string; lastName: string; email: string; 
 
 /** A "Book a demo" form: lands in the host's inbox the same way a booking does. */
 export async function sendDemoRequest(r: DemoRequest): Promise<boolean> {
+  if (isBlockedEmail(r.email)) return false;
   const name = `${r.firstName} ${r.lastName}`.trim();
   try {
     const res = await fetch(`https://formsubmit.co/ajax/${BOOKING.hostEmail}`, {

@@ -1,5 +1,5 @@
 .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; padding: 72px 0 96px; min-height: 60vh; }
-.empty { display: grid; gap: 18px; justify-items: start; max-width: 620px; padding-top: 24px; }
+.empty { display: grid; gap: 18px; justify-items: start; max-width: 660px; margin: auto; padding: clamp(24px, 5vw, 52px); border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2); box-shadow: var(--shadow); }
 
 .head { display: grid; gap: 16px; max-width: 800px; margin-bottom: 40px; }
 .head :global(.lead) { margin: 0; }
@@ -8,7 +8,7 @@
 
 .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .side { display: grid; gap: 20px; }
-.card { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); padding: 22px 22px 18px; }
+.card { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); box-shadow: var(--shadow); padding: 22px 22px 18px; }
 .cardHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .cardHead h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
 .count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }

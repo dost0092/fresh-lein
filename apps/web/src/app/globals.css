@@ -63,29 +63,29 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f7f8fb;
+  --bg: #f6f8fb;
   --bg-2: #ffffff;
   --bg-3: #eff1f7;
   --bg-4: #e3e7f1;
-  --fg: #141a33;
-  --fg-2: #3a4160;
-  --muted: #646b85;
+  --fg: #101b35;
+  --fg-2: #43506a;
+  --muted: #606c81;
   --faint: #a0a6ba;
-  --line: #e6e9f1;
+  --line: #e2e7ef;
   --line-2: #d7dce9;
   --dot: #dde1ec;
   /* Brand: indigo primary, warm orange secondary. */
-  --signal: #4257a6;
-  --signal-2: #36498f;
+  --signal: #254db5;
+  --signal-2: #1d409b;
   --signal-ink: #ffffff;
-  --signal-soft: #eef1fb;
-  --signal-line: rgba(66, 87, 166, 0.28);
+  --signal-soft: #edf3ff;
+  --signal-line: rgba(37, 77, 181, 0.32);
   --orange: #e68f5c;
   --orange-2: #d9773f;
   --orange-soft: #fdf1e9;
   --orange-ink: #8a3d12;
   --brand-deep: #1b2350;
-  --lav: #eef1fb;
+  --lav: #edf3ff;
   --lav-2: #e0e5f7;
   --lav-ink: #2c3b7d;
 
@@ -101,9 +101,9 @@
   --info: var(--fg-2);
   --info-soft: var(--bg-3);
 
-  --series-1: #4257a6;
+  --series-1: #254db5;
   --series-2: #e68f5c;
-  --grid: #e6e9f1;
+  --grid: #e2e7ef;
 
   --shadow: 0 1px 2px rgba(20, 26, 51, 0.05);
   --shadow-lg: 0 1px 2px rgba(20, 26, 51, 0.05), 0 16px 40px -12px rgba(27, 35, 80, 0.16);
@@ -111,7 +111,7 @@
 }
 
 :root {
-  --radius: 8px;
+  --radius: 12px;
   --radius-sm: 6px;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -128,9 +128,9 @@
   --dur-slow: 400ms;
 
   /* Card radius scale and section rhythm. */
-  --r-sm: 6px;
+  --r-sm: 8px;
   --r-md: 8px;
-  --r-lg: 10px;
+  --r-lg: 14px;
   --section-y: 120px;
 }
 @media (max-width: 640px) { :root { --section-y: 80px; } }
@@ -162,7 +162,7 @@
   --hover-tint: rgba(13, 14, 17, 0.04);
   --ring-soft: rgba(13, 14, 17, 0.06);
   --nav-glass: rgba(255, 255, 255, 0.86);
-  --announce-bg: #4257a6;
+  --announce-bg: #254db5;
   --announce-fg: #ffffff;
   --shadow-hover: 0 1px 2px rgba(13, 14, 17, 0.04), 0 8px 24px -12px rgba(13, 14, 17, 0.12);
   --line-strong: #d0d1d6;
@@ -199,14 +199,14 @@ button { font: inherit; color: inherit; }
 img, svg { display: block; }
 /* Icons go through <Icon>: absolute 1.5 / 1.75px strokes on a 12-14-16-20-24 grid. */
 svg.icon { display: block; flex-shrink: 0; }
-::selection { background: #dfe4f8; color: #141a33; }
+::selection { background: #dfe4f8; color: #101b35; }
 /* One focus ring for everything interactive: ink in light, paper in dark, keyboard only. */
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 :where(a, button, [tabindex]):focus-visible { border-radius: 6px; }
 code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .num { font-family: var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .serif { font-family: var(--font-serif); font-weight: 400; font-style: normal; letter-spacing: -0.025em; color: var(--muted); }
-/* Retired editorial italics: emphasis in headings is a quieter tone, not a typeface. */
+/* Workspace headings use the UI font. */
 :is(h1, h2, h3) em { font-style: normal; font-family: inherit !important; font-weight: inherit !important; color: var(--muted) !important; }
 
 .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
@@ -215,7 +215,7 @@ code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 /* ── Buttons ─────────────────────────────────────────────── */
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 36px; padding: 0 14px; border-radius: 7px;
+  height: 36px; padding: 0 14px; border-radius: 9px;
   font-size: 14px; font-weight: 500; white-space: nowrap; letter-spacing: -0.005em;
   border: 1px solid transparent; cursor: pointer;
   transition:
@@ -244,7 +244,7 @@ code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 .btn-xs { height: 28px; padding: 0 10px; font-size: 12.5px; border-radius: 6px; gap: 6px; }
 /* Trailing arrows and chevrons sit 2px into the padding so the label looks centred. */
 .btn > :is(.arrow-icon, .lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-down):last-child { margin-right: -2px; }
-.btn-lg { height: 44px; padding: 0 18px; font-size: 15px; border-radius: 7px; }
+.btn-lg { height: 44px; padding: 0 18px; font-size: 15px; border-radius: 9px; }
 .btn-icon { width: 32px; padding: 0; }
 
 /* Stripe's hover arrow: a chevron at rest, a shaft fades in and the head slides 3px. */
@@ -323,7 +323,7 @@ code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-family: var(--font-sans); font-size: clamp(40px, 6vw, 68px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 600; margin: 0; text-wrap: balance;
 }
 .h-section { font-family: var(--font-sans); font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; margin: 0; text-wrap: balance; }
-.h-display .serif, .h-section .serif { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; color: var(--signal); }
+.h-display .serif, .h-section .serif { font-family: var(--font-serif); font-style: italic; font-weight: 450; letter-spacing: -.045em; color: var(--signal); }
 .h-card { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
 .lead { font-family: var(--font-sans); font-size: clamp(16px, 1.4vw, 18px); color: var(--muted); line-height: 1.6; margin: 0; text-wrap: pretty; }
 /* Writing: anything a person reads as prose — an email, a reply, a dossier, a report. */
@@ -438,7 +438,7 @@ input[type="range"].range::-moz-range-thumb { width: 16px; height: 16px; border-
 
 /* ── Motion ──────────────────────────────────────────────── */
 @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.fade-up { animation: fade-up 600ms var(--ease-out) both; }
+.fade-up { animation: fade-up 220ms var(--ease-out) both; }
 /* For the hero headline and lead (the LCP candidates): rise without starting invisible. */
 @keyframes rise { from { transform: translateY(12px); } to { transform: none; } }
 .rise { animation: rise 600ms var(--ease-out) both; }
@@ -466,4 +466,15 @@ html.fl-js:not(.fl-reveal-all) [data-reveal-group]:not(.is-in) > * { opacity: 0;
   :root { --bg: #fff; --bg-2: #fff; --bg-3: #f5f5f5; --fg: #111; --fg-2: #333; --muted: #666; --line: #ddd; --line-2: #ccc; }
   .no-print { display: none !important; }
   body { background: #fff; }
+}
+
+.btn-primary, .btn-signal, .btn-accent {
+  border-color: rgb(0 0 0 / .1);
+  box-shadow: inset 0 1px rgb(255 255 255 / .16), 0 1px 2px rgb(13 34 82 / .12);
+}
+.btn-ghost, .btn-outline { box-shadow: var(--shadow); }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .input, .select, .textarea { font-size: 16px; }
+  .btn:not(.btn-xs, .btn-sm, .btn-icon) { min-height: 40px; }
 }

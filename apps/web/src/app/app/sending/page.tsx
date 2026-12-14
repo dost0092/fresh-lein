@@ -178,7 +178,7 @@ export default function SendingPage() {
 
       <Section title="How your emails go out">
         <Tiles min={230} items={[
-          { icon: "mail-check", tone: "ok", tag: "97% inbox", title: "Warmed-up mailboxes", text: "Sent from dedicated addresses that warm up before full volume, so your own inbox stays clean." },
+          { icon: "mail-check", tone: "ok", tag: "Deliverability", title: "Warmed-up mailboxes", text: "Sent from dedicated addresses that warm up before full volume, so your own inbox stays clean." },
           { icon: "budget", title: "A daily cap", text: "A few at a time, inside the budget you set. It stops on its own when your emails run out." },
           { icon: "followup", title: "Two follow-ups, then quiet", text: "A reply or an opt-out ends that person’s sequence at once." },
           { icon: "shield", tone: "signal", title: "Opt-outs honoured", text: "Anyone who unsubscribes is added to the list below automatically, for every campaign." },

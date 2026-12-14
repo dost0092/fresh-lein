@@ -1,23 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { ANNOUNCEMENT } from "@/lib/announce";
-import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 import { WalkthroughDialog } from "@/components/Walkthrough";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
-// Long-form text inside the app (emails, replies, dossiers) is set in a serif. It isn't
-// preloaded, so marketing pages that never use it don't download it.
-const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", style: ["normal", "italic"], axes: ["opsz"], preload: false });
+// Used for the opening headline and correspondence inside the workspace.
+const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", style: ["normal", "italic"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "FreshLien — Say who. We handle the rest.", template: "%s · FreshLien" },
+  title: { default: SITE_TITLE, template: "%s · FreshLien" },
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
-  openGraph: { type: "website", siteName: SITE_NAME, title: "FreshLien — Say who. We handle the rest.", description: DEFAULT_DESCRIPTION, locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "FreshLien — Say who. We handle the rest.", description: DEFAULT_DESCRIPTION },
+  openGraph: { type: "website", siteName: SITE_NAME, title: SITE_TITLE, description: DEFAULT_DESCRIPTION, locale: "en_US" },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: DEFAULT_DESCRIPTION },
   appleWebApp: { title: SITE_NAME, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };
@@ -25,7 +24,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#141414" },
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fb" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f8fb" },
   ],
 };
 

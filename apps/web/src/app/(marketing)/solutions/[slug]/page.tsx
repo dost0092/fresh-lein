@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Play } from "lucide-react";
 import { WatchButton } from "@/components/Walkthrough";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -6,6 +7,7 @@ import { pageMeta } from "@/lib/seo";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { solutions } from "@/lib/site";
 import { Faq } from "@/components/marketing/Faq";
+import { SampleEmail } from "@/components/marketing/SampleEmail";
 import { FreeCells } from "@/components/marketing/FreeCells";
 import s from "@/components/marketing/marketing.module.css";
 
@@ -28,19 +30,17 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
   return (
     <>
       <section className={s.solHero}>
-        <div className="dots dots-fade" style={{ position: "absolute", inset: 0, zIndex: -1 }} />
-        <div className="signal-glow" style={{ position: "absolute", width: 800, height: 420, right: -240, top: -200, zIndex: -1, opacity: .5 }} />
-        <div className="container">
-          <div className={s.head} style={{ maxWidth: 980 }}>
-            <span className="eyebrow-brand">Use case · {sol.name}</span>
-            <h1 className="h-display">{sol.headline}<br /><span className="serif signal">{sol.headlineSerif}</span></h1>
+        <div className={`container ${s.solution}`}>
+          <div className={s.head}>
+            <span className="eyebrow-brand">{sol.name}</span>
+            <h1 className="h-display">{sol.headline}<br /><span>{sol.headlineSerif}</span></h1>
             <p className="lead" style={{ maxWidth: 640 }}>{sol.sub}</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
               <Link href={start} className="btn btn-signal btn-lg">Book a demo <ArrowIcon size={11} /></Link>
-              <Link href="/pricing" className="btn btn-outline btn-lg">Pricing</Link>
+              <WatchButton className="btn btn-ghost btn-lg"><Play size={14} fill="currentColor" />See how it works</WatchButton>
             </div>
-            <div style={{ marginTop: 4 }}><WatchButton /></div>
           </div>
+          <SampleEmail email={sol.email} />
         </div>
       </section>
 
@@ -48,7 +48,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         <div className={`container ${s.split}`}>
           <div>
             <span className="label-mono">Who the agent reaches</span>
-            <h2 className="h-section" style={{ margin: "16px 0 28px" }}>The right people. <span className="serif">Not a bought list.</span></h2>
+            <h2 className="h-section" style={{ margin: "16px 0 28px" }}>Choose your audience.</h2>
             <ul className={s.list} data-reveal-group>
               {sol.audience.map((a, i) => <li key={a}><span>{a}</span><span>0{i + 1}</span></li>)}
             </ul>
@@ -61,7 +61,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
                 <li key={st.title}><span>0{i + 1}</span><div><strong>{st.title}</strong><p>{st.body}</p></div></li>
               ))}
             </ol>
-            <Link href={start} className="btn btn-primary">Run this brief <ArrowIcon /></Link>
+            <Link href={start} className="btn btn-primary">Discuss this brief <ArrowIcon /></Link>
           </div>
         </div>
       </section>
@@ -70,8 +70,8 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         <div className={`container ${s.free}`}>
           <div>
             <span className="label-mono">Start with a call</span>
-            <h2 className="h-section" style={{ marginTop: 16 }}>100 emails. 2 replies. <span className="serif signal">Free.</span></h2>
-            <p className="lead" style={{ marginTop: 18 }}>Book a 30-minute call and we set it up with you. Your first 100 emails are free and you read the first two replies in full. Pay only once it's working.</p>
+            <h2 className="h-section" style={{ marginTop: 16 }}>Your first 100 emails are free.</h2>
+            <p className="lead" style={{ marginTop: 18 }}>Book a 30-minute call and we set it up with you. Your first 100 emails are free and you read the first two replies in full. <Link className="link" href="/pricing">See pricing</Link></p>
           </div>
           <FreeCells />
         </div>

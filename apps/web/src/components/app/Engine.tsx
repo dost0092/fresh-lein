@@ -9,12 +9,6 @@ import e from "./engine.module.css";
 
 export type EngineState = "ready" | "on" | "paused" | "loading";
 
-const REACH = [
-  { value: "80M+", label: "decision-makers", note: "searched for every brief" },
-  { value: "105M+", label: "companies", note: "with sector, size and market" },
-  { value: "97%", label: "inbox rate", note: "from warmed-up mailboxes" },
-];
-
 const STEPS: { icon: IconName; title: string; text: string; see: string; href: string }[] = [
   { icon: "search", title: "Find", text: "Matches your brief on role, firm and market, minus your do-not-contact list.", see: "The plan you approve", href: "/app/new" },
   { icon: "research", title: "Research", text: "Reads each person’s firm, role and recent moves before a word is written.", see: "A note on every lead", href: "/app/campaigns" },
@@ -25,24 +19,12 @@ const STEPS: { icon: IconName; title: string; text: string; see: string; href: s
 
 const STEP_STATE: Record<EngineState, string> = { on: "Running", paused: "Paused", ready: "", loading: "" };
 
-/**
- * The whole machine on one card: how much it searches, what it does in order, and where you
- * see each step. The same card on Home and Campaigns, so the product explains itself once.
- */
+/** Explain each campaign step and link to its workspace view. */
 export function Engine({ state = "ready", title = "How your autopilot works" }: { state?: EngineState; title?: string }) {
   const word = STEP_STATE[state];
   return (
     <Section title={title} more={<WatchButton className={`${sheet.sectionLink} ${e.watch}`}><Icon name="play" size="xs" />Watch it work · {WALKTHROUGH.length}</WatchButton>}>
       <div className={e.engine} data-state={state}>
-        <dl className={e.reach}>
-          {REACH.map((r) => (
-            <div key={r.label}>
-              <dt>{r.label}</dt>
-              <dd>{r.value}</dd>
-              <span>{r.note}</span>
-            </div>
-          ))}
-        </dl>
         <ol className={e.steps}>
           {STEPS.map((s, i) => (
             <li key={s.title}>

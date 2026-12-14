@@ -1,14 +1,15 @@
+import { SITE_TITLE } from "@/lib/seo";
 import { ImageResponse } from "next/og";
 
 // The share card for every page (LinkedIn, X, Slack, iMessage, email): ink on paper,
 // the logo, the line, and the campaign graph from the hero.
-export const alt = "FreshLien — Say who. We handle the rest.";
+export const alt = SITE_TITLE;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const INK = "#0d0e11";
-const PAPER = "#fafafa";
-const MUTED = "#6b6e77";
+const INK = "#101b35";
+const PAPER = "#f6f8fb";
+const MUTED = "#43506a";
 const LINE = "#e6e6e9";
 
 const nodes = [
@@ -31,18 +32,18 @@ export default function OpengraphImage() {
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <svg width="52" height="52" viewBox="0 0 24 24">
               <rect x="1" y="1" width="22" height="22" rx="6" fill={INK} />
-              <path d="M7 17V7h6.2a3.3 3.3 0 0 1 0 6.6H10" stroke={PAPER} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="16.6" cy="16.6" r="2.3" fill={PAPER} />
+              <path d="M17.6 12A5.6 5.6 0 1 1 13.8 6.7" stroke={PAPER} strokeWidth="2.3" fill="none" strokeLinecap="round" />
+              <circle cx="16.4" cy="8.4" r="1.75" fill="#f29a63" />
             </svg>
             <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1 }}>FreshLien</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 92, fontWeight: 700, lineHeight: 0.95, letterSpacing: -5 }}>
-            <div style={{ display: "flex" }}>Say&nbsp;<span style={{ color: MUTED }}>who.</span></div>
-            <div style={{ display: "flex" }}>We handle</div>
-            <div style={{ display: "flex" }}>the rest.</div>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 70, fontWeight: 700, lineHeight: 0.95, letterSpacing: -3 }}>
+            <div style={{ display: "flex" }}>Raise capital with</div>
+            <div style={{ display: "flex" }}>cold outreach</div>
+            <div style={{ display: "flex", color: "#254db5" }}>on autopilot.</div>
           </div>
           <div style={{ display: "flex", fontSize: 26, color: MUTED, lineHeight: 1.35 }}>
-            The outreach agent that finds the right people, writes to them, follows up and hands you the replies.
+            Find investors and property buyers. Approve your emails and let FreshLien handle the follow-ups.
           </div>
         </div>
         <div style={{ display: "flex", position: "relative", width: 420, height: 500, marginLeft: 36, marginTop: 6 }}>

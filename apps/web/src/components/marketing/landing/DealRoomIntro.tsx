@@ -40,7 +40,7 @@ function RoomArt() {
 
 export function DealRoomIntro() {
   return (
-    <section className={`${s.section} ${s.band}`}>
+    <section id="data-room" className={`${s.section} ${s.band}`}>
       <div className="container">
         <div className={s.split} data-reveal>
           <div className={s.splitCopy}>
@@ -55,7 +55,7 @@ export function DealRoomIntro() {
               <li><Icon name="check" size="sm" />Time on every file and slide, and a Slack alert when they open it</li>
               <li><Icon name="check" size="sm" />Revenue checked against Stripe, so the numbers aren&rsquo;t a claim</li>
             </ul>
-            <Link href="/app/room" className="btn btn-ghost">Build your data room <Icon name="arrow-right" size="xs" /></Link>
+            <Link href="/demo?note=I%20want%20to%20see%20the%20data%20room" className="btn btn-ghost">Request a data room demo <Icon name="arrow-right" size="xs" /></Link>
           </div>
           <div className={s.splitArt}><RoomArt /></div>
         </div>

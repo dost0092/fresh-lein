@@ -9,6 +9,7 @@ export type Solution = {
   sub: string;
   audience: string[];
   examplePrompt: string;
+  email: { recipient: string; subject: string; opening: string; ask: string };
   steps: { title: string; body: string }[];
 };
 
@@ -16,12 +17,18 @@ export const solutions: Solution[] = [
   {
     slug: "fundraising",
     name: "Fundraising",
-    short: "Angels, funds and family offices that back your stage.",
-    headline: "Raise the round.",
-    headlineSerif: "Skip the spreadsheet.",
+    short: "Reach angels and funds that invest at your stage.",
+    headline: "Find investors for",
+    headlineSerif: "your next round.",
     sub: "Describe your company and your round. FreshLien finds investors who write cheques like yours, sends a short personal note with your deck, follows up, and brings you the ones who want a call.",
     audience: ["Angel investors", "Pre-seed & seed funds", "Series A funds", "Family offices", "Strategic investors"],
     examplePrompt: "We're raising a $1.5M pre-seed for a proptech data platform. Find US angels and seed funds that back real-estate software.",
+    email: {
+      recipient: "Seed investor",
+      subject: "Rental data for small landlords",
+      opening: "I saw you backed Harbor’s property platform. We’re building a rental data tool for independent landlords and raising a $1.5M pre-seed round.",
+      ask: "Could I send you our deck?",
+    },
     steps: [
       { title: "Share the raise", body: "Stage, amount, sector, traction, deck link." },
       { title: "Approve the list", body: "See every investor and why they fit before anything is sent." },
@@ -31,12 +38,18 @@ export const solutions: Solution[] = [
   {
     slug: "real-estate",
     name: "Real estate",
-    short: "Cash buyers, small funds, lenders and agents for every deal.",
-    headline: "Every deal in front of buyers",
-    headlineSerif: "by tonight.",
-    sub: "Give FreshLien a property or a buy-box. It finds active cash buyers, small funds, hard-money lenders and agents in that market, pitches the deal with your numbers, and tracks who bites.",
+    short: "Find buyers and lenders active in your market.",
+    headline: "Reach buyers in",
+    headlineSerif: "your local market.",
+    sub: "Give FreshLien a property or a buy-box. It finds active cash buyers, small funds, hard-money lenders and agents in that market, shares the deal terms you approve and tracks interested replies.",
     audience: ["Cash buyers", "Small funds & syndicators", "Hard-money lenders", "Listing agents", "Wholesalers"],
     examplePrompt: "3-bed single-family in Tampa, 30% under ARV, closing in 21 days. Find cash buyers and small funds buying in Florida.",
+    email: {
+      recipient: "Local property buyer",
+      subject: "A three-bedroom home in Seminole Heights",
+      opening: "I saw your last two renovations in Tampa. I have a three-bedroom in Seminole Heights priced 30% below its estimated value after repairs. We’re looking to close in 21 days.",
+      ask: "Would you like the numbers and a walkthrough video?",
+    },
     steps: [
       { title: "Drop in the deal", body: "Address, numbers, timeline — or a whole buy-box." },
       { title: "Approve the buyers", body: "A focused list of active buyers in that exact market." },
@@ -46,27 +59,39 @@ export const solutions: Solution[] = [
   {
     slug: "sales",
     name: "Sales",
-    short: "Meetings with the companies and people you want as customers.",
-    headline: "Pipeline that builds",
-    headlineSerif: "while you sell.",
+    short: "Start conversations with potential customers.",
+    headline: "Start conversations",
+    headlineSerif: "with buyers.",
     sub: "Tell FreshLien what you sell and who buys it. It researches your market, picks the right roles and companies, writes like a person and books the conversations.",
     audience: ["Founders selling", "Heads of sales", "B2B SaaS", "Services & consultancies", "Manufacturers"],
     examplePrompt: "We sell compliance software to mid-size US banks. Find heads of risk and compliance at banks with 200–2,000 staff.",
+    email: {
+      recipient: "Head of compliance",
+      subject: "Manual reviews at your bank",
+      opening: "I noticed you’re hiring three compliance analysts. Our software flags unusual transactions so the team can spend more time on cases that need a closer look.",
+      ask: "How are you handling the review queue today?",
+    },
     steps: [
       { title: "Describe the offer", body: "What you sell, who it helps, what makes it different." },
       { title: "Approve the plan", body: "Roles, companies, angle, volume and budget — your call." },
-      { title: "Work the warm ones", body: "The agent drafts your answers. You send in one click." },
+      { title: "Work the warm ones", body: "Review suggested answers and send a reply in one click." },
     ],
   },
   {
     slug: "agencies",
     name: "Agencies",
-    short: "Run outreach for every client from one calm place.",
-    headline: "One agent.",
-    headlineSerif: "Every client's pipeline.",
+    short: "Manage outreach separately for each client.",
+    headline: "One workspace for",
+    headlineSerif: "each client.",
     sub: "Give each client its own workspace, brief, budget and inbox. Launch campaigns in minutes and send a PDF report without touching a spreadsheet.",
     audience: ["Lead-gen agencies", "Fractional sales teams", "Fundraising advisors", "Consultants", "Recruiters"],
     examplePrompt: "New client: a Lisbon design studio. Find marketing directors at European boutique hotel groups.",
+    email: {
+      recipient: "Hotel marketing director",
+      subject: "A booking page for your new Lisbon hotel",
+      opening: "I saw your new hotel in Lisbon opens this spring. Our studio helps independent hotels make it easier for guests to book directly on their phones.",
+      ask: "Could I send two examples from similar properties?",
+    },
     steps: [
       { title: "Add a client", body: "Separate workspace, budget and inbox for each." },
       { title: "Approve campaigns", body: "Or let your clients approve them themselves." },

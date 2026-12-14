@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
 import { BOOK_PREFILL, BOOKING, DISPLAY_ZONES, googleUrl, icsFile, localKey, mailtoUrl, openSlots, sendBooking, type Guest, type Slot } from "@/lib/booking";
+import { BLOCKED_MESSAGE, isBlockedEmail } from "@/lib/blocked";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "./booking.module.css";
 
@@ -102,7 +103,7 @@ export function Booking() {
 
   const errors = {
     name: guest.name.trim().length < 2 ? "Add your name." : "",
-    email: !EMAIL_RE.test(guest.email.trim()) ? "Enter a valid email so the invite reaches you." : "",
+    email: isBlockedEmail(guest.email) ? BLOCKED_MESSAGE : !EMAIL_RE.test(guest.email.trim()) ? "Enter a valid email so the invite reaches you." : "",
   };
   const valid = !errors.name && !errors.email;
 

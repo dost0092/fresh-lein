@@ -90,7 +90,7 @@ export default function CampaignsPage() {
         ]} />
       </Section>}
 
-      <Section title={!loading && !all.length ? "Nothing here yet" : "All campaigns"} note={all.length ? `${shown.length} of ${all.length}` : undefined}>
+      <Section title={loading || all.length ? "All campaigns" : undefined} note={all.length ? `${shown.length} of ${all.length}` : undefined}>
         <Panel>
           {(loading || all.length > 0) && <div className={sheet.toolbar}>
             <Seg label="Filter" value={filter} onChange={setFilter} options={[

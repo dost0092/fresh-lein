@@ -36,14 +36,14 @@ export function PricingDial() {
             <b><RollingNumber value={q.total === 0 ? "Free" : `$${q.total.toLocaleString()}`} rank={q.total} /></b>{q.total > 0 && <span className="muted"> / month</span>}
           </div>
         </div>
-        <input className="range" type="range" min={0} max={STEPS.length - 1} value={i} onChange={(e) => setI(Number(e.target.value))} aria-label="Emails per month" />
+        <input className="range" type="range" min={0} max={STEPS.length - 1} value={i} onChange={(e) => setI(Number(e.target.value))} aria-label="Emails per month" aria-valuetext={`${volume.toLocaleString()} emails`} />
         <div className={styles.dialTicks}>
           {TICKS.map(([at, label]) => (
             <button key={at} type="button" onClick={() => setI(at)} data-on={at === i || undefined}
               style={{ left: `${(at / (STEPS.length - 1)) * 100}%` }}>{label}</button>
           ))}
         </div>
-        <p className="muted" style={{ margin: 0, fontSize: 13 }}>Every email is {usd(PRICE_PER_EMAIL)}: finding the person, writing to them, follow-ups and replies included. Extra emails cost the same, and unused ones carry over.</p>
+        <p className="muted" style={{ margin: 0, fontSize: 13 }}>Each email sent costs {usd(PRICE_PER_EMAIL)}, including follow-ups. Research, writing and reply management are included. Unused paid emails carry over.</p>
       </div>
 
       <div className={styles.plans} data-reveal-group>
@@ -55,13 +55,15 @@ export function PricingDial() {
               <div className={styles.planTop}>
                 <span className="label-mono">{p.name}</span>
                 <span className={styles.planBadges}>
-                  {on && <span className="badge badge-signal">Fits {volume.toLocaleString()}/mo</span>}
+                  {on && <span className="badge badge-signal">
+                    {q.extra ? `+${q.extra.toLocaleString()} extra` : id === "free" ? "One time" : "Your volume"}
+                  </span>}
                   {id === RECOMMENDED && <span className={styles.recPill}>Recommended</span>}
                 </span>
               </div>
               <div className={styles.price}><b>${p.price}</b><small>{p.price ? "/ month" : `${p.emails} emails`}</small></div>
-              <p className="muted" style={{ margin: "0 0 20px", fontSize: 14 }}>{p.tagline}</p>
-              <Link href={`/book?${new URLSearchParams({ note: `Interested in the ${p.name} plan (${volume.toLocaleString()} emails a month).` })}`} className={`btn ${on ? "btn-signal" : "btn-ghost"}`} style={{ width: "100%", marginBottom: 22 }}>
+              <p className="muted" style={{ margin: "0 0 20px", fontSize: 14 }}>{on && q.extra ? `${usd(q.total)} per month with ${q.extra.toLocaleString()} extra emails.` : p.tagline}</p>
+              <Link href={`/book?${new URLSearchParams({ note: id === "free" ? "Interested in the first 100 free emails." : `Interested in the ${p.name} plan (${(on ? volume : p.emails).toLocaleString()} emails a month).` })}`} className={`btn ${on ? "btn-signal" : "btn-ghost"}`} style={{ width: "100%", marginBottom: 22 }}>
                 {id === "free" ? "Book a call" : `Choose ${p.name}`} <ArrowIcon />
               </Link>
               <ul className={styles.planList}>

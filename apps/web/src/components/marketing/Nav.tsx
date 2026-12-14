@@ -11,47 +11,68 @@ import { Person } from "@/components/ui/Identity";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import s from "./marketing.module.css";
 
-type Item = { href: string; title: string; sub: string; icon: IconName; img?: string };
-type Feature = { href: string; img: string; eyebrow: string; title: string; em: string; cta: string };
-type MenuDef = { id: string; label: string; items: Item[]; feature?: Feature; foot?: { href: string; label: string } };
+type Item = { href: string; workspace?: string; title: string; sub: string; icon: IconName; image?: string };
+type Feature = { image: string; label: string; title: string; action: string; href: string };
+type MenuDef = { id: string; label: string; feature: Feature; items: Item[]; foot?: { href: string; label: string } };
 
 const CASE_ICON: Record<string, IconName> = { fundraising: "raise", "real-estate": "home", sales: "target", agencies: "partners" };
 
 // Dropdowns share one panel: moving between triggers slides and resizes it instead of
-// closing and reopening. Each panel pairs a photo card with real product or scene thumbnails.
+// closing and reopening.
 const MENUS: MenuDef[] = [
   {
     id: "product", label: "Product",
-    feature: { href: "/#network", img: "/photos/focus.webp", eyebrow: "The network", title: "No lists to buy.", em: "No inboxes to warm.", cta: "How it works" },
+    feature: {
+      image: "/photos/focus.webp", label: "Product tour", title: "From a pitch deck to a booked call.",
+      action: "Watch the tour · 2:44", href: "/#how-it-works",
+    },
     items: [
-      { href: "/app/new", title: "Autopilot", sub: "Your website in, replies out.", icon: "launch", img: "/product/campaigns.webp" },
-      { href: "/app/inbox", title: "Inbox", sub: "Replies sorted, answers drafted.", icon: "inbox", img: "/product/inbox.webp" },
-      { href: "/app/room", title: "Data Room", sub: "Deck, files, tracked links.", icon: "deal-room", img: "/product/leads.webp" },
-      { href: "/app/analytics", title: "Analytics", sub: "What lands, by step and angle.", icon: "pitch-lab", img: "/product/analytics.webp" },
+      { href: "/#autopilot", workspace: "/app/new", title: "Autopilot", sub: "Plan and launch your outreach.", icon: "launch", image: "/product/campaigns.webp" },
+      { href: "/#replies", workspace: "/app/inbox", title: "Inbox", sub: "Replies sorted, answers drafted.", icon: "inbox", image: "/product/inbox.webp" },
+      { href: "/#data-room", workspace: "/app/room", title: "Data Room", sub: "Deck, files, tracked links.", icon: "deal-room", image: "/video/data-room.jpg" },
+      { href: "/#pipeline", workspace: "/app/pipeline", title: "Pipeline", sub: "Track replies and booked calls.", icon: "kanban", image: "/video/hot-leads.jpg" },
     ],
-    foot: { href: "/#how-it-works", label: "Watch how it works · 2:44" },
+    foot: { href: "/#network", label: "Explore integrations" },
   },
   {
     id: "cases", label: "Use cases",
-    feature: { href: "/book", img: "/photos/handshake.webp", eyebrow: "The point of all of it", title: "Less time on lists.", em: "More time in the room.", cta: "Book your setup call" },
-    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target", img: `/photos/${x.slug}.webp` })),
-    foot: { href: "/#try", label: "Something else? Try it on your deck" },
+    feature: {
+      image: "/photos/handshake.webp", label: "Campaign examples", title: "See what your first email could say.",
+      action: "Explore examples", href: "/#use-cases",
+    },
+    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target", image: `/photos/${x.slug}.webp` })),
+    foot: { href: "/#try", label: "Try it on your deck" },
   },
   {
     id: "resources", label: "Resources",
-    feature: { href: "/book", img: "/photos/agencies.webp", eyebrow: "Talk to us", title: "Thirty minutes.", em: "Bring your list.", cta: "Book a call" },
+    feature: {
+      image: "/photos/agencies.webp", label: "Meet the team", title: "Plan your first campaign with us.",
+      action: "Book a setup call", href: "/book",
+    },
     items: [
-      { href: "/pricing", title: "Pricing", sub: "$0.08 an email. Set up on a call.", icon: "upgrade" },
-      { href: "/app/integrations", title: "Integrations & MCP", sub: "Gmail, Slack, HubSpot, Claude.", icon: "integrations" },
+      { href: "/#tutorials", title: "Product videos", sub: "Analytics, hot leads and deck builder.", icon: "play" },
+      { href: "/#network", workspace: "/app/integrations", title: "Integrations & MCP", sub: "Slack, Calendly, Claude and more.", icon: "integrations" },
       { href: "/#compare", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
     ],
+    foot: { href: "/#deck", label: "Get a free pitch deck review" },
   },
 ];
-const LINKS = [{ href: "/pricing", label: "Pricing" }];
+const LINKS = [{ href: "/#how-it-works", label: "How it works" }, { href: "/pricing", label: "Pricing" }];
 
 const OPEN_DELAY = 80;
 const CLOSE_DELAY = 150;
+
+function FeaturedLink({ feature, close, active }: { feature: Feature; close: () => void; active: boolean }) {
+  return (
+    <Link className={s.menuFeature} href={feature.href} onClick={close} tabIndex={active ? 0 : -1}>
+      <img src={active ? feature.image : undefined} width={320} height={420} alt="" decoding="async" />
+      <span className={s.featureLabel}>{feature.label}</span>
+      <strong>{feature.title}</strong>
+      <span className={s.featureAction}>{feature.action} <Icon name="arrow-right" size="sm" /></span>
+    </Link>
+  );
+}
 
 function Chevron() {
   return (
@@ -83,12 +104,18 @@ function useSignedIn() {
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const me = useSignedIn();
+  // A client transition from the dark workspace can keep its document theme.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previous = root.dataset.theme;
+    root.dataset.theme = "light";
+    return () => { if (previous) root.dataset.theme = previous; };
+  }, []);
   const [open, setOpen] = useState<string | null>(null);
   const [geo, setGeo] = useState<{ x: number; w: number; h: number } | null>(null);
   const [morph, setMorph] = useState(false);
   const [sheet, setSheet] = useState(false);
-  // Menu photos (~1 MB) load only once someone reaches for the menu, not on every page view.
-  const [warm, setWarm] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState<string | null>(null);
 
   const timer = useRef<number | undefined>(undefined);
   const openedBy = useRef<"hover" | "click" | "key" | null>(null);
@@ -100,7 +127,7 @@ export function Nav() {
 
   const clear = () => window.clearTimeout(timer.current);
   const later = (fn: () => void, ms: number) => { clear(); timer.current = window.setTimeout(fn, ms); };
-  const show = (id: string, via: "hover" | "click" | "key") => { clear(); setWarm(true); openedBy.current = via; setOpen(id); };
+  const show = (id: string, via: "hover" | "click" | "key") => { clear(); openedBy.current = via; setOpen(id); };
   const hide = (refocus = false) => {
     clear();
     if (refocus && open) triggers.current[open]?.focus();
@@ -114,22 +141,34 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Panel geometry: under the active trigger, sized to its content, kept inside the pill's right edge.
+  // Allow the wider image panel to shift left on small laptops.
   const prevOpen = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (open) {
-      const t = triggers.current[open];
-      const sec = sections.current[open];
-      const group = groupRef.current;
-      if (t && sec && group) {
-        // Start under the trigger; never past the right edge of the window.
-        const room = window.innerWidth - group.getBoundingClientRect().left - 16;
-        const x = Math.max(0, Math.min(t.offsetLeft - 8, room - sec.offsetWidth));
-        setGeo({ x, w: sec.offsetWidth, h: sec.offsetHeight });
-      }
-      setMorph(prevOpen.current !== null && prevOpen.current !== open);
-    }
+    setMorph(!!open && !!prevOpen.current && prevOpen.current !== open);
     prevOpen.current = open;
+    if (!open) return;
+    const trigger = triggers.current[open];
+    const section = sections.current[open];
+    const group = groupRef.current;
+    if (!trigger || !section || !group) return;
+    section.scrollTop = 0;
+    function measure() {
+      if (!trigger || !section || !group) return;
+      if (window.innerWidth <= 1000) { setOpen(null); return; }
+      const left = group.getBoundingClientRect().left;
+      const w = section.offsetWidth + 2;
+      const rightLimit = document.documentElement.clientWidth - left - w - 16;
+      const x = Math.max(16 - left, Math.min(trigger.offsetLeft - 8, rightLimit));
+      setGeo({ x, w, h: section.offsetHeight + 2 });
+    }
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(section);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -172,6 +211,7 @@ export function Nav() {
     const at = items.indexOf(document.activeElement as HTMLAnchorElement);
     const next = which === "first" ? 0 : which === "last" ? items.length - 1 : (at + which + items.length) % items.length;
     items[next].focus({ preventScroll: true });
+    items[next].scrollIntoView({ block: "nearest", behavior: "instant" });
   }
 
   const close = () => setSheet(false);
@@ -180,13 +220,12 @@ export function Nav() {
     <>
       <header ref={headerRef} className={`${s.nav} ${scrolled || sheet ? s.navScrolled : ""}`}>
         <div className={`container ${s.navInner}`}>
-          <Logo />
+          <Logo size={31} />
           <div className={s.navRight}>
             <nav className={s.pill} aria-label="Main">
               <div
                 ref={groupRef}
                 className={s.navGroup}
-                onPointerEnter={() => setWarm(true)}
                 onPointerLeave={(e) => {
                   if (e.pointerType !== "mouse") return;
                   if (open) later(() => setOpen(null), CLOSE_DELAY); else clear();
@@ -258,25 +297,21 @@ export function Nav() {
                         }}
                       >
                         <div className={s.menuBody}>
-                          {m.feature && (
-                            <Link href={m.feature.href} className={s.menuFeature} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
-                              <img src={warm ? m.feature.img : undefined} alt="" width={240} height={300} loading="eager" fetchPriority="low" decoding="async" />
-                              <span className={s.menuFeatureText}>
-                                <small>{m.feature.eyebrow}</small>
-                                <b>{m.feature.title} <em>{m.feature.em}</em></b>
-                                <span>{m.feature.cta} <ArrowIcon size={9} /></span>
-                              </span>
-                            </Link>
-                          )}
+                          <FeaturedLink feature={m.feature} active={open === m.id} close={() => hide()} />
                           <div className={s.menuGrid}>
                             {m.items.map((it) => (
-                              <Link key={it.href} href={it.href} className={`${s.menuItem} ${it.img ? s.menuItemCard : ""}`} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
-                                {it.img
-                                  ? <span className={s.menuThumb}><img src={warm ? it.img : undefined} alt="" width={232} height={110} loading="eager" fetchPriority="low" decoding="async" /></span>
-                                  : <span className={s.menuIcon}><Icon name={it.icon} size="md" /></span>}
-                                <strong>{it.title} <ArrowIcon size={9} /></strong>
+                              <a key={it.href} href={me && it.workspace ? it.workspace : it.href}
+                                className={s.menuItem} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
+                                {it.image ? (
+                                  <span className={s.menuThumb} data-product={m.id === "product"}>
+                                    <img src={open === m.id ? it.image : undefined} alt="" width={232} height={100} decoding="async" />
+                                  </span>
+                                ) : (
+                                  <span className={s.menuIcon}><Icon name={it.icon} size="lg" /></span>
+                                )}
+                                <strong>{it.title} <ArrowIcon size={10} /></strong>
                                 <span className={s.menuSub}>{it.sub}</span>
-                              </Link>
+                              </a>
                             ))}
                           </div>
                         </div>
@@ -302,8 +337,7 @@ export function Nav() {
               ) : (
                 <>
                   <Link href="/login" className={s.navLink}>Log in</Link>
-                  <Link href="/#try" className={s.pillBook}>Try your deck</Link>
-                  <Link href="/demo" className={s.pillCta}>Book a demo</Link>
+                  <Link href="/demo" className={s.pillCta}>Book a demo <ArrowIcon size={10} /></Link>
                 </>
               )}
             </nav>
@@ -325,17 +359,26 @@ export function Nav() {
       {/* Outside the header: its backdrop-filter would otherwise trap position: fixed. */}
       <div id="mobile-sheet" className={`${s.sheet} ${sheet ? s.sheetOpen : ""}`} inert={!sheet}>
         {MENUS.map((m) => (
-          <details key={m.id} className={s.sheetGroup}>
+          <details key={m.id} className={s.sheetGroup} name="navigation"
+            onToggle={(e) => {
+              if (e.currentTarget.open) setMobileGroup(m.id);
+              else setMobileGroup((id) => id === m.id ? null : id);
+            }}>
             <summary className={s.sheetRow}>{m.label}<Icon name="chevron-down" size="sm" className={s.sheetChev} /></summary>
             <div className={s.sheetItems}>
+              <FeaturedLink feature={m.feature} active={sheet && mobileGroup === m.id} close={close} />
               {m.items.map((it) => (
-                <Link key={it.href} href={it.href} className={s.sheetSub} onClick={close}>
-                  <b>{it.title}</b>{it.sub && <small>{it.sub}</small>}
-                </Link>
+                <a key={it.href} href={me && it.workspace ? it.workspace : it.href} className={s.sheetSub} onClick={close}>
+                  {it.image
+                    ? <img src={sheet && mobileGroup === m.id ? it.image : undefined} alt="" width={68} height={44} />
+                    : <span className={s.menuIcon}><Icon name={it.icon} /></span>}
+                  <b>{it.title}</b><small>{it.sub}</small>
+                </a>
               ))}
             </div>
           </details>
         ))}
+        <Link href="/#how-it-works" className={s.sheetRow} onClick={close}>How it works <ArrowIcon size={11} /></Link>
         <Link href="/pricing" className={s.sheetRow} onClick={close}>Pricing <ArrowIcon size={11} /></Link>
         {!me && <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>}
         <div className={s.sheetFoot}>

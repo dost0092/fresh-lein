@@ -22,11 +22,11 @@ type Playbook = "raise" | "re_buyers" | "re_partners" | "customers" | "partners"
 type Plan = { company: string; oneLiner: string; sector: string; proposal: Proposal; people: Person[]; total: number };
 
 const BOOKS: { id: Playbook; icon: IconName; title: string; who: string; reach: string; vertical: string; goal: string; hint: string }[] = [
-  { id: "raise", icon: "raise", title: "Raise money", who: "investors", reach: "Angels, seed funds and family offices that back your stage and sector", vertical: "fundraising", goal: "investors",
+  { id: "raise", icon: "raise", title: "Raise capital", who: "investors", reach: "Angels, seed funds and family offices that back your stage and sector", vertical: "fundraising", goal: "investors",
     hint: "We help clinics cut no-shows with SMS reminders. 40 clinics use it, no-shows down 31%. Raising a $1.5M seed." },
   { id: "re_buyers", icon: "company", title: "Sell property", who: "buyers", reach: "Investors, family offices and wealth managers who buy what you're selling", vertical: "real_estate", goal: "buyers",
     hint: "Off-plan 1–3 bed apartments in Dubai Hills, from AED 1.4M, 60/40 payment plan, handover 2028." },
-  { id: "re_partners", icon: "partners", title: "Find property partners", who: "brokerages", reach: "Brokerages abroad whose clients buy where you build", vertical: "real_estate", goal: "partners",
+  { id: "re_partners", icon: "partners", title: "Property partners", who: "brokerages", reach: "Brokerages abroad whose clients buy where you build", vertical: "real_estate", goal: "partners",
     hint: "Developer of branded residences in Dubai Marina. 7% commission for partner agencies, launch in March." },
   { id: "customers", icon: "target", title: "Find customers", who: "buyers", reach: "Decision-makers at companies that need what you sell", vertical: "sales", goal: "customers",
     hint: "Payroll software for restaurants with 10–200 staff. Customers save 6 hours a week. $8 per employee." },
@@ -400,13 +400,13 @@ function NewCampaign() {
       <form className={s.stage} onSubmit={build}>
         <header className={s.intro}>
           <div className={s.context}><span className={s.orbit} aria-hidden="true" />New campaign{usingProject && <span className={s.company}>{usingProject.name}</span>}</div>
-          <h1 className={s.ask}>What should your autopilot <em>do?</em></h1>
+          <h1 className={s.ask}>What’s your campaign goal?</h1>
         </header>
         <fieldset className={s.fields} disabled={!!busy || reading}>
         <div className={s.goals} role="group" aria-label="Goal">
           {BOOKS.map((b) => (
             <button key={b.id} type="button" aria-pressed={book === b.id} className={s.goal} onClick={() => { setBook(b.id); if (!marketChosen.current) setMarket(defaultMarket[b.id]); setSuggested(false); }}>
-              <Icon name={b.icon} size="sm" /><span>{b.title}</span>
+              <Icon name={b.icon} size="lg" /><span>{b.title}</span>
             </button>
           ))}
         </div>

@@ -52,7 +52,7 @@ function Setup() {
           <div className={s.bigRing}><Ring value={done / steps.length} /><b className="num">{Math.round((done / steps.length) * 100)}%</b></div>
           <div>
             <p className={s.popTitle}>{all ? "You're fully set up" : "Your path to the first reply"}</p>
-            <p className={s.popSub}>{all ? "Campaigns run on their own and replies reach you sorted." : "You do the first step. Your autopilot does the rest."}</p>
+            <p className={s.popSub}>{all ? "Campaigns run on their own and replies reach you sorted." : "Review each step and approve your campaign when you’re ready."}</p>
           </div>
         </div>
         <ol className={s.steps}>

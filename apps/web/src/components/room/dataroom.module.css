@@ -51,7 +51,7 @@
 .folder:hover { background: var(--hover-tint); color: var(--fg); }
 .folder[aria-current] { background: var(--bg-4); color: var(--fg); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
 
-.filePane, .card { border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); overflow: hidden; }
+.filePane, .card { box-shadow: var(--shadow); border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); overflow: hidden; }
 .fileHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .crumb { margin: 0 0 2px; display: flex; align-items: center; gap: 5px; font-size: 11.5px; line-height: 1.3; color: var(--muted); }
 .crumb span { color: var(--line-3); }
@@ -112,8 +112,8 @@
 .kind b { font-size: 14px; font-weight: 600; }
 .kind small { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 .kindFolders { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
-.kind[aria-checked="true"] { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
-.kind[aria-checked="true"] :global(.icon) { color: var(--fg); }
+.kind[aria-checked="true"] { border-color: var(--signal); background: var(--signal-soft); box-shadow: 0 0 0 1px var(--signal); }
+.kind[aria-checked="true"] :global(.icon) { color: var(--signal); }
 .newRow { display: flex; gap: 8px; }
 .newRow .input { flex: 1; }
 .err { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--danger); }

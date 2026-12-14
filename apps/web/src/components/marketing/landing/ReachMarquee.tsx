@@ -1,35 +1,37 @@
-import { FIRMS, type Firm } from "./brands";
-import s from "./landing.module.css";
+"use client";
 
-const LOGO_H = 26;
+import { useState } from "react";
+import { Pause, Play } from "lucide-react";
+import { FIRMS } from "./brands";
+import s from "./hero.module.css";
 
-function Card({ f }: { f: Firm }) {
-  // Every logo gets the same height; wide wordmarks are capped so no single one dominates.
-  const width = Math.min(Math.round((f.w / f.h) * LOGO_H), 150);
-  return (
-    <li className={s.firm}>
-      <span className={s.firmLogo}>
-        <img src={f.src} alt={f.name} width={width} height={LOGO_H} loading="eager" decoding="async" draggable={false} />
-        {f.label && <b>{f.label}</b>}
-      </span>
-      <small>{f.sector}</small>
-    </li>
-  );
-}
-
-/** Who FreshLien is built for: the investors, funds and property firms its users reach. Moves right to left. */
+// These are examples of outreach targets. Only announce the first copy.
 export function ReachMarquee() {
+  const [paused, setPaused] = useState(false);
+  const Control = paused ? Play : Pause;
   return (
-    <div className={s.reach}>
-      <p className={s.reachLabel}>Built for reaching funds and firms like these</p>
+    <section className={s.reach} aria-labelledby="reach-label">
+      <p id="reach-label">Built for reaching investors and real estate firms like these</p>
       <div className={s.marquee}>
-        <ul className={s.marqueeTrack} aria-label="Firms FreshLien users reach">
-          {FIRMS.map((f) => <Card key={f.name} f={f} />)}
-        </ul>
-        <ul className={s.marqueeTrack} aria-hidden="true">
-          {FIRMS.map((f) => <Card key={f.name} f={f} />)}
-        </ul>
+        <div className={s.window}>
+          <div className={s.track} data-paused={paused}>
+            {[0, 1].map((copy) => (
+              <ul key={copy} aria-hidden={copy === 1}>
+                {FIRMS.map((f) => (
+                  <li key={f.name} title={f.sector}>
+                    <img src={f.src} alt={f.label ? "" : f.name} width={f.w} height={f.h} />
+                    {f.label}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+        <button type="button" className={s.control} onClick={() => setPaused(!paused)}
+          aria-label={paused ? "Resume scrolling logos" : "Pause scrolling logos"}>
+          <Control size={13} fill="currentColor" aria-hidden="true" />
+        </button>
       </div>
-    </div>
+    </section>
   );
 }

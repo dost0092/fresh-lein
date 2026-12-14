@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Blank, Figures, Find, Notice, Panel, Row, Section, Seg, Sheet } from "@/components/app/Sheet";
+import { Overview } from "@/components/app/Overview";
+import { Blank, Find, Notice, Panel, Row, Section, Seg, Sheet } from "@/components/app/Sheet";
 import { Person } from "@/components/ui/Identity";
 import { InlineError, Skeleton, Tag, useToast } from "@/components/ui/kit";
 import type { Client } from "@/lib/accessAdmin";
@@ -61,10 +62,10 @@ export default function ClientsPage() {
 
   return (
     <Sheet title="Clients" sub="FreshLien is invite-only. New accounts wait here until you let them in, usually after the call.">
-      <Figures items={[
-        { label: "Waiting", value: clients ? counts.pending : <Skeleton w={40} h={22} />, hint: "Signed up, not let in yet", on: view === "pending", onClick: () => setView("pending") },
-        { label: "With access", value: clients ? counts.approved : <Skeleton w={40} h={22} />, on: view === "approved", onClick: () => setView("approved") },
-        { label: "Revoked", value: clients ? counts.revoked : <Skeleton w={40} h={22} />, on: view === "revoked", onClick: () => setView("revoked") },
+      <Overview label="Client access" items={[
+        { label: "Waiting", icon: "people", value: clients ? counts.pending : <Skeleton w={40} h={22} />, selected: view === "pending", select: () => setView("pending") },
+        { label: "With access", icon: "check", tone: "green", value: clients ? counts.approved : <Skeleton w={40} h={22} />, selected: view === "approved", select: () => setView("approved") },
+        { label: "Revoked", icon: "lock", tone: "amber", value: clients ? counts.revoked : <Skeleton w={40} h={22} />, selected: view === "revoked", select: () => setView("revoked") },
       ]} />
 
       <Section title="Let someone in" note="Use the email they booked with. If they have no account yet, one is made for them.">

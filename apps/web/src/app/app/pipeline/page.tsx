@@ -129,9 +129,9 @@ export default function PipelinePage() {
         <Notice tone="warn" action={<button className="btn btn-ghost btn-sm" onClick={() => { replies.reload(); campaigns.reload(); }}>Retry</button>}>Couldn’t load the pipeline.</Notice>
       ) : !scoped.length ? (
         <>
-          <Section title="Nothing here yet">
+          <Section>
             <Panel>
-              <Blank icon="kanban" title="Your pipeline fills itself"
+              <Blank icon="kanban" title="Track conversations by stage"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
                 Everyone who answers lands here, sorted by how close they are to a yes. Move them along as the conversation goes.
               </Blank>
@@ -184,7 +184,7 @@ export default function PipelinePage() {
         {loading ? (
           <div className={s.pad}><Skeleton h={44} /><Skeleton h={44} /><Skeleton h={44} /></div>
         ) : !groups.length ? (
-          <Blank icon="kanban" title={scoped.length ? "Nobody matches" : "Your pipeline fills itself"}
+          <Blank icon="kanban" title={scoped.length ? "Nobody matches" : "Track conversations by stage"}
             actions={scoped.length ? <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); setOnly(null); }}>Clear filters</button>
               : <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>}>
             {scoped.length ? "Try another name, or clear the stage filter." : "Start a campaign and your autopilot writes to the right people. Each one who answers lands here, sorted by how close they are to a yes."}

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Icon } from "@/components/Icon";
 import { prefillBooking, sendDemoRequest, type DemoRequest } from "@/lib/booking";
+import { BLOCKED_MESSAGE, isBlockedEmail } from "@/lib/blocked";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "./demo.module.css";
 
@@ -25,7 +26,8 @@ export function Demo() {
 
   const set = <K extends keyof DemoRequest>(k: K, v: DemoRequest[K]) => setF((x) => ({ ...x, [k]: v }));
   const toggle = (i: string) => set("interests", f.interests.includes(i) ? f.interests.filter((x) => x !== i) : [...f.interests, i]);
-  const missing = { firstName: !f.firstName.trim(), email: !EMAIL_RE.test(f.email.trim()), website: !f.website.trim() };
+  const blocked = isBlockedEmail(f.email);
+  const missing = { firstName: !f.firstName.trim(), email: !EMAIL_RE.test(f.email.trim()) || blocked, website: !f.website.trim() };
   const bad = (k: keyof typeof missing) => tried && missing[k];
 
   async function submit(e: React.FormEvent) {
@@ -73,7 +75,7 @@ export function Demo() {
       <label className="field">
         <span className="label">Work email</span>
         <input className="input" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} placeholder="you@company.com" aria-invalid={bad("email") || undefined} />
-        {bad("email") && <span className="field-error"><Icon name="alert" size="sm" />Enter a full email address, like you@company.com.</span>}
+        {bad("email") && <span className="field-error"><Icon name="alert" size="sm" />{blocked ? BLOCKED_MESSAGE : "Enter a full email address, like you@company.com."}</span>}
       </label>
       <div className={s.row}>
         <label className="field">

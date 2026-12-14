@@ -30,10 +30,9 @@ export function CookieNotice() {
   return (
     <div className={s.cookie} role="region" aria-label="Cookies">
       <p>
-        <b>Only the cookies we need.</b> We use essential cookies to keep you signed in and remember your settings.
-        No ads, no tracking. <Link href="/cookies">Cookie policy</Link>
+        We use essential cookies only. <Link href="/cookies">Cookie policy</Link>
       </p>
-      <button type="button" className="btn btn-primary" onClick={close}>OK</button>
+      <button type="button" className="btn btn-primary" onClick={close}>Got it</button>
     </div>
   );
 }
