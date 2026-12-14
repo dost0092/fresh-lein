@@ -1,5 +1,6 @@
 "use client";
 
+import { Blank, Panel } from "@/components/app/Sheet";
 import { Overview } from "@/components/app/Overview";
 
 import Link from "next/link";
@@ -438,7 +439,11 @@ function DataRoom() {
     </div>
   );
 
-  if (!signedIn) return <div className={a.page}>{header}<div className={s.card}><p className={s.emptyLine}>Sign in to create a data room.</p></div></div>;
+  if (!signedIn) return <div className={a.page}>{header}<Panel>
+    <Blank icon="deal-room" title="Sign in to create a data room" actions={<Link href="/login?next=/app/room" className="btn btn-primary">Sign in</Link>}>
+      Organize your materials and manage who can open each link.
+    </Blank>
+  </Panel></div>;
   if (rooms === null) return <div className={a.page}>{header}<div className={s.skeleton} /></div>;
   if (error) return <div className={a.page}>{header}<div className={s.card}><p className={s.emptyLine}>{error}</p></div><div style={{ marginTop: 24 }}><VerifiedNumbers /></div></div>;
   if (rooms.length === 0) return <div className={a.page}>{header}<NewRoom onCreated={(rid) => { void loadRooms(); go({ room: rid }); }} /></div>;

@@ -2,7 +2,7 @@
 
 import { Overview, companyCount } from "@/components/app/Overview";
 
-import { WALKTHROUGH, WatchButton } from "@/components/Walkthrough";
+import { WatchButton } from "@/components/Walkthrough";
 import { AutopilotBrief } from "@/components/app/AutopilotBrief";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -15,7 +15,6 @@ import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
 
 import type { Campaign, Reply } from "@/lib/types";
-import { Engine } from "@/components/app/Engine";
 import h from "@/components/app/home.module.css";
 
 const STOP_COPY: Record<string, string> = { out_of_emails: "Paused: out of emails" };
@@ -81,26 +80,22 @@ function Journey({ steps, pending }: { steps: JourneyStep[]; pending: boolean })
   const now = pending ? -1 : steps.findIndex((t) => !t.done);
   const done = steps.filter((t) => t.done).length;
   return (
-    <Section title="Your path to the first reply" note={pending ? undefined : `${done} of ${steps.length} done`}>
-      <Panel>
-        <div className={h.progress} aria-hidden="true"><i style={{ width: `${pending ? 0 : (done / steps.length) * 100}%` }} /></div>
-        <ol className={sheet.rows} aria-busy={pending || undefined}>
-          {steps.map((t, i) => {
-            const state = pending ? "next" : t.done ? "done" : i === now ? "now" : "next";
-            return (
-              <li key={t.key} data-state={state} className={h.step}>
-                <Row href={t.href}
-                  lead={<span className={sheet.num} data-state={state}>{state === "done" ? <Icon name="check" size="xs" /> : t.n}</span>}
-                  title={t.title} detail={t.we}
-                  aside={pending ? <Skeleton w={52} h={22} r={6} />
-                    : t.done ? <span className={sheet.status} data-tone="ok"><i />Done</span>
-                    : i === now ? <span className="btn btn-signal btn-xs">{t.cta}<Icon name="arrow-right" size="xs" /></span>
-                    : <span className={h.later}>{t.cta}</span>} />
-              </li>
-            );
-          })}
-        </ol>
-      </Panel>
+    <Section title="Getting started" note={pending ? undefined : `${done} of ${steps.length} complete`}>
+      <ol className={h.journey} aria-busy={pending}>
+        {steps.map((t, i) => (
+          <li key={t.key}>
+            <Link href={t.href} data-current={now === i || undefined}>
+              <span className={h.stepTop}>
+                <Lead icon={t.done ? "check" : t.icon} tone={t.done ? "ok" : now === i ? "signal" : undefined} />
+                {pending ? <Skeleton w={36} h={16} /> : t.done ? <span className={h.done}>Done</span> : `Step ${t.n}`}
+              </span>
+              <strong>{t.title}</strong>
+              <span>{t.we}</span>
+              <span className={h.stepLink}>{t.done ? "View" : t.cta}<Icon name="arrow-right" size="xs" /></span>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </Section>
   );
 }
@@ -170,7 +165,7 @@ function Home() {
         : project ? `Outreach for ${project.name}` : "Describe your audience. Review the plan before Autopilot starts."}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
-        <Link href="/app/new" className="btn btn-outline btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
+        <Link href="/app/new" className="btn btn-outline btn-sm"><Icon name="campaign" size="sm" />New campaign</Link>
       </>}>
 
       <DemoBanner show={campaigns.demo || replies.demo} />
@@ -204,8 +199,8 @@ function Home() {
                 <Icon name="chevron-right" size="xs" />
               </Link></li>
             ))}</ul> : !campaigns.error && !replies.error &&
-              <div className={h.clear}><Icon name="check" size="md" /><b>{list.length ? "Nothing waiting for review" : "Your first campaign starts here"}</b>
-                <small>{list.length ? "Approvals and recent replies that need you will appear here." : "Describe your audience, then check the matches and messages before you launch."}</small>
+              <div className={h.clear}><Lead icon={list.length ? "check" : "inbox"} tone={list.length ? "ok" : "signal"} /><b>{list.length ? "Nothing waiting for review" : "No pending reviews"}</b>
+                <small>{list.length ? "Approvals and recent replies that need you will appear here." : "Campaign approvals and replies that need an answer will appear here."}</small>
               </div>}
           </>}
           <Link className={h.alerts} href="/app/integrations?connect=slack">
@@ -246,13 +241,11 @@ function Home() {
               ) : replies.error ? <p className={h.pad}>{replies.error}</p> : recent.length ? (
                 <ul className={sheet.rows}>{recent.map((r) => <ReplyRow key={r.id} r={r} />)}</ul>
               ) : (
-                <Blank icon="inbox" title="No replies yet">Replies arrive a day or two after the first emails go out.</Blank>
+                <Blank icon="inbox" title="No replies yet">You’ll see replies here when someone responds to a campaign.</Blank>
               )}
             </Panel>
           </Section>
         </div>
-      ) : loaded && !campaigns.loading ? (
-        <Engine state="ready" />
       ) : null}
     </Sheet>
   );

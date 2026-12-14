@@ -8,11 +8,11 @@
 .steps span { color: var(--muted); font-size: 14.5px; }
 .login { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
 
-.card { display: grid; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -18px rgb(0 0 0 / 0.18); }
+.card { display: grid; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -18px rgb(0 0 0 / 0.18); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
 .chips legend { margin-bottom: 8px; padding: 0; }
-.chips button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg-2); font: inherit; font-size: 13.5px; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+.chips button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg-2); font: inherit; font-size: 13.5px; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
 .chips button:hover { border-color: var(--line-3); background: var(--hover-tint); }
 .chips button[aria-pressed="true"] { border-color: var(--signal-line); background: var(--signal-soft); color: var(--signal); }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

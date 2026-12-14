@@ -323,7 +323,9 @@ export function AgentChat() {
       setTimeout(() => send(prompt), 50);
     } else if (prompt) setInput(prompt);
     if (q.toString()) router.replace("/app/agent");
-    box.current?.focus();
+    if (prompt || matchMedia("(pointer: fine)").matches) {
+      box.current?.focus({ preventScroll: !prompt });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -466,14 +468,14 @@ export function AgentChat() {
     <div className={s.wrap}>
       <div className={s.scroll}>
         {items.length === 0 ? (
-          <div className={`${s.hello} dots`}>
+          <div className={s.hello}>
             <div className={s.helloInner}>
-              <span className="eyebrow-brand fade-up">{ws.campaigns.length === 0 ? "Your free campaign is ready" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} flying`}</span>
-              <h1 className={`${s.helloTitle} fade-up`}>{first ? <>{first}, who do you<br />need to <em>reach?</em></> : <>Who do you need<br />to <em>reach?</em></>}</h1>
-              <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Describe it in a sentence. The agent searches every country and industry, finds the people and brings you a plan to approve.</p>
+              <span className="eyebrow-brand fade-up">{ws.campaigns.length === 0 ? "Outreach agent" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} in your workspace`}</span>
+              <h1 className={`${s.helloTitle} fade-up`}>{first ? `${first}, who do you want to reach?` : "Who do you want to reach?"}</h1>
+              <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Describe your audience or choose a starting point. Review the matches and emails before you launch.</p>
               <div className={s.suggestions}>
-                {suggestions.map(({ icon, title, text }, i) => (
-                  <button key={title} className={`${s.suggestion} fade-up`} style={{ animationDelay: `${0.05 * i + 0.1}s` }} onClick={() => send(text)}>
+                {suggestions.map(({ icon, title, text }) => (
+                  <button key={title} className={s.suggestion} onClick={() => send(text)}>
                     <span className={s.sugIcon}><Icon name={icon} size="md" /></span>
                     <strong>{title}</strong>
                     <span>{text}</span>

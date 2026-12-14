@@ -1,3 +1,4 @@
+import { BLOCKED_MESSAGE, isBlockedEmail } from "@/lib/blocked";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { BUCKET, notifyRoomView } from "@/lib/roomsServer";
 
@@ -56,6 +57,7 @@ export async function POST(req: Request, { params }: Ctx) {
   if (b.op === "enter") {
     const email = (b.email ?? "").trim().toLowerCase().slice(0, 160);
     const name = (b.name ?? "").trim().slice(0, 80);
+    if (isBlockedEmail(email)) return Response.json({ error: BLOCKED_MESSAGE }, { status: 403 });
     if (l.link.require_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ error: "Enter a valid work email." }, { status: 400 });
     const { data: visit, error } = await l.db.from("room_visits").insert({
       link_id: l.link.id, room_id: l.room.id, owner_id: l.link.owner_id, email, name, device: device(req.headers.get("user-agent") ?? ""),

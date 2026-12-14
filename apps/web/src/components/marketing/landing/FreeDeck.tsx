@@ -5,7 +5,7 @@ import s from "./landing.module.css";
 
 // What a founder gets back from one upload. Scores in the art are an example, labelled as such.
 const GETS = [
-  { title: "Where investors stop reading", body: "We go slide by slide and mark the one where a partner closes the tab, and why. Usually it's the ask, or a market slide with no number on it." },
+  { title: "Where the story gets unclear", body: "We flag slides where a reader might miss your traction, market size or funding goal." },
   { title: "What to change, in plain words", body: "\u201CMove traction to slide 3.\u201D \u201CCut the team slide to four faces.\u201D Short notes you can fix in an afternoon." },
   { title: "A redesigned deck, yours to keep", body: "Our designer rebuilds it in your brand, ready to send. If you never run a campaign with us, you still keep it." },
 ];
@@ -66,7 +66,7 @@ export function FreeDeck() {
             <SectionHead
               eyebrow="Free for founders"
               title={<>Send us your deck. <em>Get back a better one.</em></>}
-              sub="Most investors give a deck under three minutes. Before we write to any of them, we make sure yours holds up."
+              sub="We review your story, numbers and ask before your first investor email goes out."
             />
             <ol className={s.gets}>
               {GETS.map((g, i) => (

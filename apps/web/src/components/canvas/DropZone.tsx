@@ -54,7 +54,6 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
   const [elapsed, setElapsed] = useState(0);
   const [err, setErr] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const card = useRef<HTMLDivElement>(null);
   const askRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -107,15 +106,6 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
     requestAnimationFrame(() => { const el = askRef.current; if (el) { el.focus(); el.setSelectionRange(text.length, text.length); } });
   }
 
-  // A soft light follows the pointer across the card.
-  function glow(e: React.PointerEvent<HTMLDivElement>) {
-    const el = card.current;
-    if (!el || e.pointerType !== "mouse") return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    el.style.setProperty("--my", `${e.clientY - r.top}px`);
-  }
-
   const mmss = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
   const Title = landing ? "h1" : "h2";
   const steps = working
@@ -125,14 +115,11 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
 
   return (
     <div className={hero ? s.dropHero : `${s.dropPage} ${landing ? s.dropLanding : ""}`}>
-      {!hero && <div className={s.dropBg} aria-hidden="true"><span className={s.orbA} /><span className={s.orbB} /></div>}
 
       {landing && <span className={`${s.dropKicker} fade-up`}><span className="dot dot-live" /><span className={s.shine}>Free to start · 100 people found, 5 emailed</span></span>}
 
       <div
-        ref={card}
         className={`${s.drop} ${over ? s.dropOver : ""} ${working ? s.dropBusy : ""} fade-up`}
-        onPointerMove={glow}
         onDragOver={(e) => { e.preventDefault(); if (!working) { setOver(true); setMode("file"); } }}
         onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
         onDrop={(e) => { e.preventDefault(); setOver(false); if (!working) file(e.dataTransfer.files?.[0]); }}

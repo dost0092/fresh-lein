@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { IconName } from "@/components/icons";
 import { useAccount } from "./useAccount";
 import { useProfile } from "./useProfile";
 
 // The five steps to a first reply. Home shows them as a path; the top bar shows the count.
 // One definition, so both always agree.
 
-export type JourneyStep = { key: string; n: number; title: string; we: string; href: string; cta: string; done: boolean };
+export type JourneyStep = { key: string; icon: IconName; n: number; title: string; we: string; href: string; cta: string; done: boolean };
 type Facts = { campaigns: number; running: number; sent: number; replies: number; rooms: number };
 
 let cache: Promise<Facts> | null = null;
@@ -42,11 +43,11 @@ export function useJourney(): { steps: JourneyStep[]; done: number; ready: boole
   useEffect(() => { if (loaded && account.signedIn) void load().then(setF); }, [loaded, account.signedIn]);
   const property = project?.vertical === "real_estate";
   const steps: JourneyStep[] = [
-    { key: "profile", n: 1, title: "Your profile", we: "Your name, company and offer. Every email is written from it and signed by you.", href: "/app/settings", cta: "Fill in", done: Boolean((profile.name || account.name) && (project?.offer || project?.website || profile.offer)) },
-    { key: "deck", n: 2, title: property ? "Your brochure" : "Your deck", we: property ? "A clean brochure buyers can open from any email." : "The deck investors open when they reply. We build or polish it.", href: "/app/room/deck", cta: "Build", done: (f?.rooms ?? 0) > 0 },
-    { key: "audience", n: 3, title: "Who to reach", we: property ? "Buyers, family offices or brokers, in the markets you choose." : "Angels, seed funds and family offices that back companies like yours.", href: "/app/new", cta: "Choose", done: (f?.campaigns ?? 0) > 0 },
-    { key: "launch", n: 4, title: "Autopilot on", we: "We find each person, write to them one by one and follow up twice.", href: "/app/new", cta: "Start", done: (f?.running ?? 0) > 0 || (f?.sent ?? 0) > 0 },
-    { key: "replies", n: 5, title: "First replies", we: "Sorted by intent in your inbox and pipeline, with an answer drafted.", href: "/app/pipeline", cta: "Open", done: (f?.replies ?? 0) > 0 },
+    { key: "profile", icon: "user", n: 1, title: "Your profile", we: "Set your sender name, company and offer.", href: "/app/settings", cta: "Edit profile", done: Boolean((profile.name || account.name) && (project?.offer || project?.website || profile.offer)) },
+    { key: "deck", icon: "file", n: 2, title: property ? "Your brochure" : "Your deck", we: property ? "A clean brochure buyers can open from any email." : "Prepare the pitch deck you’ll share with investors.", href: "/app/room/deck", cta: "Build", done: (f?.rooms ?? 0) > 0 },
+    { key: "audience", icon: "people", n: 3, title: "Who to reach", we: property ? "Buyers, family offices or brokers, in the markets you choose." : "Choose investors by stage, sector and region.", href: "/app/new", cta: "Choose", done: (f?.campaigns ?? 0) > 0 },
+    { key: "launch", icon: "launch", n: 4, title: "Launch campaign", we: "Approve your contacts, emails and daily limit.", href: "/app/new", cta: "Start", done: (f?.running ?? 0) > 0 || (f?.sent ?? 0) > 0 },
+    { key: "replies", icon: "inbox", n: 5, title: "First replies", we: "Track interest and move conversations forward.", href: "/app/pipeline", cta: "Open", done: (f?.replies ?? 0) > 0 },
   ];
   const pending = !loaded || (account.signedIn && f === null);
   return { steps, done: steps.filter((t) => t.done).length, ready: loaded && account.signedIn && f !== null, pending };

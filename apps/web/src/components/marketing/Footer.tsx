@@ -9,9 +9,9 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     title: "Product",
     links: [
       { href: "/#autopilot", label: "Autopilot" },
-      { href: "/app/pipeline", label: "Pipeline" },
-      { href: "/app/inbox", label: "Inbox" },
-      { href: "/app/room", label: "Deal Room" },
+      { href: "/#pipeline", label: "Pipeline" },
+      { href: "/#replies", label: "Inbox" },
+      { href: "/#data-room", label: "Deal Room" },
       { href: "/pricing", label: "Pricing" },
     ],
   },
@@ -19,9 +19,9 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Resources",
     links: [
-      { href: "/#autopilot", label: "Autopilot" },
-      { href: "/#frustrations", label: "Why FreshLien" },
-      { href: "/app/integrations#mcp", label: "Integrations & MCP" },
+      { href: "/#how-it-works", label: "How it works" },
+      { href: "/#compare", label: "Why FreshLien" },
+      { href: "/#network", label: "Integrations & MCP" },
       { href: "/book", label: "Book a call" },
     ],
   },
@@ -56,7 +56,7 @@ export function Footer() {
           {COLUMNS.map((c) => (
             <div key={c.title}>
               <h2>{c.title}</h2>
-              {c.links.map((l) => (l.href.startsWith("mailto:")
+              {c.links.map((l) => (l.href.startsWith("mailto:") || l.href.startsWith("/#")
                 ? <a key={l.href} href={l.href}>{l.label}</a>
                 : <Link key={l.href} href={l.href}>{l.label}</Link>))}
             </div>

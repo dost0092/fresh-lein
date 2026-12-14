@@ -29,9 +29,9 @@ export function Preview() {
       <div className={s.wrap}>
         <div className={s.empty}>
           <span className="eyebrow-brand">Free preview</span>
-          <h1 className="h-display">No preview yet.</h1>
-          <p className="lead">Drop a pitch deck, a listing or your website on the front page. In about a minute you’ll see who we’d reach and what we’d say.</p>
-          <Link href="/#try" className="btn btn-primary">Try it on your deck <ArrowIcon size={11} /></Link>
+          <h1 className="h-display">Preview your outreach.</h1>
+          <p className="lead">Share a pitch deck, property listing or website to see potential matches and a sample email. Nothing will be sent.</p>
+          <Link href="/#try" className="btn btn-primary">Create a preview <ArrowIcon size={11} /></Link>
         </div>
       </div>
     );

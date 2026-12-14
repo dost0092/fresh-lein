@@ -4,14 +4,14 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import s from "./auth.module.css";
 
-const POINTS = ["Set up with you on a 30-minute call", "Approve once, then it runs on its own", "Nothing sends without your stamp"];
+const POINTS = ["Review every campaign before it sends", "Follow-ups stop on reply"];
 
 /** The product itself, on the same indigo stage as the landing page. Shows what they typed, live. */
 function Stage({ goal }: { goal: string }) {
   return (
     <div className={s.panel}>
       <p className={s.kicker}>For founders, funds and property teams</p>
-      <h2 className={s.panelTitle}>Campaigns that run themselves. Replies that come to you.</h2>
+      <h2 className={s.panelTitle}>Track every introduction, from first email to booked call.</h2>
       <figure className={s.shot}>
         <div className={s.browser}>
           <div className={s.browserBar} aria-hidden="true">

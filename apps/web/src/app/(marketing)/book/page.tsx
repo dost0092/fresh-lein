@@ -16,8 +16,8 @@ export default function BookPage() {
       <div className="container">
         <div className={s.head}>
           <span className="eyebrow-brand">Book a call</span>
-          <h1 className="h-display">Thirty minutes.<br /><span className="serif">Bring your list.</span></h1>
-          <p className="lead" style={{ maxWidth: 560 }}>Pick a time that works for you. Times are shown in US Eastern; switch the time zone on the left.</p>
+          <h1 className="h-display">Plan your <span className="serif">outreach.</span></h1>
+          <p className="lead" style={{ maxWidth: 560 }}>Choose a time for a 30-minute call. You can change the time zone in the booking panel.</p>
         </div>
         <Booking />
       </div>

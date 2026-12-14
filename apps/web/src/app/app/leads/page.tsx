@@ -65,7 +65,7 @@ export default function LeadsPage() {
         { label: "Companies", tone: "violet", icon: "company", value: companies.size.toLocaleString() },
         { label: "Campaigns", tone: "green", icon: "campaign", value: campaigns.size.toLocaleString() },
       ]} />}
-      <Section title={error ? "Contacts" : !loading && !data?.length ? "Nothing here yet" : "Contacts"}>
+      <Section title={error || loading || data?.length ? "Contacts" : undefined}>
         <Panel>
           {(data?.length ?? 0) > 0 && (
             <div className={sheet.toolbar}>

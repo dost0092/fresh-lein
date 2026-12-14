@@ -35,7 +35,7 @@ export default function RoomLink({ params }: { params: Promise<{ token: string }
   useEffect(() => {
     const saved = (() => { try { return localStorage.getItem(key) ?? ""; } catch { return ""; } })();
     fetch(`/api/d/${token}${saved ? `?visit=${saved}` : ""}`).then((r) => r.json().then((j) => ({ ok: r.ok, j }))).then(({ ok, j }) => {
-      if (!ok) { setError(j.error ?? "This link is no longer active."); return; }
+      if (!ok) { setError(j.error || "This link is no longer active."); return; }
       setInfo(j.data);
       if (j.data.items) { setItems(j.data.items); setVisit(saved); }
     }).catch(() => setError("Couldn't load the room. Check your connection."));

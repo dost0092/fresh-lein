@@ -1,0 +1,77 @@
+.hero { position: relative; isolation: isolate; background: white; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background-image: radial-gradient(#dce2ee .9px, transparent 1px); background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 70% 78% at 64% 32%, black 20%, transparent 95%);
+}
+.layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); align-items: center;
+  gap: 3%; padding-block: clamp(76px, 7.8vw, 118px) clamp(66px, 7vw, 104px);
+}
+.art { width: 100%; height: auto; mix-blend-mode: multiply; }
+.backers { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font-size: 14px; }
+.copy h1 { margin: 0; font-size: clamp(42px, 4.95vw, 68px); letter-spacing: -.052em; line-height: 1.035; font-weight: 600; }
+.copy h1 span { display: block; color: var(--signal); }
+.copy p {
+  max-width: 480px; font-size: clamp(16px, 1.42vw, 18px); color: #526076;
+  line-height: 1.6; letter-spacing: -.012em; margin: 24px 0 0; text-wrap: pretty;
+}
+.actions { display: flex; align-items: center; gap: 25px; margin-top: 30px; }
+.actions > :global(.btn), .watch { height: 46px; font-size: 15px; font-weight: 550; gap: 9px; }
+.actions > :global(.btn) { padding-inline: 21px; border-radius: 99px; }
+.watch {
+  display: inline-flex; align-items: center; background: transparent; border: 0; color: var(--fg);
+  padding: 0; cursor: pointer; white-space: nowrap; transition: color var(--dur-fast);
+}
+.watch:hover, .watch svg { color: var(--signal); }
+.reach { padding: 22px 0 46px; text-align: center; background: #fff; border-bottom: 1px solid var(--line); }
+.reach p { margin: 0 20px 22px; color: var(--muted); font-size: 12px; font-weight: 550; letter-spacing: .075em; text-transform: uppercase; text-wrap: balance; }
+.marquee { display: flex; align-items: center; gap: 10px; max-width: 1280px; margin-inline: auto; padding-inline: 20px; }
+.window { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.track { display: flex; width: max-content; animation: travel 78s linear infinite; }
+.track[data-paused="true"] { animation-play-state: paused; }
+.track ul { display: flex; align-items: center; padding: 0; margin: 0; }
+.track li {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 190px; height: 42px;
+  font-size: 16px; font-weight: 550; letter-spacing: -.04em; filter: grayscale(1) brightness(.58); opacity: .82;
+}
+.track img { width: auto; height: 31px; max-width: 142px; object-fit: contain; }
+.track img[alt="Savills"] { height: 40px; }
+.track img[alt="Colliers"], .track img[alt="Keller Williams"] { height: 38px; }
+.track img[alt=""] { height: 24px; }
+.control {
+  width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  color: var(--muted); background: white; border: 1px solid var(--line-2); cursor: pointer;
+}
+.control:hover { color: var(--signal); border-color: var(--signal-line); background: var(--signal-soft); }
+@keyframes travel { to { transform: translateX(-50%); } }
+@media (hover: hover) { .window:hover .track { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) {
+  .control, .track ul[aria-hidden="true"] { display: none; }
+  .window { overflow-x: auto; scrollbar-width: thin; }
+}
+@media (max-width: 990px) {
+  .actions { gap: 16px; }
+  .actions > :global(.btn), .watch { font-size: 14px; gap: 6px; }
+  .actions > :global(.btn) { padding-inline: 14px; }
+}
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; gap: 30px; padding-block: 50px 22px; text-align: center; }
+  .copy h1 { font-size: clamp(34px, 10.7vw, 56px); }
+  .copy p { margin: 20px auto 0; }
+  .actions { justify-content: center; margin-top: 22px; }
+  .art { max-width: 420px; justify-self: center; }
+  .reach { padding-block: 28px; }
+  .reach p { font-size: 11px; margin-bottom: 16px; }
+  .marquee { gap: 4px; padding: 0 12px 0 0; }
+  .track li { width: 142px; font-size: 13px; gap: 4px; transform: scale(.8); }
+  .track { animation-duration: 72s; }
+}
+@media (max-width: 395px) {
+  .actions { gap: 10px; }
+  .actions > :global(.btn), .watch { height: 42px; font-size: 13px; gap: 5px; }
+  .actions > :global(.btn) { padding-inline: 12px; }
+}
+@media (max-width: 350px) {
+  .actions { flex-direction: column; gap: 5px; }
+}

@@ -16,7 +16,7 @@
   color: var(--fg);
   min-width: 0;
   border-radius: 14px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   background: var(--bg-2);
   box-shadow: 0 2px 4px -3px rgb(20 29 68 / .16);
   overflow-wrap: anywhere;
@@ -24,7 +24,7 @@
 }
 a.card, button.card { cursor: pointer; }
 .card:is(a,button):hover {
-  border-color: var(--line-3);
+  border-color: var(--signal-line);
   box-shadow: 0 8px 24px -12px rgb(27 35 80 / .18);
 }
 .card[aria-pressed="true"] {

@@ -98,9 +98,9 @@ export function WalkthroughPlayer({ tutorial = overview, autoPlay = false, start
 }
 
 /** A button that opens the walkthrough dialog. */
-export function WatchButton({ className, children, at = 0 }: { className?: string; children?: React.ReactNode; at?: number }) {
+export function WatchButton({ className, children, at = 0, tutorial }: { className?: string; children?: React.ReactNode; at?: number; tutorial?: Tutorial }) {
   return (
-    <button type="button" className={className ?? s.watch} onClick={() => openWalkthrough(at)} aria-haspopup="dialog">
+    <button type="button" className={className ?? s.watch} onClick={() => openWalkthrough(at, tutorial)} aria-haspopup="dialog">
       {children ?? <><span className={s.watchIcon}><Icon name="play" size="xs" /></span>Watch how it works<span className={s.watchLen}>{WALKTHROUGH.length}</span></>}
     </button>
   );

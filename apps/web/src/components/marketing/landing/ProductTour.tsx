@@ -31,6 +31,7 @@ const LENGTH = 8000;
 function Typed({ text, delay = 300, speed = 45 }: { text: string; delay?: number; speed?: number }) {
   const [n, setN] = useState(0);
   useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(text.length); return; }
     let t: ReturnType<typeof setTimeout>;
     const step = (i: number) => { setN(i); if (i < text.length) t = setTimeout(() => step(i + 1), speed); };
     t = setTimeout(() => step(1), delay);
@@ -43,6 +44,7 @@ function Typed({ text, delay = 300, speed = 45 }: { text: string; delay?: number
 function Count({ from = 0, to, delay = 0, ms = 1400 }: { from?: number; to: number; delay?: number; ms?: number }) {
   const [v, setV] = useState(from);
   useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(to); return; }
     let raf = 0; let t0 = 0;
     const tick = (t: number) => { if (!t0) t0 = t; const p = Math.min(1, (t - t0) / ms); setV(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(tick); };
     const t = setTimeout(() => { raf = requestAnimationFrame(tick); }, delay);
@@ -57,9 +59,9 @@ function Brief() {
   const work = ["Reading northstar.so", "Working out which investors fit", "Searching decision-makers in the United States", "Drafting the first email"];
   return (
     <div className={`${s.scene} ${s.center}`}>
-      <h3 className={s.ask}>What should your autopilot <em>do?</em></h3>
+      <h3 className={s.ask}>What’s your campaign goal?</h3>
       <div className={s.goals}>
-        <span data-on><Icon name="raise" size="xs" />Raise money</span><span><Icon name="company" size="xs" />Sell property</span><span><Icon name="target" size="xs" />Find customers</span>
+        <span data-on><Icon name="raise" size="xs" />Raise capital</span><span><Icon name="company" size="xs" />Sell property</span><span><Icon name="target" size="xs" />Find customers</span>
       </div>
       <div className={s.composer}>
         <div className={s.attach} style={at(500)}><span className={s.siteLogo}>N</span>northstar.so<Icon name="x" size="xs" /></div>
@@ -195,7 +197,20 @@ export function ProductTour() {
     if (box.current) io.observe(box.current);
     return () => io.disconnect();
   }, []);
-  const playing = seen && !reduced;
+  const [manual, setManual] = useState(false);
+  useEffect(() => {
+    function selectChapter() {
+      const chapter = CHAPTERS.findIndex((c) => c.id === location.hash.slice(1));
+      if (chapter >= 0) {
+        setManual(true);
+        setI(chapter);
+      }
+    }
+    selectChapter();
+    window.addEventListener("hashchange", selectChapter);
+    return () => window.removeEventListener("hashchange", selectChapter);
+  }, []);
+  const playing = seen && !reduced && !manual;
   // Time left in this chapter, so a pause resumes where the progress bar stopped.
   const left = useRef(LENGTH);
   useEffect(() => { left.current = LENGTH; }, [i]);
@@ -212,6 +227,7 @@ export function ProductTour() {
   return (
     <div id="tour" className={s.tour} ref={box} data-entered={entered || undefined}>
       <div className={s.stage}>
+        <span id="replies" className={s.anchor} /><span id="pipeline" className={s.anchor} />
         <div className={s.window} aria-label={`Product tour: ${ch.title}`} role="img">
           <div className={s.bar}>
             <span className={s.lights}><i /><i /><i /></span>
@@ -251,7 +267,7 @@ export function ProductTour() {
       </div>
       <div className={s.chapters} role="tablist" aria-label="Tour chapters">
         {CHAPTERS.map((c, n) => (
-          <button key={c.id} role="tab" aria-selected={n === i} className={s.chapter} onClick={() => setI(n)}>
+          <button key={c.id} role="tab" aria-selected={n === i} className={s.chapter} onClick={() => { setManual(true); setI(n); }}>
             <span className={s.track}><span className={s.fill} data-state={n < i ? "done" : n === i ? (playing ? "play" : "hold") : "next"} style={{ animationDuration: `${LENGTH}ms` }} key={`${c.id}-${i}`} /></span>
             <b><span className={s.num}>0{n + 1}</span>{c.label}</b>
             <small>{c.title}</small>

@@ -8,17 +8,17 @@
 
 .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .eyebrow { margin: 0 0 8px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-.title { margin: 0; font-family: var(--font-serif); font-weight: 500; font-size: 30px; letter-spacing: -0.02em; line-height: 1.1; }
+.title { margin: 0; font-family: var(--font-sans); font-weight: 600; font-size: 29px; letter-spacing: -.04em; line-height: 1.1; }
 .title em { font-style: italic; color: var(--muted); }
 .sub { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 580px; line-height: 1.5; }
 .headActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .body { display: grid; gap: 28px; min-width: 0; }
-.layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 40px; align-items: start; }
-.toc { position: sticky; top: 76px; display: grid; gap: 1px; }
-.tocLink { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 10px; border-radius: 7px; font-size: 13.5px; color: var(--muted); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 28px; align-items: start; }
+.toc { position: sticky; top: 76px; display: grid; gap: 3px; padding: 6px; background: var(--bg-2); border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.tocLink { display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 10px; border-radius: 7px; font-size: 13.5px; color: var(--muted); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 .tocLink:hover { color: var(--fg); background: var(--hover-tint); }
-.tocLink[aria-current] { color: var(--fg); background: var(--bg-3); font-weight: 500; }
+.tocLink[aria-current] { color: var(--signal); background: var(--signal-soft); font-weight: 500; }
 
 /* Field: the Settings row. */
 .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: 24px; align-items: center; padding: 16px 20px; min-height: 62px; }
@@ -38,12 +38,12 @@
 
 .section { display: grid; gap: 10px; min-width: 0; scroll-margin-top: 80px; }
 .sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 24px; }
-.sectionHead h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 8px; }
+.sectionHead h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 8px; }
 .sectionHead h2 small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .sectionLink { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); border-radius: 6px; padding: 2px 6px; margin-right: -6px; transition: color var(--dur-fast), background-color var(--dur-fast); }
 .sectionLink:hover { color: var(--fg); background: var(--hover-tint); }
 
-.card { border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-2); box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
+.card { border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
 .cardHead { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
 .cardHead > div:first-of-type { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .cardHead b { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
@@ -114,11 +114,26 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
 .x:hover { background: var(--hover-tint); color: var(--fg); }
 
 /* Empty: inside a card, centred, short. */
-.empty { display: grid; justify-items: center; gap: 6px; padding: 44px 24px; text-align: center; }
-.emptyIcon { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 6px; background: var(--bg-3); border: 1px solid var(--line); color: var(--muted); }
-.empty b { font-size: 14.5px; font-weight: 600; }
-.empty p { margin: 0; max-width: 380px; font-size: 13px; color: var(--muted); line-height: 1.5; }
-.empty > div:last-child { margin-top: 10px; display: flex; gap: 8px; }
+.empty { display: grid; justify-items: center; gap: 7px; padding: 36px 22px; text-align: center; }
+.emptyIcon {
+  position: relative; display: grid; place-items: center; isolation: isolate; width: 106px; height: 60px;
+  margin-bottom: 6px; color: var(--signal);
+}
+.emptyIcon::before, .emptyIcon::after, .emptyIcon > svg {
+  grid-area: 1 / 1; width: 44px; height: 46px; padding: 10px; border-radius: 12px;
+  background: var(--bg-2); box-shadow: var(--shadow); border: 1px solid var(--line-2);
+}
+.emptyIcon::before, .emptyIcon::after {
+  content: ""; box-sizing: border-box; transform: translate(-21px, 4px) rotate(-13deg); z-index: -1;
+  background: linear-gradient(var(--line-2) 0 0) 8px 12px / 24px 2px no-repeat,
+    linear-gradient(var(--line) 0 0) 8px 19px / 18px 2px no-repeat, var(--bg);
+}
+.emptyIcon::after { transform: translate(21px, 4px) rotate(13deg); }
+.emptyIcon > svg { width: 49px; height: 50px; padding: 12px; background: var(--signal-soft); border-color: var(--signal-line); }
+
+.empty b { font-size: 17px; letter-spacing: -.025em; font-weight: 600; }
+.empty p { margin: 0; max-width: 410px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.empty > div:last-child { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 /* Plain table, same rhythm as rows. */
 .table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -129,8 +144,10 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
 .table tbody tr:hover td { background: color-mix(in srgb, var(--bg-3) 55%, transparent); }
 .table .r { text-align: right; font-variant-numeric: tabular-nums; }
 
-.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg-2); }
+.status { display: inline-flex; padding: 3px 8px; border-radius: 7px; background: var(--bg-3); align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg-2); }
 .status i { width: 7px; height: 7px; border-radius: 99px; background: var(--faint, var(--muted)); }
+.status[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
+.status[data-tone="warn"] { background: var(--warn-soft); color: var(--warn); }
 .status[data-tone="ok"] i { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
 .status[data-tone="warn"] i { background: var(--warn); }
 .status[data-tone="signal"] i { background: var(--signal); }
@@ -145,7 +162,7 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
 }
 @media (max-width: 760px) {
   .page { padding: 20px 16px 96px; }
-  .title { font-size: 28px; }
+  .title { font-size: 26px; }
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figures > div:nth-child(3) { border-left: 0; }
   .figures > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
@@ -157,12 +174,12 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
 /* Tiles: the Integrations card, for anything that reads best side by side. */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--min, 220px), 100%), 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
 .tiles > li { min-width: 0; display: grid; }
-.tile { display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; padding: 18px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-2); color: inherit; min-width: 0;
+.tile { box-shadow: var(--shadow); display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; padding: 18px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-2); color: inherit; min-width: 0;
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
 .tile[data-link]:hover { border-color: var(--line-3); box-shadow: 0 8px 24px -12px rgba(27, 35, 80, .18); transform: translateY(-1px); }
 .tile[data-link]:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 .tileTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
-.tileTag { font-size: 11.5px; color: var(--muted); padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+.tileTag { font-size: 12px; color: var(--fg-2); background: var(--bg); padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
 .tile > b { font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; }
 .tile > p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .tileFoot { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--fg-2); }
@@ -187,4 +204,13 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
   .find { height: 40px; }
   .find input { font-size: 16px; }
   .cardFoot { flex-wrap: wrap; }
+}
+
+/* Keep groups of four or six cards in even rows as the sidebar opens. */
+.section:has(> .tiles) { container-type: inline-size; }
+@container (min-width: 510px) and (max-width: 905px) {
+  .tiles:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container (min-width: 720px) {
+  .tiles:has(> li:nth-child(6):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }

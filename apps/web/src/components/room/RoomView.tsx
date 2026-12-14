@@ -75,7 +75,7 @@ export function RoomView({ p, seal }: { p: RoomPayload; seal: Seal }) {
   const lastRet = st?.retention[st.retention.length - 1];
 
   return (
-    <div className={`${s.room} dots`}>
+    <div className={s.room}>
       <div className={s.wrap}>
         <header className={s.head}>
           <span className="eyebrow-brand">Deal room</span>
@@ -160,7 +160,7 @@ export function RoomView({ p, seal }: { p: RoomPayload; seal: Seal }) {
 
 export function BrokenRoom({ reason }: { reason: "tampered" | "malformed" | "disabled" }) {
   return (
-    <div className={`${s.room} dots`}>
+    <div className={s.room}>
       <div className={s.wrap}>
         <header className={s.head}><span className="label-mono">Deal room</span></header>
         <div className={s.broken}>

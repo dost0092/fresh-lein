@@ -56,7 +56,8 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   if (!c) {
     return (
       <div className={s.missing}>
-        <h2 style={{ margin: 0, letterSpacing: "-0.04em" }}>Campaign not found</h2>
+        <span className="icon-tile icon-tile-lg"><Icon name="campaign" size="lg" /></span>
+        <h1 style={{ margin: 0, fontSize: 22 }}>Campaign not found</h1>
         <p className="muted" style={{ margin: 0 }}>Check the campaign link and the account you’re signed in to.</p>
         <Link href="/app/campaigns" className="btn btn-ghost btn-sm"><Icon name="arrow-left" size="sm" /> All campaigns</Link>
       </div>

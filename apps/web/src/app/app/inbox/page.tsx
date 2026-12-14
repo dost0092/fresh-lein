@@ -193,11 +193,11 @@ export default function InboxPage() {
 
       {loading && !data ? <Skeleton h={420} r={12} /> : empty ? (
         <div className={sheet.body}>
-          <Section title="Nothing here yet">
+          <Section>
             <Panel>
-              <Blank icon="inbox" title="Replies land here the moment people answer"
+              <Blank icon="inbox" title="Your campaign inbox"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
-                Each one arrives sorted, with an answer already drafted in your voice. You read it and send.
+                FreshLien sorts replies by intent and drafts answers for you to review and send.
               </Blank>
             </Panel>
           </Section>
@@ -233,7 +233,7 @@ export default function InboxPage() {
           : list.length === 0 ? (
             <Empty icon="inbox" title={query ? "No matches" : filter === "all" ? "No replies yet" : "Nothing in this folder"}
               action={filter === "all" && !query ? <Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link> : <button className="btn btn-ghost btn-sm" onClick={() => { setFilter("all"); setQuery(""); }}>Show everything</button>}>
-              {filter === "all" && !query ? "Replies land here the moment people answer, with a draft ready." : "Try another search or folder."}
+              {filter === "all" && !query ? "New replies will appear here with a suggested answer." : "Try another search or folder."}
             </Empty>
           ) : list.map((r) => {
             const [tone, label] = SENTIMENT[r.sentiment];

@@ -1,56 +1,33 @@
 import Link from "next/link";
-import { ArrowIcon } from "@/components/ArrowIcon";
+import { ArrowRight, CirclePlay } from "lucide-react";
+import { WatchButton } from "@/components/Walkthrough";
 import { backers } from "@/lib/proof";
 import { ReachMarquee } from "./ReachMarquee";
-import { WatchButton } from "@/components/Walkthrough";
-import s from "./landing.module.css";
+import s from "./hero.module.css";
 
 export function Hero() {
   return (
-    <section className={s.hero}>
-      <div className={`container ${s.heroCopy}`}>
-        {backers.length > 0 ? (
-          <div className={s.backers}>
-            <span>Backed by</span>
-            {backers.map((b) => <img key={b.name} src={b.src} alt={b.name} height={16} />)}
+    <>
+      <section className={s.hero}>
+        <div className={`container ${s.layout}`}>
+          <div className={s.copy}>
+            {backers.length > 0 && (
+              <div className={s.backers}>
+                Backed by
+                {backers.map((b) => <img key={b.name} src={b.src} alt={b.name} height={16} />)}
+              </div>
+            )}
+            <h1>Raise capital with <br />cold outreach <span>on autopilot.</span></h1>
+            <p>FreshLien finds investors and property buyers, writes personal emails and follows up for you. You approve every campaign before it starts.</p>
+            <div className={s.actions}>
+              <Link href="#try" className="btn btn-primary">Try it on your deck <ArrowRight size={16} /></Link>
+              <WatchButton className={s.watch}><CirclePlay size={20} strokeWidth={1.7} />See how it works</WatchButton>
+            </div>
           </div>
-        ) : (
-          <Link href="/demo" className={s.newPill}>
-            <span className={s.newTag}>Invite-only</span>
-            <span className={s.newText}>Set up with you on a 30-minute call</span>
-            <ArrowIcon size={9} />
-          </Link>
-        )}
-
-        <h1 className={`h-display ${s.heroTitle}`}>
-          Reach investors and buyers on{" "}
-          <span className={s.yes}>
-            Autopilot.
-            <svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M3 13 C 70 4, 160 3, 297 9" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-            </svg>
-          </span>
-        </h1>
-        <p className={s.heroSub}>
-          Tell FreshLien who you want to reach. Review the matches and emails, then approve your campaign. Autopilot sends and follows up for you.
-        </p>
-
-        <div className={s.heroActions}>
-          <Link href="/demo" className={`btn btn-primary ${s.ctaBtn}`}>Book a demo <ArrowIcon size={11} /></Link>
-          <Link href="#try" className={`btn btn-ghost ${s.ctaBtn}`}>Try it with your deck</Link>
+          <img className={s.art} src="/illustrations/outreach.webp" alt="" width={1344} height={896} fetchPriority="high" />
         </div>
-
-        <WatchButton />
-
-        <ol className={s.workflow} aria-label="How Autopilot works">
-          <li><span>1</span>Describe your goal</li>
-          <li><span>2</span>Approve the plan</li>
-          <li><span>3</span>Review replies</li>
-        </ol>
-      </div>
-
+      </section>
       <ReachMarquee />
-
-    </section>
+    </>
   );
 }
