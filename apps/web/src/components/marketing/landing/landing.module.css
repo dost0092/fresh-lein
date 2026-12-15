@@ -396,16 +396,49 @@
 .slideBarsArt small { font-size: 10px; color: var(--muted); text-align: center; }
 @media (max-width: 560px) { .viewers li { grid-template-columns: 28px minmax(0, 1fr) auto; } .vPct, .vWhen { display: none; } }
 
-.references { background: var(--bg-2); padding: clamp(42px,5vw,72px) 0; border-bottom: 1px solid var(--line); }
-.references h2 { margin: 0 0 28px; text-align: center; font-size: clamp(26px,2.6vw,36px); font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
+.references {
+  padding: clamp(48px, 6vw, 88px) 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.trackRecord {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--signal);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.trackRecord::before { content: ""; width: 24px; height: 3px; background: #ffcb32; }
+.references h2 {
+  margin: 10px 0 32px;
+  font-size: clamp(30px, 3.6vw, 50px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -.05em;
+}
 .references ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; padding: 0; margin: 0; list-style: none; }
-.references li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: clamp(16px,2vw,28px); border: 1px solid var(--line-2); border-radius: 16px; background: linear-gradient(115deg,white 46%,#f3f7ff); }
-.references h3 { margin: 0; font-size: clamp(17px,1.6vw,22px); letter-spacing: -.025em; font-weight: 600; }
-.references p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
-.references b { font-weight: 600; color: var(--signal); }
-.references svg { flex: none; width: clamp(68px,7.5vw,104px); height: auto; }
-@media(max-width: 800px) {
-  .references ul { grid-template-columns: 1fr; gap: 10px; }
-  .references li { padding: 15px 22px; }
-  .references svg { width: 80px; }
+.references li {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  padding: clamp(18px, 2vw, 30px);
+  border: 1px solid #d9e2f3;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at bottom right, #e4eeff, transparent 68%), white;
+  box-shadow: 0 5px 14px -10px #11244830;
+}
+.references h3 { margin: 0; color: #112448; font-size: clamp(17px,1.6vw,22px); letter-spacing: -.03em; font-weight: 600; }
+.references p { margin: 24px 0 0; color: #465575; font-size: 15px; line-height: 1.35; }
+.references b { display: block; margin-bottom: 6px; color: #254db5; font-size: clamp(42px,4.5vw,64px); font-weight: 550; letter-spacing: -.06em; line-height: 1; }
+.references svg { flex: none; width: 42%; max-width: 146px; height: auto; }
+@media(max-width: 940px) {
+  .references ul { grid-template-columns: 1fr; gap: 12px; }
+  .references li { padding: 18px 22px; align-items: center; }
+  .references svg { width: 100px; }
+  .references p { margin-top: 10px; }
+  .references b { display: inline; font-size: 26px; vertical-align: middle; margin-right: 3px; }
 }

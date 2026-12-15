@@ -44,6 +44,9 @@ a.card, button.card { cursor: pointer; }
   color: var(--signal);
   background: color-mix(in srgb, currentColor 10%, var(--bg-2));
 }
+.mark[data-tone="art"] { background: transparent; }
+.mark[data-tone="art"] svg { width: 100%; height: auto; }
+:global([data-theme="dark"]) .mark[data-tone="art"] { background: #e7efff; padding: 2px; }
 .mark[data-tone="green"] { color: var(--ok); }
 .mark[data-tone="amber"] { color: var(--warn); }
 .mark[data-tone="violet"] { color: color-mix(in srgb, #905ce5 76%, var(--fg)); }

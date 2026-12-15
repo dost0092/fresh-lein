@@ -75,7 +75,7 @@ export default function LoginPage() {
         <div>
           <p className={s.eyebrow}>Log in</p>
           <h1 className={s.title}>Welcome <em>back.</em></h1>
-          <p className={s.sub}>Your replies, drafts and campaigns are where you left them.</p>
+          <p className={s.sub}>{hasSupabase ? "Sign in to your workspace. New here? Continue with Google to choose a demo time." : "Your replies, drafts and campaigns are where you left them."}</p>
         </div>
         <GoogleButton next={next} />
         <label className="field">
