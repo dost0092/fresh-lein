@@ -7,7 +7,7 @@ export const BOOKING = {
   // One continuous evening window in Pakistan, ending the following morning.
   startHour: 18,
   endHour: 2,
-  minutes: 60,
+  minutes: 30,
   horizonDays: 28,
   title: "FreshLien intro call",
 };
@@ -36,13 +36,13 @@ function zoned(y: number, m: number, d: number, h: number, min: number, tz: stri
   return guess - tzOffset(tz, first);
 }
 
-/** An hourly start within the daily window, including the hours after midnight. */
+/** A half-hour start within the daily window, including the hours after midnight. */
 export function validDemoStart(start: number, now = Date.now()) {
   if (!Number.isFinite(start) || start <= now || start > now + BOOKING.horizonDays * 86400000) return false;
   const local = new Date(start + tzOffset(BOOKING.hostTz, start));
   const hour = local.getUTCHours();
   return (hour >= BOOKING.startHour || hour < BOOKING.endHour) &&
-    !local.getUTCMinutes() && !local.getUTCSeconds() && !local.getUTCMilliseconds();
+    local.getUTCMinutes() % BOOKING.minutes === 0 && !local.getUTCSeconds() && !local.getUTCMilliseconds();
 }
 
 export function openSlots(now = Date.now()): Slot[] {
@@ -51,8 +51,8 @@ export function openSlots(now = Date.now()): Slot[] {
   const today = new Date(now + tzOffset(b.hostTz, now));
   // Start yesterday so the first two hours of today are included.
   for (let i = -1; i <= b.horizonDays; i++) {
-    for (let hour = b.startHour; hour < 24 + b.endHour; hour++) {
-      const start = zoned(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i, hour, 0, b.hostTz);
+    for (let minute = b.startHour * 60; minute < (24 + b.endHour) * 60; minute += b.minutes) {
+      const start = zoned(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i, Math.floor(minute / 60), minute % 60, b.hostTz);
       if (validDemoStart(start, now)) out.push({ start, end: start + b.minutes * 60000 });
     }
   }
