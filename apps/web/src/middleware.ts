@@ -6,7 +6,8 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/con
 import { BLOCK_COOKIE, BLOCK_COOKIE_OPTIONS, clientIp, closeIp, closedPage, isClosedIp } from "@/lib/siteBlock";
 
 // Pages that need the session; every other page only gets the closed-site check below.
-const SESSION_PATHS = (p: string) => p === "/" || p === "/login" || p === "/signup" || p === "/app" || p.startsWith("/app/");
+const isWorkspace = (p: string) => p === "/app" || p.startsWith("/app/") || p === "/print/deck";
+const SESSION_PATHS = (p: string) => p === "/" || p === "/login" || p === "/signup" || isWorkspace(p);
 
 /** A signed-in operator (FRESHLIEN_ADMIN_EMAILS) is never shut out by an address block. */
 async function isOperatorSession(req: NextRequest) {
@@ -26,7 +27,7 @@ export async function middleware(req: NextRequest) {
   if (ip && path !== "/login" && !path.startsWith("/auth/") && (await isClosedIp(ip)) && !(await isOperatorSession(req))) return closedPage();
 
   if (!SESSION_PATHS(path)) return NextResponse.next();
-  const workspace = path === "/app" || path.startsWith("/app/");
+  const workspace = isWorkspace(path);
   const booking = () => NextResponse.redirect(new URL("/demo", req.url));
   if (path === "/login" && req.nextUrl.searchParams.get("error") === "no_account") return booking();
   if (!hasSupabase) {
@@ -78,7 +79,7 @@ export async function middleware(req: NextRequest) {
   const claims = data?.claims;
   const signedIn = Boolean(claims?.sub);
 
-  // Invite-only: only approved accounts reach the app. Only /app pays for this check.
+  // Invite-only: only approved accounts reach the app. Only workspace routes pay for this check.
   const go = (pathname: string, search = "") => {
     const to = req.nextUrl.clone();
     to.pathname = pathname;

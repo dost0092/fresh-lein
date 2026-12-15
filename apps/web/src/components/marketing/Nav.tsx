@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
@@ -47,7 +48,7 @@ const MENUS: MenuDef[] = [
     id: "resources", label: "Resources",
     feature: {
       image: "/photos/agencies.webp", label: "Meet the team", title: "Plan your first campaign with us.",
-      action: "Book a setup call", href: "/book",
+      action: "Book a setup call", href: "/demo",
     },
     items: [
       { href: "/product#tutorials", title: "Product videos", sub: "Analytics, hot leads and deck builder.", icon: "play" },
@@ -55,7 +56,7 @@ const MENUS: MenuDef[] = [
       { href: "/#compare", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
     ],
-    foot: { href: "/#deck", label: "Get a free pitch deck review" },
+    foot: { href: "/demo?note=I%20would%20like%20a%20deck%20review", label: "Book a free pitch deck review" },
   },
 ];
 const LINKS = [{ href: "/product#how-it-works", label: "How it works" }, { href: "/pricing", label: "Pricing" }];
@@ -102,6 +103,8 @@ function useSignedIn() {
 }
 
 export function Nav() {
+  const path = usePathname();
+  const demoHref = path === "/demo" || path === "/book" ? "#schedule" : "/demo";
   const [scrolled, setScrolled] = useState(false);
   const me = useSignedIn();
   // A client transition from the dark workspace can keep its document theme.
@@ -337,7 +340,7 @@ export function Nav() {
               ) : (
                 <>
                   <Link href="/login" className={s.navLink}>Log in</Link>
-                  <Link href="/demo" className={s.pillCta}>Book a demo <ArrowIcon size={10} /></Link>
+                  <Link href={demoHref} className={s.pillCta}>Book a demo <ArrowIcon size={10} /></Link>
                 </>
               )}
             </nav>
@@ -375,6 +378,7 @@ export function Nav() {
                   <b>{it.title}</b><small>{it.sub}</small>
                 </a>
               ))}
+              {m.foot && <Link href={m.foot.href} className={s.menuFoot} onClick={close}>{m.foot.label} <ArrowIcon size={11} /></Link>}
             </div>
           </details>
         ))}
@@ -384,7 +388,7 @@ export function Nav() {
         <div className={s.sheetFoot}>
           {me
             ? <Link href="/app" className="btn btn-primary btn-lg" onClick={close}>Open app <ArrowIcon size={12} /></Link>
-            : <Link href="/demo" className="btn btn-primary btn-lg" onClick={close}>Book a demo <ArrowIcon size={12} /></Link>}
+            : <Link href={demoHref} className="btn btn-primary btn-lg" onClick={close}>Book a demo <ArrowIcon size={12} /></Link>}
         </div>
       </div>
     </>

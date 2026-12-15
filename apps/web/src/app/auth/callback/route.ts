@@ -16,6 +16,9 @@ export async function GET(req: Request) {
 
   // Google or Supabase can send the visitor back with an error instead of a code
   // (they cancelled, or the provider refused). Say so rather than a generic "expired".
+  if (inviteOnly() && url.searchParams.get("error_code") === "signup_disabled") {
+    return NextResponse.redirect(new URL("/demo", url.origin));
+  }
   if (url.searchParams.get("error")) return fail(url.searchParams.get("error") === "access_denied" ? "cancelled" : "provider");
 
   const db = await supabaseServer();
