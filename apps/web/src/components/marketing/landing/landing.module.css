@@ -395,3 +395,9 @@
 .slideBarsArt span[data-top] i { background: var(--fg); }
 .slideBarsArt small { font-size: 10px; color: var(--muted); text-align: center; }
 @media (max-width: 560px) { .viewers li { grid-template-columns: 28px minmax(0, 1fr) auto; } .vPct, .vWhen { display: none; } }
+
+.references { background: var(--bg-2); padding: clamp(34px, 4vw, 60px) 0; border-bottom: 1px solid var(--line); text-align: center; }
+.references h2 { margin: 0 0 24px; font-size: 15px; color: var(--muted); font-weight: 500; }
+.references ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px clamp(28px, 5vw, 72px); padding: 0; margin: 0; list-style: none; }
+.references li { font-size: clamp(19px, 2vw, 26px); font-weight: 600; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.references a:hover { color: var(--signal); }

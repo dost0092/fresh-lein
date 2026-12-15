@@ -12,7 +12,7 @@ export function Coverage() {
             <div><dt>Industry sectors</dt><dd>21</dd></div>
           </dl>
         </div>
-        <p>Source data from <a href="https://explee.com/b2b-database">Explee’s company database</a> and <a href="https://explee.com/">people index</a>. Your shortlist depends on your market, brief and email checks.</p>
+        <p>Your shortlist depends on your market, brief and email checks.</p>
       </div>
     </section>
   );

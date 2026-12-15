@@ -7,7 +7,6 @@
 .numbers dt { color: #475771; font-size: 15px; font-weight: 500; }
 .numbers dd { margin: 0; font-size: clamp(36px,4vw,58px); line-height: 1; color: var(--signal); letter-spacing: -.055em; font-weight: 600; }
 .coverage p { margin: 28px 0 0; font-size: 13px; color: #59677e; }
-.coverage a { text-decoration: underline; text-underline-offset: 3px; }
 .copy h2:global(.h-section) { font-size: clamp(35px,3.6vw,50px); letter-spacing: -.045em; line-height: 1.08; text-wrap: balance; }
 .copy h2:global(.h-section) em { display: block; color: var(--signal); font-style: normal; }
 .notes { margin: 0; padding: 0; list-style: none; width: 100%; }

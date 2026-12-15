@@ -33,6 +33,8 @@ export type EventItem = {
 
 export const backers: ProofLogo[] = [];
 export const customers: ProofLogo[] = [];
+// Publicly approved founder references are separate from FreshLien customers.
+export const founderClients: { name: string; href?: string }[] = [];
 export const partners: Partner[] = [];
 export const testimonials: Testimonial[] = [];
 export const events: EventItem[] = [];
