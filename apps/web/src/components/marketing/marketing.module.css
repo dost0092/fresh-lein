@@ -468,17 +468,18 @@
 /* ── Footer ──────────────────────────────────────────────── */
 .footer { padding: 72px 0 32px; border-top: 1px solid var(--line); background: var(--bg); }
 .footerTop { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 64px; }
-.footerBrand { display: grid; align-content: start; gap: 16px; }
+.footerBrand { display: grid; grid-template-columns: minmax(0,1fr); align-content: start; gap: 16px; }
 .footerBrand > p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .footerGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 24px; }
 .footerGrid h2 { margin: 0 0 12px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.005em; color: var(--fg); }
 .footerGrid a {
+  max-width: 100%; overflow-wrap: anywhere;
   display: block; width: fit-content; color: var(--muted); font-size: 14px; padding: 5px 0;
   text-decoration: underline 1px transparent; text-underline-offset: 3px;
   transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
 }
 .footerGrid a:hover { color: var(--fg); }
-.subscribe { display: grid; gap: 8px; margin-top: 8px; }
+.subscribe { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; margin-top: 8px; }
 .subscribeLabel { font-size: 13.5px; color: var(--fg); font-weight: 500; }
 .subscribeRow { display: flex; gap: 6px; padding: 4px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-2); transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 .subscribeRow:focus-within { border-color: var(--fg); box-shadow: var(--focus-ring); }
@@ -488,7 +489,7 @@
 .subscribeMsg[data-kind="ok"] { color: var(--ok); }
 .subscribeMsg[data-kind="err"] { color: var(--danger); }
 .footerBottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-@media (max-width: 1000px) { .footerTop { grid-template-columns: 1fr; gap: 48px; } .footerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .footerTop { grid-template-columns: minmax(0,1fr); gap: 48px; } .footerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .footerGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ── Solution page ───────────────────────────────────────── */

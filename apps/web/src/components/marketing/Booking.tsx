@@ -20,6 +20,7 @@ export function Booking() {
   // Slots depend on "now" and the visitor's zone, so they're computed after mount.
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [tz, setTz] = useState("America/New_York");
+  const [zones, setZones] = useState(DISPLAY_ZONES);
   const [h12, setH12] = useState(true);
   const [month, setMonth] = useState<{ y: number; m: number } | null>(null);
   const [day, setDay] = useState<string | null>(null);
@@ -38,14 +39,15 @@ export function Booking() {
       const pre = JSON.parse(sessionStorage.getItem(BOOK_PREFILL) ?? "null") as Partial<Guest> | null;
       const str = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
       const note = new URLSearchParams(window.location.search).get("note");
-      if (note && !pre?.note) setGuest((g) => ({ ...g, note: note.slice(0, 1500) }));
-      if (pre) setGuest((g) => ({ ...g, name: str(pre.name, 120) || g.name, email: str(pre.email, 200) || g.email, company: str(pre.company, 160) || g.company, note: str(pre.note, 1500) || g.note }));
+      if (note) setGuest((g) => ({ ...g, note: note.slice(0, 1500) }));
+      if (pre) setGuest((g) => ({ ...g, name: str(pre.name, 120) || g.name, email: str(pre.email, 200) || g.email, company: str(pre.company, 160) || g.company, note: g.note || str(pre.note, 1500) }));
     } catch { /* storage unavailable */ }
     const all = openSlots();
     setSlots(all);
-    // US Eastern by default; a visitor already in one of the listed zones sees their own.
+    // Include the visitor’s zone even when it is outside the suggested markets.
     const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const zone = DISPLAY_ZONES.some((z) => z.id === mine) ? mine : "America/New_York";
+    const zone = mine || "America/New_York";
+    if (!DISPLAY_ZONES.some(z => z.id === zone)) setZones([{ id: zone, label: zone.replace(/_/g, " ") }, ...DISPLAY_ZONES]);
     setTz(zone);
     if (all.length) {
       const [y, m] = localKey(all[0].start, zone).split("-").map(Number);
@@ -75,7 +77,7 @@ export function Booking() {
   }, [slots, tz]);
 
   const fmtTime = (ts: number) => timeFmt(h12, tz).format(new Date(ts));
-  const zoneLabel = DISPLAY_ZONES.find((z) => z.id === tz)?.label ?? tz.replace(/_/g, " ");
+  const zoneLabel = zones.find((z) => z.id === tz)?.label ?? tz.replace(/_/g, " ");
   const when = slot ? `${slotDayFmt(tz).format(new Date(slot.start))}, ${fmtTime(slot.start)} – ${fmtTime(slot.end)}` : "";
 
   // Month grid, Monday first.
@@ -141,15 +143,15 @@ export function Booking() {
           <span className={s.hostMark}><LogoMark size={22} /></span>
           <div><b>FreshLien</b><span>Founder</span></div>
         </div>
-        <h2 className={s.title}>Intro call</h2>
-        <p className={s.blurb}>Who you need to reach, how the agent runs your outreach, and what it costs at your volume.</p>
+        <h2 className={s.title}>Choose a time</h2>
+        <p className={s.blurb}>We’ll confirm your requested time by email.</p>
         <ul className={s.meta}>
           <li><Icon name="clock" size="sm" />{BOOKING.minutes} min</li>
           <li><Icon name="video" size="sm" />Video call</li>
           <li>
             <Icon name="research" size="sm" />
-            <select className={s.zone} value={tz} onChange={(e) => changeZone(e.target.value)} aria-label="Time zone">
-              {DISPLAY_ZONES.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
+            <select className={s.zone} disabled={step !== "pick"} value={tz} onChange={(e) => changeZone(e.target.value)} aria-label="Time zone">
+              {zones.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
             </select>
           </li>
           {slot && step !== "pick" && <li className={s.metaPicked}><Icon name="calendar" size="sm" />{when}</li>}
@@ -240,12 +242,12 @@ export function Booking() {
           {failed && slot ? (
             <p className="field-error" role="alert">Couldn't send the booking. <a href={mailtoUrl(slot, guest, when)} style={{ color: "inherit", textDecoration: "underline" }}>Email it instead</a> and we'll confirm.</p>
           ) : (
-            <p className={s.fine}><Icon name="mail-check" size="xs" />The founder gets your booking right away and confirms by email.</p>
+            <p className={s.fine}><Icon name="mail-check" size="xs" />Your time is confirmed only after the founder replies.</p>
           )}
           <div className={s.formActions}>
             <button type="button" className="btn btn-quiet" onClick={() => setStep("pick")}><Icon name="arrow-left" size="sm" />Back</button>
             <button type="submit" className="btn btn-signal" disabled={sending} aria-busy={sending}>
-              {sending ? <><Icon name="loader" size="sm" className="spin" />Booking…</> : "Confirm booking"}
+              {sending ? <><Icon name="loader" size="sm" className="spin" />Sending…</> : "Request this time"}
             </button>
           </div>
         </form>
@@ -255,13 +257,13 @@ export function Booking() {
       {step === "done" && slot && (
         <div className={s.done} role="status">
           <span className={s.doneTile}><Icon name="check" size="lg" /></span>
-          <h3>You're booked.</h3>
-          <p><b>{when}</b>. The founder has your details and will confirm at <b>{guest.email}</b>. Add it to your calendar so it doesn't slip.</p>
+          <h3>Request sent</h3>
+          <p><b>{when}</b>. We’ll confirm at <b>{guest.email}</b>. You can add a tentative hold to your calendar below.</p>
           <div className={s.doneActions}>
             <a className="btn btn-signal" href={googleUrl(slot, guest)} target="_blank" rel="noopener noreferrer"><Icon name="calendar" size="sm" />Google Calendar</a>
             <button type="button" className="btn btn-outline" onClick={downloadIcs}><Icon name="export" size="sm" />Apple / Outlook (.ics)</button>
           </div>
-          <button type="button" className={s.restart} onClick={() => { setStep("pick"); setSlot(null); setTried(false); }}>Book another time</button>
+          <button type="button" className={s.restart} onClick={() => { setStep("pick"); setSlot(null); setTried(false); }}>Request another time</button>
         </div>
       )}
     </div>

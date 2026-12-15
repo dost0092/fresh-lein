@@ -1,14 +1,10 @@
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { SectionHead } from "./SectionHead";
+import story from "./story.module.css";
 import s from "./landing.module.css";
 
-// What a founder gets back from one upload. Scores in the art are an example, labelled as such.
-const GETS = [
-  { title: "Where the story gets unclear", body: "We flag slides where a reader might miss your traction, market size or funding goal." },
-  { title: "What to change, in plain words", body: "\u201CMove traction to slide 3.\u201D \u201CCut the team slide to four faces.\u201D Short notes you can fix in an afternoon." },
-  { title: "A redesigned deck, yours to keep", body: "Our designer rebuilds it in your brand, ready to send. If you never run a campaign with us, you still keep it." },
-];
+import { ChartNoAxesCombined, PenLine, PanelsTopLeft } from "lucide-react";
 
 const SCORES = [
   { label: "Story", v: 82 },
@@ -62,22 +58,22 @@ export function FreeDeck() {
     <section id="deck" className={`${s.section} ${s.deckSection}`}>
       <div className="container">
         <div className={s.split} data-reveal>
-          <div className={s.splitCopy}>
+          <div className={`${s.splitCopy} ${story.copy}`}>
             <SectionHead
-              eyebrow="Free for founders"
-              title={<>Send us your deck. <em>Get back a better one.</em></>}
-              sub="We review your story, numbers and ask before your first investor email goes out."
+              eyebrow="Free deck review"
+              title={<>Your deck, through <em>an investor’s eyes.</em></>}
+              sub="Send the deck you have. We’ll read it as a first-time investor would, then show you where the story gets hard to follow."
             />
-            <ol className={s.gets}>
-              {GETS.map((g, i) => (
-                <li key={g.title}><span>{i + 1}</span><div><b>{g.title}</b><p>{g.body}</p></div></li>
-              ))}
-            </ol>
+            <ul className={story.notes}>
+              <li><ChartNoAxesCombined /><div><b>Make the numbers easy to find</b><p>We flag missing context around market size, traction and how much you’re raising.</p></div></li>
+              <li><PenLine /><div><b>Get notes on individual slides</b><p><q>Move the revenue chart to slide three. Put the last twelve months on the same axis.</q></p></div></li>
+              <li><PanelsTopLeft /><div><b>Keep the redesigned deck</b><p>Our designer rebuilds the slides in your brand. They’re yours even if you never launch a campaign.</p></div></li>
+            </ul>
             <div className={s.heroActions} style={{ justifyContent: "flex-start" }}>
-              <Link href="/book" className={`btn btn-primary ${s.ctaBtn}`}>Get your free deck <ArrowIcon size={11} /></Link>
+              <Link href="/demo?note=I%20would%20like%20a%20deck%20review" className={`btn btn-primary ${s.ctaBtn}`}>Book a deck review <ArrowIcon size={11} /></Link>
               <Link href="#try" className={`btn btn-ghost ${s.ctaBtn}`}>Upload what you have</Link>
             </div>
-            <p className={s.fine}>No card needed. You keep the deck, whether you run a campaign or not.</p>
+            <p className={s.fine}>No credit card required.</p>
           </div>
           <div className={s.splitArt}><DeckArt /></div>
         </div>

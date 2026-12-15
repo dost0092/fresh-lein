@@ -1,26 +1,10 @@
-import type { Metadata } from "next";
+import { DemoCalendar } from "@/components/marketing/DemoCalendar";
 import { pageMeta } from "@/lib/seo";
-import { Booking } from "@/components/marketing/Booking";
-import s from "@/components/marketing/marketing.module.css";
 
-export const metadata: Metadata = pageMeta({
-  title: "Book a call",
-  description: "Book a 30-minute intro call with the founder of FreshLien: who you need to reach, how the agent works, and what it costs at your volume.",
+export const metadata = pageMeta({
+  title: "Book a demo",
+  description: "Choose a time for a 30-minute FreshLien demo with the founder. Explore your audience, first email and campaign plan.",
   path: "/book",
 });
 
-export default function BookPage() {
-  return (
-    <section className={s.solHero}>
-      <div className="dots dots-fade" style={{ position: "absolute", inset: 0, zIndex: -1 }} />
-      <div className="container">
-        <div className={s.head}>
-          <span className="eyebrow-brand">Book a call</span>
-          <h1 className="h-display">Plan your <span className="serif">outreach.</span></h1>
-          <p className="lead" style={{ maxWidth: 560 }}>Choose a time for a 30-minute call. You can change the time zone in the booking panel.</p>
-        </div>
-        <Booking />
-      </div>
-    </section>
-  );
-}
+export default DemoCalendar;

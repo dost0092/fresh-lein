@@ -1,3 +1,4 @@
+import { Coverage } from "@/components/marketing/landing/Coverage";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
@@ -25,6 +26,7 @@ export default function Home() {
       <Hero />
       <LogoStrip />
       <Autopilot />
+      <Coverage />
       <Showcase />
       <FreeDeck />
       <DealRoomIntro />
