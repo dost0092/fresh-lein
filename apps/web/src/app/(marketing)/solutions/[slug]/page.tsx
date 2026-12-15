@@ -73,7 +73,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
           <div>
             <span className="label-mono">Start with a call</span>
             <h2 className="h-section" style={{ marginTop: 16 }}>Your first 100 emails are free.</h2>
-            <p className="lead" style={{ marginTop: 18 }}>Book a 60-minute call and we set it up with you. Your first 100 emails are free and you read the first two replies in full. <Link className="link" href="/pricing">See pricing</Link></p>
+            <p className="lead" style={{ marginTop: 18 }}>Book a 30-minute call and we set it up with you. Your first 100 emails are free and you read the first two replies in full. <Link className="link" href="/pricing">See pricing</Link></p>
           </div>
           <FreeCells />
         </div>
