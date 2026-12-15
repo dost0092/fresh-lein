@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Booking } from "./Booking";
+import { DemoHours } from "./DemoHours";
 import { Demo } from "./Demo";
 import s from "./demo.module.css";
 import style from "./landing/story.module.css";
@@ -26,7 +27,7 @@ export function DemoCalendar() {
           <p>30 minutes with the founder</p>
           <h1>Book a FreshLien demo</h1>
           <span>Bring a website or a pitch deck. We’ll build your first audience, review a sample email and agree on a sending pace.</span>
-          <strong>Daily · 6 PM to 2 AM Pakistan time · Subject to availability</strong>
+          <DemoHours />
         </header>
         {url ? <>
           {url.startsWith("https://calendar.google.com/") && <iframe className={s.schedule} src={url + "?gv=true"} title="Book a FreshLien demo in Google Calendar" />}
