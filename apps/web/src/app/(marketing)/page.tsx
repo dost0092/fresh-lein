@@ -46,7 +46,7 @@ export default function Home() {
           <div className={s.finalCard} data-reveal>
             <div className={s.finalCopy}>
               <h2 className="h-section">Start with a call.</h2>
-              <p>In 30 minutes, we’ll define your audience and review the first emails together. Your first 100 emails are free.</p>
+              <p>In an hour, we’ll define your audience and review the first emails together. Your first 100 emails are free.</p>
             </div>
             <div className={s.finalActions}>
               <Link href="/demo" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Book a demo <ArrowIcon size={11} /></Link>

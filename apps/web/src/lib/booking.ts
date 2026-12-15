@@ -1,27 +1,13 @@
 import { isBlockedEmail } from "@/lib/blocked";
-// Intro-call booking. Availability is defined in the host's own time zone and shown to
-// visitors in theirs. There is no calendar sync: a booked slot becomes a Google Calendar
-// invite (or .ics / email) addressed to the host, so check the inbox for double bookings.
+// Local time requests need host confirmation. The public Google scheduler manages
+// its own availability separately when enabled.
 export const BOOKING = {
   hostEmail: "waqasdostdost0092@gmail.com",
   hostTz: "Asia/Karachi",
-  /**
-   * Bookable hours in the host's zone, per weekday (0 = Sunday), as [start, end] in hours.
-   * The host works a 9-to-6 job, so weekdays open after 6 pm Pakistan time; weekends open all day.
-   * In US Eastern time a weekday 6 pm–midnight slot is 9 am–3 pm, and in Dubai it's 5–11 pm.
-   */
-  hours: {
-    0: [11, 23],
-    1: [18, 24],
-    2: [18, 24],
-    3: [18, 24],
-    4: [18, 24],
-    5: [18, 24],
-    6: [11, 23],
-  } as Record<number, [number, number]>,
-  minutes: 30,
-  /** No same-hour surprises: earliest slot is this far out. */
-  noticeHours: 12,
+  // One continuous evening window in Pakistan, ending the following morning.
+  startHour: 18,
+  endHour: 2,
+  minutes: 60,
   horizonDays: 28,
   title: "FreshLien intro call",
 };
@@ -50,19 +36,24 @@ function zoned(y: number, m: number, d: number, h: number, min: number, tz: stri
   return guess - tzOffset(tz, first);
 }
 
-/** Every open slot from now until the horizon. */
+/** An hourly start within the daily window, including the hours after midnight. */
+export function validDemoStart(start: number, now = Date.now()) {
+  if (!Number.isFinite(start) || start <= now || start > now + BOOKING.horizonDays * 86400000) return false;
+  const local = new Date(start + tzOffset(BOOKING.hostTz, start));
+  const hour = local.getUTCHours();
+  return (hour >= BOOKING.startHour || hour < BOOKING.endHour) &&
+    !local.getUTCMinutes() && !local.getUTCSeconds() && !local.getUTCMilliseconds();
+}
+
 export function openSlots(now = Date.now()): Slot[] {
   const b = BOOKING;
-  const earliest = now + b.noticeHours * 3600_000;
   const out: Slot[] = [];
-  const hostToday = new Intl.DateTimeFormat("en-CA", { timeZone: b.hostTz }).format(new Date(now)).split("-").map(Number);
-  for (let i = 0; i <= b.horizonDays; i++) {
-    const day = new Date(Date.UTC(hostToday[0], hostToday[1] - 1, hostToday[2] + i));
-    const window = b.hours[day.getUTCDay()];
-    if (!window) continue;
-    for (let t = window[0] * 60; t + b.minutes <= window[1] * 60; t += b.minutes) {
-      const start = zoned(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), Math.floor(t / 60), t % 60, b.hostTz);
-      if (start >= earliest) out.push({ start, end: start + b.minutes * 60_000 });
+  const today = new Date(now + tzOffset(b.hostTz, now));
+  // Start yesterday so the first two hours of today are included.
+  for (let i = -1; i <= b.horizonDays; i++) {
+    for (let hour = b.startHour; hour < 24 + b.endHour; hour++) {
+      const start = zoned(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i, hour, 0, b.hostTz);
+      if (validDemoStart(start, now)) out.push({ start, end: start + b.minutes * 60000 });
     }
   }
   return out;

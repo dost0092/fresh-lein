@@ -38,3 +38,4 @@
 .request summary { text-align: center; font-weight: 500; font-size: 14px; color: var(--signal); cursor: pointer; padding: 10px; }
 .request .card { margin: 12px auto; }
 .schedule { display: block; width: 100%; height: 740px; border: 1px solid var(--line-2); border-radius: 16px; background: white; margin-bottom: 12px; }
+.booking header strong { display: block; font-size: 14px; font-weight: 550; margin-top: 14px; }

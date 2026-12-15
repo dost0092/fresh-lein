@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
-import { BOOK_PREFILL, BOOKING, DISPLAY_ZONES, googleUrl, icsFile, localKey, mailtoUrl, openSlots, sendBooking, type Guest, type Slot } from "@/lib/booking";
+import { BOOK_PREFILL, BOOKING, DISPLAY_ZONES, googleUrl, icsFile, localKey, mailtoUrl, openSlots, validDemoStart, sendBooking, type Guest, type Slot } from "@/lib/booking";
 import { BLOCKED_MESSAGE, closeSiteNow, isBlockedEmail } from "@/lib/blocked";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "./booking.module.css";
@@ -29,6 +29,7 @@ export function Booking() {
   const [guest, setGuest] = useState<Guest>({ name: "", email: "", company: "", note: "" });
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [failed, setFailed] = useState(false);
   const top = useRef<HTMLDivElement>(null);
 
@@ -109,13 +110,21 @@ export function Booking() {
   };
   const valid = !errors.name && !errors.email;
 
-  const choose = (sl: Slot) => { setSlot(sl); setStep("details"); requestAnimationFrame(() => top.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
+  const choose = (sl: Slot) => { setExpired(false); setFailed(false); setSlot(sl); setStep("details"); requestAnimationFrame(() => top.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
 
   const confirm = async (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
     if (isBlockedEmail(guest.email)) { setSending(true); await closeSiteNow(guest.email, "booking"); return; }
     if (!slot || !valid || sending) return;
+    if (!validDemoStart(slot.start)) {
+      const next = openSlots();
+      const first = localKey(next[0].start, tz);
+      const [y, m] = first.split("-").map(Number);
+      setSlots(next); setDay(first); setMonth({ y, m: m - 1 });
+      setExpired(true); setSlot(null); setStep("pick");
+      return;
+    }
     const g = { ...guest, name: guest.name.trim(), email: guest.email.trim(), company: guest.company.trim(), note: guest.note.trim() };
     setGuest(g);
     setSending(true);
@@ -162,6 +171,7 @@ export function Booking() {
       {step === "pick" && (
         <>
           <section className={s.cal} aria-label="Choose a day">
+            {expired && <p role="alert">That time has passed. Choose a new time.</p>}
             <div className={s.calHead}>
               <h3>{month ? monthFmt.format(new Date(month.y, month.m, 1)) : " "}</h3>
               <div className={s.calNav}>

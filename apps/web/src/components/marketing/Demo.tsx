@@ -110,7 +110,7 @@ export function Demo() {
       <button className="btn btn-signal btn-lg" type="submit" disabled={state === "sending"}>
         {state === "sending" ? <><Icon name="loader" size="md" className="spin" /> Sending…</> : <>Request a demo <ArrowIcon size={11} /></>}
       </button>
-      <p className={s.alt}>Rather talk now? <Link href="/book" onClick={pickTime} className="link">Pick a time for a 30-minute call</Link></p>
+      <p className={s.alt}>Rather talk now? <Link href="/book" onClick={pickTime} className="link">Pick a time for a 60-minute call</Link></p>
     </form>
   );
 }

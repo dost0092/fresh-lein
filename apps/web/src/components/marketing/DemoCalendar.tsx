@@ -6,7 +6,10 @@ import style from "./landing/story.module.css";
 
 // Google Calendar → Appointment schedule → Share → Website embed.
 // Set GOOGLE_DEMO_SCHEDULE_URL to the public scheduling URL, never a personal calendar feed.
-function scheduleUrl(raw = process.env.GOOGLE_DEMO_SCHEDULE_URL) {
+// The owner's public appointment page. Enable the embed once Google also
+// restricts its own slots to 18:00–02:00 PKT. A cross-origin frame cannot filter them.
+const ownerSchedule = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1STx13fOZMqsXxq-SobHXvvg3QFbDKhSzEnd6UOg7YbyBvJrmNEiASX57wmVvnwy5nnIVl55ha";
+function scheduleUrl(raw = process.env.GOOGLE_DEMO_SCHEDULE_URL ?? (process.env.GOOGLE_DEMO_SCHEDULE_READY === "true" ? ownerSchedule : undefined)) {
   if (!raw) return null;
   try {
     const url = new URL(raw);
@@ -22,9 +25,10 @@ export function DemoCalendar() {
     <section className={s.booking}>
       <div className="container">
         <header className={style.intro}>
-          <p>30 minutes with the founder</p>
+          <p>60 minutes with the founder</p>
           <h1>Book a FreshLien demo</h1>
           <span>Bring a website or a pitch deck. We’ll build your first audience, review a sample email and agree on a sending pace.</span>
+          <strong>Every day · 6 PM to 2 AM Pakistan time</strong>
         </header>
         {url ? <>
           {url.startsWith("https://calendar.google.com/") && <iframe className={s.schedule} src={url + "?gv=true"} title="Book a FreshLien demo in Google Calendar" />}
