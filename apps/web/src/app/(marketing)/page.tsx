@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Hero } from "@/components/marketing/landing/Hero";
-import { LogoStrip } from "@/components/marketing/landing/LogoStrip";
+import { FounderClients, LogoStrip } from "@/components/marketing/landing/LogoStrip";
 import { Autopilot } from "@/components/marketing/landing/Autopilot";
 import { HowItWorks } from "@/components/marketing/landing/HowItWorks";
 import { Showcase } from "@/components/marketing/landing/Showcase";
@@ -28,6 +28,7 @@ export default function Home() {
       <Autopilot />
       <Coverage />
       <Showcase />
+      <FounderClients />
       <FreeDeck />
       <DealRoomIntro />
       <TryIt />
