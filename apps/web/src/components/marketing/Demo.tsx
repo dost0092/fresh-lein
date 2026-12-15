@@ -55,7 +55,7 @@ export function Demo() {
         <span className={s.doneIcon}><Icon name="check" size="md" /></span>
         <h2>Thanks, {f.firstName.trim() || "we’ve got it"}.</h2>
         <p>We’ll write to <b>{f.email.trim() || "you"}</b> within a day to set up your account. Want to pick a time now instead of waiting?</p>
-        <Link href="/book" onClick={pickTime} className="btn btn-primary">Pick a time for the call <ArrowIcon size={11} /></Link>
+        <Link href="#schedule" onClick={pickTime} className="btn btn-primary">Pick a time for the call <ArrowIcon size={11} /></Link>
       </div>
     );
   }
@@ -110,7 +110,7 @@ export function Demo() {
       <button className="btn btn-signal btn-lg" type="submit" disabled={state === "sending"}>
         {state === "sending" ? <><Icon name="loader" size="md" className="spin" /> Sending…</> : <>Request a demo <ArrowIcon size={11} /></>}
       </button>
-      <p className={s.alt}>Rather talk now? <Link href="/book" onClick={pickTime} className="link">Pick a time for a 30-minute call</Link></p>
+      <p className={s.alt}>Rather talk now? <Link href="#schedule" onClick={pickTime} className="link">Pick a time for a 30-minute call</Link></p>
     </form>
   );
 }

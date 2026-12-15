@@ -16,5 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/login", 0.3),
     page("/terms", 0.2),
     page("/privacy", 0.2),
+    page("/cookies", 0.2),
   ];
 }

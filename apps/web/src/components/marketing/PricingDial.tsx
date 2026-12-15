@@ -63,8 +63,8 @@ export function PricingDial() {
               </div>
               <div className={styles.price}><b>${p.price}</b><small>{p.price ? "/ month" : `${p.emails} emails`}</small></div>
               <p className="muted" style={{ margin: "0 0 20px", fontSize: 14 }}>{on && q.extra ? `${usd(q.total)} per month with ${q.extra.toLocaleString()} extra emails.` : p.tagline}</p>
-              <Link href={`/book?${new URLSearchParams({ note: id === "free" ? "Interested in the first 100 free emails." : `Interested in the ${p.name} plan (${(on ? volume : p.emails).toLocaleString()} emails a month).` })}`} className={`btn ${on ? "btn-signal" : "btn-ghost"}`} style={{ width: "100%", marginBottom: 22 }}>
-                {id === "free" ? "Book a call" : `Choose ${p.name}`} <ArrowIcon />
+              <Link href={`/demo?${new URLSearchParams({ note: id === "free" ? "Interested in the first 100 free emails." : `Interested in the ${p.name} plan (${(on ? volume : p.emails).toLocaleString()} emails a month).` })}`} className={`btn ${on ? "btn-signal" : "btn-ghost"}`} style={{ width: "100%", marginBottom: 22 }}>
+                {id === "free" ? "Book a demo" : `Discuss ${p.name}`} <ArrowIcon />
               </Link>
               <ul className={styles.planList}>
                 {p.features.map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}

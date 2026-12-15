@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { solutions } from "@/lib/site";
-import { Subscribe } from "./Subscribe";
 import styles from "./marketing.module.css";
 
 const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
@@ -23,7 +22,6 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: "/product#how-it-works", label: "How it works" },
       { href: "/#compare", label: "Why FreshLien" },
       { href: "/integrations", label: "Integrations & MCP" },
-      { href: "/book", label: "Book a call" },
     ],
   },
   {
@@ -31,7 +29,6 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: "mailto:hello@freshlien.com", label: "Contact" },
       { href: "/login", label: "Log in" },
-      { href: "/demo", label: "Book a demo" },
     ],
   },
   {
@@ -51,7 +48,7 @@ export function Footer() {
         <div className={styles.footerBrand}>
           <Logo />
           <p>Say who you need to reach. FreshLien finds them, writes to them, follows up and hands you the replies.</p>
-          <Subscribe />
+          <div><Link href="/demo#schedule" className="btn btn-primary">Book a demo</Link></div>
         </div>
         <div className={styles.footerGrid}>
           {COLUMNS.map((c) => (

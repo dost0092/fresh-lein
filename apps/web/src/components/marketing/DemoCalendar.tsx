@@ -29,10 +29,12 @@ export function DemoCalendar() {
           <span>Bring a website or a pitch deck. We’ll build your first audience, review a sample email and agree on a sending pace.</span>
           <DemoHours />
         </header>
-        {url ? <>
-          {url.startsWith("https://calendar.google.com/") && <iframe className={s.schedule} src={url + "?gv=true"} title="Book a FreshLien demo in Google Calendar" />}
-          <div className={style.actions}><a href={url === ownerSchedule ? shareUrl : url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Choose a time in Google Calendar</a></div>
-        </> : <Booking />}
+        <div id="schedule" className={s.scheduleAnchor}>
+          {url ? <>
+            {url.startsWith("https://calendar.google.com/") && <iframe className={s.schedule} src={url + "?gv=true"} title="Book a FreshLien demo in Google Calendar" />}
+            <div className={style.actions}><a href={url === ownerSchedule ? shareUrl : url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Choose a time in Google Calendar</a></div>
+          </> : <Booking />}
+        </div>
         <details className={s.request}>
           <summary>Can’t find a time? Request a demo by email</summary>
           <Demo />

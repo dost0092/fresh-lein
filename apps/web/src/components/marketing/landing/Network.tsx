@@ -29,7 +29,7 @@ function Mark({ id }: { id: string }) {
   return <Brand id={id} size={25} title="" />;
 }
 
-export function Network({ guide = false }: { guide?: boolean }) {
+export function Network({ guide = false, approved = false }: { guide?: boolean; approved?: boolean }) {
   return (
     <section id="network" className={s.network}>
       <div className="container">
@@ -51,7 +51,9 @@ export function Network({ guide = false }: { guide?: boolean }) {
             const target = tool.id === "sheets" ? "/app/leads" : tool.id === "report" ? "/app/report" : tool.id === "mcp" ? "/app/integrations#mcp" : `/app/integrations?connect=${tool.id}`;
             return <article className={s.tool} key={tool.id} id={tool.id}>
               {summary}<p className={s.setup}>{tool.setup}</p>
-              <Link className="link" href={target}>Open in FreshLien <ArrowRight size={14} /></Link>
+              <Link className="link" href={approved ? target : `/demo?${new URLSearchParams({ note: `Show me ${tool.title}.` })}`}>
+                {approved ? "Open in FreshLien" : "Book a demo"} <ArrowRight size={14} />
+              </Link>
             </article>;
           })}
         </div>

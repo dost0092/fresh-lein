@@ -67,7 +67,7 @@ export function Stories() {
           ))}
         </div>
         <div className={s.storiesCta} data-reveal>
-          <Link href="/book" className="btn btn-signal">Plan mine on a call <ArrowIcon size={11} /></Link>
+          <Link href="/demo" className="btn btn-signal">Plan mine on a call <ArrowIcon size={11} /></Link>
         </div>
       </div>
     </section>

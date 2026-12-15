@@ -15,7 +15,7 @@ export default function NotFound() {
           <p className="lead" style={{ maxWidth: 420 }}>This page isn’t on the map. The link may be old, or the address has a typo.</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
             <Link href="/" className="btn btn-signal btn-lg">Back home <ArrowIcon size={11} /></Link>
-            <Link href="/app" className="btn btn-outline btn-lg">Open workspace</Link>
+            <Link href="/demo" className="btn btn-outline btn-lg">Book a demo</Link>
           </div>
         </div>
       </div>
