@@ -4,7 +4,7 @@ import { TutorialButton } from "./TutorialButton";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Logo, LogoMark } from "@/components/Logo";
 import { CompanyLogo, Person } from "@/components/ui/Identity";
@@ -40,16 +40,23 @@ function usePopover() {
   useEffect(() => {
     if (!open) return;
     const down = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    const leave = (e: FocusEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("focusin", leave);
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); trigger.current?.focus(); } };
     document.addEventListener("pointerdown", down);
     document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key); };
+    return () => { document.removeEventListener("focusin", leave); document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key); };
   }, [open]);
   const onMenuKey = useCallback((e: React.KeyboardEvent) => {
-    const items = Array.from(wrap.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    const items = Array.from(wrap.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]') ?? []);
+    if (!items.length) return;
     const i = items.indexOf(document.activeElement as HTMLElement);
     if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
-    if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); items[i <= 0 ? items.length - 1 : i - 1]?.focus(); }
+    if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      items[e.key === "Home" ? 0 : items.length - 1].focus();
+    }
   }, []);
   return { open, setOpen, wrap, trigger, onMenuKey };
 }
@@ -122,41 +129,69 @@ function Usage() {
   );
 }
 
-function AccountRow() {
+function AccountRow({ onNavigate }: { onNavigate: () => void }) {
+  const [modifier, setModifier] = useState("⌘");
+  useEffect(() => {
+    if (!/Mac|iPhone|iPad|iPod/.test(navigator.platform)) setModifier("Ctrl+");
+  }, []);
   const { profile } = useProfile();
   const { account, plan } = useAccount();
   const { theme, set } = useTheme();
   const m = usePopover();
   const name = profile.name || account.name || "Your account";
   const email = account.email || profile.email;
-  const close = () => m.setOpen(false);
+  const close = () => { m.setOpen(false); onNavigate(); };
+  const menu = useRef<HTMLDivElement>(null);
+  const startAtEnd = useRef(false);
+  useLayoutEffect(() => {
+    const panel = menu.current;
+    if (!m.open || !panel) return;
+    const items = panel.querySelectorAll<HTMLElement>('[role="menuitem"]');
+    panel.scrollTop = startAtEnd.current ? panel.scrollHeight : 0;
+    items[startAtEnd.current ? items.length - 1 : 0]?.focus({ preventScroll: true });
+  }, [m.open]);
+  const toggle = (last = false) => {
+    startAtEnd.current = last;
+    m.setOpen(!m.open);
+  };
   return (
     <div className={s.account} ref={m.wrap}>
-      <button ref={m.trigger} className={s.accountBtn} aria-haspopup="menu" aria-expanded={m.open} onClick={() => m.setOpen(!m.open)}>
+      <button ref={m.trigger} className={s.accountBtn} aria-haspopup="menu" aria-expanded={m.open} aria-controls="account-menu"
+        onClick={() => toggle()} onKeyDown={e => {
+          if (!m.open && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); toggle(e.key === "ArrowUp"); }
+        }}>
         <Person name={name} photo={account.avatar} size={28} />
         <span className={s.switchText}><b>{name}</b><small>{plan.name} plan</small></span>
         <Icon name="chevron-down" size="sm" className={s.switchChev} />
       </button>
-      <div className={`${s.pop} ${s.popUp} ${s.menu}`} role="menu" data-open={m.open} inert={!m.open} onKeyDown={m.onMenuKey}>
-        {email && <p className={s.menuEmail}>{email}</p>}
-        <div className={s.menuWho}>
-          <Person name={name} photo={account.avatar} size={34} />
-          <span><b>{name}</b><small>{plan.name} plan{account.signedIn ? ` · ${account.balance.toLocaleString()} emails left` : ""}</small></span>
+      <div ref={menu} id="account-menu" aria-label="Account" className={`${s.pop} ${s.menu}`} role="menu" data-open={m.open} inert={!m.open} onKeyDown={m.onMenuKey}>
+        <div className={s.menuProfile}>
+          <div className={s.menuWho}>
+            <Person name={name} photo={account.avatar} size={36} />
+            <div>
+              <b>{name}</b>
+              {email && <small>{email}</small>}
+            </div>
+          </div>
+          <div className={s.menuPlan}>
+            <span>{plan.name} plan</span>
+            {account.signedIn && <small>{account.balance.toLocaleString()} {account.balance === 1 ? "email" : "emails"} left</small>}
+          </div>
         </div>
         <div className={s.popSep} />
-        <Link href="/app/settings" role="menuitem" className={s.popItem} onClick={close}><Icon name="settings" size="sm" /><span className={s.popName}>Settings</span><kbd className={s.kbd}>⌘,</kbd></Link>
+        <Link href="/app/settings" role="menuitem" className={s.popItem} onClick={close}><Icon name="settings" size="sm" /><span className={s.popName}>Settings</span><kbd className={s.kbd}>{modifier},</kbd></Link>
         <Link href="/app/billing" role="menuitem" className={s.popItem} onClick={close}><Icon name="billing" size="sm" /><span className={s.popName}>Plan &amp; billing</span></Link>
         <div className={s.menuRow} role="group" aria-label="Appearance">
           <Icon name={theme === "dark" ? "moon" : "sun"} size="sm" /><span className={s.popName}>Appearance</span>
           <span className={s.seg}>
-            <button role="menuitemradio" aria-checked={theme === "light"} onClick={() => set("light")} aria-label="Light"><Icon name="sun" size="xs" /></button>
-            <button role="menuitemradio" aria-checked={theme === "dark"} onClick={() => set("dark")} aria-label="Dark"><Icon name="moon" size="xs" /></button>
+            <button role="menuitemradio" aria-checked={theme === "light"} onClick={() => set("light")} title="Light mode" aria-label="Light"><Icon name="sun" size="xs" /></button>
+            <button role="menuitemradio" aria-checked={theme === "dark"} onClick={() => set("dark")} title="Dark mode" aria-label="Dark"><Icon name="moon" size="xs" /></button>
           </span>
         </div>
         <div className={s.popSep} />
         <button role="menuitem" className={s.popItem} onClick={() => { close(); openGuide(); }}><Icon name="info" size="sm" /><span className={s.popName}>How FreshLien works</span></button>
-        <button role="menuitem" className={s.popItem} onClick={() => { close(); openPalette(); }}><Icon name="command" size="sm" /><span className={s.popName}>Search and shortcuts</span><kbd className={s.kbd}>⌘K</kbd></button>
-        <Link href="/book" role="menuitem" className={s.popItem} onClick={close}><Icon name="calendar" size="sm" /><span className={s.popName}>Talk to the team</span><Icon name="arrow-up-right" size="xs" /></Link>
+        <button role="menuitem" className={s.popItem} onClick={() => { close(); openPalette(); }}><Icon name="command" size="sm" /><span className={s.popName}>Search and shortcuts</span><kbd className={s.kbd}>{modifier}K</kbd></button>
+        <Link href="/book" role="menuitem" className={s.popItem} onClick={close}><Icon name="calendar" size="sm" /><span className={s.popName}>Talk to the team</span></Link>
         {!account.paid && account.signedIn && (
           <Link href="/app/billing#plans" role="menuitem" className={`${s.popItem} ${s.upgrade}`} onClick={close}><Icon name="upgrade" size="sm" /><span className={s.popName}>Upgrade plan</span></Link>
         )}
@@ -248,7 +283,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         <div className={s.foot}>
           <Usage />
           {accountItems.map((n) => <NavLink key={n.href} item={n} onNavigate={close} />)}
-          <AccountRow />
+          <AccountRow onNavigate={close} />
         </div>
       </aside>
     </>
