@@ -97,7 +97,7 @@ export function Preview() {
       <section className={s.cta}>
         <div>
           <h2 className="h-section">Launch it with us.</h2>
-          <p>FreshLien is invite-only. On a 30-minute call we check this list and the emails with you, then switch it on. Your first 100 emails are free.</p>
+          <p>FreshLien is invite-only. On a 60-minute call we check this list and the emails with you, then switch it on. Your first 100 emails are free.</p>
         </div>
         <div className={s.ctaActions}>
           <Link href="/book" onClick={() => prefillBooking({ note: summary(board) })} className="btn btn-primary">Book a call to launch this <ArrowIcon size={11} /></Link>
