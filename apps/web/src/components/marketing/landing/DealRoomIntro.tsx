@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { SectionHead } from "./SectionHead";
+import story from "./story.module.css";
 import s from "./landing.module.css";
 
 // Sample viewers, labelled as an example: what the owner sees after sharing a room.
@@ -43,19 +44,15 @@ export function DealRoomIntro() {
     <section id="data-room" className={`${s.section} ${s.band}`}>
       <div className="container">
         <div className={s.split} data-reveal>
-          <div className={s.splitCopy}>
-            <SectionHead eyebrow="Data Room" title={<>Send one link. <em>See who read it.</em></>} />
-            <p className={s.body}>
-              When an investor or buyer says &ldquo;send me more&rdquo;, you send a private room: your deck, numbers and documents.
-              Each person gets their own link, and you see what they opened and which slides held them.
-            </p>
-            <ul className={s.ticks}>
-              <li><Icon name="check" size="sm" />No deck yet? Answer ten questions and we build a clean one</li>
-              <li><Icon name="check" size="sm" />Folders for financials, floor plans, legal, anything they ask for</li>
-              <li><Icon name="check" size="sm" />Time on every file and slide, and a Slack alert when they open it</li>
-              <li><Icon name="check" size="sm" />Revenue checked against Stripe, so the numbers aren&rsquo;t a claim</li>
+          <div className={`${s.splitCopy} ${story.copy}`}>
+            <SectionHead eyebrow="Data Room" title={<>One link for each reader. <em>See what they open.</em></>}
+              sub="When an investor asks for more, share a private link to your deck, financials and supporting documents." />
+            <ul className={story.notes}>
+              <li><Icon name="folder" /><div><b>Keep the latest files together</b><p>Organize financials, floor plans and legal documents in folders. Build a deck from a few answers if you need one.</p></div></li>
+              <li><Icon name="eye" /><div><b>See where a reader spent time</b><p>Check visits by link, then open a visit to see time spent on each file and slide.</p></div></li>
+              <li><Icon name="shield" /><div><b>Back up your revenue figures</b><p>Connect Stripe to show verified revenue alongside your pitch.</p></div></li>
             </ul>
-            <Link href="/demo?note=I%20want%20to%20see%20the%20data%20room" className="btn btn-ghost">Request a data room demo <Icon name="arrow-right" size="xs" /></Link>
+            <Link href="/demo?note=I%20want%20to%20see%20the%20data%20room" className="btn btn-ghost">Book a Data Room demo <Icon name="arrow-right" size="xs" /></Link>
           </div>
           <div className={s.splitArt}><RoomArt /></div>
         </div>

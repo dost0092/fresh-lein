@@ -24,7 +24,7 @@ const MENUS: MenuDef[] = [
     id: "product", label: "Product",
     feature: {
       image: "/photos/focus.webp", label: "Product tour", title: "From a pitch deck to a booked call.",
-      action: "Watch the tour · 2:44", href: "/#how-it-works",
+      action: "Explore the product", href: "/product",
     },
     items: [
       { href: "/#autopilot", workspace: "/app/new", title: "Autopilot", sub: "Plan and launch your outreach.", icon: "launch", image: "/product/campaigns.webp" },
@@ -32,7 +32,7 @@ const MENUS: MenuDef[] = [
       { href: "/#data-room", workspace: "/app/room", title: "Data Room", sub: "Deck, files, tracked links.", icon: "deal-room", image: "/video/data-room.jpg" },
       { href: "/#pipeline", workspace: "/app/pipeline", title: "Pipeline", sub: "Track replies and booked calls.", icon: "kanban", image: "/video/hot-leads.jpg" },
     ],
-    foot: { href: "/#network", label: "Explore integrations" },
+    foot: { href: "/integrations", label: "Explore integrations" },
   },
   {
     id: "cases", label: "Use cases",
@@ -50,15 +50,15 @@ const MENUS: MenuDef[] = [
       action: "Book a setup call", href: "/book",
     },
     items: [
-      { href: "/#tutorials", title: "Product videos", sub: "Analytics, hot leads and deck builder.", icon: "play" },
-      { href: "/#network", workspace: "/app/integrations", title: "Integrations & MCP", sub: "Slack, Calendly, Claude and more.", icon: "integrations" },
+      { href: "/product#tutorials", title: "Product videos", sub: "Analytics, hot leads and deck builder.", icon: "play" },
+      { href: "/integrations", workspace: "/app/integrations", title: "Integrations & MCP", sub: "Slack, Calendly, Claude and more.", icon: "integrations" },
       { href: "/#compare", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
     ],
     foot: { href: "/#deck", label: "Get a free pitch deck review" },
   },
 ];
-const LINKS = [{ href: "/#how-it-works", label: "How it works" }, { href: "/pricing", label: "Pricing" }];
+const LINKS = [{ href: "/product#how-it-works", label: "How it works" }, { href: "/pricing", label: "Pricing" }];
 
 const OPEN_DELAY = 80;
 const CLOSE_DELAY = 150;
@@ -378,7 +378,7 @@ export function Nav() {
             </div>
           </details>
         ))}
-        <Link href="/#how-it-works" className={s.sheetRow} onClick={close}>How it works <ArrowIcon size={11} /></Link>
+        <Link href="/product#how-it-works" className={s.sheetRow} onClick={close}>How it works <ArrowIcon size={11} /></Link>
         <Link href="/pricing" className={s.sheetRow} onClick={close}>Pricing <ArrowIcon size={11} /></Link>
         {!me && <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>}
         <div className={s.sheetFoot}>

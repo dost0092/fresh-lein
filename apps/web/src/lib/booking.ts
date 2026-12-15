@@ -77,6 +77,7 @@ export const localKey = (ts: number, tz?: string) => {
 
 /** Zones the booking page can show times in. US Eastern is the default. */
 export const DISPLAY_ZONES = [
+  { id: "Asia/Karachi", label: "Pakistan (PKT)" },
   { id: "America/New_York", label: "US Eastern (ET)" },
   { id: "America/Chicago", label: "US Central (CT)" },
   { id: "America/Denver", label: "US Mountain (MT)" },
@@ -152,7 +153,7 @@ export async function sendBooking(slot: Slot, g: Guest, guestWhen: string): Prom
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
-        _subject: `New booking: ${g.name}, ${hostWhen} (your time)`,
+        _subject: `Demo request: ${g.name}, ${hostWhen} (your time)`,
         _template: "table",
         _captcha: "false",
         _replyto: g.email,

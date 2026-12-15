@@ -9,9 +9,10 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     title: "Product",
     links: [
       { href: "/#autopilot", label: "Autopilot" },
+      { href: "/product", label: "Product tour" },
       { href: "/#pipeline", label: "Pipeline" },
       { href: "/#replies", label: "Inbox" },
-      { href: "/#data-room", label: "Deal Room" },
+      { href: "/#data-room", label: "Data Room" },
       { href: "/pricing", label: "Pricing" },
     ],
   },
@@ -19,9 +20,9 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Resources",
     links: [
-      { href: "/#how-it-works", label: "How it works" },
+      { href: "/product#how-it-works", label: "How it works" },
       { href: "/#compare", label: "Why FreshLien" },
-      { href: "/#network", label: "Integrations & MCP" },
+      { href: "/integrations", label: "Integrations & MCP" },
       { href: "/book", label: "Book a call" },
     ],
   },

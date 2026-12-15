@@ -1,3 +1,4 @@
+import { Coverage } from "@/components/marketing/landing/Coverage";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { WatchButton } from "@/components/Walkthrough";
@@ -43,6 +44,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
           <SampleEmail email={sol.email} />
         </div>
       </section>
+      <Coverage />
 
       <section className={s.sectionTight}>
         <div className={`container ${s.split}`}>
