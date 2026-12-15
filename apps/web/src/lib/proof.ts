@@ -35,9 +35,9 @@ export const backers: ProofLogo[] = [];
 export const customers: ProofLogo[] = [];
 // Anonymous client history supplied by the founder, separate from product adoption.
 export const founderClients = [
-  { region: "Europe", count: 1, label: "startup", art: "europe" },
-  { region: "United States", count: 3, label: "clients", art: "usa" },
-  { region: "Dubai", count: 2, label: "real estate clients", art: "dubai" },
+  { region: "Europe", count: "5+", label: "startups", art: "europe" },
+  { region: "United States", count: "10+", label: "clients", art: "usa" },
+  { region: "Dubai", count: "20+", label: "real estate clients", art: "dubai" },
 ] as const;
 
 export const partners: Partner[] = [];
