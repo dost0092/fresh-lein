@@ -71,7 +71,6 @@ export function FreeDeck() {
             </ul>
             <div className={s.heroActions} style={{ justifyContent: "flex-start" }}>
               <Link href="/demo?note=I%20would%20like%20a%20deck%20review" className={`btn btn-primary ${s.ctaBtn}`}>Book a deck review <ArrowIcon size={11} /></Link>
-              <Link href="#try" className={`btn btn-ghost ${s.ctaBtn}`}>Upload what you have</Link>
             </div>
             <p className={s.fine}>No credit card required.</p>
           </div>

@@ -232,6 +232,7 @@ function NewCampaign() {
       const fd = new FormData(); fd.append("file", f);
       const r = await fetch("/api/intake", { method: "POST", body: fd });
       const j = await r.json();
+      if (r.status === 401) { router.replace("/demo"); return; }
       if (!r.ok) throw new Error(j.error ?? "Couldn't read that file.");
       const a = j.asset as { company?: string; oneLiner?: string; claims?: string[] };
       const read = [a.company && a.oneLiner ? `${a.company}: ${a.oneLiner}` : a.oneLiner, ...(a.claims ?? []).slice(0, 4)].filter(Boolean).join(". ").replace(/\.\./g, ".");
@@ -257,6 +258,7 @@ function NewCampaign() {
         body: JSON.stringify({ playbook: book, companyName: usingProject?.name || companyName, summary: usingProject?.summary, website: dom ? website : "", description: brief, market, stage: book === "raise" ? stage : "" }),
       });
       const j = await r.json();
+      if (r.status === 401) { router.replace("/demo"); return; }
       if (!r.ok) throw new Error(j.error ?? "Couldn't build the plan.");
       setPlan(j as Plan);
       setStep("plan");

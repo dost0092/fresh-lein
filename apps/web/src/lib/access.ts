@@ -57,12 +57,16 @@ export const forgetAccess = (id: string) => seen.delete(id);
  * accounts; anything else is checked against the live record, since an approval made after the
  * token was issued isn't in it yet. Fails closed when the record can't be read.
  */
-export async function hasAccess(u: { id: string; email?: string | null; app_metadata?: Record<string, unknown> | null }): Promise<boolean> {
+export async function hasAccess(u: { id: string; email?: string | null; app_metadata?: Record<string, unknown> | null }, auth: SupabaseClient["auth"]): Promise<boolean> {
   if (!inviteOnly()) return true;
   if (u.app_metadata?.access === "approved") return true;
   if (u.app_metadata?.access !== "revoked" && (isAdminEmail(u.email) || allowListed(u.email))) return true;
   const db = accessAdmin();
-  if (!db) return true; // no service key (local demo): nothing to check against
+  if (!db) {
+    // Without an admin key, verify the current account instead of granting access by default.
+    const { data } = await auth.getUser();
+    return !!data.user && data.user.id === u.id && statusOf(data.user) === "approved";
+  }
   const hit = seen.get(u.id);
   if (hit && hit.until > Date.now()) return hit.ok;
   const { data, error } = await db.auth.admin.getUserById(u.id);

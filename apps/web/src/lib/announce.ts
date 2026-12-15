@@ -1,9 +1,9 @@
 // The thin bar above the marketing nav. Edit the text here.
 // Bump `key` whenever the message changes so people who dismissed the old one see the new one.
 export const ANNOUNCEMENT = {
-  key: "fl-announce-v2",
+  key: "fl-announce-v3",
   lead: "New",
-  body: "Drop any deck, document or website and get real matches",
-  cta: "Try it free",
-  href: "/#try",
+  body: "Explore your first campaign with the founder",
+  cta: "Book a demo",
+  href: "/demo",
 } as const;

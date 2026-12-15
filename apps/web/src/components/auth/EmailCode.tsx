@@ -8,6 +8,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import s from "./auth.module.css";
 
 const LENGTH = 6;
+export const NO_ACCOUNT = "No account with that email yet.";
 
 /** Sends a one-time code to `email`. Signup creates the account; login only signs in existing ones. */
 export async function sendCode(email: string, opts: { create: boolean; name?: string }): Promise<string> {
@@ -19,7 +20,7 @@ export async function sendCode(email: string, opts: { create: boolean; name?: st
     options: { shouldCreateUser: opts.create, data: opts.name ? { name: opts.name } : undefined },
   });
   if (!error) return "";
-  if (/not found|signups not allowed/i.test(error.message)) return "No account with that email yet.";
+  if (error.code === "signup_disabled" || error.code === "user_not_found" || /not found|signups not allowed/i.test(error.message)) return NO_ACCOUNT;
   if (/rate|seconds/i.test(error.message)) return "Please wait a minute before asking for another code.";
   return error.message;
 }

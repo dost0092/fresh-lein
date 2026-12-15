@@ -43,9 +43,7 @@ export async function GET(req: Request) {
   const access = statusOf(data.user);
   if (inviteOnly() && access !== "approved") {
     await db.auth.signOut({ scope: "local" });
-    const google = data.user.app_metadata.provider === "google" || url.searchParams.get("via") === "google";
-    const destination = access === "pending" && google ? "/demo" : "/login?error=no_account";
-    return NextResponse.redirect(new URL(destination, url.origin));
+    return NextResponse.redirect(new URL("/demo", url.origin));
   }
   return NextResponse.redirect(new URL(safeNext, url.origin));
 }

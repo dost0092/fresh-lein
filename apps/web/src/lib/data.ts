@@ -15,7 +15,7 @@ import type { Analytics, Campaign, CampaignStatus, Lead, Person, Proposal, Reply
 // Every getter returns real data from the sending provider. Until sending is connected
 // on the server they return empty lists; nothing here is ever made up.
 
-const NOT_CONNECTED = "Sending isn't connected on the server yet. Add EXPLEE_API_KEY.";
+const NOT_CONNECTED = "Sending isn't connected on the server yet.";
 const emptyAnalytics: Analytics = { contacted: 0, delivered: 0, opened: 0, replied: 0, interested: 0, spendUsd: 0, daily: [] };
 
 /** The caller's campaigns on the sending account (all of them when accounts aren't connected). */

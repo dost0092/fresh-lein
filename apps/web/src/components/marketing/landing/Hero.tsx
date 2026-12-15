@@ -20,7 +20,7 @@ export function Hero() {
             <h1>Raise capital with <br />cold outreach <span>on autopilot.</span></h1>
             <p>FreshLien finds investors and property buyers, writes personal emails and follows up for you. You approve every campaign before it starts.</p>
             <div className={s.actions}>
-              <Link href="#try" className="btn btn-primary">Try it on your deck <ArrowRight size={16} /></Link>
+              <Link href="/demo" className="btn btn-primary">Book a demo <ArrowRight size={16} /></Link>
               <WatchButton className={s.watch}><CirclePlay size={20} strokeWidth={1.7} />See how it works</WatchButton>
             </div>
           </div>

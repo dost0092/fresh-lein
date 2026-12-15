@@ -1,4 +1,4 @@
-import { hasAccess, isAdminEmail } from "@/lib/access";
+import { hasAccess, inviteOnly, isAdminEmail } from "@/lib/access";
 import { isBlockedEmail } from "@/lib/blocked";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
@@ -16,8 +16,6 @@ async function isOperatorSession(req: NextRequest) {
   return isAdminEmail(data?.claims?.email as string | undefined);
 }
 
-// Keeps the account session fresh and puts the workspace behind sign-in once accounts are
-// connected. Without them it does nothing and the workspace runs in the browser as before.
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
   // Closed to blocked-domain visitors (lib/siteBlock.ts): this browser, or this internet address.
@@ -27,7 +25,14 @@ export async function middleware(req: NextRequest) {
   const ip = clientIp(req.headers);
   if (ip && path !== "/login" && !path.startsWith("/auth/") && (await isClosedIp(ip)) && !(await isOperatorSession(req))) return closedPage();
 
-  if (!hasSupabase || !SESSION_PATHS(path)) return NextResponse.next();
+  if (!SESSION_PATHS(path)) return NextResponse.next();
+  const workspace = path === "/app" || path.startsWith("/app/");
+  const booking = () => NextResponse.redirect(new URL("/demo", req.url));
+  if (path === "/login" && req.nextUrl.searchParams.get("error") === "no_account") return booking();
+  if (!hasSupabase) {
+    if (inviteOnly() && (workspace || path === "/login")) return booking();
+    return NextResponse.next();
+  }
 
   // A sign-in code that landed anywhere but the callback (Supabase falls back to its Site URL
   // when a redirect isn't on its allow list) is forwarded there, so the sign-in still finishes.
@@ -82,18 +87,18 @@ export async function middleware(req: NextRequest) {
     res.cookies.getAll().forEach((c) => out.cookies.set(c));
     return out;
   };
-  if (signedIn && path.startsWith("/app")) {
-    const ok = await hasAccess({ id: claims!.sub as string, email: claims!.email as string | undefined, app_metadata: claims!.app_metadata as Record<string, unknown> | undefined });
+  if (signedIn && workspace) {
+    const ok = await hasAccess({ id: claims!.sub as string, email: claims!.email as string | undefined, app_metadata: claims!.app_metadata as Record<string, unknown> | undefined }, db.auth);
     if (!ok) {
-      // An account nobody approved: no waiting room, just the login page and "Book a demo".
-      await db.auth.signOut().catch(() => {});
-      const out = go("/login", "?error=no_account");
+      await db.auth.signOut({ scope: "local" }).catch(() => {});
+      const out = go("/demo");
       req.cookies.getAll().filter((c) => c.name.startsWith("sb-")).forEach((c) => out.cookies.set(c.name, "", { path: "/", maxAge: 0 }));
       return out;
     }
   }
 
-  if (!signedIn && path.startsWith("/app")) {
+  if (!signedIn && workspace) {
+    if (inviteOnly()) return go("/demo");
     const to = req.nextUrl.clone();
     to.pathname = "/login";
     to.search = `?next=${encodeURIComponent(path + req.nextUrl.search)}`;
