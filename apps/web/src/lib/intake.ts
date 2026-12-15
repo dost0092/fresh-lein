@@ -109,7 +109,7 @@ export type IntakeInput = FileInput | { url: string };
 
 export async function intake(input: IntakeInput): Promise<IntakeResult> {
   if (!hasClaude()) {
-    if (!hasExplee()) throw new Error("Sending isn't connected on the server yet. Add EXPLEE_API_KEY.");
+    if (!hasExplee()) throw new Error("Sending isn't connected on the server yet.");
     if ("url" in input) return websiteIntake(input.url);
     // A deck, document or note: the company's own website inside it tells the provider who
     // they are, and the slide titles become the deck outline.

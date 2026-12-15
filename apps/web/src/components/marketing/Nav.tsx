@@ -41,7 +41,7 @@ const MENUS: MenuDef[] = [
       action: "Explore examples", href: "/#use-cases",
     },
     items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target", image: `/photos/${x.slug}.webp` })),
-    foot: { href: "/#try", label: "Try it on your deck" },
+    foot: { href: "/demo", label: "Book a demo" },
   },
   {
     id: "resources", label: "Resources",
@@ -385,7 +385,6 @@ export function Nav() {
           {me
             ? <Link href="/app" className="btn btn-primary btn-lg" onClick={close}>Open app <ArrowIcon size={12} /></Link>
             : <Link href="/demo" className="btn btn-primary btn-lg" onClick={close}>Book a demo <ArrowIcon size={12} /></Link>}
-          <Link href="/#try" className="btn btn-ghost btn-lg" onClick={close}>Try it on your deck</Link>
         </div>
       </div>
     </>

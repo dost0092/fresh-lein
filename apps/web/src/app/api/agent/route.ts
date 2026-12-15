@@ -39,7 +39,7 @@ export async function POST(req: Request) {
         } else {
           // Live: the sending provider reads the brief, searches and plans. Not connected yet:
           // the same steps on sample data, clearly labelled as a preview.
-          if (!live) throw new Error("Sending isn't connected on the server yet, so the agent can't search. Add EXPLEE_API_KEY.");
+          if (!live) throw new Error("Sending isn't connected on the server yet, so the agent can't search.");
           history = await runExpleeAgent(messages, profile, scope, emit);
         }
         emit({ type: "done", messages: history });

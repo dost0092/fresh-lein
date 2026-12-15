@@ -51,7 +51,6 @@ export default function Home() {
             </div>
             <div className={s.finalActions}>
               <Link href="/demo" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Book a demo <ArrowIcon size={11} /></Link>
-              <Link href="#try" className={`btn ${s.btnOnDark} ${s.ctaBtn}`}>Try it on your deck</Link>
             </div>
           </div>
         </div>

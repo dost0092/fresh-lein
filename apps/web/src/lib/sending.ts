@@ -24,7 +24,7 @@ export type SendingOverview = {
 };
 
 export async function sendingOverview(): Promise<Sourced<SendingOverview>> {
-  if (!hasExplee()) throw new Error("Sending isn't connected on the server yet. Add EXPLEE_API_KEY.");
+  if (!hasExplee()) throw new Error("Sending isn't connected on the server yet.");
   const project = await currentProjectId().catch(() => null);
   const [billing, usage, boxes, hooks] = await Promise.all([
     explee.billing(),

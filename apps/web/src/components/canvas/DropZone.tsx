@@ -69,6 +69,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
     try {
       const res = await fetch("/api/intake", { method: "POST", body, headers: kind === "link" ? { "Content-Type": "application/json" } : undefined });
       const out = await res.json() as IntakeResult & { error?: string };
+      if (res.status === 401) { router.replace("/demo"); return; }
       if (!res.ok) throw new Error(out.error ?? "Couldn't read that.");
       const board = boardFromIntake(out);
       ws.addBoard(board);
