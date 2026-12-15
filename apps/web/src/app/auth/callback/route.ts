@@ -1,4 +1,4 @@
-import { hasAccess } from "@/lib/access";
+import { inviteOnly, statusOf } from "@/lib/access";
 import { isBlockedEmail } from "@/lib/blocked";
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
   const next = url.searchParams.get("next") ?? "/app/welcome";
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/app";
+  const safeNext = next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") && new URL(next, url.origin).origin === url.origin ? next : "/app";
   const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}&next=${encodeURIComponent(safeNext)}`, url.origin));
 
   // Google or Supabase can send the visitor back with an error instead of a code
@@ -35,11 +35,17 @@ export async function GET(req: Request) {
     out.cookies.set(BLOCK_COOKIE, "1", BLOCK_COOKIE_OPTIONS);
     return out;
   }
-  // No self-serve accounts: a Google sign-in with no approved FreshLien account ends here.
-  // The attempt still shows on the Clients page, so the operator sees who tried.
-  if (data.user && !(await hasAccess(data.user))) {
-    await db.auth.signOut().catch(() => {});
-    return NextResponse.redirect(new URL("/login?error=no_account", url.origin));
+  if (!data.user) {
+    await db.auth.signOut({ scope: "local" });
+    return fail("link");
+  }
+  // getUser returns the current account record, including legacy creation dates.
+  const access = statusOf(data.user);
+  if (inviteOnly() && access !== "approved") {
+    await db.auth.signOut({ scope: "local" });
+    const google = data.user.app_metadata.provider === "google" || url.searchParams.get("via") === "google";
+    const destination = access === "pending" && google ? "/demo" : "/login?error=no_account";
+    return NextResponse.redirect(new URL(destination, url.origin));
   }
   return NextResponse.redirect(new URL(safeNext, url.origin));
 }

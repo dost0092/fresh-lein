@@ -18,7 +18,7 @@ export function GoogleButton({ next = "/app", label = "Continue with Google" }: 
     setError("");
     const { error: err } = await db.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: { redirectTo: `${window.location.origin}/auth/callback?via=google&next=${encodeURIComponent(next)}` },
     });
     if (err) { setBusy(false); setError(/not enabled|provider/i.test(err.message) ? "Google sign-in isn't switched on yet. Use your email for now." : err.message); }
   }

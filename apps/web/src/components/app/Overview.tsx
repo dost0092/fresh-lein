@@ -1,7 +1,13 @@
+import { OutreachIcon } from "@/components/marketing/landing/OutreachIcon";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import s from "./overview.module.css";
+
+const artwork: Partial<Record<IconName, string>> = {
+  campaign: "sales", send: "mail", reply: "replies", leads: "research",
+  people: "research", company: "agencies", mail: "mail",
+};
 
 type Item = {
   label: string;
@@ -18,9 +24,12 @@ export function Overview({ label, items }: { label: string; items: readonly Item
   return (
     <div role="group" aria-label={label} className={s.cards} data-count={items.length}>
       {items.map(item => {
+        const art = artwork[item.icon];
         const content = <>
           <span className={s.caption}>
-            <span className={s.mark} data-tone={item.tone}><Icon name={item.icon} size="sm" /></span>
+            <span className={s.mark} data-tone={art ? "art" : item.tone}>
+              {art ? <OutreachIcon name={art} /> : <Icon name={item.icon} size="sm" />}
+            </span>
             {item.label}
             {item.href && <Icon name="arrow-up-right" size="xs" />}
             {item.selected && <Icon name="check" size="xs" />}

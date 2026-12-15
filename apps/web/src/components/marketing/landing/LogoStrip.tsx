@@ -46,11 +46,15 @@ export function FounderClients() {
   return (
     <section className={s.references} aria-labelledby="founder-clients">
       <div className="container">
-        <h2 id="founder-clients">Clients our founder has helped</h2>
+        <span className={s.trackRecord}>Our founder’s experience</span>
+        <h2 id="founder-clients">Clients we’ve helped</h2>
         <ul>
           {founderClients.map(({ region, count, label, art }) => (
             <li key={region}>
-              <div><h3>{region}</h3><p><b>{count}</b> {label}</p></div>
+              <div>
+                <h3>{region}</h3>
+                <p><b>{count}</b> {label}</p>
+              </div>
               <svg aria-hidden="true" viewBox="0 0 100 84" width="104" height="88" fill="none" stroke="#112448" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="74" cy="20" r="12" fill="#ffcf43" stroke="none" />
                 {skylines[art]}

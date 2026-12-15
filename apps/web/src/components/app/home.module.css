@@ -14,7 +14,8 @@
 
 .brief {
   display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; padding: 22px; align-content: start; grid-template-rows: auto 1fr auto; min-height: 280px;
-  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 16px;
+  background: linear-gradient(165deg, var(--signal-soft), transparent 55%), var(--bg-2);
+  border: 1px solid var(--signal-line); border-radius: 16px;
   box-shadow: var(--shadow);
 }
 .brief:focus-within { border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-soft); }
@@ -81,7 +82,7 @@
 }
 
 .orbit { position: relative; width: 20px; height: 20px; border: 3px solid var(--signal); border-radius: 50%; flex: none; }
-.orbit::after { content: ""; position: absolute; top: -4px; right: -4px; width: 6px; height: 6px; border: 2px solid var(--bg-2); border-radius: 50%; background: var(--orange); }
+.orbit::after { content: ""; position: absolute; top: -4px; right: -4px; width: 6px; height: 6px; border: 2px solid var(--bg-2); border-radius: 50%; background: #ffcb32; }
 .pager { margin-left: auto; display: flex; align-items: center; gap: 3px; }
 .pager span { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); margin-right: 3px; }
 .pager button { margin: 0; display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 6px; }
