@@ -396,8 +396,16 @@
 .slideBarsArt small { font-size: 10px; color: var(--muted); text-align: center; }
 @media (max-width: 560px) { .viewers li { grid-template-columns: 28px minmax(0, 1fr) auto; } .vPct, .vWhen { display: none; } }
 
-.references { background: var(--bg-2); padding: clamp(34px, 4vw, 60px) 0; border-bottom: 1px solid var(--line); text-align: center; }
-.references h2 { margin: 0 0 24px; font-size: 15px; color: var(--muted); font-weight: 500; }
-.references ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px clamp(28px, 5vw, 72px); padding: 0; margin: 0; list-style: none; }
-.references li { font-size: clamp(19px, 2vw, 26px); font-weight: 600; letter-spacing: -.035em; overflow-wrap: anywhere; }
-.references a:hover { color: var(--signal); }
+.references { background: var(--bg-2); padding: clamp(42px,5vw,72px) 0; border-bottom: 1px solid var(--line); }
+.references h2 { margin: 0 0 28px; text-align: center; font-size: clamp(26px,2.6vw,36px); font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
+.references ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; padding: 0; margin: 0; list-style: none; }
+.references li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: clamp(16px,2vw,28px); border: 1px solid var(--line-2); border-radius: 16px; background: linear-gradient(115deg,white 46%,#f3f7ff); }
+.references h3 { margin: 0; font-size: clamp(17px,1.6vw,22px); letter-spacing: -.025em; font-weight: 600; }
+.references p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.references b { font-weight: 600; color: var(--signal); }
+.references svg { flex: none; width: clamp(68px,7.5vw,104px); height: auto; }
+@media(max-width: 800px) {
+  .references ul { grid-template-columns: 1fr; gap: 10px; }
+  .references li { padding: 15px 22px; }
+  .references svg { width: 80px; }
+}
