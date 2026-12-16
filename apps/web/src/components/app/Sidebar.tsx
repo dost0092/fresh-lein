@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { Logo, LogoMark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
 import { CompanyLogo, Person } from "@/components/ui/Identity";
 import { useTheme } from "@/components/ThemeToggle";
 import { clearLocalAccount } from "@/lib/accountSync";
@@ -64,14 +64,14 @@ function usePopover() {
 function ProjectSwitcher({ onPick }: { onPick: () => void }) {
   const { account, project, pickProject } = useAccount();
   const m = usePopover();
-  const name = project?.name || "FreshLien";
+  const name = project?.name || "Your workspace";
   return (
     <div className={s.switcher} ref={m.wrap}>
       <button ref={m.trigger} className={s.switchBtn} aria-haspopup="menu" aria-expanded={m.open} onClick={() => m.setOpen(!m.open)}>
-        {project?.website ? <CompanyLogo domain={project.website} name={project.name} size={30} /> : <LogoMark size={30} />}
+        {project ? <CompanyLogo domain={project.website} name={project.name} size={30} /> : <span className={s.mark}><Icon name="folder" size="md" /></span>}
         <span className={s.switchText}>
           <b>{name}</b>
-          <small>{project ? (project.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") || "Project") : "Your workspace"}</small>
+          <small>{project ? (project.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") || "Project") : (account.projects.length ? "Switch project" : "Create a project")}</small>
         </span>
         <Icon name="chevron-down" size="sm" className={s.switchChev} />
       </button>
@@ -259,7 +259,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
     <>
       <header className={s.mobileBar} inert={open}>
         <button ref={opener} aria-controls="workspace-sidebar" className={s.menuBtn} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Icon name="menu" size="md" /></button>
-        <Link href="/app" className={s.mobileBrand}><LogoMark size={20} />FreshLien</Link>
+        <Logo href="/app" size={24} />
         <TutorialButton />
         <button className={s.menuBtn} onClick={openPalette} aria-label="Search"><Icon name="search" size="md" /></button>
       </header>
@@ -267,7 +267,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
       <aside id="workspace-sidebar" className={s.side} data-collapsed={collapsed} data-open={open} aria-label="Workspace">
         <div className={s.desktopBrand}><Logo href="/app" size={26} /></div>
         <div className={s.drawerHead}>
-          <LogoMark size={20} />FreshLien
+          <Logo href="/app" size={26} onNavigate={close} />
           <button ref={dismiss} type="button" className={s.menuBtn} onClick={close} aria-label="Close menu"><Icon name="x" size="md" /></button>
         </div>
         <ProjectSwitcher onPick={close} />

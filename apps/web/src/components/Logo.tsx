@@ -21,9 +21,9 @@ export function Wordmark({ size = 18 }: { size?: number }) {
   );
 }
 
-export function Logo({ href = "/", size = 26 }: { href?: string; size?: number }) {
+export function Logo({ href = "/", size = 26, onNavigate }: { href?: string; size?: number; onNavigate?: () => void }) {
   return (
-    <Link href={href} aria-label="FreshLien home" style={{ display: "inline-flex", alignItems: "center", gap: size * 0.12 }}>
+    <Link href={href} onClick={onNavigate} aria-label="FreshLien home" style={{ display: "inline-flex", alignItems: "center", gap: size * 0.12 }}>
       <LogoMark size={Math.round(size * 1.26)} />
       <Wordmark size={Math.round(size * 0.78)} />
     </Link>
