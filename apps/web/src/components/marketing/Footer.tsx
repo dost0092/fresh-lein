@@ -1,3 +1,4 @@
+import { Facebook, Linkedin } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { solutions } from "@/lib/site";
@@ -49,6 +50,26 @@ export function Footer() {
           <Logo />
           <p>Say who you need to reach. FreshLien finds them, writes to them, follows up and hands you the replies.</p>
           <div><Link href="/demo#schedule" className="btn btn-primary">Book a demo</Link></div>
+          <nav aria-label="Follow FreshLien" className={styles.socialLinks}>
+            <a
+              href="https://www.linkedin.com/company/freshlien/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.socialLink}
+            >
+              <Linkedin size={18} aria-hidden="true" />
+              LinkedIn
+            </a>
+            <a
+              href="https://www.facebook.com/profile.php?id=61590612976427"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.socialLink}
+            >
+              <Facebook size={18} aria-hidden="true" />
+              Facebook
+            </a>
+          </nav>
         </div>
         <div className={styles.footerGrid}>
           {COLUMNS.map((c) => (
