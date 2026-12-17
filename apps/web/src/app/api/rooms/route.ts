@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as { name?: string; kind?: RoomKind; summary?: string };
   const name = (b.name ?? "").trim().slice(0, 80);
   if (!name) return Response.json({ error: "Give the room a name." }, { status: 400 });
-  const kind: RoomKind = b.kind && b.kind in FOLDERS ? b.kind : "raise";
+  const kind: RoomKind = b.kind && b.kind in FOLDERS ? b.kind : "sale";
   const { data, error } = await o.db.from("rooms").insert({ owner_id: o.uid, name, kind, summary: (b.summary ?? "").slice(0, 200) }).select("id").single();
   if (error) return Response.json({ error: "Couldn't create the room. Has migration 005 been run?" }, { status: 500 });
   return Response.json({ data: { id: data.id } });

@@ -50,14 +50,14 @@ export function Showcase() {
           center
           eyebrow={partners.length ? "Partners" : "Use cases"}
           title={partners.length ? "Built with our partners" : "Who do you want to reach?"}
-          sub={partners.length ? undefined : "Choose a goal to see how a brief becomes a personal email."}
+          sub={partners.length ? undefined : "Choose an industry to see how a brief becomes a personal email."}
         />
         <div className={s.caseTabs} role="tablist" aria-label={partners.length ? "Partners" : "Use cases"}>
           {cases.map((x, n) => (
             <button key={x.tab} type="button" role="tab" id={`case-tab-${n}`} aria-label={x.tab}
               aria-controls="case-panel" aria-selected={n === i} tabIndex={n === i ? 0 : -1}
               onClick={() => setI(n)} onKeyDown={(e) => onKey(e, n)}>
-              <OutreachIcon name={x.slug} />
+              <OutreachIcon name={["research", "real-estate", "sales", "agencies"][n]} />
               <strong>{x.tab}</strong>
               <span>{x.short}</span>
               <Icon name={n === i ? "success" : "chevron-down"} />

@@ -1,3 +1,4 @@
+import { isVoice, voiceAudience } from "./voice";
 // The three emails of each playbook, as a person would write them. The live agent writes a
 // version for every recipient from their profile; these show the shape and tone up front.
 
@@ -13,6 +14,15 @@ export function sequence(p: Playbook, f: Fill): Email[] {
   const co = f.company || "We";
   const what = f.oneLiner ? lower(f.oneLiner) : "[what you do, in one line]";
   const sector = f.sector || "your sector";
+  if (p === "customers" && isVoice(f.oneLiner)) {
+    const a = voiceAudience(f.oneLiner);
+    const subject = a?.subject ?? "incoming calls";
+    return [
+      { day: 1, subject, body: `Hi {first},\n\n${a?.opening ?? "How does {their_company} handle calls when the team is busy? We build AI receptionists for businesses like yours."}\n\n${a?.ask ?? "Would you like to hear a sample call?"}\n\n${me}` },
+      { day: 4, subject: `Re: ${subject}`, body: `Hi {first},\n\nI could show you how the receptionist handles ${a?.scenario ?? "a caller requesting a booking"}. What would you want your team to handle directly?\n\n${me}` },
+      { day: 9, subject: `Re: ${subject}`, body: `Hi {first},\n\nWould a short demo be helpful, or is your current phone setup working well? I’ll leave it here either way.\n\n${me}` },
+    ];
+  }
   switch (p) {
     case "raise":
       return [

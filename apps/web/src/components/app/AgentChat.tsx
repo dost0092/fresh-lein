@@ -41,12 +41,8 @@ const INDUSTRY_GROUPS: Group[] = [
   { label: "All industries", options: MORE_INDUSTRIES.map((i) => ({ id: i.id, label: i.label })) },
 ];
 
-const suggestions = [
-  { icon: "raise" as const, title: "Raise a round", text: "We're raising a $1.5M pre-seed for a proptech data platform. Find US angels and seed funds that back real-estate software." },
-  { icon: "home" as const, title: "Sell a deal", text: "3-bed single-family in Tampa, 30% under ARV, closing in 21 days. Find cash buyers and small funds buying in Florida." },
-  { icon: "company" as const, title: "Book meetings", text: "We sell compliance software to mid-size US banks. Find heads of risk and compliance at banks with 200–2,000 staff." },
-  { icon: "partners" as const, title: "Find partners", text: "We're a Lisbon design studio. Find marketing directors at European boutique hotel groups who might hire us." },
-];
+import { audiences } from "@/lib/voice";
+const suggestions = audiences.map(a => ({ icon: a.icon, title: a.name, text: a.brief }));
 
 const toolIcons: Record<string, React.ReactNode> = {
   web_search: <Icon name="research" size="xs" />,
@@ -67,12 +63,12 @@ const toolIcons: Record<string, React.ReactNode> = {
 
 // Jobs the agent does directly, besides planning a campaign.
 const skills = [
-  { icon: "company" as const, text: "Find fintech startups in Germany with 50–200 staff" },
+  { icon: "company" as const, text: "Find dental practice managers in Germany for an AI receptionist demo" },
   { icon: "at-sign" as const, text: "Find the email of Jane Doe at acme.com" },
   { icon: "campaign" as const, text: "How are my campaigns doing?" },
   { icon: "leads" as const, text: "Who replied and is interested?" },
   { icon: "block" as const, text: "Don't contact competitor.com" },
-  { icon: "pause" as const, text: "Pause my investor campaign" },
+  { icon: "pause" as const, text: "Pause my dental campaign" },
 ];
 
 // Minimal, safe markdown: paragraphs, bullet/numbered lists, **bold**.
@@ -539,7 +535,7 @@ export function AgentChat() {
             ref={box}
             rows={1}
             value={input}
-            placeholder={items.length ? "Reply to the agent…" : "e.g. Find seed investors in Europe for our fintech startup"}
+            placeholder={items.length ? "Reply to the agent…" : "Find salon owners in London for an AI receptionist demo…"}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             aria-label="Message the agent"

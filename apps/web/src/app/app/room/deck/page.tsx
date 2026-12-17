@@ -25,10 +25,13 @@ function Interview({ template, setTemplate, company, setCompany, tagline, setTag
       <div className={s.intHead}>
         <p className={s.step}>Step 1 of 2</p>
         <h1>Tell us the facts. We&rsquo;ll build the deck.</h1>
-        <p>Answer in your own words, as if an investor asked you across the table. Short is fine. We never invent numbers: anything you skip comes back as a note to fill in.</p>
+        <p>Answer in your own words, as you would on a client call. Short is fine. We never invent numbers: anything you skip comes back as a note to fill in.</p>
       </div>
 
       <div className={s.templates} role="radiogroup" aria-label="Deck type">
+        <button type="button" role="radio" aria-checked={template === "voice"} onClick={() => setTemplate("voice")}>
+          <Icon name="target" size="md" /><b>AI receptionist</b><small>6 slides · sample call to demo</small>
+        </button>
         <button type="button" role="radio" aria-checked={template === "investor"} onClick={() => setTemplate("investor")}>
           <Icon name="raise" size="md" /><b>Investor pitch deck</b><small>10 slides · problem to the ask</small>
         </button>
@@ -175,7 +178,7 @@ function Editor({ deck, setDeck, name, setName, saving, saved, onSave, onBack }:
               <button className="btn btn-ghost btn-xs" onClick={() => { setDeck({ ...deck, slides: deck.slides.filter((_, n) => n !== i) }); setI(Math.max(0, i - 1)); }}><Icon name="trash" size="sm" />Remove</button>
             </div>
           )}
-          <p className={s.tip}><Icon name="info" size="xs" />Investors spend the most time on traction and the ask. Lead with your best real number.</p>
+          <p className={s.tip}><Icon name="info" size="xs" />Use a concrete example and make the next step easy to find.</p>
         </aside>
       </div>
     </div>
@@ -190,7 +193,7 @@ function DeckBuilder() {
   const roomId = params.get("room") ?? "";
   const itemId = params.get("item") ?? "";
   const folder = params.get("folder") ?? undefined;
-  const [template, setTemplate] = useState<Deck["template"]>("investor");
+  const [template, setTemplate] = useState<Deck["template"]>("voice");
   const [company, setCompany] = useState("");
   const [tagline, setTagline] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -213,7 +216,7 @@ function DeckBuilder() {
       const list = await fetch("/api/rooms").then((r) => r.json()).catch(() => ({}));
       let id = (Array.isArray(list?.data) && list.data[0]?.id) as string | undefined;
       if (!id) {
-        const made = await fetch("/api/rooms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: project?.name ? `${project.name} · Data room` : "My data room", kind: project?.vertical === "real_estate" ? "property" : "raise" }) }).then((r) => r.json()).catch(() => ({}));
+        const made = await fetch("/api/rooms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: project?.name ? `${project.name} · Data room` : "My data room", kind: project?.vertical === "real_estate" ? "property" : project?.vertical === "fundraising" ? "raise" : "sale" }) }).then((r) => r.json()).catch(() => ({}));
         id = made?.data?.id;
       }
       if (id) router.replace(`/app/room/deck?room=${id}`, { scroll: false });
@@ -227,7 +230,7 @@ function DeckBuilder() {
     fetch(`/api/rooms/${roomId}`).then((r) => r.json()).then((j) => {
       const room = j.data as RoomFull | undefined;
       if (!room) return;
-      if (room.kind === "property") setTemplate("property");
+      setTemplate(room.kind === "property" ? "property" : room.kind === "raise" ? "investor" : "voice");
       const it = room.items.find((x) => x.id === itemId);
       if (it?.deck) { setDeck(it.deck); setName(it.name); setTemplate(it.deck.template); setCompany(it.deck.company); setTagline(it.deck.tagline); }
     }).finally(() => setLoading(false));
@@ -252,7 +255,7 @@ function DeckBuilder() {
     setBusy(false);
     if (!r.ok) { toast({ tone: "danger", title: j.error ?? "Couldn't draft the deck" }); return; }
     setDeck(j.data); setDirty(true);
-    setName((n) => n || `${company} ${template === "property" ? "offering" : "pitch deck"}`);
+    setName((n) => n || `${company} ${template === "voice" ? "receptionist demo" : template === "property" ? "offering" : "pitch deck"}`);
     if (j.warning) toast({ tone: "info", title: "Drafted from your answers", body: j.warning });
   }
 

@@ -10,20 +10,16 @@ const POINTS = ["Review every campaign before it sends", "Follow-ups stop on rep
 function Stage({ goal }: { goal: string }) {
   return (
     <div className={s.panel}>
-      <p className={s.kicker}>For founders, funds and property teams</p>
-      <h2 className={s.panelTitle}>Track every introduction, from first email to booked call.</h2>
+      <p className={s.kicker}>For AI voice agencies</p>
+      <h2 className={s.panelTitle}>From the first email to a booked voice demo.</h2>
       <figure className={s.shot}>
         <div className={s.browser}>
           <div className={s.browserBar} aria-hidden="true">
             <span className={s.dots}><i /><i /><i /></span>
-            <span className={s.url}><Icon name="lock" size="xs" />freshlien.com/app/campaigns</span>
+            <span className={s.url}><Icon name="lock" size="xs" />freshlien.com/app/new</span>
           </div>
-          <img
-            src="/product/campaigns.webp" width={2400} height={1300} decoding="async"
-            alt="The FreshLien campaigns table: status, daily budget, people contacted, reply rate and interest per campaign."
-          />
+          <img src="/video/voice-demo.webp" width={1440} height={810} alt="A sample dental outreach campaign for an AI voice agency." />
         </div>
-        <img className={s.reply} src="/product/reply.webp" width={1200} height={578} decoding="async" alt="A reply in the inbox: an investor asks for the deck and times for a call." />
         {goal && (
           <div className={s.brief} aria-live="polite">
             <span>Your first search</span>

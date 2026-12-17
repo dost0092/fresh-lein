@@ -101,13 +101,13 @@ export async function POST(req: Request, { params }: Ctx) {
     }
     // Decks: draft from answers (with the AI when it's connected), then save as a room item.
     case "draft-deck": {
-      const template = b.template === "property" ? "property" : "investor";
+      const template = b.template === "voice" ? "voice" : b.template === "property" ? "property" : "investor";
       const answers = b.answers ?? {};
       const base = deckFromAnswers(template, b.company ?? "", b.tagline ?? "", answers);
       if (!hasClaude()) return Response.json({ data: base, ai: false });
       try {
         const out = await runStructured<{ slides: { kind: string; title: string; lines: string[]; stats: { value: string; label: string }[] }[] }>({
-          system: "You write pitch decks and property offering decks that busy investors and buyers read in two minutes. Plain words, specific numbers, no hype, no buzzwords, no emojis. Use only facts the user gave; never invent numbers, customers or names. If a slide has no facts, return a short placeholder line in square brackets telling the user what to add.",
+          system: "Write a presentation that follows the supplied template for a busy prospect. For voice demos explain caller requests and staff handoff. Do not invent features. Plain words, specific numbers, no hype, no buzzwords, no emojis. Use only facts the user gave; never invent numbers, customers or names. If a slide has no facts, return a short placeholder line in square brackets telling the user what to add.",
           content: [{ type: "text", text: `Template: ${template}\nCompany or property: ${b.company}\nOne line: ${b.tagline}\n\nAnswers by slide:\n${OUTLINES[template].map((x) => `- ${x.kind} (${x.title}): ${answers[x.kind] ?? ""}`).join("\n")}\n\nWrite one slide per outline entry, same order and kinds. Each slide: a headline title that states the point (max 9 words), 2-4 short lines (max 14 words each), and 0-3 stats (value + short label) only where the user gave numbers.` }],
           submit: {
             name: "submit_deck", description: "The finished slides.", strict: true,

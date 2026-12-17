@@ -22,7 +22,7 @@ export const tutorials = [
   tutorial("/app/room/deck", "deck-builder", "Deck builder", "Turn your answers into slides and save a pitch deck to your room.", "0:36", [
     [0, "Pick a template"], [7, "Describe the problem"], [15, "Draft slides"], [22, "Edit a headline"], [29, "Save to room"],
   ]),
-  tutorial("/app/room", "data-room", "Data Room", "Share files with an investor and see which materials they read.", "0:37", [
+  tutorial("/app/room", "data-room", "Data Room", "Share files with a prospect and see which materials they read.", "0:37", [
     [0, "Check visibility"], [7, "Name a link"], [15, "Set access"], [22, "Copy the link"], [29, "Review visits"],
   ]),
   tutorial("/app/leads", "hot-leads", "Hot leads", "Prioritize replies, find a contact and export your list.", "0:36", [

@@ -39,14 +39,14 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 
 /** First run: pick what the room is for. */
 function NewRoom({ onCreated, compact = false }: { onCreated: (id: string) => void; compact?: boolean }) {
-  const [kind, setKind] = useState<RoomKind>("raise");
+  const [kind, setKind] = useState<RoomKind>("sale");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const KINDS: { k: RoomKind; title: string; body: string; icon: "raise" | "home" | "target" }[] = [
     { k: "raise", title: "Fundraise", body: "Deck, financials, cap table and product for investors.", icon: "raise" },
     { k: "property", title: "Property deal", body: "Offering, floor plans, numbers and title for buyers.", icon: "home" },
-    { k: "sale", title: "Sales deal", body: "Case studies, pricing and security docs for a buyer's team.", icon: "target" },
+    { k: "sale", title: "Agency demo", body: "Sample calls, pricing and handoff guides for your prospects.", icon: "target" },
   ];
   async function create(e: React.FormEvent) {
     e.preventDefault();
@@ -62,7 +62,7 @@ function NewRoom({ onCreated, compact = false }: { onCreated: (id: string) => vo
       {!compact && (
         <div className={s.newHead}>
           <h2>Create a data room</h2>
-          <p>One private place for everything a serious investor or buyer asks for. Share it with a tracked link and see who read what, and for how long.</p>
+          <p>One private place for everything a prospect asks for. Share it with a tracked link and see who read what, and for how long.</p>
         </div>
       )}
       <div className={s.kinds} role="radiogroup" aria-label="What the room is for">
@@ -245,7 +245,7 @@ function ShareTab({ room, act }: { room: RoomFull; act: (body: object) => Promis
   return (
     <div className={s.share}>
       <form className={s.linkForm} onSubmit={create}>
-        <div className={s.sectionHead}><div><h2>Create a link</h2><p>One link per investor or buyer, so you can see exactly who opened what.</p></div></div>
+        <div className={s.sectionHead}><div><h2>Create a link</h2><p>One link per prospect, so you can see exactly who opened what.</p></div></div>
         <div className={s.linkRow}>
           <label className="field" style={{ flex: 1 }}>
             <span className="label">Who is this link for?</span>
@@ -261,7 +261,7 @@ function ShareTab({ room, act }: { room: RoomFull; act: (body: object) => Promis
 
       <div className={s.card}>
         <div className={s.cardHead}><h3>All links</h3><span className={s.muted}>{room.links.length} link{room.links.length === 1 ? "" : "s"}</span></div>
-        {room.links.length === 0 ? <p className={s.emptyLine}>No links yet. Create one above for the first investor or buyer you&rsquo;re talking to.</p> : (
+        {room.links.length === 0 ? <p className={s.emptyLine}>No links yet. Create one above for the first prospect you&rsquo;re talking to.</p> : (
           <table className={s.table}>
             <thead><tr><th>Link</th><th className={s.hideSm}>Created</th><th>Activity</th><th>Active</th><th aria-label="Copy" /></tr></thead>
             <tbody>
@@ -434,7 +434,7 @@ function DataRoom() {
     <div className={a.pageHead}>
       <div>
         <h1 className={a.pageTitle}>Data Room</h1>
-        <p className={a.pageSub}>Your deck, numbers and documents in one private place. Share a tracked link with each investor or buyer, and see who read what.</p>
+        <p className={a.pageSub}>Your demo deck, pricing and documents in one private place. Share a tracked link with each prospect, and see who read what.</p>
       </div>
     </div>
   );

@@ -232,3 +232,9 @@
   .launchBar { padding: 10px; }
   .launchBar button { flex: 1 1 auto; }
 }
+
+.templateNote, .more { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.templateNote { margin: -6px 0 6px; }
+.more { margin-bottom: 16px; }
+.more summary { width: fit-content; cursor: pointer; }
+.more summary:hover { color: var(--fg); }

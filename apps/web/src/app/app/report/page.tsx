@@ -53,7 +53,7 @@ export default function Report() {
             <span>Includes contacts, campaign names and spend.</span>
           </button>
           <button type="button" aria-pressed={summary} onClick={() => setFormat("summary")}>
-            <Icon name="shield" size="md" /><b>Investor summary</b>
+            <Icon name="shield" size="md" /><b>Client summary</b>
             <span>Hides contact details, campaign names and spend.</span>
           </button>
         </div>
@@ -70,7 +70,7 @@ export default function Report() {
           <span className={r.brand}><LogoMark size={18} />FreshLien</span>
           <span className={r.date}>{today}{demo && " · contains sample data"}</span>
         </header>
-        <h2 className={r.title}>{summary ? "Investor summary" : "Outreach report"}</h2>
+        <h2 className={r.title}>{summary ? "Client summary" : "Outreach report"}</h2>
         <p className={r.lede}>All-time account performance and campaign results</p>
 
         <dl className={r.stats}>

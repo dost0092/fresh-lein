@@ -1,3 +1,4 @@
+import { isVoice, voiceAudience, voiceSteps } from "./voice";
 import "server-only";
 
 import { explee, hasExplee, type CompaniesFilters, type PeopleFilters } from "./explee";
@@ -99,11 +100,17 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   const where = market && countries.length ? market.label : "any country";
 
   // 3 · The search, read into filters, then real matches.
-  const searchQuery = searchFor(input.playbook, sector, where, input.stage ?? "", [...new Set([oneLiner, about].filter(Boolean))].join(" "));
+  const voice = book.goal === "customers" && isVoice(about || oneLiner);
+  const audience = voice ? voiceAudience(about) : undefined;
+  const searchQuery = audience && about === audience.brief && audience.market === marketId
+    ? `${audience.roles.join(", ")} at ${audience.industry} businesses in ${where}. Target request: ${about}. Exclude software providers and voice agencies.`
+    : voice
+    ? `Find the business customers for this AI receptionist offer, not voice agencies. Target location: ${where}. Brief: ${about || oneLiner}`
+    : searchFor(input.playbook, sector, where, input.stage ?? "", [...new Set([oneLiner, about].filter(Boolean))].join(" "));
   const f = await explee.nlToFilters(searchQuery);
   const companyF: CompaniesFilters = { ...(f.companies_filters ?? {}) };
   const peopleF: PeopleFilters = { ...(f.people_filters ?? {}) };
-  if (!peopleF.job_titles?.length) peopleF.job_titles = TITLES[input.playbook];
+  if (!peopleF.job_titles?.length) peopleF.job_titles = audience ? [...audience.roles] : TITLES[input.playbook];
   if (countries.length) { companyF.geo_include = countries; peopleF.geo = countries; }
   else if (marketId === "worldwide") { delete companyF.geo_include; delete peopleF.geo; }
   peopleF.people_per_company_limit ??= input.playbook === "raise" ? 2 : 1;
@@ -113,17 +120,17 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
 
   const titles = (peopleF.job_titles ?? TITLES[input.playbook]).slice(0, 5);
   const proposal: Proposal = {
-    name: `${book.label} · ${company}`.slice(0, 120),
+    name: `${audience?.name ?? (voice ? "Voice demos" : book.label)} · ${company}`.slice(0, 120),
     goal: book.goal,
-    audienceSummary: searchQuery,
+    audienceSummary: voice ? about || oneLiner : searchQuery,
     targetTitles: titles,
-    targetIndustries: input.playbook === "raise" ? ["Venture capital"] : input.playbook === "re_buyers" ? ["Investment management", "Real estate"] : input.playbook === "re_partners" ? ["Real estate"] : [],
+    targetIndustries: audience ? [audience.industry] : input.playbook === "raise" ? ["Venture capital"] : input.playbook === "re_buyers" ? ["Investment management", "Real estate"] : input.playbook === "re_partners" ? ["Real estate"] : [],
     locations: countries.length ? countries.map(countryName) : ["Worldwide"],
     companySize: "any",
     searchQuery,
-    offer: [company, oneLiner].filter(Boolean).join(": ").slice(0, 500),
+    offer: [company, voice ? about || oneLiner : oneLiner].filter(Boolean).join(": ").slice(0, 500),
     estimatedContacts: total,
-    emailPlan: EMAIL_PLAN[input.playbook],
+    emailPlan: voice ? voiceSteps : EMAIL_PLAN[input.playbook],
     dailyBudgetUsd: 2,
   };
   return { company, oneLiner, sector, proposal, people, total };

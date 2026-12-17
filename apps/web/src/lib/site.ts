@@ -13,92 +13,20 @@ export type Solution = {
   steps: { title: string; body: string }[];
 };
 
-export const solutions: Solution[] = [
-  {
-    slug: "fundraising",
-    name: "Fundraising",
-    short: "Reach angels and funds that invest at your stage.",
-    headline: "Find investors for",
-    headlineSerif: "your next round.",
-    sub: "Describe your company and your round. FreshLien finds investors who write cheques like yours, sends a short personal note with your deck, follows up, and brings you the ones who want a call.",
-    audience: ["Angel investors", "Pre-seed & seed funds", "Series A funds", "Family offices", "Strategic investors"],
-    examplePrompt: "We're raising a $1.5M pre-seed for a proptech data platform. Find US angels and seed funds that back real-estate software.",
-    email: {
-      recipient: "Seed investor",
-      subject: "Rental data for small landlords",
-      opening: "I saw you backed Harbor’s property platform. We’re building a rental data tool for independent landlords and raising a $1.5M pre-seed round.",
-      ask: "Could I send you our deck?",
-    },
-    steps: [
-      { title: "Share the raise", body: "Stage, amount, sector, traction, deck link." },
-      { title: "Approve the list", body: "See every investor and why they fit before anything is sent." },
-      { title: "Take the calls", body: "Interested replies come first, with an answer drafted." },
-    ],
-  },
-  {
-    slug: "real-estate",
-    name: "Real estate",
-    short: "Find buyers and lenders active in your market.",
-    headline: "Reach buyers in",
-    headlineSerif: "your local market.",
-    sub: "Give FreshLien a property or a buy-box. It finds active cash buyers, small funds, hard-money lenders and agents in that market, shares the deal terms you approve and tracks interested replies.",
-    audience: ["Cash buyers", "Small funds & syndicators", "Hard-money lenders", "Listing agents", "Wholesalers"],
-    examplePrompt: "3-bed single-family in Tampa, 30% under ARV, closing in 21 days. Find cash buyers and small funds buying in Florida.",
-    email: {
-      recipient: "Local property buyer",
-      subject: "A three-bedroom home in Seminole Heights",
-      opening: "I saw your last two renovations in Tampa. I have a three-bedroom in Seminole Heights priced 30% below its estimated value after repairs. We’re looking to close in 21 days.",
-      ask: "Would you like the numbers and a walkthrough video?",
-    },
-    steps: [
-      { title: "Drop in the deal", body: "Address, numbers, timeline — or a whole buy-box." },
-      { title: "Approve the buyers", body: "A focused list of active buyers in that exact market." },
-      { title: "Close faster", body: "Serious buyers surface first so you call them first." },
-    ],
-  },
-  {
-    slug: "sales",
-    name: "Sales",
-    short: "Start conversations with potential customers.",
-    headline: "Start conversations",
-    headlineSerif: "with buyers.",
-    sub: "Tell FreshLien what you sell and who buys it. It researches your market, picks the right roles and companies, writes like a person and books the conversations.",
-    audience: ["Founders selling", "Heads of sales", "B2B SaaS", "Services & consultancies", "Manufacturers"],
-    examplePrompt: "We sell compliance software to mid-size US banks. Find heads of risk and compliance at banks with 200–2,000 staff.",
-    email: {
-      recipient: "Head of compliance",
-      subject: "Manual reviews at your bank",
-      opening: "I noticed you’re hiring three compliance analysts. Our software flags unusual transactions so the team can spend more time on cases that need a closer look.",
-      ask: "How are you handling the review queue today?",
-    },
-    steps: [
-      { title: "Describe the offer", body: "What you sell, who it helps, what makes it different." },
-      { title: "Approve the plan", body: "Roles, companies, angle, volume and budget — your call." },
-      { title: "Work the warm ones", body: "Review suggested answers and send a reply in one click." },
-    ],
-  },
-  {
-    slug: "agencies",
-    name: "Agencies",
-    short: "Manage outreach separately for each client.",
-    headline: "One workspace for",
-    headlineSerif: "each client.",
-    sub: "Give each client its own workspace, brief, budget and inbox. Launch campaigns in minutes and send a PDF report without touching a spreadsheet.",
-    audience: ["Lead-gen agencies", "Fractional sales teams", "Fundraising advisors", "Consultants", "Recruiters"],
-    examplePrompt: "New client: a Lisbon design studio. Find marketing directors at European boutique hotel groups.",
-    email: {
-      recipient: "Hotel marketing director",
-      subject: "A booking page for your new Lisbon hotel",
-      opening: "I saw your new hotel in Lisbon opens this spring. Our studio helps independent hotels make it easier for guests to book directly on their phones.",
-      ask: "Could I send two examples from similar properties?",
-    },
-    steps: [
-      { title: "Add a client", body: "Separate workspace, budget and inbox for each." },
-      { title: "Approve campaigns", body: "Or let your clients approve them themselves." },
-      { title: "Report in seconds", body: "One-click PDF and sheet exports per client." },
-    ],
-  },
-];
+import { audiences } from "./voice";
+
+export const solutions: Solution[] = audiences.map(a => ({
+  slug: a.slug, name: a.name, short: a.short,
+  headline: "Sell AI receptionists to", headlineSerif: a.name.toLowerCase() + ".",
+  sub: "Reach the people responsible for incoming calls. Show how your receptionist handles " + a.scenario + ".",
+  audience: [...a.roles], examplePrompt: a.brief,
+  email: { recipient: a.roles[0], subject: a.subject, opening: a.opening, ask: a.ask },
+  steps: [
+    { title: "Choose a market", body: "Select your territory and the roles you want to reach." },
+    { title: "Review your outreach", body: "Check the audience, sample email and sending pace before approving." },
+    { title: "Show the call", body: "When someone asks, share your demo and agree on a time to talk." },
+  ],
+}));
 
 export type Integration = {
   name: string;
@@ -128,6 +56,8 @@ export const integrations: Integration[] = [
 ];
 
 export const faqs = [
+  { q: "Does FreshLien answer phone calls?", a: "Your agency builds the AI receptionist. FreshLien helps you sell it through email outreach, follow-ups and a shared view of interested prospects." },
+  { q: "Can I target another industry?", a: "Yes. Describe the businesses, job titles and market you want in a custom campaign. Check your audience and local outreach permissions before approving." },
   {
     q: "What do I get for free?",
     a: "100 emails, free, no card. You read your first two replies in full; after that any plan or email pack opens every reply. Each email after the free ones is $0.08.",
@@ -138,7 +68,7 @@ export const faqs = [
   },
   {
     q: "Can I choose how many emails go out?",
-    a: "Yes. Every campaign has a volume dial — from a handful to thousands. Your plan includes a monthly allowance and extra volume is $25 per 1,000.",
+    a: "Yes. Every campaign has a volume dial — from a handful to thousands. Each email, including a follow-up, costs $0.08 after your free allowance.",
   },
   {
     q: "Who writes the emails?",
@@ -154,15 +84,5 @@ export const faqs = [
   },
 ];
 
-export type ExamplePrompt = { kind: "Investors" | "Buyers" | "Customers" | "Partners" | "Lenders"; text: string };
-
-export const examplePrompts: ExamplePrompt[] = [
-  { kind: "Investors", text: "Find 40 seed funds in Berlin that back climate software" },
-  { kind: "Buyers", text: "Cash buyers for a duplex in Atlanta, 25% under ARV" },
-  { kind: "Customers", text: "Heads of procurement at UK hospital groups" },
-  { kind: "Investors", text: "Angels who invested in pet-care startups" },
-  { kind: "Partners", text: "Boutique hotel groups in Portugal that hire design studios" },
-  { kind: "Investors", text: "Family offices in Dubai investing in real estate debt" },
-  { kind: "Customers", text: "CTOs at Series B fintechs in New York" },
-  { kind: "Lenders", text: "Hard-money lenders active in Phoenix" },
-];
+export type ExamplePrompt = { kind: string; text: string };
+export const examplePrompts: ExamplePrompt[] = audiences.map(a => ({ kind: a.name, text: a.brief }));

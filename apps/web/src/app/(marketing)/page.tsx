@@ -3,12 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Hero } from "@/components/marketing/landing/Hero";
-import { FounderClients, LogoStrip } from "@/components/marketing/landing/LogoStrip";
 import { Autopilot } from "@/components/marketing/landing/Autopilot";
 import { HowItWorks } from "@/components/marketing/landing/HowItWorks";
 import { Showcase } from "@/components/marketing/landing/Showcase";
 import { Network } from "@/components/marketing/landing/Network";
-import { FreeDeck } from "@/components/marketing/landing/FreeDeck";
 import { TryIt } from "@/components/marketing/landing/TryIt";
 import { DealRoomIntro } from "@/components/marketing/landing/DealRoomIntro";
 import { Frustrations } from "@/components/marketing/landing/Frustrations";
@@ -24,12 +22,9 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <LogoStrip />
       <Autopilot />
       <Coverage />
       <Showcase />
-      <FounderClients />
-      <FreeDeck />
       <DealRoomIntro />
       <TryIt />
       <Frustrations />

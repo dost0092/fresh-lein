@@ -14,7 +14,7 @@ export function HowItWorks() {
           center
           eyebrow="How it works"
           title="See a campaign from brief to reply"
-          sub="Follow a sample campaign in FreshLien. Watch the full walkthrough in under three minutes or jump to any step."
+          sub="Watch a voice agency approach a dental practice in 28 seconds. The feature tutorials below use earlier sample campaigns."
         />
         <div className={s.howPlayer} data-reveal>
           <WalkthroughPlayer />

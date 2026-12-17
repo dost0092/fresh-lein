@@ -38,12 +38,12 @@ export default function OpengraphImage() {
             <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1 }}>FreshLien</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", fontSize: 70, fontWeight: 700, lineHeight: 0.95, letterSpacing: -3 }}>
-            <div style={{ display: "flex" }}>Raise capital with</div>
-            <div style={{ display: "flex" }}>cold outreach</div>
-            <div style={{ display: "flex", color: "#254db5" }}>on autopilot.</div>
+            <div style={{ display: "flex" }}>Book demos for</div>
+            <div style={{ display: "flex" }}>your AI</div>
+            <div style={{ display: "flex", color: "#254db5" }}>receptionist.</div>
           </div>
           <div style={{ display: "flex", fontSize: 26, color: MUTED, lineHeight: 1.35 }}>
-            Find investors and property buyers. Approve your emails and let FreshLien handle the follow-ups.
+            Email outreach for voice agencies. Approve the plan and let FreshLien handle the follow-ups.
           </div>
         </div>
         <div style={{ display: "flex", position: "relative", width: 420, height: 500, marginLeft: 36, marginTop: 6 }}>

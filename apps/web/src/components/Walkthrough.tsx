@@ -9,21 +9,19 @@ import s from "./walkthrough.module.css";
 // It plays inline where people come to learn (the landing section) and in a dialog from anywhere
 // else ("Watch how it works" buttons, the app's Guide, the command palette).
 
-export const WALKTHROUGH = { src: "/video/how-freshlien-works.mp4", poster: "/video/how-freshlien-works.jpg", length: "2:44" };
-
-/** Five chapters, grouped from the nineteen scenes in the recording. Times are in seconds. */
+import { WALKTHROUGH } from "./film";
+export { WALKTHROUGH };
 export const WALKTHROUGH_CHAPTERS = [
-  { at: 0, title: "Start a campaign", line: "Open the composer and pick what you want: investors, buyers, partners or customers." },
-  { at: 27, title: "Write the brief", line: "Your website or one sentence, plus where to look. It builds a plan." },
-  { at: 51, title: "Check before it sends", line: "Who it will write to, the first email and both follow-ups." },
-  { at: 86, title: "Launch and watch", line: "Set a daily pace, approve, then see results. Pause any time." },
-  { at: 128, title: "From reply to call", line: "Replies sorted, a draft to edit, the pipeline, a call booked." },
+  { at: 0, title: "Choose a niche", line: "Start with dental practices." },
+  { at: 4, title: "Review contacts", line: "Check the business and role." },
+  { at: 7, title: "Offer a demo", line: "Review the sample email." },
+  { at: 9.5, title: "Set the pace", line: "Check your daily limit." },
+  { at: 19, title: "Review a reply", line: "Follow up with the practice manager." },
 ];
-
 const overview: Tutorial = {
   ...WALKTHROUGH,
-  title: "How FreshLien works",
-  description: "From a one-line brief to a booked call.",
+  title: "Inside Autopilot",
+  description: "AI receptionist outreach for dental clinics",
   chapters: WALKTHROUGH_CHAPTERS,
 };
 

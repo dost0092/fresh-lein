@@ -88,7 +88,7 @@ export function SignupForm() {
         </label>
         <label className="field">
           <span className="label">Who do you need to reach? <span className="muted">(optional)</span></span>
-          <input className="input" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Seed investors for my fintech…" />
+          <input className="input" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Dental practices for my AI receptionist…" />
         </label>
         {error && <p className="field-error" role="alert" style={{ margin: 0 }}><Icon name="alert" size="sm" />{error}</p>}
         <button className="btn btn-signal btn-lg" type="submit" disabled={busy}>{busy ? <><Icon name="loader" size="md" className="spin" /> Sending your code…</> : <>Email me a code <ArrowIcon size={11} /></>}</button>

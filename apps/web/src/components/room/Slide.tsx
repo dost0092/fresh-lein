@@ -8,7 +8,7 @@ export function Slide({ deck, slide, index }: { deck: Deck; slide: SlideT; index
   if (slide.kind === "cover") {
     return (
       <div className={`${s.slide} ${s.cover}`}>
-        <span className={s.coverKicker}>{deck.template === "property" ? "Offering" : "Investor presentation"}</span>
+        <span className={s.coverKicker}>{deck.template === "voice" ? "AI receptionist demo" : deck.template === "property" ? "Offering" : "Investor presentation"}</span>
         <h2 className={s.coverTitle}>{slide.title || deck.company}</h2>
         {slide.lines[0] && <p className={s.coverLine}>{slide.lines[0]}</p>}
         <span className={s.coverFoot}>{new Date().getFullYear()} · Confidential</span>
