@@ -17,7 +17,8 @@ import { audiences } from "./voice";
 
 export const solutions: Solution[] = audiences.map(a => ({
   slug: a.slug, name: a.name, short: a.short,
-  headline: "Sell AI receptionists to", headlineSerif: a.name.toLowerCase() + ".",
+  headline: "Sell AI receptionists to", headlineSerif: a.slug === "auto-service" ? "auto repair shops."
+    : a.slug === "home-services" ? "home service companies." : a.name.toLowerCase() + ".",
   sub: "Reach the people responsible for incoming calls. Show how your receptionist handles " + a.scenario + ".",
   audience: [...a.roles], examplePrompt: a.brief,
   email: { recipient: a.roles[0], subject: a.subject, opening: a.opening, ask: a.ask },
