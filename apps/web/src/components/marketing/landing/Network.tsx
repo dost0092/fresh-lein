@@ -9,7 +9,7 @@ const tools = [
   { id: "booking", marks: ["calendly", "cal"], title: "Calendly & Cal.com", body: "Include your booking page in suggested replies.", setup: "Copy your public event link into Integrations. Review the draft in your inbox before you send it." },
   { id: "mcp", marks: ["mcp", "claude", "cursor"], title: "Claude & Cursor", body: "Ask your assistant about replies, campaigns and hot leads over MCP.", setup: "Use the MCP server address and credentials from Integrations in your client. Your assistant can read results. Sending and launching stay in FreshLien." },
   { id: "sheets", marks: ["sheets"], title: "Google Sheets", body: "Export leads as CSV for your team’s spreadsheet.", setup: "Filter Hot leads by company or campaign, export the CSV, then import it in Sheets. Export again when you need an updated list." },
-  { id: "report", marks: ["pdf"], title: "PDF reports", body: "Share campaign results without sharing your inbox.", setup: "Choose Investor summary to hide contact details, campaign names and spend. Use Save as PDF in the print window." },
+  { id: "report", marks: ["pdf"], title: "PDF reports", body: "Share campaign results without sharing your inbox.", setup: "Choose Client summary to hide contact details, campaign names and spend. Use Save as PDF in the print window." },
   { id: "webhook", marks: ["webhook"], title: "Webhooks", body: "Send reply and hot lead events to your own system.", setup: "Connect a receiving URL in Integrations. Check that your system receives the test event before using it for team alerts." },
 ];
 

@@ -1,3 +1,4 @@
+import { isVoice, voiceAudience, voiceSteps } from "./voice";
 import "server-only";
 
 import { explee, type CompaniesFilters, type PeopleFilters } from "./explee";
@@ -13,6 +14,7 @@ type Msg = { role: string; content: unknown };
 
 function goalOf(text: string): Goal {
   const q = text.toLowerCase();
+  if (isVoice(text)) return "customers";
   if (/invest|angel|\bvc\b|venture|fund(s|ing)?\b|seed|raise|raising|round/.test(q)) return "investors";
   if (/buyer|cash buyer|acquir|property|real estate|flip|\barv\b|selling (a|my|our)/.test(q)) return "buyers";
   if (/partner|agency|resell|distribut|collab/.test(q)) return "partners";
@@ -36,6 +38,7 @@ export async function runExpleeAgent(messages: Msg[], profile: string, scope: Sc
   const last = [...messages].reverse().find((m) => m.role === "user");
   const brief = typeof last?.content === "string" ? last.content.trim() : "";
   const goal = goalOf(brief);
+  const audience = voiceAudience(brief);
   const market = scope.market ? findMarket(scope.market) : undefined;
   const industry = scope.industry ? findIndustry(scope.industry) : undefined;
 
@@ -46,7 +49,7 @@ export async function runExpleeAgent(messages: Msg[], profile: string, scope: Sc
   const f = await explee.nlToFilters(brief);
   const company: CompaniesFilters = { ...(f.companies_filters ?? {}) };
   const people: PeopleFilters = { ...(f.people_filters ?? {}) };
-  if (!people.job_titles?.length) people.job_titles = DEFAULT_TITLES[goal];
+  if (!people.job_titles?.length) people.job_titles = audience ? [...audience.roles] : DEFAULT_TITLES[goal];
   if (market) {
     // An explicit market wins over what the brief implied; Worldwide clears it.
     company.geo_include = market.countries.length ? market.countries : null;
@@ -88,9 +91,9 @@ export async function runExpleeAgent(messages: Msg[], profile: string, scope: Sc
     locations: countries.length ? countries.map(countryName) : ["Worldwide"],
     companySize: sizeLabel(company.size),
     searchQuery: brief.slice(0, 500),
-    offer: (/^What they offer:\s*(.+)$/m.exec(profile)?.[1] ?? brief).slice(0, 500),
+    offer: isVoice(brief) ? brief.slice(0, 500) : (/^What they offer:\s*(.+)$/m.exec(profile)?.[1] ?? brief).slice(0, 500),
     estimatedContacts: total,
-    emailPlan: [
+    emailPlan: isVoice(brief) ? voiceSteps : [
       { day: 0, angle: "First email, written for each person from their role and company" },
       { day: 3, angle: "Follow-up with one proof point" },
       { day: 7, angle: "Polite close-the-loop" },

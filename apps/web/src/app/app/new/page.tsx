@@ -16,6 +16,7 @@ import { markets as MARKETS, defaultMarket, suggestBrief, takeBrief } from "@/li
 import { PLANS } from "@/lib/plans";
 import type { Person, Proposal } from "@/lib/types";
 import { FIELD_LABEL, sequence, tokens } from "@/lib/messages";
+import { audiences } from "@/lib/voice";
 import s from "@/components/app/new.module.css";
 
 type Playbook = "raise" | "re_buyers" | "re_partners" | "customers" | "partners";
@@ -28,8 +29,8 @@ const BOOKS: { id: Playbook; icon: IconName; title: string; who: string; reach: 
     hint: "Off-plan 1–3 bed apartments in Dubai Hills, from AED 1.4M, 60/40 payment plan, handover 2028." },
   { id: "re_partners", icon: "partners", title: "Property partners", who: "brokerages", reach: "Brokerages abroad whose clients buy where you build", vertical: "real_estate", goal: "partners",
     hint: "Developer of branded residences in Dubai Marina. 7% commission for partner agencies, launch in March." },
-  { id: "customers", icon: "target", title: "Find customers", who: "buyers", reach: "Decision-makers at companies that need what you sell", vertical: "sales", goal: "customers",
-    hint: "Payroll software for restaurants with 10–200 staff. Customers save 6 hours a week. $8 per employee." },
+  { id: "customers", icon: "target", title: "Find clients", who: "decision-makers", reach: "Owners and managers responsible for incoming calls", vertical: "sales", goal: "customers",
+    hint: audiences[0].brief },
   { id: "partners", icon: "integrations", title: "Find partners", who: "partners", reach: "Agencies, platforms and resellers that serve the same customers", vertical: "partners", goal: "partners",
     hint: "We do bookkeeping for dental clinics and want agencies that build their websites to refer us." },
 ];
@@ -82,7 +83,7 @@ function Picker<T extends string>({ label, value, options, onChange, icon }: {
 /** The three emails, with the parts filled per person highlighted. */
 function EmailPreview({ book, plan, sender, market, stage }: { stage: string; book: Playbook; plan: Plan; sender: string; market: string }) {
   const [n, setN] = useState(0);
-  const seq = sequence(book, { stage, company: plan.company, oneLiner: plan.oneLiner, sector: plan.sector, sender, market: MARKETS.find((m) => m.id === market)?.label ?? "" });
+  const seq = sequence(book, { stage, company: plan.company, oneLiner: book === "customers" ? plan.proposal.offer || plan.oneLiner : plan.oneLiner, sector: plan.sector, sender, market: MARKETS.find((m) => m.id === market)?.label ?? "" });
   if (plan.proposal.sampleFirstEmail) seq[0] = { ...seq[0], ...plan.proposal.sampleFirstEmail };
   const e = seq[n];
   return (
@@ -137,7 +138,7 @@ function NewCampaign() {
   const { account, loaded, project, pickProject } = useAccount();
   const { profile } = useProfile();
   const [step, setStep] = useState<"brief" | "plan">("brief");
-  const [book, setBook] = useState<Playbook>("raise");
+  const [book, setBook] = useState<Playbook>("customers");
   const [newProject, setNewProject] = useState(false);
   const [website, setWebsite] = useState("");
   const [siteOpen, setSiteOpen] = useState(false);
@@ -176,13 +177,14 @@ function NewCampaign() {
     const request = reuse || q.get("from") === "autopilot" ? takeBrief(account.email, source?.id ?? "") : "";
     const preset = BOOKS.find((b) => b.id === q.get("book")) ??
       BOOKS.find((b) => b.vertical === source?.vertical && b.goal === source?.goal);
-    const selected = preset?.id ?? "raise";
+    const selected = preset?.id ?? "customers";
     const choice = request ? suggestBrief(request) : { book: selected, market: defaultMarket[selected], stage: "Seed" };
     setBook(choice.book);
     setMarket(choice.market);
     marketChosen.current = Boolean(request);
     setStage(choice.stage);
-    setWebsite(source?.website ?? "");
+    const site = fresh ? q.get("site") ?? "" : "";
+    setWebsite(source?.website ?? (/^[a-z0-9.-]+$/i.test(site) ? site : ""));
     setDescription(request || source?.summary || source?.offer || "");
     setSender(source?.senderName || profile.name || account.name);
     setSuggested(Boolean(request));
@@ -200,6 +202,7 @@ function NewCampaign() {
   function startFresh() {
     createdProject.current = "";
     setOrigin("");
+    setBook("customers"); setMarket("US");
     marketChosen.current = false;
     setWebsite(""); setSiteOpen(false); setDeckName(""); setDeckText(""); setDescription(""); setCompanyName("");
     setError(null); setNewProject(true); setSuggested(false); setPlan(null);
@@ -344,7 +347,7 @@ function NewCampaign() {
             <button type="button" className="btn btn-ghost btn-xs" disabled={!!busy} onClick={editBrief}>Edit</button>
           </section>
           {!plan.total && <Notice tone="warn">No matches yet. Change your brief or market before launching.</Notice>}
-          {plan.company === "Your company" && <Notice tone="warn">Add your company name in the brief before starting.</Notice>}
+          {plan.company === "Your company" && <Notice tone="warn">Use Edit to enter your company name before starting.</Notice>}
           <Section title="Audience preview" note={marketLabel}>
             <Panel>
               {plan.proposal.audienceSummary && <div className={s.audience}>{plan.proposal.audienceSummary}</div>}
@@ -402,18 +405,43 @@ function NewCampaign() {
       <form className={s.stage} onSubmit={build}>
         <header className={s.intro}>
           <div className={s.context}><span className={s.orbit} aria-hidden="true" />New campaign{usingProject && <span className={s.company}>{usingProject.name}</span>}</div>
-          <h1 className={s.ask}>What’s your campaign goal?</h1>
+          <h1 className={s.ask}>{book === "customers" ? "Who should hear your demo?" : goal.title}</h1>
         </header>
         <fieldset className={s.fields} disabled={!!busy || reading}>
-        <div className={s.goals} role="group" aria-label="Goal">
-          {BOOKS.map((b) => (
-            <button key={b.id} type="button" aria-pressed={book === b.id} className={s.goal} onClick={() => { setBook(b.id); if (!marketChosen.current) setMarket(defaultMarket[b.id]); setSuggested(false); }}>
-              <Icon name={b.icon} size="lg" /><span>{b.title}</span>
+        <div className={s.goals} role="group" aria-label="Voice campaign templates">
+          {audiences.map(a => (
+            <button key={a.slug} type="button" aria-pressed={book === "customers" && description === a.brief}
+              className={s.goal} onClick={() => {
+                setBook("customers");
+                setDescription(a.brief);
+                setMarket(a.market);
+                marketChosen.current = true;
+                setSuggested(false);
+                text.current?.focus();
+              }}>
+              <Icon name={a.icon} size="lg" /><span>{a.name}</span>
             </button>
           ))}
+          <button type="button" className={s.goal} aria-pressed={book === "customers" && !audiences.some(a => a.brief === description)}
+            onClick={() => {
+              setBook("customers");
+              if (audiences.some(a => a.brief === description)) setDescription("");
+              text.current?.focus();
+            }}><Icon name="pen" size="lg" /><span>Custom brief</span></button>
         </div>
-
-
+        <p className={s.templateNote}>Pick an example to replace the brief and market, or write your own. Check that you have permission to contact your audience.</p>
+        <details className={s.more}>
+          <summary>Other campaign goals</summary>
+          <div className={s.goals}>
+            {BOOKS.map(b => <button key={b.id} type="button" aria-pressed={book === b.id} className={s.goal}
+              onClick={() => {
+                setBook(b.id);
+                if (b.id !== "customers" && audiences.some(a => a.brief === description)) setDescription("");
+                if (!marketChosen.current) setMarket(defaultMarket[b.id]);
+                setSuggested(false);
+              }}><Icon name={b.icon} size="lg" /><span>{b.title}</span></button>)}
+          </div>
+        </details>
         <div className={s.composer} data-busy={busy === "plan" || undefined}>
           {!usingProject && <label className={s.companyRow}>
             <Icon name="company" size="sm" />
@@ -454,7 +482,11 @@ function NewCampaign() {
               <button type="button" className={s.tool} onClick={() => file.current?.click()} disabled={reading} title="Add a deck or brochure"><Icon name="upload" size="sm" /><span>Deck</span></button>
               <input ref={file} type="file" hidden accept=".pdf,.pptx,.docx,.txt,.md" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readDeck(f); e.target.value = ""; }} />
               <span className={s.sep} aria-hidden="true" />
-              <Picker label="Where to look" value={market} onChange={(value) => { marketChosen.current = true; setMarket(value); }} icon={<Flag market={market} size={14} />}
+              <Picker label="Where to look" value={market} onChange={(value) => { marketChosen.current = true;
+                if (value !== market && audiences.some(a => a.brief === description)) {
+                  setDescription(description.replace(/ in (?:the United States|the UK|Dubai)\./, "."));
+                }
+                setMarket(value); }} icon={<Flag market={market} size={14} />}
                 options={MARKETS.map((m) => ({ id: m.id, label: m.label, icon: <Flag market={m.id} size={15} /> }))} />
               {book === "raise" && <Picker label="Your round" value={stage} onChange={setStage} icon={<Icon name="raise" size="xs" />} options={STAGES.map((x) => ({ id: x, label: x }))} />}
             </div>

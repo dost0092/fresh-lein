@@ -1,3 +1,4 @@
+import { isVoice } from "./voice";
 import { allCountries, REGIONS, topMarkets } from "./markets";
 import type { Playbook } from "./messages";
 
@@ -16,7 +17,8 @@ export function suggestBrief(text: string, fallback: Playbook = "customers") {
   const realEstate = /\b(apartments?|villas?|property|properties|real estate|condos?|off-plan|brokerages?)\b/.test(q);
   const partners = /\b(brokers?|brokerages?|resellers?|distributors?|partners?|partnerships?|referrals?|channel partners?)\b/.test(q);
   let book = fallback;
-  if (realEstate && partners) book = "re_partners";
+  if (isVoice(text)) book = "customers";
+  else if (realEstate && partners) book = "re_partners";
   else if (/\b(fundrais\w*|raising|raise capital|raise money|seed round|series a|angel investors?|venture capital|vcs?)\b/.test(q)) book = "raise";
   else if (realEstate && /\b(sell\w*|buyers?|investors?|listing|off-plan)\b/.test(q)) book = "re_buyers";
   else if (/\b(investors?|funding|seed)\b/.test(q)) book = "raise";

@@ -12,10 +12,10 @@ import s from "./tour.module.css";
 
 type ChapterId = "brief" | "autopilot" | "replies" | "pipeline";
 const CHAPTERS: { id: ChapterId; label: string; title: string; nav: string; crumb: [string, string]; toast: { icon: IconName; title: string; sub: string } }[] = [
-  { id: "brief", label: "Brief", title: "Say what you need. One website is enough.", nav: "new", crumb: ["Outreach", "New campaign"],
-    toast: { icon: "check", title: "Plan ready", sub: "412 seed investors fit Northstar" } },
-  { id: "autopilot", label: "Autopilot", title: "It finds each person and writes to them, one by one.", nav: "Campaigns", crumb: ["Outreach", "Seed round"],
-    toast: { icon: "pen", title: "Written for one person", sub: "Tom backed Clinicly, so it says so" } },
+  { id: "brief", label: "Brief", title: "Choose a business and a call to demonstrate.", nav: "new", crumb: ["Outreach", "New campaign"],
+    toast: { icon: "check", title: "Plan ready", sub: "412 dental contacts found" } },
+  { id: "autopilot", label: "Autopilot", title: "It finds each person and writes to them, one by one.", nav: "Campaigns", crumb: ["Outreach", "Dental clinics"],
+    toast: { icon: "pen", title: "Written for one person", sub: "Ask about after-hours calls" } },
   { id: "replies", label: "Replies", title: "Replies arrive sorted, with an answer drafted.", nav: "Inbox", crumb: ["Conversations", "Inbox"],
     toast: { icon: "reply", title: "Daniel Okafor replied", sub: "Wants a call next week" } },
   { id: "pipeline", label: "Pipeline", title: "Everyone who answered, moving toward a yes.", nav: "Pipeline", crumb: ["Conversations", "Pipeline"],
@@ -56,22 +56,22 @@ function Count({ from = 0, to, delay = 0, ms = 1400 }: { from?: number; to: numb
 const at = (ms: number) => ({ animationDelay: `${ms}ms` });
 
 function Brief() {
-  const work = ["Reading northstar.so", "Working out which investors fit", "Searching decision-makers in the United States", "Drafting the first email"];
+  const work = ["Reading northstar.example", "Finding independent clinics", "Searching decision-makers in the United States", "Drafting the first email"];
   return (
     <div className={`${s.scene} ${s.center}`}>
-      <h3 className={s.ask}>What’s your campaign goal?</h3>
+      <h3 className={s.ask}>Who should hear your demo?</h3>
       <div className={s.goals}>
-        <span data-on><Icon name="raise" size="xs" />Raise capital</span><span><Icon name="company" size="xs" />Sell property</span><span><Icon name="target" size="xs" />Find customers</span>
+        <span data-on><Icon name="company" size="xs" />Dental clinics</span><span><Icon name="home" size="xs" />Home services</span><span><Icon name="target" size="xs" />Auto repair</span>
       </div>
       <div className={s.composer}>
-        <div className={s.attach} style={at(500)}><span className={s.siteLogo}>N</span>northstar.so<Icon name="x" size="xs" /></div>
-        <p className={s.prompt}><Typed delay={1000} speed={32} text="Payroll for clinics. 40 clinics use it, no-shows down 31%. Raising a $1.5M seed." /></p>
+        <div className={s.attach} style={at(500)}><span className={s.siteLogo}>N</span>northstar.example<Icon name="x" size="xs" /></div>
+        <p className={s.prompt}><Typed delay={1000} speed={32} text="We build AI receptionists. Find US dental offices for an after-hours demo." /></p>
         <div className={s.cbar}>
           <span className={s.tool}><Icon name="link" size="xs" />Website</span>
           <span className={s.tool}><Icon name="upload" size="xs" />Deck</span>
           <i className={s.sep} />
           <span className={s.tool}><Flag market="US" size={13} />United States<Icon name="chevron-down" size="xs" /></span>
-          <span className={s.tool}><Icon name="raise" size="xs" />Seed<Icon name="chevron-down" size="xs" /></span>
+          <span className={s.tool}><Icon name="target" size="xs" />Sales<Icon name="chevron-down" size="xs" /></span>
           <span className={s.go} style={at(3900)}><Icon name="arrow-up" size="xs" /></span>
         </div>
       </div>
@@ -92,13 +92,13 @@ function Brief() {
 
 function Autopilot() {
   const people: [string, string, string, number][] = [
-    ["Daniel Okafor", "Partner · Harbour Seed", "Sent", 300], ["Priya Raman", "Principal · Lumen Ventures", "Sent", 600],
-    ["Tom Becker", "Angel · backed Clinicly", "Writing", 900], ["Sara Haddad", "Family office · Dubai", "Queued", 1200], ["Liam Chen", "Seed fund · Austin", "Queued", 1500],
+    ["Daniel Okafor", "Manager · Harbour Dental", "Sent", 300], ["Priya Raman", "Owner · Lumen Dental", "Sent", 600],
+    ["Tom Becker", "Owner · Elm Dental", "Writing", 900], ["Sara Haddad", "Manager · Oak Dental", "Queued", 1200], ["Liam Chen", "Dentist · Austin", "Queued", 1500],
   ];
   return (
     <div className={s.scene}>
       <div className={s.pageHead}>
-        <div><p className={s.eyebrow}>Campaign</p><h3 className={s.h}>Seed round · United States</h3></div>
+        <div><p className={s.eyebrow}>Campaign</p><h3 className={s.h}>Dental clinics · United States</h3></div>
         <span className={s.live}><i />Running</span>
       </div>
       <div className={s.figs}>
@@ -119,8 +119,8 @@ function Autopilot() {
         </ul>
         <div className={s.mail} style={at(1200)}>
           <p className={s.mailHead}><Icon name="pen" size="xs" />Writing to <b>Tom Becker</b></p>
-          <p className={s.subject}><span>Subject</span>Clinicly, then Northstar?</p>
-          <p className={s.body}><Typed delay={1800} speed={24} text={"Hi Tom,\n\nYou backed Clinicly early, so you know what a no-show costs a clinic. Northstar cuts them: 40 clinics use it, no-shows down 31%.\n\nWorth a 15-minute look?\n\nMaya"} /></p>
+          <p className={s.subject}><span>Subject</span>after-hours calls</p>
+          <p className={s.body}><Typed delay={1800} speed={24} text={"Hi Tom,\n\nWhen someone calls Elm Dental after closing, how do they request a visit? We build AI receptionists that take appointment requests.\n\nWould you like a sample call?\n\nMaya"} /></p>
           <p className={s.mailFoot}><span>Plain text · no links</span><span>Sends 10:40 his time</span></p>
         </div>
       </div>
@@ -135,20 +135,20 @@ function Replies() {
         <div className={s.folders}><span data-on>All <i>6</i></span><span>Interested <i>3</i></span><span>Questions <i>2</i></span></div>
         <ul className={s.rows}>
           <li className={s.new} data-on><Person name="Daniel Okafor" size={26} /><span className={s.pt}><b>Daniel Okafor</b><small>Happy to take a call next week…</small></span><span className={s.tag}>Wants a call</span></li>
-          <li><Person name="Priya Raman" size={26} /><span className={s.pt}><b>Priya Raman</b><small>Could you share the deck?</small></span><span className={s.tag} data-tone="q">Question</span></li>
-          <li><Person name="Sara Haddad" size={26} /><span className={s.pt}><b>Sara Haddad</b><small>What are you raising on?</small></span><span className={s.tag} data-tone="q">Question</span></li>
-          <li><Person name="Jonas Meyer" size={26} /><span className={s.pt}><b>Jonas Meyer</b><small>Not for this fund, but…</small></span><span className={s.tag} data-tone="n">Not now</span></li>
+          <li><Person name="Priya Raman" size={26} /><span className={s.pt}><b>Priya Raman</b><small>Can I hear a sample?</small></span><span className={s.tag} data-tone="q">Question</span></li>
+          <li><Person name="Sara Haddad" size={26} /><span className={s.pt}><b>Sara Haddad</b><small>Does it handle rescheduling?</small></span><span className={s.tag} data-tone="q">Question</span></li>
+          <li><Person name="Jonas Meyer" size={26} /><span className={s.pt}><b>Jonas Meyer</b><small>Our team has this covered…</small></span><span className={s.tag} data-tone="n">Not now</span></li>
         </ul>
       </div>
       <div className={s.reader}>
         <div className={s.msg}>
-          <div className={s.from}><Person name="Daniel Okafor" size={30} /><span><b>Daniel Okafor</b><small>Partner, Harbour Seed · 2 min ago</small></span></div>
-          <p className={s.text}>Thanks Maya, this is squarely in our thesis. Happy to take a call next week. Could you send the deck ahead of it?</p>
+          <div className={s.from}><Person name="Daniel Okafor" size={30} /><span><b>Daniel Okafor</b><small>Manager, Harbour Dental · 2 min ago</small></span></div>
+          <p className={s.text}>Thanks Maya, could we hear how it handles a new patient call? Happy to take a call next week.</p>
         </div>
         <div className={s.draft}>
           <p className={s.draftLabel}><Icon name="draft" size="xs" />Drafted in your voice</p>
-          <p className={s.draftText}><Typed delay={1700} speed={30} text="Hi Daniel, great to hear. Deck attached. Does Tuesday 10:00 or Thursday 15:00 ET work for you?" /></p>
-          <div className={s.draftBar}><span className={s.file}><Icon name="file" size="xs" />Northstar deck.pdf</span><span className={s.send} style={at(5300)}><Icon name="send" size="xs" />Send</span></div>
+          <p className={s.draftText}><Typed delay={1700} speed={30} text="Hi Daniel, I can walk you through a new patient call. Would Tuesday at 10 am ET work?" /></p>
+          <div className={s.draftBar}><span className={s.file}><Icon name="file" size="xs" />Call flow.pdf</span><span className={s.send} style={at(5300)}><Icon name="send" size="xs" />Send</span></div>
         </div>
       </div>
     </div>
@@ -157,13 +157,13 @@ function Replies() {
 
 function Pipeline() {
   const groups: [string, string, [string, string, string, boolean?][]][] = [
-    ["call", "Call booked", [["Daniel Okafor", "Harbour Seed", "Tue 10:00", true]]],
-    ["interested", "Interested", [["Priya Raman", "Lumen Ventures", "Share the deck"], ["Sara Haddad", "Family office", "Offer a time"]]],
-    ["replied", "Replied", [["Jonas Meyer", "Atlas Capital", "Follow up"]]],
+    ["call", "Call booked", [["Daniel Okafor", "Harbour Dental", "Tue 10:00", true]]],
+    ["interested", "Interested", [["Priya Raman", "Lumen Dental", "Send sample"], ["Sara Haddad", "Oak Dental", "Offer a time"]]],
+    ["replied", "Replied", [["Jonas Meyer", "Atlas Dental", "Follow up"]]],
   ];
   return (
     <div className={s.scene}>
-      <div className={s.pageHead}><div><p className={s.eyebrow}>Seed round</p><h3 className={s.h}>Pipeline</h3></div><span className={s.note}>412 emailed · 6 replied</span></div>
+      <div className={s.pageHead}><div><p className={s.eyebrow}>Dental clinics</p><h3 className={s.h}>Pipeline</h3></div><span className={s.note}>412 emailed · 6 replied</span></div>
       <div className={s.folders}><span data-on>All <i>6</i></span><span>Call booked <i>1</i></span><span>Interested <i>2</i></span><span>Replied <i>3</i></span></div>
       <div className={s.groups}>
         {groups.map(([k, label, rows], gi) => (

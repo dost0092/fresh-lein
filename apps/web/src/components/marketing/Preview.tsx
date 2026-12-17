@@ -30,8 +30,8 @@ export function Preview() {
         <div className={s.empty}>
           <span className="eyebrow-brand">Free preview</span>
           <h1 className="h-display">Preview your outreach.</h1>
-          <p className="lead">Share a pitch deck, property listing or website to see potential matches and a sample email. Nothing will be sent.</p>
-          <Link href="/#try" className="btn btn-primary">Create a preview <ArrowIcon size={11} /></Link>
+          <p className="lead">Share your voice agency website or service overview to see potential matches and a sample email. Nothing will be sent.</p>
+          <Link href="/demo" className="btn btn-primary">Book a demo <ArrowIcon size={11} /></Link>
         </div>
       </div>
     );
@@ -101,7 +101,7 @@ export function Preview() {
         </div>
         <div className={s.ctaActions}>
           <Link href="/book" onClick={() => prefillBooking({ note: summary(board) })} className="btn btn-primary">Book a call to launch this <ArrowIcon size={11} /></Link>
-          <Link href="/#try" className="btn btn-ghost"><Icon name="retry" size="sm" />Try another</Link>
+          <Link href="/demo" className="btn btn-ghost"><Icon name="retry" size="sm" />Try another</Link>
         </div>
       </section>
     </div>

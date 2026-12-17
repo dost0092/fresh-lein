@@ -1,3 +1,4 @@
+import { isVoice } from "./voice";
 // How FreshLien writes. Used for the sending provider's per-person email instructions,
 // for drafted replies, and as a final check before anything is shown or sent.
 // The goal: an email a busy partner or broker reads as one person writing to another.
@@ -36,22 +37,23 @@ const ASK: Record<Goal, string> = {
  * Every rule here is concrete enough to check.
  */
 export function writingInstructions(o: { goal: Goal; senderName?: string; company?: string; offer?: string; proof?: string; roomUrl?: string }): string {
+  const voice = o.goal === "customers" && isVoice(o.offer ?? "");
   const sender = o.senderName?.trim() || "the sender";
   return [
     `Write like ${sender}${o.company ? ` from ${o.company}` : ""} typing a short note to one person. Plain text only.`,
     "",
     "Structure of the first email:",
-    "1. One opening line about them specifically: their fund's recent deal, their listing, a post, their company's news. If nothing real is known, open with why they in particular fit. Never fake a compliment.",
+    "1. One opening line about them specifically: their public services, locations or recent company news. If nothing real is known, open with why they in particular fit. Never fake a compliment.",
     `2. One or two lines on what ${o.company || "we"} do${o.offer ? ` (${o.offer.slice(0, 220)})` : ""}, in the words a person would use out loud.`,
     o.proof ? `3. One proof point, exactly as stated: ${o.proof.slice(0, 200)}. Never round up or invent numbers.` : "3. One concrete proof point if the brief has one. Never invent numbers, clients or results.",
-    `4. ${ASK[o.goal]}`,
+    voice ? "4. Ask if they would like to hear a sample call. Focus on one incoming call scenario relevant to the business. Never assume calls are missed or claim lost revenue. Only describe features supplied by the agency. Do not request patient or caller data." : `4. ${ASK[o.goal]}`,
     `5. Sign off with the first name only: ${sender.split(/\s+/)[0]}.`,
     "",
     "Rules:",
     `- First email under ${WORDS_FIRST} words. Follow-ups under ${WORDS_FOLLOW} words and they add something new (a number, a question, a relevant detail), never "just following up".`,
     "- Subject line: 2 to 5 words, lowercase except names, no punctuation tricks, no emojis, no 'Re:' or 'Fwd:'. It should look like a colleague wrote it.",
     "- Short sentences. Contractions are fine. One idea per sentence. No bullet points, no bold, no headings.",
-    "- No links or attachments in the first email" + (o.roomUrl ? `; from the first follow-up you may add this one link to verified numbers: ${o.roomUrl}` : "") + ".",
+    "- No links or attachments in the first email" + (o.roomUrl ? `; from the first follow-up you may add this one link to supporting materials: ${o.roomUrl}` : "") + ".",
     "- Use their first name. Never 'Dear', never their full title.",
     "- No exclamation marks. No em dashes; use a comma or a full stop.",
     `- Never write any of these: ${BANNED_PHRASES.slice(0, 40).map((p) => `"${p}"`).join(", ")}.`,

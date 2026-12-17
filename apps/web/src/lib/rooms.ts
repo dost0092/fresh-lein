@@ -7,7 +7,7 @@ export type SlideKind =
   | "overview" | "location" | "numbers" | "terms" | "contact";
 
 export type Slide = { kind: SlideKind; title: string; lines: string[]; stats?: { value: string; label: string }[] };
-export type Deck = { template: "investor" | "property"; company: string; tagline: string; slides: Slide[] };
+export type Deck = { template: "voice" | "investor" | "property"; company: string; tagline: string; slides: Slide[] };
 
 export type RoomItem = {
   id: string; folder: string; name: string; kind: "file" | "deck"; mime: string; size: number;
@@ -31,6 +31,14 @@ export const KIND_LABEL: Record<RoomKind, string> = { raise: "Fundraise", proper
 
 /** What each slide is for, and the question the builder asks to fill it. */
 export const OUTLINES: Record<Deck["template"], { kind: SlideKind; title: string; ask: string; example: string }[]> = {
+  voice: [
+    { kind: "cover", title: "Agency", ask: "Agency and service", example: "Northstar Voice — Appointment requests after hours" },
+    { kind: "problem", title: "When calls come in", ask: "Which callers and situations do you support?", example: "A new patient calls after closing to request a visit" },
+    { kind: "solution", title: "Sample call", ask: "Describe a fictional call, without private information", example: "The receptionist asks for a preferred time and confirms the request" },
+    { kind: "product", title: "Staff handoff", ask: "What reaches the team and what needs a person?", example: "Staff confirm bookings. Requests outside the script go to a person." },
+    { kind: "model", title: "Setup and pricing", ask: "What is included and what does it cost?", example: "Setup, monthly minutes and overage terms" },
+    { kind: "contact", title: "Try the demo", ask: "How can the reader try a sample call?", example: "Reply with a convenient time for a walkthrough" },
+  ],
   investor: [
     { kind: "cover", title: "Cover", ask: "Company name and the one line you'd say at a dinner", example: "Ledgerly — books that close themselves" },
     { kind: "problem", title: "Problem", ask: "Who hurts, how much, and how they cope today", example: "Small accounting firms lose 6 days every month-end to manual reconciliation" },

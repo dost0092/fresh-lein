@@ -16,7 +16,7 @@ type Item = { href: string; workspace?: string; title: string; sub: string; icon
 type Feature = { image: string; label: string; title: string; action: string; href: string };
 type MenuDef = { id: string; label: string; feature: Feature; items: Item[]; foot?: { href: string; label: string } };
 
-const CASE_ICON: Record<string, IconName> = { fundraising: "raise", "real-estate": "home", sales: "target", agencies: "partners" };
+const CASE_ICON: Record<string, IconName> = { dental: "company", "home-services": "home", "auto-service": "target", salons: "people" };
 
 // Dropdowns share one panel: moving between triggers slides and resizes it instead of
 // closing and reopening.
@@ -24,7 +24,7 @@ const MENUS: MenuDef[] = [
   {
     id: "product", label: "Product",
     feature: {
-      image: "/photos/focus.webp", label: "Product tour", title: "From a pitch deck to a booked call.",
+      image: "/photos/focus.webp", label: "Product tour", title: "From a brief to a voice demo.",
       action: "Explore the product", href: "/product",
     },
     items: [
@@ -41,7 +41,7 @@ const MENUS: MenuDef[] = [
       image: "/photos/handshake.webp", label: "Campaign examples", title: "See what your first email could say.",
       action: "Explore examples", href: "/#use-cases",
     },
-    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target", image: `/photos/${x.slug}.webp` })),
+    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target" })),
     foot: { href: "/demo", label: "Book a demo" },
   },
   {
@@ -56,7 +56,7 @@ const MENUS: MenuDef[] = [
       { href: "/#compare", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
     ],
-    foot: { href: "/demo?note=I%20would%20like%20a%20deck%20review", label: "Book a free pitch deck review" },
+    foot: { href: "/demo", label: "Plan your first voice campaign" },
   },
 ];
 const LINKS = [{ href: "/product#how-it-works", label: "How it works" }, { href: "/pricing", label: "Pricing" }];

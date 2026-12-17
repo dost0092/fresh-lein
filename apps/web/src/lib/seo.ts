@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://freshlien.com";
 export const SITE_NAME = "FreshLien";
-export const SITE_TITLE = `${SITE_NAME} — Raise capital with cold outreach on autopilot`;
+export const SITE_TITLE = `${SITE_NAME} — Email outreach for AI voice agencies`;
 export const DEFAULT_DESCRIPTION =
-  "Raise capital with cold outreach on autopilot. FreshLien finds investors and property buyers, drafts personal emails and follows up after you approve your campaign.";
+  "Email outreach for AI voice agencies. Find businesses for your AI receptionist, approve personalized emails and follow up with interested prospects.";
 
 // A page that sets its own openGraph replaces the file-based image, so name it explicitly.
 const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: SITE_TITLE };

@@ -21,12 +21,9 @@ const MODES: { id: Mode; icon: IconName; label: string }[] = [
   { id: "ask", icon: "agent", label: "Describe" },
 ];
 
+import { audiences } from "@/lib/voice";
 const GOALS: { label: string; icon: IconName; text: string }[] = [
-  { label: "Investors", icon: "raise", text: "Find angels and seed funds that back companies like mine: " },
-  { label: "Buyers", icon: "home", text: "Find cash buyers and small funds for my property in " },
-  { label: "Customers", icon: "target", text: "Find companies that need what we sell: " },
-  { label: "Partners", icon: "partners", text: "Find partners who could resell or integrate " },
-  { label: "Lenders", icon: "budget", text: "Find private lenders for my deal: " },
+  ...audiences.map(a => ({ label: a.name, icon: a.icon, text: a.brief })),
 ];
 
 const FLOW: { icon: IconName; title: string; body: string }[] = [
@@ -45,6 +42,15 @@ export const ACTIVE_BOARD = "fl-active-board";
 /** `hero`: the compact card that sits beside the front-page headline, without its own backdrop. */
 export function DropZone({ onReady, landing = false, hero = false }: { onReady?: (boardId: string) => void; landing?: boolean; hero?: boolean }) {
   const ws = useWorkspace();
+  function reviewWebsite() {
+    if (hero || landing) { router.push("/demo"); return; }
+    try {
+      const site = new URL("https://" + url.trim());
+      if (!site.hostname.includes(".") || site.username || site.password) throw new Error();
+      // Pass the public host only. Keep paths, tokens and the brief out of history.
+      router.push("/app/new?project=new&book=customers&site=" + encodeURIComponent(site.hostname));
+    } catch { setErr("Enter a valid website domain."); }
+  }
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("file");
   const [over, setOver] = useState(false);
@@ -162,7 +168,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
           ) : mode === "file" ? (
             <div className={s.dropInner} key="file">
               <Docs />
-              <Title className={s.dropTitle}>{over ? <>Release to <span className={`serif ${s.accent}`}>read it</span></> : <>Drop your <span className={`serif ${s.accent}`}>pitch deck</span></>}</Title>
+              <Title className={s.dropTitle}>{over ? <>Release to <span className={`serif ${s.accent}`}>read it</span></> : <>Drop your <span className={`serif ${s.accent}`}>service overview</span></>}</Title>
               <p className={s.dropSub}>Or any company document. FreshLien reads it, sets up the search and puts real matches on your canvas.</p>
               <div className={s.pickRow}>
                 <button className={`btn btn-signal ${s.pickBtn} ${s.shineBtn}`} onClick={() => input.current?.click()}><Icon name="upload" size="md" />Choose a file</button>
@@ -178,11 +184,11 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
             <div className={s.dropInner} key="link">
               <span className={s.dropIcon}><Icon name="integrations" size="lg" /></span>
               <Title className={s.dropTitle}>Paste your <span className={`serif ${s.accent}`}>website</span></Title>
-              <p className={s.dropSub}>No deck yet? Your homepage is enough. FreshLien reads the company, its market and stage, then finds who to talk to.</p>
-              <form className={s.urlRow} onSubmit={(e) => { e.preventDefault(); if (url.trim()) run(JSON.stringify({ url: url.trim() }), url.trim(), "link"); }}>
+              <p className={s.dropSub}>Start with your agency domain, then review the audience and offer in a new campaign.</p>
+              <form className={s.urlRow} onSubmit={(e) => { e.preventDefault(); if (url.trim()) reviewWebsite(); }}>
                 <span className={s.urlPrefix}>https://</span>
                 <input className={s.urlInput} value={url} onChange={(e) => setUrl(e.target.value.replace(/^https?:\/\//i, ""))} placeholder="yourcompany.com" aria-label="Your website" inputMode="url" autoComplete="url" autoFocus />
-                <button className="btn btn-signal" type="submit" disabled={!url.trim()}>Read it <Icon name="arrow-right" size="xs" /></button>
+                <button className="btn btn-signal" type="submit" disabled={!url.trim()}>Review brief <Icon name="arrow-right" size="xs" /></button>
               </form>
               <p className={s.hint}>Works with any public company site, landing page or product page.</p>
             </div>
@@ -203,7 +209,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
                   value={ask}
                   onChange={(e) => setAsk(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); goAsk(); } }}
-                  placeholder="Find 50 seed funds in London that back B2B software…"
+                  placeholder="Find dental practice managers in London for an AI receptionist demo…"
                   aria-label="Describe who you need"
                   rows={2}
                 />

@@ -2,7 +2,7 @@ import { Coverage } from "@/components/marketing/landing/Coverage";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { WatchButton } from "@/components/Walkthrough";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { ArrowIcon } from "@/components/ArrowIcon";
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function SolutionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const sol = solutions.find((x) => x.slug === slug);
+  if (["fundraising", "real-estate", "sales", "agencies"].includes(slug)) permanentRedirect("/#use-cases");
   if (!sol) notFound();
   const start = `/demo?${new URLSearchParams({ note: sol.examplePrompt })}`;
 
