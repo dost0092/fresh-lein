@@ -15,7 +15,9 @@ export type Solution = {
 
 import { audiences } from "./voice";
 
-export const solutions: Solution[] = audiences.map(a => ({
+import { starters, examples } from "./starters";
+
+const voiceSolutions: Solution[] = audiences.map(a => ({
   slug: a.slug, name: a.name, short: a.short,
   headline: "Sell AI receptionists to", headlineSerif: a.slug === "auto-service" ? "auto repair shops."
     : a.slug === "home-services" ? "home service companies." : a.name.toLowerCase() + ".",
@@ -28,6 +30,21 @@ export const solutions: Solution[] = audiences.map(a => ({
     { title: "Show the call", body: "When someone asks, share your demo and agree on a time to talk." },
   ],
 }));
+
+const general: Solution[] = starters.map(a => ({
+  slug: a.slug, name: a.name, short: a.short,
+  headline: a.headline, headlineSerif: a.end,
+  sub: a.short + " Start with a sentence about your business and review the people and emails before sending.",
+  audience: [...a.roles], examplePrompt: a.brief,
+  email: { recipient: a.roles[0], subject: a.subject, opening: a.opening, ask: a.ask },
+  steps: [
+    { title: "Describe your offer", body: "Tell us what you sell and who might need it." },
+    { title: "Review your matches", body: "Check the companies, contacts and first email. Adjust the plan before it sends." },
+    { title: "Handle replies", body: "Autopilot follows up until someone responds or opts out. You take over the conversation." },
+  ],
+}));
+export const solutions = [...general, ...voiceSolutions];
+export const featuredSolutions = [...general, voiceSolutions[0]];
 
 export type Integration = {
   name: string;
@@ -57,7 +74,7 @@ export const integrations: Integration[] = [
 ];
 
 export const faqs = [
-  { q: "Does FreshLien answer phone calls?", a: "Your agency builds the AI receptionist. FreshLien helps you sell it through email outreach, follow-ups and a shared view of interested prospects." },
+  { q: "Who is FreshLien for?", a: "Anyone selling a product or service to businesses. Describe what you built, even if it’s your first website or AI app. FreshLien helps you find the right people and start a conversation by email." },
   { q: "Can I target another industry?", a: "Yes. Describe the businesses, job titles and market you want in a custom campaign. Check your audience and local outreach permissions before approving." },
   {
     q: "What do I get for free?",
@@ -86,4 +103,4 @@ export const faqs = [
 ];
 
 export type ExamplePrompt = { kind: string; text: string };
-export const examplePrompts: ExamplePrompt[] = audiences.map(a => ({ kind: a.name, text: a.brief }));
+export const examplePrompts: ExamplePrompt[] = examples.map(a => ({ kind: a.name, text: a.brief }));

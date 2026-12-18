@@ -6,7 +6,7 @@ import s from "./autopilot.module.css";
 const features = [
   {
     icon: "research", title: "Find the right people",
-    text: "Choose a location, business type and the people who manage incoming calls.",
+    text: "Describe what you sell. Review the businesses and decision-makers FreshLien finds.",
   },
   {
     icon: "mail", title: "Follow up automatically",
@@ -25,7 +25,7 @@ export function Autopilot() {
         <SectionHead
           center
           eyebrow="Autopilot"
-          title="From a short brief to a voice demo"
+          title="How Autopilot works"
           sub="Follow a sample campaign for an agency selling AI receptionists to dental practices."
         />
         <div className={s.features} data-reveal-group>

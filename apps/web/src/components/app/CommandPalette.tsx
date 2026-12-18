@@ -50,7 +50,7 @@ export function CommandPalette() {
       { id: "deck", label: "Build a deck", kind: "Action", icon: "slides", keywords: "pitch deck slides brochure pdf", run: go("/app/room/deck") },
       { id: "pipeline", label: "Open the pipeline", kind: "Action", icon: "kanban", keywords: "stages interested call committed offer", run: go("/app/pipeline") },
       { id: "room", label: "Verify numbers in a Deal Room", kind: "Action", icon: "deal-room", keywords: "stripe github proof seal", run: go("/app/room") },
-      { id: "voice", label: "Find AI receptionist clients", kind: "Action", icon: "target", keywords: "voice dental demo calls", run: go("/app/new?book=customers") },
+      { id: "voice", label: "Find customers", kind: "Action", icon: "target", keywords: "voice dental demo calls", run: go("/app/new?book=customers") },
       { id: "csv", label: "Export hot leads (CSV)", kind: "Action", icon: "export", keywords: "sheet excel spreadsheet download", run: go("/app/leads?export=csv") },
       { id: "pdf", label: "Download PDF report", kind: "Action", icon: "report", keywords: "print board client export", run: go("/app/report") },
       { id: "upgrade", label: "Unlock more volume", kind: "Action", icon: "upgrade", keywords: "upgrade pro scale billing", run: go("/app/billing") },

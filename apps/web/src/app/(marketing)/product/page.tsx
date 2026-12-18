@@ -14,7 +14,7 @@ export default function ProductPage() {
         <div className="container">
           <header className={s.intro}>
             <p>Product tour</p>
-            <h1>See how a dental practice gets to your demo.</h1>
+            <h1>From one sentence to your first reply.</h1>
             <span>Explore a sample campaign step by step. See what Autopilot handles and where you review the work.</span>
           </header>
           <ProductTour />

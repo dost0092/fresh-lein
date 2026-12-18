@@ -41,7 +41,7 @@ const INDUSTRY_GROUPS: Group[] = [
   { label: "All industries", options: MORE_INDUSTRIES.map((i) => ({ id: i.id, label: i.label })) },
 ];
 
-import { audiences } from "@/lib/voice";
+import { examples as audiences } from "@/lib/starters";
 const suggestions = audiences.map(a => ({ icon: a.icon, title: a.name, text: a.brief }));
 
 const toolIcons: Record<string, React.ReactNode> = {
@@ -63,7 +63,7 @@ const toolIcons: Record<string, React.ReactNode> = {
 
 // Jobs the agent does directly, besides planning a campaign.
 const skills = [
-  { icon: "company" as const, text: "Find dental practice managers in Germany for an AI receptionist demo" },
+  { icon: "company" as const, text: "Find recruiting agencies in Germany for my interview notes tool" },
   { icon: "at-sign" as const, text: "Find the email of Jane Doe at acme.com" },
   { icon: "campaign" as const, text: "How are my campaigns doing?" },
   { icon: "leads" as const, text: "Who replied and is interested?" },
@@ -535,7 +535,7 @@ export function AgentChat() {
             ref={box}
             rows={1}
             value={input}
-            placeholder={items.length ? "Reply to the agent…" : "Find salon owners in London for an AI receptionist demo…"}
+            placeholder={items.length ? "Reply to the agent…" : "Find venue managers in London for my wedding directory…"}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             aria-label="Message the agent"

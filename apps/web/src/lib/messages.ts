@@ -1,3 +1,4 @@
+import { starters } from "./starters";
 import { isVoice, voiceAudience } from "./voice";
 // The three emails of each playbook, as a person would write them. The live agent writes a
 // version for every recipient from their profile; these show the shape and tone up front.
@@ -48,12 +49,20 @@ export function sequence(p: Playbook, f: Fill): Email[] {
         { day: 5, subject: `Re: ${co} + {their_company}`, body: `Hi {first},\n\nAn example of how this works: [a partnership like this one and what it brought].\n\nWorth 15 minutes?\n\n${me}` },
         { day: 11, subject: `Re: ${co} + {their_company}`, body: `Hi {first},\n\nI'll leave it here. If partnerships move up your list, I'm one reply away.\n\n${me}` },
       ];
-    default:
+    default: {
+      const example = starters.find(a => f.oneLiner.includes(a.brief.split(". ")[0]));
+      const subject = example?.subject ?? "A question for {their_company}";
+      const offer = f.oneLiner.replace(f.company + ": ", "").trim().split(/(?<=[.!?])\s/)[0];
+      const intro = example ? example.opening + "\n\n" + example.ask
+        : /^(?:we|i) (?:build|built|offer|help|run|make|provide|design|create|sell)\b/i.test(offer)
+        ? `${offer.replace(/[.]$/, "")}. Would a short example for {their_company} be useful?`
+        : "Would you be the right person at {their_company} to review a short overview of what we offer?";
       return [
-        { day: 1, subject: `Quick question, {first}`, body: `Hi {first},\n\nTeams like {their_company} usually [the problem you solve, in their words].\n\n${co} ${what}. [One result from a similar customer.]\n\nIs this on your list this quarter?\n\n${me}` },
-        { day: 4, subject: `Re: Quick question, {first}`, body: `Hi {first},\n\n[Similar customer] cut [the problem] by [number] in their first month.\n\nHappy to show you how in 15 minutes.\n\n${me}` },
-        { day: 9, subject: `Re: Quick question, {first}`, body: `Hi {first},\n\nClosing the loop. If the timing's wrong, no reply needed.\n\n${me}` },
+        { day: 1, subject, body: `Hi {first},\n\n${intro}\n\n${me}` },
+        { day: 4, subject: `Re: ${subject}`, body: `Hi {first},\n\nWould it help if I sent a short example tailored to {their_company}? You can review it by email.\n\n${me}` },
+        { day: 9, subject: `Re: ${subject}`, body: `Hi {first},\n\nI’ll leave it here for now. If this becomes useful later, just reply and I’ll send the details.\n\n${me}` },
       ];
+    }
   }
 }
 

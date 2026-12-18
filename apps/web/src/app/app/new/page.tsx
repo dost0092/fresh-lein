@@ -16,7 +16,7 @@ import { markets as MARKETS, defaultMarket, suggestBrief, takeBrief } from "@/li
 import { PLANS } from "@/lib/plans";
 import type { Person, Proposal } from "@/lib/types";
 import { FIELD_LABEL, sequence, tokens } from "@/lib/messages";
-import { audiences } from "@/lib/voice";
+import { templates as audiences } from "@/lib/starters";
 import s from "@/components/app/new.module.css";
 
 type Playbook = "raise" | "re_buyers" | "re_partners" | "customers" | "partners";
@@ -29,7 +29,7 @@ const BOOKS: { id: Playbook; icon: IconName; title: string; who: string; reach: 
     hint: "Off-plan 1–3 bed apartments in Dubai Hills, from AED 1.4M, 60/40 payment plan, handover 2028." },
   { id: "re_partners", icon: "partners", title: "Property partners", who: "brokerages", reach: "Brokerages abroad whose clients buy where you build", vertical: "real_estate", goal: "partners",
     hint: "Developer of branded residences in Dubai Marina. 7% commission for partner agencies, launch in March." },
-  { id: "customers", icon: "target", title: "Find clients", who: "decision-makers", reach: "Owners and managers responsible for incoming calls", vertical: "sales", goal: "customers",
+  { id: "customers", icon: "target", title: "Find clients", who: "decision-makers", reach: "People who decide whether to buy your product or service", vertical: "sales", goal: "customers",
     hint: audiences[0].brief },
   { id: "partners", icon: "integrations", title: "Find partners", who: "partners", reach: "Agencies, platforms and resellers that serve the same customers", vertical: "partners", goal: "partners",
     hint: "We do bookkeeping for dental clinics and want agencies that build their websites to refer us." },
@@ -214,6 +214,19 @@ function NewCampaign() {
 
   const [companyName, setCompanyName] = useState("");
   const usingProject = !newProject && project?.id === origin ? project : null;
+  const templateButton = (a: (typeof audiences)[number]) => (
+    <button key={a.slug} type="button" aria-pressed={book === "customers" && description === a.brief}
+    className={s.goal} onClick={() => {
+      setBook("customers");
+      setDescription(a.brief);
+      setMarket(a.market);
+      marketChosen.current = true;
+      setSuggested(false);
+      text.current?.focus();
+    }}>
+    <Icon name={a.icon} size="lg" /><span>{a.name}</span>
+  </button>
+  );
   const goal = BOOKS.find((b) => b.id === book)!;
   const dom = domainOf(website);
   const ready = (Boolean(dom) || brief.length >= 12) && brief.length <= 1200;
@@ -405,23 +418,11 @@ function NewCampaign() {
       <form className={s.stage} onSubmit={build}>
         <header className={s.intro}>
           <div className={s.context}><span className={s.orbit} aria-hidden="true" />New campaign{usingProject && <span className={s.company}>{usingProject.name}</span>}</div>
-          <h1 className={s.ask}>{book === "customers" ? "Who should hear your demo?" : goal.title}</h1>
+          <h1 className={s.ask}>{book === "customers" ? "What do you sell, and to whom?" : goal.title}</h1>
         </header>
         <fieldset className={s.fields} disabled={!!busy || reading}>
-        <div className={s.goals} role="group" aria-label="Voice campaign templates">
-          {audiences.map(a => (
-            <button key={a.slug} type="button" aria-pressed={book === "customers" && description === a.brief}
-              className={s.goal} onClick={() => {
-                setBook("customers");
-                setDescription(a.brief);
-                setMarket(a.market);
-                marketChosen.current = true;
-                setSuggested(false);
-                text.current?.focus();
-              }}>
-              <Icon name={a.icon} size="lg" /><span>{a.name}</span>
-            </button>
-          ))}
+        <div className={s.goals} role="group" aria-label="Customer outreach examples">
+          {audiences.slice(0, 4).map(templateButton)}
           <button type="button" className={s.goal} aria-pressed={book === "customers" && !audiences.some(a => a.brief === description)}
             onClick={() => {
               setBook("customers");
@@ -431,7 +432,8 @@ function NewCampaign() {
         </div>
         <p className={s.templateNote}>Pick an example to replace the brief and market, or write your own. Check that you have permission to contact your audience.</p>
         <details className={s.more}>
-          <summary>Other campaign goals</summary>
+          <summary>More examples and campaign goals</summary>
+          <div className={s.goals}>{audiences.slice(4).map(templateButton)}</div>
           <div className={s.goals}>
             {BOOKS.map(b => <button key={b.id} type="button" aria-pressed={book === b.id} className={s.goal}
               onClick={() => {

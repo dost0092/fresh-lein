@@ -1,34 +1,14 @@
-.hero { position: relative; isolation: isolate; background: white; }
+.hero { position: relative; isolation: isolate; background: linear-gradient(112deg, #fff 34%, #f1f6ff); }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background-image: radial-gradient(#dce2ee .9px, transparent 1px); background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 70% 78% at 64% 32%, black 20%, transparent 95%);
+  mask-image: radial-gradient(ellipse 70% 78% at 95% 50%, black 20%, transparent 95%);
 }
 .layout {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); align-items: center;
-  gap: 3%; padding-block: clamp(76px, 7.8vw, 118px) clamp(66px, 7vw, 104px);
+  gap: 5%; padding-block: clamp(54px, 6.6vw, 104px);
 }
-.film {
-  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0;
-  container-type: inline-size; border-radius: clamp(14px, 1.6vw, 24px); overflow: hidden;
-  background: #101b40; cursor: pointer; text-align: left;
-  box-shadow: 0 22px 50px -21px rgb(12 26 70 / .43), 0 2px 6px rgb(12 26 70 / .1);
-}
-.film img { display: block; width: 100%; height: auto; }
-.film:focus-visible { outline: 3px solid var(--signal); outline-offset: 5px; }
-.play {
-  position: absolute; left: 4.6%; bottom: 4%; display: flex; align-items: center; justify-content: center;
-  gap: 1.4cqw; height: 8%; min-height: 9cqw; min-width: 32%; padding: 0 3cqw;
-  border-radius: 99px; background: white; color: #101b40; font-size: clamp(12px, 2.45cqw, 16px);
-  font-weight: 600; line-height: 1; transition: background-color .18s;
-}
-.play svg { width: 2.9cqw; height: auto; }
-.filmName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.duration { font-variant-numeric: tabular-nums; font-weight: 500; color: #465477; }
-.film:hover .play, .film:focus-visible .play { background: #ffbb8e; }
-.film:hover .duration { color: inherit; }
-.backers { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font-size: 14px; }
-.copy h1 { margin: 0; font-size: clamp(42px, 4.95vw, 68px); letter-spacing: -.052em; line-height: 1.035; font-weight: 600; }
+.copy h1 { margin: 0; font-size: clamp(46px, 5.45vw, 80px); letter-spacing: -.052em; line-height: 1.035; font-weight: 600; }
 .copy h1 span { display: block; color: var(--signal); }
 .copy p {
   max-width: 480px; font-size: clamp(16px, 1.42vw, 18px); color: #526076;
@@ -59,7 +39,7 @@
 .track img[alt=""] { height: 24px; }
 .control {
   width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%;
-  color: var(--muted); background: white; border: 1px solid var(--line-2); cursor: pointer;
+  color: var(--muted); background: linear-gradient(112deg, #fff 34%, #f1f6ff); border: 1px solid var(--line-2); cursor: pointer;
 }
 .control:hover { color: var(--signal); border-color: var(--signal-line); background: var(--signal-soft); }
 @keyframes travel { to { transform: translateX(-50%); } }
@@ -78,7 +58,7 @@
   .copy h1 { font-size: clamp(34px, 10.7vw, 56px); }
   .copy p { margin: 20px auto 0; }
   .actions { justify-content: center; margin-top: 22px; }
-  .film { max-width: 600px; justify-self: center; }
+
   .reach { padding-block: 28px; }
   .reach p { font-size: 11px; margin-bottom: 16px; }
   .marquee { gap: 4px; padding: 0 12px 0 0; }
@@ -93,3 +73,36 @@
 @media (max-width: 350px) {
   .actions { flex-direction: column; gap: 5px; }
 }
+
+.preview { width: 100%; max-width: 550px; margin: auto; padding: clamp(12px, 1.55vw, 24px); background: linear-gradient(125deg,#dceaff,#c2d4fe 60%,#a8c0f9); border-radius: 28px; text-align: left; }
+.panel { border-radius: 15px; background: white; box-shadow: 0 16px 35px -15px #14367f52, 0 1px 4px #162f6320; overflow: hidden; color: #122142; }
+.top,.person,.scene small { display:flex; align-items:center; gap: 10px; }
+.top { border-bottom:1px solid #e8edf6; padding:14px 5%; font-size:16px; }
+.top span { font-size:12px; color:#566782; }
+.top button,.rail button { border:none; background:none; cursor:pointer; color:#52607b; }
+.top button { margin-left:auto; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#f2f5fa; }
+.scene { display:flex; flex-direction:column; justify-content:center; gap:12px; min-height:272px; padding:20px 6%; font-size:clamp(15px,1.2vw,17px); line-height:1.48; }
+.scene strong { font-size:1.13em; letter-spacing:-.025em; }
+.scene p { margin:0; color:#344461; }
+.scene .prompt { background:#f1f5fe; border-radius:14px 14px 3px 14px; padding:16px; font-size:1.09em; color:#152448; }
+.scene small { color:#2352b9; font-size:13px; font-weight:550; }
+.person { font-size:14px; font-weight:600; }
+.person b { display:grid; place-items:center; height:36px; width:36px; background:#e1ebff; border-radius:50%; font-size:12px; }
+.person:nth-of-type(2) b { background:#ffedcf; }
+.person:nth-of-type(3) b { background:#d3f4ea; }
+.person span { display:block; font-size:12px; font-weight:400; color:#54627c; }
+.person svg { margin-left:auto; color:#236ca1; }
+.rail { display:flex; padding:0 4% 10px; gap:6px; }
+.rail button { flex:1; border-top:3px solid #e6ecf7; padding:14px 0 10px; font-size:13px; font-weight:550; }
+.rail button[aria-pressed=true],.rail button:hover { border-color:var(--signal); color:var(--signal); }
+@media (prefers-reduced-motion:no-preference) {
+  .scene > * { animation: enter .46s ease-out both; }
+  .scene > :nth-child(2) { animation-delay:.13s; }
+  .scene > :nth-child(3) { animation-delay:.32s; }
+  .scene > :nth-child(4) { animation-delay:.5s; }
+  @keyframes enter { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+}
+@media(max-width:1000px) { .scene { min-height:310px; } }
+@media(max-width:800px) { .layout { padding-bottom:44px; } .scene { min-height:280px; } .copy h1 {font-size:clamp(42px,12vw,62px)} }
+@media(max-width:430px) { .scene { min-height:310px; gap:10px; } .rail button { font-size:12px; } .actions { flex-wrap:wrap; } }
+@media(max-width:365px) { .scene { min-height:340px; font-size:14px; } .top {gap:6px} }

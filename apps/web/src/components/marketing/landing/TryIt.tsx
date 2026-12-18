@@ -21,8 +21,8 @@ export function TryIt() {
       <div className={`container ${s.tryGrid}`}>
         <div className={s.tryCopy}>
           <p className={s.tryEyebrow}>Live demo</p>
-          <h2 className="h-section">Bring a sample call.</h2>
-          <p>Show us how your AI receptionist handles a real enquiry. Together we’ll choose who to reach and review the first email.</p>
+          <h2 className="h-section">Bring your website.</h2>
+          <p>Or just tell us what you sell. Together we’ll choose who to reach and review your first email.</p>
           <Link href="/demo" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Book a demo <Icon name="calendar" /></Link>
         </div>
         <ul className={s.tryFacts}>
