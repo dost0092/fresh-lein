@@ -16,7 +16,7 @@ type Item = { href: string; workspace?: string; title: string; sub: string; icon
 type Feature = { image: string; label: string; title: string; action: string; href: string };
 type MenuDef = { id: string; label: string; feature: Feature; items: Item[]; foot?: { href: string; label: string } };
 
-const CASE_ICON: Record<string, IconName> = { dental: "company", "home-services": "home", "auto-service": "target", salons: "people" };
+const CASE_ICON: Record<string, IconName> = { "ai-tools": "target", websites: "integrations", services: "people", dental: "company", "home-services": "home", "auto-service": "target", salons: "people" };
 
 // Dropdowns share one panel: moving between triggers slides and resizes it instead of
 // closing and reopening.
@@ -24,7 +24,7 @@ const MENUS: MenuDef[] = [
   {
     id: "product", label: "Product",
     feature: {
-      image: "/photos/focus.webp", label: "Product tour", title: "From a brief to a reply.",
+      image: "/photos/focus.webp", label: "Product tour", title: "From your website to a reply.",
       action: "Explore the product", href: "/product",
     },
     items: [
@@ -84,7 +84,7 @@ function Chevron() {
 }
 
 /** Who is signed in, read from the local session (no network). Null while signed out. */
-function useSignedIn() {
+export function useSignedIn() {
   const [me, setMe] = useState<{ name: string; email: string } | null>(null);
   useEffect(() => {
     const sb = supabaseBrowser();

@@ -74,7 +74,8 @@ export const integrations: Integration[] = [
 ];
 
 export const faqs = [
-  { q: "Who is FreshLien for?", a: "Anyone selling a product or service to businesses. Describe what you built, even if it’s your first website or AI app. FreshLien helps you find the right people and start a conversation by email." },
+  { q: "Can I start with just a website?", a: "Yes. We start with your domain and look for a company profile. If your site is too new to match, tell us what you sell in one sentence. New clients begin with a setup call. Existing clients can build a plan in Autopilot." },
+  { q: "Who is FreshLien for?", a: "Anyone selling a product or service to businesses. It works best when your product solves a specific problem for a team, such as an AI app that helps recruiters write interview summaries. FreshLien helps you find the right people and start a conversation by email." },
   { q: "Can I target another industry?", a: "Yes. Describe the businesses, job titles and market you want in a custom campaign. Check your audience and local outreach permissions before approving." },
   {
     q: "What do I get for free?",

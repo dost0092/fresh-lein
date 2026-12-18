@@ -65,7 +65,7 @@ function useSteps(replies: number, open: boolean): Step[] {
   const raw: Omit<Step, "status">[] = [
     {
       id: "brief", icon: "launch", title: "Start a campaign",
-      line: "Your website and who you want to reach. That's all it needs.",
+      line: "Start with your website. Add a short description if we can’t identify your business.",
       give: "Your website or a sentence about your offer and the businesses you want to reach.",
       does: ["Reads your site and pulls out what you do, your market and stage", "Finds people who fit and checks every email address", "Writes a three-email sequence you can read before anything goes out"],
       get: "A plan: how many people fit, a sample of who they are, and the exact emails.",

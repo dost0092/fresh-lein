@@ -13,8 +13,8 @@ export function HowItWorks() {
         <SectionHead
           center
           eyebrow="How it works"
-          title="See a campaign from brief to reply"
-          sub="Watch a voice agency approach a dental practice in 28 seconds. The feature tutorials below use earlier sample campaigns."
+          title="Watch a second example"
+          sub="In this 28-second demo, an AI receptionist startup reaches out to dental practices. All videos use sample data."
         />
         <div className={s.howPlayer} data-reveal>
           <WalkthroughPlayer />

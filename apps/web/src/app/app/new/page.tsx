@@ -10,7 +10,8 @@ import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { refreshJourney } from "@/components/app/useJourney";
 import { useProfile } from "@/components/app/useProfile";
 import { Field, Notice, Panel, Section, sheet } from "@/components/app/Sheet";
-import { CompanyLogo, Flag, Person as PersonMark, domainOf } from "@/components/ui/Identity";
+import { productDomain } from "@/lib/productDomain";
+import { Flag, Person as PersonMark } from "@/components/ui/Identity";
 import { downloadFile } from "@/components/app/ui";
 import { markets as MARKETS, defaultMarket, suggestBrief, takeBrief } from "@/lib/brief";
 import { PLANS } from "@/lib/plans";
@@ -141,7 +142,7 @@ function NewCampaign() {
   const [book, setBook] = useState<Playbook>("customers");
   const [newProject, setNewProject] = useState(false);
   const [website, setWebsite] = useState("");
-  const [siteOpen, setSiteOpen] = useState(false);
+  const [details, setDetails] = useState(false);
   const [reading, setReading] = useState(false);
   const [deckName, setDeckName] = useState("");
   const [description, setDescription] = useState("");
@@ -175,27 +176,37 @@ function NewCampaign() {
     setOrigin(source?.id ?? "");
     const reuse = q.get("from") === "reuse";
     const request = reuse || q.get("from") === "autopilot" ? takeBrief(account.email, source?.id ?? "") : "";
+    const submittedDomain = fresh && !reuse ? productDomain(request) : "";
+    const site = submittedDomain || (fresh ? productDomain(q.get("site") ?? "") : "");
+    let confirmed = false;
+    if (site && q.get("from") === "website") {
+      try {
+        confirmed = sessionStorage.getItem("fl:website") === site;
+        sessionStorage.removeItem("fl:website");
+      } catch { /* A deep link only prefills the website. */ }
+    }
     const preset = BOOKS.find((b) => b.id === q.get("book")) ??
       BOOKS.find((b) => b.vertical === source?.vertical && b.goal === source?.goal);
     const selected = preset?.id ?? "customers";
-    const choice = request ? suggestBrief(request) : { book: selected, market: defaultMarket[selected], stage: "Seed" };
+    const choice = submittedDomain || confirmed ? suggestBrief("") : request ? suggestBrief(request) : { book: selected, market: defaultMarket[selected], stage: "Seed" };
     setBook(choice.book);
     setMarket(choice.market);
     marketChosen.current = Boolean(request);
     setStage(choice.stage);
-    const site = fresh ? q.get("site") ?? "" : "";
-    setWebsite(source?.website ?? (/^[a-z0-9.-]+$/i.test(site) ? site : ""));
-    setDescription(request || source?.summary || source?.offer || "");
+    const copy = submittedDomain ? "" : request || source?.summary || source?.offer || "";
+    setWebsite(source?.website ?? site);
+    setDescription(copy);
+    setDetails(Boolean(copy) || choice.book !== "customers");
     setSender(source?.senderName || profile.name || account.name);
     setSuggested(Boolean(request));
-    setAutoBuild(!reuse && Boolean(request));
+    setAutoBuild(confirmed || (!reuse && Boolean(request)));
   }, [loaded, account, project, profile.name]);
 
   useEffect(() => {
     if (!autoBuild) return;
     setAutoBuild(false);
     void build();
-    // Only the explicit submission on Home starts a search.
+    // Only a one-use submission from Home or the signed-in landing page starts a search.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoBuild]);
 
@@ -204,13 +215,13 @@ function NewCampaign() {
     setOrigin("");
     setBook("customers"); setMarket("US");
     marketChosen.current = false;
-    setWebsite(""); setSiteOpen(false); setDeckName(""); setDeckText(""); setDescription(""); setCompanyName("");
+    setWebsite(""); setDetails(false); setDeckName(""); setDeckText(""); setDescription(""); setCompanyName("");
     setError(null); setNewProject(true); setSuggested(false); setPlan(null);
     setSender(profile.name || account.name);
   }
 
   // The box grows with what you write.
-  useEffect(() => { const t = text.current; if (t) { t.style.height = "auto"; t.style.height = `${Math.min(260, t.scrollHeight)}px`; } }, [description, step]);
+  useEffect(() => { const t = text.current; if (t) { t.style.height = "auto"; t.style.height = `${Math.min(260, t.scrollHeight)}px`; } }, [description, step, details]);
 
   const [companyName, setCompanyName] = useState("");
   const usingProject = !newProject && project?.id === origin ? project : null;
@@ -218,28 +229,30 @@ function NewCampaign() {
     <button key={a.slug} type="button" aria-pressed={book === "customers" && description === a.brief}
     className={s.goal} onClick={() => {
       setBook("customers");
+      setDetails(true);
       setDescription(a.brief);
       setMarket(a.market);
       marketChosen.current = true;
       setSuggested(false);
-      text.current?.focus();
+      requestAnimationFrame(() => text.current?.focus());
     }}>
     <Icon name={a.icon} size="lg" /><span>{a.name}</span>
   </button>
   );
   const goal = BOOKS.find((b) => b.id === book)!;
-  const dom = domainOf(website);
-  const ready = (Boolean(dom) || brief.length >= 12) && brief.length <= 1200;
+  const dom = productDomain(website);
+  const badSite = Boolean(website.trim() && !dom);
+  const ready = !badSite && (Boolean(dom) || brief.length >= 12) && brief.length <= 1200;
   const days = plan ? Math.max(1, Math.ceil(account.balance / Math.max(1, pace))) : 0;
   const marketLabel = MARKETS.find((m) => m.id === market)?.label ?? "";
   const where = ({ worldwide: "anywhere", gcc: "in the Gulf", US: "in the United States", GB: "in the United Kingdom", AE: "in the UAE" } as Record<string, string>)[market] ?? (marketLabel ? `in ${marketLabel}` : "");
   const reach = goal.reach.charAt(0).toLowerCase() + goal.reach.slice(1);
   const source = dom && deckName ? `${dom} and your deck` : dom || deckName || "your brief";
   const steps: [string, string][] = [
-    [`Read ${source}`, `Reading ${source}`],
+    [`Review ${source}`, `Building a plan from ${source}`],
     [`Find ${reach}${where ? `, ${where}` : ""}`, `Working out which ${goal.who} fit`],
-    ["Check each one against your do-not-contact list", `Searching decision-makers${where ? ` ${where}` : ""}`],
-    ["Write a short first email to each, signed by you", "Drafting the first email"],
+    ["Look for sample contacts", `Searching decision-makers${where ? ` ${where}` : ""}`],
+    ["Draft an example email", "Preparing your preview"],
   ];
 
   async function readDeck(f: File) {
@@ -271,10 +284,14 @@ function NewCampaign() {
     try {
       const r = await fetch("/api/plan", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ playbook: book, companyName: usingProject?.name || companyName, summary: usingProject?.summary, website: dom ? website : "", description: brief, market, stage: book === "raise" ? stage : "" }),
+        body: JSON.stringify({ playbook: book, companyName: usingProject?.name || companyName, summary: usingProject?.summary, website: dom, description: brief, market, stage: book === "raise" ? stage : "" }),
       });
       const j = await r.json();
       if (r.status === 401) { router.replace("/demo"); return; }
+      if (!r.ok && j.needsBrief) {
+        setDetails(true);
+        requestAnimationFrame(() => text.current?.focus());
+      }
       if (!r.ok) throw new Error(j.error ?? "Couldn't build the plan.");
       setPlan(j as Plan);
       setStep("plan");
@@ -299,7 +316,7 @@ function NewCampaign() {
       if (!projectId && account.signedIn) {
         const r = await fetch("/api/projects", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: plan.company, website: dom ? website : "", summary: plan.oneLiner || brief, offer: plan.proposal.offer, goal: goal.goal, vertical: goal.vertical, senderName: sender }),
+          body: JSON.stringify({ name: plan.company, website: dom, summary: plan.oneLiner || brief, offer: plan.proposal.offer, goal: goal.goal, vertical: goal.vertical, senderName: sender }),
         });
         const j = await r.json();
         if (!r.ok) { setError({ text: j.error ?? "Couldn't save the project.", upgrade: j.upgrade }); return; }
@@ -309,7 +326,7 @@ function NewCampaign() {
       }
       const r = await fetch("/api/campaigns", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ proposal: { ...plan.proposal, brief }, approved: true, projectId: projectId || undefined, autopilot, pace }),
+        body: JSON.stringify({ proposal: { ...plan.proposal, brief: brief || plan.oneLiner }, approved: true, projectId: projectId || undefined, autopilot, pace }),
       });
       const j = await r.json();
       if (!r.ok) { setError({ text: j.error ?? "Couldn't start the campaign.", upgrade: j.upgrade }); return; }
@@ -325,6 +342,7 @@ function NewCampaign() {
   if (!loaded) return <div className={sheet.page} role="status">Loading your workspace…</div>;
   function editBrief() {
     setStep("brief");
+    setDetails(true);
     setError(null);
     window.scrollTo(0, 0);
     requestAnimationFrame(() => text.current?.focus({ preventScroll: true }));
@@ -333,10 +351,10 @@ function NewCampaign() {
   if (step === "plan" && plan) {
     const summary = [goal.title, marketLabel, book === "raise" && stage, pace + " emails/day", autopilot ? "Autopilot" : "Manual review"].filter(Boolean).join(" · ");
     function exportPlan(value: Plan) {
-      const preview = sequence(book, { stage, company: value.company, oneLiner: value.oneLiner, sector: value.sector, sender, market: marketLabel });
+      const preview = sequence(book, { stage, company: value.company, oneLiner: book === "customers" ? value.proposal.offer || value.oneLiner : value.oneLiner, sector: value.sector, sender, market: marketLabel });
       if (value.proposal.sampleFirstEmail) preview[0] = { ...preview[0], ...value.proposal.sampleFirstEmail };
       const report = [value.proposal.name, "Draft for review · " + new Date().toISOString(), summary,
-        "Sender: " + sender, "Brief: " + brief, "Audience: " + value.proposal.audienceSummary,
+        "Sender: " + sender, "Brief: " + (brief || value.oneLiner), "Audience: " + value.proposal.audienceSummary,
         "Potential matches: " + value.total, "Sample messages · Each recipient’s email is personalized",
         ...preview.map((m) => `Day ${m.day} · ${m.subject}\n${m.body}`)];
       downloadFile("freshlien-plan.txt", report.join("\n\n"), "text/plain;charset=utf-8");
@@ -361,7 +379,7 @@ function NewCampaign() {
           </section>
           {!plan.total && <Notice tone="warn">No matches yet. Change your brief or market before launching.</Notice>}
           {plan.company === "Your company" && <Notice tone="warn">Use Edit to enter your company name before starting.</Notice>}
-          <Section title="Audience preview" note={marketLabel}>
+          <Section title="Sample contacts" note={marketLabel}>
             <Panel>
               {plan.proposal.audienceSummary && <div className={s.audience}>{plan.proposal.audienceSummary}</div>}
               {plan.people.slice(0, 6).map((p, i) => (
@@ -402,7 +420,7 @@ function NewCampaign() {
           {account.signedIn && account.balance <= 0 && <Notice tone="warn" icon="billing" action={<Link href="/app/billing#emails" className="btn btn-signal btn-xs">Add emails</Link>}>You&apos;re out of emails on the {PLANS[account.plan].name} plan.</Notice>}
 
           <div className={s.launchBar}>
-            <span>{busy === "launch" ? "Setting up your sending and starting the search. The first launch can take up to two minutes." : "You can pause or change it at any time."}</span>
+            <span>{busy === "launch" ? "Setting up your sending and starting the search. The first launch can take up to two minutes." : "Contacts and wording may vary. You can pause at any time."}</span>
             <button type="button" className="btn btn-ghost" disabled={!!busy} onClick={editBrief}>Change brief</button>
             <button type="button" className="btn btn-signal" onClick={launch} disabled={plan.company === "Your company" || !plan.total || busy === "launch" || (account.signedIn && account.balance <= 0)}>
               {busy === "launch" ? <><Icon name="loader" size="sm" className="spin" />Starting…</> : <><Icon name="launch" size="sm" />{autopilot ? "Start autopilot" : "Find people first"}</>}
@@ -418,69 +436,64 @@ function NewCampaign() {
       <form className={s.stage} onSubmit={build}>
         <header className={s.intro}>
           <div className={s.context}><span className={s.orbit} aria-hidden="true" />New campaign{usingProject && <span className={s.company}>{usingProject.name}</span>}</div>
-          <h1 className={s.ask}>{book === "customers" ? "What do you sell, and to whom?" : goal.title}</h1>
+          <h1 className={s.ask}>{book === "customers" ? "Find customers for your product" : goal.title}</h1>
         </header>
+        <p className={s.subtitle}>Start with a website. Review a sample audience and email before launch.</p>
         <fieldset className={s.fields} disabled={!!busy || reading}>
-        <div className={s.goals} role="group" aria-label="Customer outreach examples">
-          {audiences.slice(0, 4).map(templateButton)}
-          <button type="button" className={s.goal} aria-pressed={book === "customers" && !audiences.some(a => a.brief === description)}
-            onClick={() => {
-              setBook("customers");
-              if (audiences.some(a => a.brief === description)) setDescription("");
-              text.current?.focus();
-            }}><Icon name="pen" size="lg" /><span>Custom brief</span></button>
-        </div>
-        <p className={s.templateNote}>Pick an example to replace the brief and market, or write your own. Check that you have permission to contact your audience.</p>
-        <details className={s.more}>
-          <summary>More examples and campaign goals</summary>
-          <div className={s.goals}>{audiences.slice(4).map(templateButton)}</div>
-          <div className={s.goals}>
-            {BOOKS.map(b => <button key={b.id} type="button" aria-pressed={book === b.id} className={s.goal}
-              onClick={() => {
-                setBook(b.id);
-                if (b.id !== "customers" && audiences.some(a => a.brief === description)) setDescription("");
-                if (!marketChosen.current) setMarket(defaultMarket[b.id]);
-                setSuggested(false);
-              }}><Icon name={b.icon} size="lg" /><span>{b.title}</span></button>)}
-          </div>
-        </details>
         <div className={s.composer} data-busy={busy === "plan" || undefined}>
-          {!usingProject && <label className={s.companyRow}>
+          <label htmlFor="campaign-website" className={s.domainLabel}>Product website</label>
+          <div className={s.domain}>
+            <Icon name="link" size="sm" />
+            <input id="campaign-website" value={website} onChange={(e) => {
+              const next = e.target.value;
+              if (usingProject && productDomain(next) !== productDomain(usingProject.website ?? "")) {
+                const custom = description !== (usingProject.summary || usingProject.offer || "");
+                setNewProject(true);
+                createdProject.current = "";
+                setOrigin("");
+                if (!custom) {
+                  setDescription("");
+                  setBook("customers");
+                }
+                setSender(profile.name || account.name);
+                setSuggested(false);
+              }
+              setWebsite(next);
+              setError(null);
+            }} placeholder="yourcompany.com" spellCheck={false} autoCapitalize="none" inputMode="url" aria-invalid={badSite} />
+            {website && <button type="button" aria-label="Remove website" onClick={() => {
+              if (usingProject?.website) startFresh();
+              else setWebsite("");
+            }}><Icon name="x" size="sm" /></button>}
+          </div>
+          {badSite && <small role="status" className={s.domainHint}>Enter a public domain like example.com, or clear this field to use a brief.</small>}
+          {!details && <button type="button" className={s.addBrief} onClick={() => {
+            setDetails(true);
+            requestAnimationFrame(() => text.current?.focus());
+          }}>{website ? "Add context or narrow your audience" : "No website? Describe your offer"}</button>}
+          {details && !usingProject && <label className={s.companyRow}>
             <Icon name="company" size="sm" />
             <input aria-label="Company name" className={s.companyName} value={companyName} maxLength={80} placeholder="Company name (optional with a website)" onChange={(e) => setCompanyName(e.target.value)} />
           </label>}
-          {(dom || siteOpen || deckName) && (
-            <div className={s.attachments}>
-              {(dom || siteOpen) && (
-                <label className={s.siteChip}>
-                  {dom ? <CompanyLogo domain={dom} name={dom} size={18} /> : <Icon name="link" size="sm" />}
-                  <input id="campaign-website" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="yourcompany.com" autoFocus={siteOpen && !dom} inputMode="url" aria-label="Your website"
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); text.current?.focus(); } }} size={Math.max(14, website.length)} />
-                  <button type="button" onClick={() => { setWebsite(""); setSiteOpen(false); }} aria-label="Remove website"><Icon name="x" size="xs" /></button>
-                </label>
-              )}
-              {deckName && (
-                <span className={s.fileChip}>
+          {deckName && <div className={s.attachments}>
+              <span className={s.fileChip}>
                   <span className={s.fileIcon}>{reading ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="file" size="sm" />}</span>
                   <span><b>{deckName}</b><small>{reading ? "Reading…" : "Read into your brief"}</small></span>
                   {!reading && <button type="button" onClick={() => { setDeckName(""); setDeckText(""); }} aria-label="Remove deck"><Icon name="x" size="xs" /></button>}
-                </span>
-              )}
-            </div>
-          )}
+              </span>
+          </div>}
 
           {deckName && !reading && <details className={s.extract}>
             <summary>Review text from deck</summary>
             <textarea aria-label="Text from deck" rows={4} value={deckText} onChange={(e) => setDeckText(e.target.value)} />
           </details>}
-          <textarea id="campaign-brief" ref={text} className={s.input} rows={3} value={description} onChange={(e) => setDescription(e.target.value)}
+          {details && <textarea id="campaign-brief" ref={text} className={s.input} rows={3} value={description} onChange={(e) => { setDescription(e.target.value); setError(null); }}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void build(); } }}
-            placeholder={`Describe your offer and who you want to reach.\n\n${goal.hint}`} maxLength={1200} aria-label="What you offer" />
+            placeholder={`Describe your offer and who you want to reach.\n\n${goal.hint}`} maxLength={1200} aria-label="What you offer" />}
 
           {brief.length > 1050 && <small className={s.limit} role="status">{brief.length > 1200 ? `Shorten your brief or deck text by ${brief.length - 1200} characters.` : `${brief.length} / 1,200 characters`}</small>}
           <div className={s.bar}>
             <div className={s.tools}>
-              <button type="button" className={s.tool} onClick={() => { setSiteOpen(true); requestAnimationFrame(() => document.getElementById("campaign-website")?.focus()); }} title={dom ? "Edit your website" : "Add your website"}><Icon name="link" size="sm" /><span>Website</span></button>
               <button type="button" className={s.tool} onClick={() => file.current?.click()} disabled={reading} title="Add a deck or brochure"><Icon name="upload" size="sm" /><span>Deck</span></button>
               <input ref={file} type="file" hidden accept=".pdf,.pptx,.docx,.txt,.md" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readDeck(f); e.target.value = ""; }} />
               <span className={s.sep} aria-hidden="true" />
@@ -511,6 +524,28 @@ function NewCampaign() {
             : <span data-tone="warn"><Icon name="info" size="xs" />Plan building is paused while we finish setup</span>}
         </div>
 
+        <details className={s.more}>
+          <summary>Try an example or change your goal</summary>
+          <p className={s.templateNote}>An example replaces your description and market.</p>
+          <div className={s.goals}>{audiences.slice(0, 4).map(templateButton)}
+            <button type="button" className={s.goal} onClick={() => {
+              setBook("customers");
+              setDetails(true);
+              if (audiences.some(a => a.brief === description)) setDescription("");
+              requestAnimationFrame(() => text.current?.focus());
+            }}><Icon name="pen" size="lg" /><span>Custom brief</span></button>
+          </div>
+          <div className={s.goals}>{audiences.slice(4).map(templateButton)}</div>
+          <div className={s.goals}>
+            {BOOKS.map(b => <button key={b.id} type="button" aria-pressed={book === b.id} className={s.goal}
+              onClick={() => {
+                setBook(b.id); setDetails(true);
+                if (b.id !== "customers" && audiences.some(a => a.brief === description)) setDescription("");
+                if (!marketChosen.current) setMarket(defaultMarket[b.id]);
+                setSuggested(false);
+              }}><Icon name={b.icon} size="lg" /><span>{b.title}</span></button>)}
+          </div>
+        </details>
         </fieldset>
 
         {busy === "plan" && <div className={s.plan}><AgentWork busy steps={steps} /></div>}

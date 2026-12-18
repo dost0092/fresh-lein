@@ -6,9 +6,9 @@ import s from "./landing.module.css";
 
 // Sample viewers, labelled as an example: what the owner sees after sharing a room.
 const VIEWERS = [
-  { i: "MR", name: "Maya Rios", firm: "River Dental", time: "14m 05s", when: "2 hours ago", pct: 100 },
-  { i: "DK", name: "Daniel Koh", firm: "Workshop manager", time: "7m 48s", when: "Yesterday", pct: 83 },
-  { i: "LV", name: "Lena Voss", firm: "Harbor Salon", time: "1m 36s", when: "Dec 2", pct: 33 },
+  { i: "MR", name: "Maya Rios", firm: "River Search", time: "14m 05s", when: "2 hours ago", pct: 100 },
+  { i: "DK", name: "Daniel Koh", firm: "Recruiting manager", time: "7m 48s", when: "Yesterday", pct: 83 },
+  { i: "LV", name: "Lena Voss", firm: "Harbor Talent", time: "1m 36s", when: "Dec 2", pct: 33 },
 ];
 const SLIDES = [18, 26, 44, 38, 52, 96, 40, 30, 22, 64];
 
@@ -16,7 +16,7 @@ function RoomArt() {
   return (
     <div className={s.room} aria-hidden="true">
       <div className={s.roomHead}>
-        <span className={s.roomName}><b>Voice demo · Data Room</b><small>Call flows · Pricing · Setup</small></span>
+        <span className={s.roomName}><b>Northstar · Data Room</b><small>Product guide · Pricing · Setup</small></span>
         <span className={s.windowTag}>Example</span>
       </div>
       <ul className={s.viewers}>
@@ -48,7 +48,7 @@ export function DealRoomIntro() {
             <SectionHead eyebrow="Data Room" title={<>One link for each reader. <em>See what they open.</em></>}
               sub="Give each prospect one private link to your product demo, proposal and pricing." />
             <ul className={story.notes}>
-              <li><Icon name="folder" /><div><b>Keep the latest files together</b><p>Group sample conversations, integrations and setup guides by service.</p></div></li>
+              <li><Icon name="folder" /><div><b>Keep the latest files together</b><p>Group sample reports, integrations and setup guides by service.</p></div></li>
               <li><Icon name="eye" /><div><b>See where a reader spent time</b><p>Check visits by link, then open a visit to see time spent on each file and slide.</p></div></li>
               <li><Icon name="shield" /><div><b>Control access</b><p>Revoke a prospect’s link when the conversation ends.</p></div></li>
             </ul>

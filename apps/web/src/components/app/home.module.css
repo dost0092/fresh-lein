@@ -13,11 +13,19 @@
 .watchLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .brief {
-  display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; padding: 22px; align-content: start; grid-template-rows: auto 1fr auto; min-height: 280px;
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; padding: 22px; align-content: start; min-height: 244px;
   background: linear-gradient(165deg, var(--signal-soft), transparent 55%), var(--bg-2);
   border: 1px solid var(--signal-line); border-radius: 16px;
   box-shadow: var(--shadow);
 }
+.domain {
+  display: flex; gap: 10px; align-items: center; padding: 0 16px; min-height: 54px;
+  background: var(--bg); border-radius: 11px; border: 1px solid var(--line-2); color: var(--muted);
+}
+.domain:focus-within { border-color: var(--signal); }
+.domain input { min-width: 0; flex: 1; padding: 12px 0; background: transparent; color: var(--fg); font: inherit; font-size: 16px; border: none; outline: none; }
+.switchMode { justify-self: start; padding: 3px 0; font: inherit; font-size: 13px; background: none; border: none; color: var(--signal); cursor: pointer; }
+.switchMode:hover { text-decoration: underline; text-underline-offset: 3px; }
 .brief:focus-within { border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-soft); }
 .brief label { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; letter-spacing: -.03em; }
 .brief label :global(.icon) { color: var(--signal); }
@@ -48,7 +56,7 @@
 }
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(275px, 1fr); gap: 20px; }
-.brief:has(.examples) { grid-template-rows: auto 1fr auto auto; }
+
 .brief label :global(.icon) { width: 21px; height: 21px; }
 .examples span { display: none; }
 .queue {

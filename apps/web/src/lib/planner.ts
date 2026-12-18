@@ -2,7 +2,8 @@ import { starters } from "./starters";
 import { isVoice, voiceAudience, voiceSteps } from "./voice";
 import "server-only";
 
-import { explee, hasExplee, type CompaniesFilters, type PeopleFilters } from "./explee";
+import { productDomain } from "./productDomain";
+import { explee, hasExplee, ProviderError, type CompaniesFilters, type PeopleFilters } from "./explee";
 import { toPerson } from "./data";
 import { countryName, findMarket } from "./markets";
 import type { Goal, Person, Proposal, Vertical } from "./types";
@@ -24,9 +25,14 @@ export const PLAYBOOKS: Record<Playbook, { goal: Goal; vertical: Vertical; label
 export type PlanInput = { companyName?: string; summary?: string; playbook: Playbook; website?: string; description?: string; market?: string; stage?: string };
 export type Plan = { company: string; oneLiner: string; sector: string; proposal: Proposal; people: Person[]; total: number };
 
-const domainOf = (url: string) => {
-  try { return new URL(/^https?:/i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, ""); } catch { return ""; }
-};
+export class NeedsBrief extends Error {}
+
+// A website lookup supplies public company data. Avoid quoting snippets cut
+// through a word in the review or the draft.
+function shortProfile(text: string): string {
+  const line = text.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+(?=[A-Z0-9])/)[0];
+  return line.length <= 200 ? line : line.slice(0, 198).replace(/\s+\S*$/, "") + "…";
+}
 
 const TITLES: Record<Playbook, string[]> = {
   raise: ["Partner", "Managing Partner", "General Partner", "Principal", "Angel Investor"],
@@ -85,13 +91,23 @@ const EMAIL_PLAN: Record<Playbook, Proposal["emailPlan"]> = {
 export async function planCampaign(input: PlanInput): Promise<Plan> {
   if (!hasExplee()) throw new Error("Sending isn't connected on the server yet.");
   const book = PLAYBOOKS[input.playbook] ?? PLAYBOOKS.customers;
-  const domain = input.website ? domainOf(input.website) : "";
-
-  // 1 · Who the client is: their company profile behind the domain.
-  const co = domain ? (await explee.companiesByDomains([domain]).catch(() => ({ companies: [] }))).companies?.[0] : undefined;
+  const domain = productDomain(input.website ?? "");
   const about = (input.description ?? "").trim();
-  const company = input.companyName || co?.name || (domain ? domain.split(".")[0].replace(/^\w/, (c) => c.toUpperCase()) : "Your company");
-  const oneLiner = (input.summary || co?.description || about || co?.industry || "").split(/(?<=[.;])\s/)[0].slice(0, 200);
+  const summary = (input.summary ?? "").trim();
+  const fromSite = Boolean(domain && book.goal === "customers" && !about && !summary);
+
+  // Look up the hostname only. Never download a user-supplied URL or create a
+  // sending project during preview. A supplied brief still works on its own.
+  const co = domain ? (await explee.companiesByDomains([domain]).catch(error => {
+    if (fromSite && !(error instanceof ProviderError && error.status === 404)) throw error;
+    return { companies: [] };
+  })).companies?.find(c => !c.domain || productDomain(c.domain) === domain) : undefined;
+  const profile = co?.description?.replace(/\s+/g, " ").trim() ?? "";
+  if (fromSite && (profile.length < 12 || profile.toLowerCase() === co?.name?.trim().toLowerCase())) {
+    throw new NeedsBrief("We couldn’t tell what you sell from this website. Add one sentence about your product and who it helps.");
+  }
+  const company = input.companyName || co?.name?.trim().slice(0, 80) || (domain ? domain.split(".")[0].replace(/^\w/, (c) => c.toUpperCase()) : "Your company");
+  const oneLiner = shortProfile(summary || (book.goal === "customers" ? about : "") || profile || about || co?.industry || "");
   const sector = (co?.industry || (input.playbook.startsWith("re_") ? "real estate" : "")).toLowerCase();
 
   // 2 · Where to look.
@@ -101,10 +117,13 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   const where = market && countries.length ? market.label : "any country";
 
   // 3 · The search, read into filters, then real matches.
-  const voice = book.goal === "customers" && isVoice(about || oneLiner);
+  const focus = fromSite ? profile.slice(0, 500) : about || oneLiner;
+  const voice = book.goal === "customers" && isVoice(focus);
   const starter = book.goal === "customers" ? starters.find(a => a.brief === about) : undefined;
-  const audience = voice ? voiceAudience(about) : undefined;
-  const searchQuery = starter
+  const audience = voice ? voiceAudience(focus) : undefined;
+  const searchQuery = fromSite
+    ? `Find likely business buyers in ${where} for the following product. Identify specific buyer job titles and the types of companies that would use it. Exclude the supplier and similar vendors. Supplier: ${domain}. Product description: ${focus}`
+    : starter
     ? `${starter.roles.join(", ")} in ${where}. Buyer request: ${starter.brief}. Find buyers, not sellers of the same service.`
     : audience && about === audience.brief && audience.market === marketId
     ? `${audience.roles.join(", ")} at ${audience.industry} businesses in ${where}. Target request: ${about}. Exclude software providers and voice agencies.`
@@ -114,6 +133,10 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   const f = await explee.nlToFilters(searchQuery);
   const companyF: CompaniesFilters = { ...(f.companies_filters ?? {}) };
   const peopleF: PeopleFilters = { ...(f.people_filters ?? {}) };
+  const buyerType = companyF.definition?.trim();
+  if (fromSite && !buyerType && !companyF.industry_nace_section && !peopleF.job_titles?.length) {
+    throw new NeedsBrief("We found your website but couldn’t narrow down the audience. Add a sentence about who usually buys your product.");
+  }
   if (!peopleF.job_titles?.length) peopleF.job_titles = starter ? [...starter.roles] : audience ? [...audience.roles] : TITLES[input.playbook];
   if (countries.length) { companyF.geo_include = countries; peopleF.geo = countries; }
   else if (marketId === "worldwide") { delete companyF.geo_include; delete peopleF.geo; }
@@ -123,10 +146,13 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   const total = res.meta?.total ?? people.length;
 
   const titles = (peopleF.job_titles ?? TITLES[input.playbook]).slice(0, 5);
+  const audienceSummary = fromSite
+    ? [titles.join(", "), buyerType, countries.length ? market?.label : "Worldwide"].filter(Boolean).join(" · ")
+    : starter || voice ? about || oneLiner : searchQuery;
   const proposal: Proposal = {
     name: `${starter?.name ?? audience?.name ?? (voice ? "Voice demos" : book.label)} · ${company}`.slice(0, 120),
     goal: book.goal,
-    audienceSummary: starter || voice ? about || oneLiner : searchQuery,
+    audienceSummary,
     targetTitles: titles,
     targetIndustries: audience ? [audience.industry] : input.playbook === "raise" ? ["Venture capital"] : input.playbook === "re_buyers" ? ["Investment management", "Real estate"] : input.playbook === "re_partners" ? ["Real estate"] : [],
     locations: countries.length ? countries.map(countryName) : ["Worldwide"],
@@ -137,5 +163,12 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
     emailPlan: voice ? voiceSteps : EMAIL_PLAN[input.playbook],
     dailyBudgetUsd: 2,
   };
+  if (fromSite && !voice) {
+    const description = /[.!?…]$/.test(oneLiner) ? oneLiner : oneLiner + ".";
+    proposal.sampleFirstEmail = {
+      subject: `${company} for {their_company}`,
+      body: `Hi {first},\n\n${description}\n\nWould it help if I sent a short example of how this could work at {their_company}?`,
+    };
+  }
   return { company, oneLiner, sector, proposal, people, total };
 }

@@ -1,3 +1,4 @@
+import { DemoSite } from "@/components/marketing/DemoSite";
 import { DemoCalendar } from "@/components/marketing/DemoCalendar";
 import { pageMeta } from "@/lib/seo";
 
@@ -7,4 +8,6 @@ export const metadata = pageMeta({
   path: "/demo",
 });
 
-export default DemoCalendar;
+export default function DemoPage() {
+  return <><DemoSite /><DemoCalendar /></>;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { productDomain } from "@/lib/productDomain";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -44,15 +45,13 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
   const ws = useWorkspace();
   function reviewWebsite() {
     if (hero || landing) { router.push("/demo"); return; }
-    try {
-      const site = new URL("https://" + url.trim());
-      if (!site.hostname.includes(".") || site.username || site.password) throw new Error();
-      // Pass the public host only. Keep paths, tokens and the brief out of history.
-      router.push("/app/new?project=new&book=customers&site=" + encodeURIComponent(site.hostname));
-    } catch { setErr("Enter a valid website domain."); }
+    const site = productDomain(url);
+    if (!site) return setErr("Enter a public website like yourcompany.com.");
+    try { sessionStorage.setItem("fl:website", site); } catch { /* Review manually. */ }
+    router.push("/app/new?project=new&book=customers&from=website&site=" + encodeURIComponent(site));
   }
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("file");
+  const [mode, setMode] = useState<Mode>("link");
   const [over, setOver] = useState(false);
   const [url, setUrl] = useState("");
   const [ask, setAsk] = useState("");
@@ -184,13 +183,13 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
             <div className={s.dropInner} key="link">
               <span className={s.dropIcon}><Icon name="integrations" size="lg" /></span>
               <Title className={s.dropTitle}>Paste your <span className={`serif ${s.accent}`}>website</span></Title>
-              <p className={s.dropSub}>Start with your agency domain, then review the audience and offer in a new campaign.</p>
+              <p className={s.dropSub}>Review the people to contact and the first email before you send.</p>
               <form className={s.urlRow} onSubmit={(e) => { e.preventDefault(); if (url.trim()) reviewWebsite(); }}>
                 <span className={s.urlPrefix}>https://</span>
                 <input className={s.urlInput} value={url} onChange={(e) => setUrl(e.target.value.replace(/^https?:\/\//i, ""))} placeholder="yourcompany.com" aria-label="Your website" inputMode="url" autoComplete="url" autoFocus />
                 <button className="btn btn-signal" type="submit" disabled={!url.trim()}>Review brief <Icon name="arrow-right" size="xs" /></button>
               </form>
-              <p className={s.hint}>Works with any public company site, landing page or product page.</p>
+              <p className={s.hint}>We use the domain only. If we can’t match it, add one sentence about your business.</p>
             </div>
           ) : (
             <div className={s.dropInner} key="ask">

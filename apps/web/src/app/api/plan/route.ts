@@ -1,5 +1,8 @@
+import { inviteOnly } from "@/lib/access";
+import { ProviderError } from "@/lib/explee";
 import { findMarket } from "@/lib/markets";
-import { PLAYBOOKS, planCampaign, type Playbook } from "@/lib/planner";
+import { productDomain } from "@/lib/productDomain";
+import { PLAYBOOKS, NeedsBrief, planCampaign, type Playbook } from "@/lib/planner";
 import { currentUser } from "@/lib/supabase/server";
 import { hasSupabase } from "@/lib/supabase/config";
 
@@ -7,21 +10,28 @@ export const maxDuration = 60;
 
 /** Website or sentence + goal → a campaign plan with real matches. Nothing is created or sent. */
 export async function POST(req: Request) {
-  if (hasSupabase) {
+  // currentUser checks invite approval. Allow local mocks only when sign-ups are open.
+  if (hasSupabase || process.env.NODE_ENV === "production" || inviteOnly()) {
     const { user } = await currentUser();
-    if (!user) return Response.json({ error: "Sign in to continue." }, { status: 401 });
+    if (!user) return Response.json({ error: "Sign in to continue.", redirect: "/demo" }, { status: 401 });
   }
-  const b = (await req.json().catch(() => ({}))) as { companyName?: string; summary?: string; playbook?: string; website?: string; description?: string; market?: string; stage?: string };
-  const playbook = (Object.keys(PLAYBOOKS) as Playbook[]).includes(b.playbook as Playbook) ? (b.playbook as Playbook) : "customers";
-  if (b.market && !findMarket(b.market)) return Response.json({ error: "Choose a supported market." }, { status: 400 });
-  const companyName = typeof b.companyName === "string" ? b.companyName.trim().slice(0, 80) : "";
-  const summary = typeof b.summary === "string" ? b.summary.trim().slice(0, 300) : "";
-  const website = (b.website ?? "").trim().slice(0, 300);
-  const description = (b.description ?? "").trim().slice(0, 1200);
+  const b = await req.json().catch(() => null);
+  if (!b || typeof b !== "object" || Array.isArray(b)) return Response.json({ error: "Enter your product website." }, { status: 400 });
+  const field = (key: string, limit: number) => typeof b[key] === "string" ? b[key].trim().slice(0, limit) : "";
+  const playbook = (Object.keys(PLAYBOOKS) as Playbook[]).includes(b.playbook) ? b.playbook as Playbook : "customers";
+  const market = field("market", 40);
+  if (market && !findMarket(market)) return Response.json({ error: "Choose a supported market." }, { status: 400 });
+  const companyName = field("companyName", 80);
+  const summary = field("summary", 300);
+  const website = productDomain(field("website", 2048));
+  if (b.website && !website) return Response.json({ error: "Enter a public website, such as example.com." }, { status: 400 });
+  const description = field("description", 1200);
   if (!website && description.length < 12) return Response.json({ error: "Add your website, or describe what you offer in a sentence." }, { status: 400 });
   try {
-    return Response.json(await planCampaign({ playbook, companyName, summary, website, description, market: (b.market ?? "").slice(0, 40), stage: (b.stage ?? "").slice(0, 60) }));
+    return Response.json(await planCampaign({ playbook, companyName, summary, website, description, market, stage: field("stage", 60) }));
   } catch (e) {
-    return Response.json({ error: (e as Error).message }, { status: 502 });
+    if (e instanceof NeedsBrief) return Response.json({ error: e.message, needsBrief: true }, { status: 422 });
+    if (e instanceof ProviderError && [429, 402].includes(e.status)) return Response.json({ error: e.message }, { status: e.status });
+    return Response.json({ error: "We couldn’t look up customers right now. Try again in a moment." }, { status: 502 });
   }
 }

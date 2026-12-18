@@ -22,8 +22,8 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Autopilot />
       <Coverage />
+      <Autopilot />
       <Showcase />
       <DealRoomIntro />
       <TryIt />
@@ -41,7 +41,7 @@ export default function Home() {
         <div className="container">
           <div className={s.finalCard} data-reveal>
             <div className={s.finalCopy}>
-              <h2 className="h-section">Start with a call.</h2>
+              <h2 className="h-section">Let’s find your first buyers.</h2>
               <p>In 30 minutes, we’ll define your audience and review the first emails together. Your first 100 emails are free.</p>
             </div>
             <div className={s.finalActions}>
