@@ -164,3 +164,46 @@
 }
 @media(max-width:430px) { .scene { min-height:310px; gap:10px; } .rail button { font-size:12px; } }
 @media(max-width:365px) { .scene { min-height:340px; font-size:14px; } .top {gap:6px} .actions {gap:10px;font-size:12px;} }
+
+/* ── Fit the hero to one screen ───────────────────────────────
+   The hero fills the screen under the menu bar, no more. Spacing and the headline scale with
+   the screen's height as well as its width, so short laptop screens and phones see the whole
+   hero (headline, website box and the five steps) without scrolling. */
+.hero { display:flex; flex-direction:column; justify-content:center; min-height:calc(100vh - 75px); min-height:calc(100svh - 75px); }
+.copy { width:100%; padding-block:clamp(18px,4.2svh,64px) clamp(22px,5svh,80px); }
+.badge { margin-bottom:clamp(10px,2.4svh,22px); }
+.copy h1 { font-size:clamp(36px,min(6vw,9.4svh),88px); max-width:1120px; }
+.perks { margin:clamp(12px,2.8svh,26px) 0 clamp(14px,3.2svh,30px); }
+.help { margin-top:clamp(6px,1.2svh,10px); }
+.actions { margin-top:clamp(8px,2.2svh,22px); }
+.what { margin-top:clamp(12px,3svh,30px); }
+.flow { margin-top:clamp(10px,2.6svh,26px); }
+@media (max-height:760px) and (min-width:601px) {
+  .start button { height:48px; }
+  .start input { padding-block:9px; }
+  .what { font-size:15.5px; }
+}
+@media (max-height:640px) and (min-width:601px) {
+  .what { display:none; }
+}
+@media (max-width:600px) {
+  .hero { min-height:calc(100vh - 64px); min-height:calc(100svh - 64px); }
+  .copy h1 { font-size:clamp(34px,min(10.5vw,6.4svh),52px); }
+  .badge { margin-bottom:clamp(8px,1.8svh,18px); }
+  .perks { margin:clamp(10px,2svh,20px) 0 clamp(12px,2.4svh,22px); }
+  .start button { height:clamp(44px,6.4svh,50px); }
+  .what { display:none; }
+  /* The five steps as one compact row of icons with short labels. */
+  .flow { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; max-width:400px; text-align:center; margin-top:clamp(12px,2.6svh,24px); }
+  .flow li { flex-direction:column; gap:5px; padding:0; font-size:11px; line-height:1.25; white-space:normal; }
+  .flow li span { width:30px; height:30px; }
+}
+/* Short phones: keep the headline, the website box and the steps; drop the extras. */
+@media (max-width:600px) and (max-height:720px) {
+  .perks li:nth-child(2) { display:none; }
+  .help { display:none; }
+}
+@media (max-width:600px) and (max-height:600px) {
+  .actions { display:none; }
+  .badge { display:none; }
+}
