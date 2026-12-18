@@ -16,6 +16,6 @@ export function DemoSite() {
   if (!site) return null;
   return <aside className={s.siteNote}>
     <div><strong>Your demo for {site}</strong> <Link className="link" href="/">Change</Link></div>
-    This website stays in this tab. Share it on the call or use the email request below to send it to us.
+    We’ll choose your first audience and draft an email together. Share your site on the call or send it using the email form below.
   </aside>;
 }

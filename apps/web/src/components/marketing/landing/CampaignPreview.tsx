@@ -30,10 +30,6 @@ export function CampaignPreview() {
 
   return (
     <section className={s.preview} aria-label="Sample campaign for an AI app">
-      <svg className={s.route} viewBox="0 0 600 500" fill="none" aria-hidden="true">
-        <path d="M-32 365C-7 506 539 542 596 293C675 -57 12 -25 124 48C207 102 347 94 469 28" stroke="#6489ca" strokeWidth="1.6" strokeDasharray="6 7" />
-        <image href="/freshlien-plane.svg" x="443" y="0" width="100" height="60" />
-      </svg>
       <div className={s.panel}>
         <div className={s.top}>
           <LogoMark size={30} /><strong>Autopilot</strong><span>Example</span>
