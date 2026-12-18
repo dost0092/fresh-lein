@@ -36,9 +36,9 @@ export function WebsiteStart() {
         </label>
         <button type="submit" aria-label={me ? "Build my plan" : "Find my first customers"}><span>{me ? "Build my plan" : "Find my first customers"}</span> <ArrowRight size={18} /></button>
       </form>
-      <div id="website-help" className={s.help}>
+      <div id="website-help" className={s.help} hidden={!error && !me}>
         {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
-          : me ? "Review the audience and first email before sending." : "Free · No card · See your first customers in about a minute"}
+          : me ? "Review the audience and first email before sending." : null}
       </div>
       <div className={s.actions}>
         <WatchButton className={s.watch}><CirclePlay size={18} />Watch the film · 0:28</WatchButton>

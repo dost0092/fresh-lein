@@ -36,9 +36,10 @@
   mask-image:linear-gradient(90deg,#0008,transparent 29% 71%,#0008);
 }
 .flight { position:absolute; bottom:0; left:50%; width:clamp(1050px,100%,1640px); transform:translateX(-50%); z-index:-1; pointer-events:none; }
-@media (prefers-reduced-motion:no-preference) {
-  .flight path { animation:trace 1.6s ease-out; }
-  @keyframes trace { from { stroke-dashoffset:110; opacity:0; } }
+.planeStill { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .plane, .trail { display:none; }
+  .planeStill { display:inline; }
 }
 .copy { padding-block:clamp(44px,4.6vw,78px) clamp(70px,6.4vw,110px); }
 .badge {
@@ -48,33 +49,12 @@
 .badge b { padding:3px 9px; border-radius:99px; background:#214dc0; color:white; font-size:12px; font-weight:600; letter-spacing:.02em; }
 .copy h1 { font-size:clamp(46px,6vw,88px); font-weight:650; letter-spacing:-.064em; line-height:1.02; margin:0 auto; max-width:1000px; text-wrap:balance; color:#0d1830; }
 .copy h1 span { display:block; color:#204dc1; }
-.copy h1 i {
-  font-style:normal; position:relative; white-space:nowrap;
-  background:linear-gradient(100deg,#204dc1 10%,#4f7cf0 55%,#f0a273 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
-}
-.copy h1 i::after {
-  content:""; position:absolute; left:2%; right:2%; bottom:-.02em; height:.11em; border-radius:99px; z-index:-1;
-  background:linear-gradient(90deg,#c9d8ff,#ffd9c2); transform-origin:left;
-}
-@media (prefers-reduced-motion:no-preference) {
-  .copy h1 i::after { animation:underline .9s .5s cubic-bezier(.3,.7,.2,1) both; }
-  @keyframes underline { from { transform:scaleX(0); } }
-}
 .perks { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:26px 0 30px; padding:0; list-style:none; }
 .perks li { display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:9px; background:#eaf0fb; border:1px solid #d8e3f4; color:#22325a; font-size:14.5px; font-weight:550; }
 .perks svg { color:#214dc0; }
-.what { font-size:clamp(16px,1.25vw,18px); line-height:1.55; color:#55647f; margin:30px auto 0; max-width:640px; text-wrap:balance; }
 .flow { display:flex; justify-content:center; flex-wrap:wrap; gap:8px 0; margin:26px auto 0; padding:0; list-style:none; max-width:1120px; }
 .flow li { position:relative; display:flex; align-items:center; gap:7px; padding:0 20px 0 0; font-size:13.5px; font-weight:550; color:#3e4d6b; white-space:nowrap; }
 .flow li:not(:last-child)::after { content:""; position:absolute; right:5px; top:50%; width:10px; border-top:1.6px dashed #9db3d8; }
-.flow li span { display:grid; place-items:center; width:32px; height:32px; border-radius:10px; background:white; border:1px solid #d3def0; color:#214dc0; box-shadow:0 3px 10px -6px #17387766; }
-@media (prefers-reduced-motion:no-preference) {
-  .flow li span { animation:glow 6s calc(var(--i) * 1.2s) infinite; }
-  @keyframes glow {
-    0%, 18% { background:#214dc0; color:white; border-color:#214dc0; transform:translateY(-2px); box-shadow:0 8px 18px -8px #214dc0; }
-    24%, 100% { background:white; color:#214dc0; border-color:#d3def0; transform:none; }
-  }
-}
 .start { margin-inline:auto; }
 .actions { justify-content:center; }
 .promise { background:white; }
@@ -145,7 +125,6 @@
   .layout { grid-template-columns:1fr; gap:34px; max-width:565px; }
   .scene { min-height:285px; }
   .copy { padding-block:52px; }
-  .what { max-width:510px; }
 }
 @media(max-width:600px) {
   .copy h1 { font-size:clamp(38px,10.5vw,52px); }
@@ -155,7 +134,6 @@
   .flow { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; max-width:240px; text-align:left; }
   .flow li { padding:0; white-space:normal; font-size:13px; }
   .flow li::after { display:none; }
-  .what { font-size:15px; margin-top:24px; text-wrap:pretty; }
   .start { flex-direction:column; align-items:stretch; max-width:395px; }
   .start label { flex:auto; padding:3px 8px; }
   .start button { height:50px; }
@@ -165,45 +143,44 @@
 @media(max-width:430px) { .scene { min-height:310px; gap:10px; } .rail button { font-size:12px; } }
 @media(max-width:365px) { .scene { min-height:340px; font-size:14px; } .top {gap:6px} .actions {gap:10px;font-size:12px;} }
 
-/* ── Fit the hero to one screen ───────────────────────────────
-   The hero fills the screen under the menu bar, no more. Spacing and the headline scale with
-   the screen's height as well as its width, so short laptop screens and phones see the whole
-   hero (headline, website box and the five steps) without scrolling. */
-.hero { display:flex; flex-direction:column; justify-content:center; min-height:calc(100vh - 75px); min-height:calc(100svh - 75px); }
-.copy { width:100%; padding-block:clamp(18px,4.2svh,64px) clamp(22px,5svh,80px); }
-.badge { margin-bottom:clamp(10px,2.4svh,22px); }
-.copy h1 { font-size:clamp(36px,min(6vw,9.4svh),88px); max-width:1120px; }
-.perks { margin:clamp(12px,2.8svh,26px) 0 clamp(14px,3.2svh,30px); }
-.help { margin-top:clamp(6px,1.2svh,10px); }
-.actions { margin-top:clamp(8px,2.2svh,22px); }
-.what { margin-top:clamp(12px,3svh,30px); }
-.flow { margin-top:clamp(10px,2.6svh,26px); }
-@media (max-height:760px) and (min-width:601px) {
-  .start button { height:48px; }
-  .start input { padding-block:9px; }
-  .what { font-size:15.5px; }
-}
-@media (max-height:640px) and (min-width:601px) {
-  .what { display:none; }
-}
+/* ── Clean hero: one screen, calm type ───────────────────────
+   Fills the screen under the menu bar. A medium headline, two quiet chips, one big box and a
+   single muted line of steps; sizes follow the screen's height as well as its width. */
+.hero { display:flex; flex-direction:column; justify-content:center; min-height:calc(100vh - 75px); min-height:calc(100svh - 75px); background:linear-gradient(#fff, #f6f9ff 70%, #eef4ff); }
+.hero::before { opacity:.45; }
+.copy { width:100%; padding-block:clamp(18px,4svh,60px) clamp(24px,6svh,90px); }
+.badge { margin:0 0 clamp(14px,2.8svh,26px); padding:4px 12px 4px 4px; gap:8px; font-size:13px; font-weight:500; color:#3a4864; box-shadow:none; border-color:#dde5f2; }
+.badge b { font-size:11px; padding:2px 8px; }
+.copy h1 { font-size:clamp(34px,min(4.7vw,7.8svh),66px); font-weight:600; letter-spacing:-.048em; line-height:1.07; max-width:900px; color:#101a30; }
+.copy h1 span { color:#2552c9; }
+.perks { gap:8px; margin:clamp(14px,2.8svh,24px) 0 clamp(18px,3.6svh,32px); }
+.perks li { padding:5px 11px; border-radius:8px; background:#f0f3f8; border:0; color:#3a4864; font-size:13.5px; font-weight:500; }
+.perks svg { color:#5b6b88; }
+.start { max-width:600px; padding:6px; border:1px solid #1c2a48; border-radius:14px; box-shadow:0 14px 36px -22px #14367f55; }
+.start input { padding-block:10px; font-size:16px; }
+.start button { height:48px; font-size:15px; font-weight:550; border-radius:10px; }
+.help { margin-top:8px; }
+.help[hidden] { display:none; }
+.actions { margin-top:clamp(12px,2.4svh,20px); gap:18px; font-size:13.5px; }
+.actions a, .watch { color:#5b6b88; }
+.flow { margin-top:clamp(22px,5svh,48px); gap:6px 0; }
+.flow li { gap:6px; padding:0 16px 0 0; font-size:13px; font-weight:500; color:#6a7892; }
+.flow li svg { color:#8796b0; }
+.flow li:not(:last-child)::after { right:4px; width:8px; border-top:1px solid #c6d1e3; }
 @media (max-width:600px) {
   .hero { min-height:calc(100vh - 64px); min-height:calc(100svh - 64px); }
-  .copy h1 { font-size:clamp(34px,min(10.5vw,6.4svh),52px); }
-  .badge { margin-bottom:clamp(8px,1.8svh,18px); }
-  .perks { margin:clamp(10px,2svh,20px) 0 clamp(12px,2.4svh,22px); }
-  .start button { height:clamp(44px,6.4svh,50px); }
-  .what { display:none; }
-  /* The five steps as one compact row of icons with short labels. */
-  .flow { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; max-width:400px; text-align:center; margin-top:clamp(12px,2.6svh,24px); }
-  .flow li { flex-direction:column; gap:5px; padding:0; font-size:11px; line-height:1.25; white-space:normal; }
-  .flow li span { width:30px; height:30px; }
+  .copy h1 { font-size:clamp(32px,min(9.4vw,6svh),44px); }
+  .badge { font-size:12px; }
+  .perks li { font-size:12.5px; }
+  .start button { height:46px; }
+  /* The five steps as one compact row: icon over a short label. */
+  .flow { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; max-width:400px; margin-inline:auto; text-align:center; }
+  .flow li { flex-direction:column; gap:4px; padding:0; font-size:11px; line-height:1.25; white-space:normal; }
+  .flow li::after { display:none; }
 }
-/* Short phones: keep the headline, the website box and the steps; drop the extras. */
-@media (max-width:600px) and (max-height:720px) {
+@media (max-width:600px) and (max-height:700px) {
   .perks li:nth-child(2) { display:none; }
-  .help { display:none; }
 }
 @media (max-width:600px) and (max-height:600px) {
-  .actions { display:none; }
-  .badge { display:none; }
+  .badge, .actions { display:none; }
 }
