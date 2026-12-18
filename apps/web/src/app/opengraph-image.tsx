@@ -13,10 +13,10 @@ const MUTED = "#43506a";
 const LINE = "#e6e6e9";
 
 const nodes = [
-  { x: 0, y: 0, name: "Brief", meta: "pre-seed · proptech · US", fill: 100, lit: true },
-  { x: 150, y: 112, name: "Research", meta: "12 sources read", fill: 100, lit: true },
-  { x: 10, y: 224, name: "People", meta: "100 found · 5 picked", fill: 100, lit: true },
-  { x: 140, y: 336, name: "Replies", meta: "2 interested", fill: 40, lit: false },
+  { x: 0, y: 0, name: "Website", meta: "Your product", fill: 100, lit: true },
+  { x: 150, y: 112, name: "Audience", meta: "Find buyers", fill: 100, lit: true },
+  { x: 10, y: 224, name: "Email", meta: "Review your draft", fill: 100, lit: true },
+  { x: 140, y: 336, name: "Replies", meta: "Your inbox", fill: 40, lit: false },
 ];
 
 export default function OpengraphImage() {
@@ -30,17 +30,18 @@ export default function OpengraphImage() {
       >
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 600 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <svg width="52" height="52" viewBox="0 0 24 24">
-              <rect x="1" y="1" width="22" height="22" rx="6" fill={INK} />
-              <path d="M17.6 12A5.6 5.6 0 1 1 13.8 6.7" stroke={PAPER} strokeWidth="2.3" fill="none" strokeLinecap="round" />
-              <circle cx="16.4" cy="8.4" r="1.75" fill="#f29a63" />
+            <svg width="62" height="42" viewBox="0 0 166 98">
+              <path fill="#1948ae" d="M1 41 165 1 29 95 23 63Z" />
+              <path fill="#719dde" d="M1 41 165 1 23 63Z" />
+              <path fill="#b3d1ff" d="M35 67 165 1 72 94Z" />
+              <path fill="#142f65" d="M23 63 165 1 35 67 29 95Z" />
             </svg>
             <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1 }}>FreshLien</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", fontSize: 70, fontWeight: 700, lineHeight: 0.95, letterSpacing: -3 }}>
-            <div style={{ display: "flex" }}>You built it.</div>
-            <div style={{ display: "flex" }}>Now find</div>
-            <div style={{ display: "flex", color: "#254db5" }}>customers.</div>
+            <div style={{ display: "flex" }}>Find your first</div>
+            <div style={{ display: "flex" }}>customers.</div>
+            <div style={{ display: "flex", color: "#254db5" }}>100 emails on us.</div>
           </div>
           <div style={{ display: "flex", fontSize: 26, color: MUTED, lineHeight: 1.35 }}>
             Start with your website. FreshLien finds potential customers, writes personal emails and follows up after you approve.
