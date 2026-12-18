@@ -15,7 +15,7 @@ export function WebsiteStart() {
   const [error, setError] = useState(false);
   return (
     <>
-      <form className={s.start} action="/demo" onSubmit={event => {
+      <form className={s.start} action="/scan" onSubmit={event => {
         event.preventDefault();
         const domain = productDomain(event.currentTarget.querySelector("input")?.value || "");
         if (!domain) {
@@ -26,18 +26,19 @@ export function WebsiteStart() {
         try {
           sessionStorage.setItem(me ? "fl:website" : "fl:demoSite", domain);
         } catch { /* Without storage the next screen remains usable. */ }
-        router.push(me ? "/app/new?project=new&book=customers&from=website&site=" + encodeURIComponent(domain) : "/demo?from=website");
+        // Visitors watch the free scan first; it ends at Book a demo.
+        router.push(me ? "/app/new?project=new&book=customers&from=website&site=" + encodeURIComponent(domain) : "/scan?site=" + encodeURIComponent(domain));
       }}>
         <label><Globe2 size={19} aria-hidden="true" />
-          <input aria-label="Your product website" type="text" inputMode="url" autoComplete="url" autoCapitalize="none"
+          <input aria-label="Your product website" name="site" type="text" inputMode="url" autoComplete="url" autoCapitalize="none"
             placeholder="Enter your website" spellCheck={false} maxLength={4096}
             onChange={() => setError(false)} aria-invalid={error} aria-describedby="website-help" />
         </label>
-        <button type="submit">{me ? "Build my plan" : "Book free demo"} <ArrowRight size={17} /></button>
+        <button type="submit">{me ? "Build my plan" : "Find my customers"} <ArrowRight size={17} /></button>
       </form>
       <div id="website-help" className={s.help}>
         {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
-          : me ? "Review the audience and first email before sending." : "30-minute demo · No credit card required"}
+          : me ? "Review the audience and first email before sending." : "Free scan · No sign-up · Nothing is sent"}
       </div>
       <div className={s.actions}>
         <WatchButton className={s.watch}><CirclePlay size={18} />Watch the film · 0:28</WatchButton>

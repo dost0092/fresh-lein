@@ -10,8 +10,8 @@ export function Hero() {
         <image href="/freshlien-plane.svg" x="1298" y="56" width="122" height="76" transform="rotate(-27 1359 94)" />
       </svg>
       <div className={`container ${s.copy}`}>
-        <h1>Find your first customers. <span>{FREE_EMAILS} emails on us.</span></h1>
-        <p>Give us your website. FreshLien finds people who could use your product, writes to each one and follows up after you approve.</p>
+        <h1>Your AI startup’s first customers. <span>Found from your website.</span></h1>
+        <p>Enter your website. In about a minute FreshLien reads it, picks who buys, finds the companies and decision makers, and writes your first email. Then we launch it with you, with {FREE_EMAILS} emails on us.</p>
         <WebsiteStart />
       </div>
     </section>

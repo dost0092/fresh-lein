@@ -16,6 +16,6 @@ export function DemoSite() {
   if (!site) return null;
   return <aside className={s.siteNote}>
     <div><strong>Your demo for {site}</strong> <Link className="link" href="/">Change</Link></div>
-    We’ll choose your first audience and draft an email together. Share your site on the call or send it using the email form below.
+    We’ll go through the segments, companies and first email from your scan, unlock the contacts and launch it together. Pick a time below.
   </aside>;
 }

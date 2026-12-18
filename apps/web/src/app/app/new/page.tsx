@@ -19,6 +19,8 @@ import type { Person, Proposal } from "@/lib/types";
 import { FIELD_LABEL, sequence, tokens } from "@/lib/messages";
 import { templates as audiences } from "@/lib/starters";
 import s from "@/components/app/new.module.css";
+import { ScanRun } from "@/components/marketing/scan/Scan";
+import type { Analysis, Segment } from "@/lib/scan";
 
 type Playbook = "raise" | "re_buyers" | "re_partners" | "customers" | "partners";
 type Plan = { company: string; oneLiner: string; sector: string; proposal: Proposal; people: Person[]; total: number };
@@ -157,6 +159,8 @@ function NewCampaign() {
   const [pace, setPace] = useState(30);
   const [autopilot, setAutopilot] = useState(true);
   const [busy, setBusy] = useState<"" | "plan" | "launch">("");
+  // A website with no brief first goes through the live scan, which picks the segment to target.
+  const [scanSite, setScanSite] = useState("");
   const [error, setError] = useState<{ text: string; upgrade?: boolean } | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const text = useRef<HTMLTextAreaElement>(null);
@@ -280,6 +284,11 @@ function NewCampaign() {
     setError(null);
     if (brief.length > 1200) return;
     if (!ready) { setError({ text: "Add your website or a deck, or describe what you offer in a sentence." }); text.current?.focus(); return; }
+    if (book === "customers" && dom && !deckText && !description.trim()) {
+      setScanSite(dom);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     setBusy("plan");
     try {
       const r = await fetch("/api/plan", {
@@ -301,6 +310,24 @@ function NewCampaign() {
     } finally {
       setBusy("");
     }
+  }
+
+  /** The scan's chosen segment becomes the brief, then the usual plan is built from it. */
+  function applySegment(a: Analysis, seg: Segment) {
+    const text = [
+      `${seg.name}: ${seg.pitch}`,
+      `Their problem: ${seg.pain}`,
+      `Reach ${seg.titles.join(", ")} at companies that match: ${seg.criteria.join("; ")}.`,
+      `What we sell: ${a.oneLiner}`,
+    ].join("\n").slice(0, 1200);
+    setBook("customers");
+    setDescription(text);
+    setDetails(true);
+    if (!usingProject && !companyName.trim()) setCompanyName(a.product.slice(0, 80));
+    if (!marketChosen.current) setMarket(suggestBrief(`customers in ${seg.geography}`).market);
+    setSuggested(true);
+    setScanSite("");
+    setAutoBuild(true);
   }
 
   async function launch() {
@@ -347,6 +374,8 @@ function NewCampaign() {
     window.scrollTo(0, 0);
     requestAnimationFrame(() => text.current?.focus({ preventScroll: true }));
   }
+
+  if (scanSite) return <ScanRun key={scanSite} domain={scanSite} onUse={applySegment} onChange={() => setScanSite("")} />;
 
   if (step === "plan" && plan) {
     const summary = [goal.title, marketLabel, book === "raise" && stage, pace + " emails/day", autopilot ? "Autopilot" : "Manual review"].filter(Boolean).join(" · ");
