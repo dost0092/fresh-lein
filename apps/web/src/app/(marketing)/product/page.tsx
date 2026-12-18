@@ -5,7 +5,7 @@ import { Network } from "@/components/marketing/landing/Network";
 import { pageMeta } from "@/lib/seo";
 import s from "@/components/marketing/landing/story.module.css";
 
-export const metadata = pageMeta({ path: "/product", title: "Product tour", description: "Follow an example campaign from an outreach brief to a booked call. Watch the FreshLien workspace tutorials." });
+export const metadata = pageMeta({ path: "/product", title: "Product tour", description: "Follow an example campaign from a product website to a booked call. Watch the FreshLien workspace tutorials." });
 
 export default function ProductPage() {
   return (
@@ -14,7 +14,7 @@ export default function ProductPage() {
         <div className="container">
           <header className={s.intro}>
             <p>Product tour</p>
-            <h1>From one sentence to your first reply.</h1>
+            <h1>From your website to a conversation.</h1>
             <span>Explore a sample campaign step by step. See what Autopilot handles and where you review the work.</span>
           </header>
           <ProductTour />

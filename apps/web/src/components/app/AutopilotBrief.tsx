@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { examples as audiences } from "@/lib/starters";
+import { examples } from "@/lib/starters";
 import { handOffBrief, markets, suggestBrief } from "@/lib/brief";
+import { productDomain } from "@/lib/productDomain";
 import { Icon } from "@/components/Icon";
 import h from "./home.module.css";
 
@@ -12,36 +13,54 @@ const goals = { raise: "Raise money", customers: "Find customers", partners: "Fi
 export function AutopilotBrief({ owner, project, ready }: { owner: string; project: string; ready: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLTextAreaElement>(null);
-  const examples = audiences.map(a => [a.icon, a.name, a.brief] as const);
+  const [manual, setManual] = useState(false);
+  const [website, setWebsite] = useState("");
   const [text, setText] = useState("");
   const brief = text.trim();
-  const { book, market, stage } = suggestBrief(brief);
-  const valid = brief.length >= 12;
+  const domain = productDomain(manual ? brief : website);
+  const { book, market, stage } = suggestBrief(domain ? "" : brief);
+  const valid = !!domain || (manual && brief.length >= 12);
 
   function submit() {
     if (!valid || !ready) return;
-    handOffBrief(brief, owner, project);
-    router.push("/app/new?from=autopilot");
+    if (domain) {
+      handOffBrief(domain, owner, "");
+      router.push("/app/new?from=autopilot&book=customers&project=new");
+    } else {
+      handOffBrief(brief, owner, project);
+      router.push("/app/new?from=autopilot");
+    }
   }
 
   return (
     <form className={h.brief} onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <label htmlFor="autopilot-request"><span className={h.orbit} aria-hidden="true" />What did you build, and who is it for?</label>
-      <textarea ref={input} id="autopilot-request" maxLength={1200} rows={2} value={text}
-        placeholder="I built an AI tool for interview notes. Find recruiting agencies in Dallas…"
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } }} />
-      {!text && <div className={h.examples} role="group" aria-label="Try an example brief">
-        <span>Try an example</span>
-        {examples.map(([icon, label, example]) => <button type="button" key={label} onClick={() => {
-          setText(example);
+      <label htmlFor="autopilot-request"><span className={h.orbit} aria-hidden="true" />{manual ? "Who should we reach?" : "Start with your website"}</label>
+      {manual ? (
+        <textarea ref={input} id="autopilot-request" maxLength={1200} rows={2} value={text}
+          placeholder="I built an AI tool for interview notes. Find recruiting agencies in Dallas…"
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } }} />
+      ) : (
+        <div className={h.domain}>
+          <Icon name="link" size="sm" />
+          <input id="autopilot-request" inputMode="url" spellCheck={false} autoCapitalize="none" placeholder="yourcompany.com"
+            value={website} onChange={(e) => setWebsite(e.target.value)} />
+        </div>
+      )}
+      {manual && !text && <div className={h.examples} role="group" aria-label="Try an example brief">
+        {examples.map(({icon, name, brief}) => <button type="button" key={name} onClick={() => {
+          setText(brief);
           input.current?.focus();
-        }}><Icon name={icon} size="sm" />{label}</button>)}
+        }}><Icon name={icon} size="sm" />{name}</button>)}
       </div>}
+      <button type="button" className={h.switchMode} onClick={() => {
+        setManual(!manual);
+        requestAnimationFrame(() => document.getElementById("autopilot-request")?.focus());
+      }}>{manual ? "Use a website instead" : "No website? Write a short brief"}</button>
       <div className={h.briefFooter}>
         <div aria-live="polite">
           {valid && <strong>{goals[book]} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}
-          <small>{brief && !valid ? "Add a few more words about who you want to reach." : "You review the plan before anything sends."}</small>
+          <small>{!manual && website && !domain ? "Enter a public website like example.com." : manual && brief && !valid ? "Add a few more words about who you want to reach." : "Review a sample list and email before launch."}</small>
         </div>
         <button className="btn btn-signal" disabled={!valid || !ready}>Build my plan <Icon name="arrow-right" size="sm" /></button>
       </div>

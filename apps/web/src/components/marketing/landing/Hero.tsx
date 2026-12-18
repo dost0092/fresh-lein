@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { ArrowRight, CirclePlay } from "lucide-react";
-import { WatchButton } from "@/components/Walkthrough";
 import { CampaignPreview } from "./CampaignPreview";
+import { WebsiteStart } from "./WebsiteStart";
 import s from "./hero.module.css";
 
 export function Hero() {
@@ -10,11 +8,8 @@ export function Hero() {
       <div className={`container ${s.layout}`}>
         <div className={s.copy}>
           <h1>You built it.<br />Now find <span>customers.</span></h1>
-          <p>Tell us about your AI app, website or business in one sentence. FreshLien finds potential customers, writes personal emails and follows up once you approve.</p>
-          <div className={s.actions}>
-            <Link href="/demo" className="btn btn-primary">Book a demo <ArrowRight size={16} /></Link>
-            <WatchButton className={s.watch}><CirclePlay size={20} />Watch the film · 0:28</WatchButton>
-          </div>
+          <p>Start with your website. FreshLien finds businesses that could use your product, writes a personal email to each one and follows up after you approve.</p>
+          <WebsiteStart />
         </div>
         <CampaignPreview />
       </div>

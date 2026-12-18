@@ -1,0 +1,48 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowRight, CirclePlay, Globe2 } from "lucide-react";
+import { WatchButton } from "@/components/Walkthrough";
+import { productDomain } from "@/lib/productDomain";
+import { useSignedIn } from "../Nav";
+import s from "./hero.module.css";
+
+export function WebsiteStart() {
+  const me = useSignedIn();
+  const router = useRouter();
+  const [error, setError] = useState(false);
+  return (
+    <>
+      <form className={s.start} action="/demo" onSubmit={event => {
+        event.preventDefault();
+        const domain = productDomain(event.currentTarget.querySelector("input")?.value || "");
+        if (!domain) {
+          setError(true);
+          event.currentTarget.querySelector("input")?.focus();
+          return;
+        }
+        try {
+          sessionStorage.setItem(me ? "fl:website" : "fl:demoSite", domain);
+        } catch { /* Without storage the next screen remains usable. */ }
+        router.push(me ? "/app/new?project=new&book=customers&from=website&site=" + encodeURIComponent(domain) : "/demo?from=website");
+      }}>
+        <label><Globe2 size={19} aria-hidden="true" />
+          <input aria-label="Your product website" type="text" inputMode="url" autoComplete="url" autoCapitalize="none"
+            placeholder="yourwebsite.com" spellCheck={false} maxLength={4096}
+            onChange={() => setError(false)} aria-invalid={error} aria-describedby="website-help" />
+        </label>
+        <button type="submit">{me ? "Build my plan" : "Book a demo"} <ArrowRight size={17} /></button>
+      </form>
+      <div id="website-help" className={s.help}>
+        {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
+          : me ? "Review the audience and first email before sending." : "Choose a time next. We’ll plan your first campaign together."}
+      </div>
+      <div className={s.actions}>
+        <WatchButton className={s.watch}><CirclePlay size={18} />Watch the film · 0:28</WatchButton>
+        <Link href={me ? "/app/new?project=new&book=customers" : "/demo"}>No website yet?</Link>
+      </div>
+    </>
+  );
+}

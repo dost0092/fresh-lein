@@ -5,7 +5,7 @@ import { Check, Pause, Play, CornerUpLeft } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import s from "./hero.module.css";
 
-const steps = ["Brief", "Matches", "Email", "Reply"];
+const steps = ["Website", "Matches", "Email", "Reply"];
 const people = [
   ["JS", "Jo Stone", "Owner", "Pine Search"],
   ["LM", "Leo Miller", "Director", "West Talent"],
@@ -30,6 +30,10 @@ export function CampaignPreview() {
 
   return (
     <section className={s.preview} aria-label="Sample campaign for an AI app">
+      <svg className={s.route} viewBox="0 0 600 500" fill="none" aria-hidden="true">
+        <path d="M-32 365C-7 506 539 542 596 293C675 -57 12 -25 124 48C207 102 347 94 469 28" stroke="#6489ca" strokeWidth="1.6" strokeDasharray="6 7" />
+        <image href="/freshlien-plane.svg" x="443" y="0" width="100" height="60" />
+      </svg>
       <div className={s.panel}>
         <div className={s.top}>
           <LogoMark size={30} /><strong>Autopilot</strong><span>Example</span>
@@ -39,12 +43,12 @@ export function CampaignPreview() {
         </div>
         <div className={s.scene} key={step} aria-live={playing ? "off" : "polite"}>
           {step === 0 && <>
-            <strong>Your brief</strong>
-            <p className={s.prompt}>I built an AI app that turns interview notes into candidate summaries. Find recruiting agencies in the US.</p>
-            <small>FreshLien looks for agency owners</small>
+            <strong className={s.domain}>northstar.example</strong>
+            <p className={s.prompt}>Northstar turns interview notes into candidate summaries. Recruiting agencies could use it to prepare shortlists.</p>
+            <small>Suggested buyers · Recruiting agency owners</small>
           </>}
           {step === 1 && <>
-            <strong>People who fit your brief</strong>
+            <strong>Recruiting agencies in the US</strong>
             {people.map(([initials, name, title, firm]) => <div key={name} className={s.person}>
               <b>{initials}</b><div>{name}<span>{title} · {firm}</span></div><Check size={16} />
             </div>)}

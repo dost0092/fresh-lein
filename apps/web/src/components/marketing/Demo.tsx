@@ -1,5 +1,6 @@
 "use client";
 
+import { demoSite } from "./DemoSite";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowIcon } from "@/components/ArrowIcon";
@@ -21,7 +22,8 @@ export function Demo() {
   useEffect(() => {
     // Arriving from a solution page or the old sign-up link: what they said they need.
     const note = new URLSearchParams(window.location.search).get("note");
-    if (note) setF((x) => ({ ...x, note: note.slice(0, 1500) }));
+    const website = demoSite();
+    if (note || website) setF(x => ({ ...x, website: x.website || website, note: note?.slice(0, 1500) || x.note }));
   }, []);
 
   const set = <K extends keyof DemoRequest>(k: K, v: DemoRequest[K]) => setF((x) => ({ ...x, [k]: v }));

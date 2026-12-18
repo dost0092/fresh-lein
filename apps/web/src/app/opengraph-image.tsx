@@ -43,7 +43,7 @@ export default function OpengraphImage() {
             <div style={{ display: "flex", color: "#254db5" }}>customers.</div>
           </div>
           <div style={{ display: "flex", fontSize: 26, color: MUTED, lineHeight: 1.35 }}>
-            Tell us what you sell. FreshLien finds potential customers, writes personal emails and follows up after you approve.
+            Start with your website. FreshLien finds potential customers, writes personal emails and follows up after you approve.
           </div>
         </div>
         <div style={{ display: "flex", position: "relative", width: 420, height: 500, marginLeft: 36, marginTop: 6 }}>
