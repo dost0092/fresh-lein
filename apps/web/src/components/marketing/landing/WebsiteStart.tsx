@@ -31,14 +31,14 @@ export function WebsiteStart() {
       }}>
         <label><Globe2 size={19} aria-hidden="true" />
           <input aria-label="Your product website" name="site" type="text" inputMode="url" autoComplete="url" autoCapitalize="none"
-            placeholder="Enter your website" spellCheck={false} maxLength={4096}
+            placeholder="Paste your website, e.g. acme.ai" spellCheck={false} maxLength={4096}
             onChange={() => setError(false)} aria-invalid={error} aria-describedby="website-help" />
         </label>
-        <button type="submit">{me ? "Build my plan" : "Find my customers"} <ArrowRight size={17} /></button>
+        <button type="submit" aria-label={me ? "Build my plan" : "Find my first customers"}><span>{me ? "Build my plan" : "Find my first customers"}</span> <ArrowRight size={18} /></button>
       </form>
       <div id="website-help" className={s.help}>
         {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
-          : me ? "Review the audience and first email before sending." : "Free scan · No sign-up · Nothing is sent"}
+          : me ? "Review the audience and first email before sending." : "Free · No card · See your first customers in about a minute"}
       </div>
       <div className={s.actions}>
         <WatchButton className={s.watch}><CirclePlay size={18} />Watch the film · 0:28</WatchButton>

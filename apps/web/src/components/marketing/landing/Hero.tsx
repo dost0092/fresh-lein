@@ -1,6 +1,16 @@
+import { CalendarCheck, Gift, Globe2, Mail, ShieldCheck, Target, Users } from "lucide-react";
 import { FREE_EMAILS } from "@/lib/plans";
 import { WebsiteStart } from "./WebsiteStart";
 import s from "./hero.module.css";
+
+// What the agent does after you enter a website. Each step lights up in turn, then the cycle repeats.
+const FLOW = [
+  { icon: Globe2, label: "Reads your site" },
+  { icon: Target, label: "Picks who buys" },
+  { icon: Users, label: "Finds decision makers" },
+  { icon: Mail, label: "Writes each email" },
+  { icon: CalendarCheck, label: "You get the replies" },
+];
 
 export function Hero() {
   return (
@@ -10,9 +20,19 @@ export function Hero() {
         <image href="/freshlien-plane.svg" x="1298" y="56" width="122" height="76" transform="rotate(-27 1359 94)" />
       </svg>
       <div className={`container ${s.copy}`}>
-        <h1>Your AI startup’s first customers. <span>Found from your website.</span></h1>
-        <p>Enter your website. In about a minute FreshLien reads it, picks who buys, finds the companies and decision makers, and writes your first email. Then we launch it with you, with {FREE_EMAILS} emails on us.</p>
+        <p className={s.badge}><b>New</b> The AI agent that finds your first customers</p>
+        <h1>Your startup’s first customers. <span>On us. <i>For free.</i></span></h1>
+        <ul className={s.perks}>
+          <li><Gift size={15} aria-hidden="true" />First {FREE_EMAILS} emails free</li>
+          <li><ShieldCheck size={15} aria-hidden="true" />No sales team or email setup</li>
+        </ul>
         <WebsiteStart />
+        <p className={s.what}>Our AI agent reads your website, picks who buys, finds the decision makers, writes each email and follows up. You approve once. We send.</p>
+        <ol className={s.flow} aria-label="What happens after you enter your website">
+          {FLOW.map(({ icon: Icon, label }, i) => (
+            <li key={label} style={{ "--i": i } as React.CSSProperties}><span><Icon size={17} aria-hidden="true" /></span>{label}</li>
+          ))}
+        </ol>
       </div>
     </section>
   );
