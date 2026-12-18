@@ -30,7 +30,7 @@ export function Preview() {
         <div className={s.empty}>
           <span className="eyebrow-brand">Free preview</span>
           <h1 className="h-display">Preview your outreach.</h1>
-          <p className="lead">Share your voice agency website or service overview to see potential matches and a sample email. Nothing will be sent.</p>
+          <p className="lead">Share your website or describe your offer to see potential matches and a sample email. Nothing will be sent.</p>
           <Link href="/demo" className="btn btn-primary">Book a demo <ArrowIcon size={11} /></Link>
         </div>
       </div>

@@ -247,7 +247,7 @@ export function Booking() {
           <label className="field">
             <span className="label">What should we cover? <i>optional</i></span>
             <textarea className={`textarea ${s.textarea}`} rows={3} value={guest.note} onChange={(e) => setGuest({ ...guest, note: e.target.value })}
-              placeholder="We build AI receptionists for dental clinics in Texas." />
+              placeholder="We built a scheduling app for clinics in Texas." />
           </label>
           {failed && slot ? (
             <p className="field-error" role="alert">Couldn't send the booking. <a href={mailtoUrl(slot, guest, when)} style={{ color: "inherit", textDecoration: "underline" }}>Email it instead</a> and we'll confirm.</p>

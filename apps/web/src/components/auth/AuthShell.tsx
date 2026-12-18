@@ -10,8 +10,8 @@ const POINTS = ["Review every campaign before it sends", "Follow-ups stop on rep
 function Stage({ goal }: { goal: string }) {
   return (
     <div className={s.panel}>
-      <p className={s.kicker}>For AI voice agencies</p>
-      <h2 className={s.panelTitle}>From the first email to a booked voice demo.</h2>
+      <p className={s.kicker}>Customer outreach</p>
+      <h2 className={s.panelTitle}>Find customers for what you built.</h2>
       <figure className={s.shot}>
         <div className={s.browser}>
           <div className={s.browserBar} aria-hidden="true">

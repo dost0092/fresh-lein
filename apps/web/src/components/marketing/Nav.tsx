@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Logo } from "@/components/Logo";
-import { solutions } from "@/lib/site";
+import { featuredSolutions as solutions } from "@/lib/site";
 import { Person } from "@/components/ui/Identity";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import s from "./marketing.module.css";
@@ -24,7 +24,7 @@ const MENUS: MenuDef[] = [
   {
     id: "product", label: "Product",
     feature: {
-      image: "/photos/focus.webp", label: "Product tour", title: "From a brief to a voice demo.",
+      image: "/photos/focus.webp", label: "Product tour", title: "From a brief to a reply.",
       action: "Explore the product", href: "/product",
     },
     items: [
@@ -56,7 +56,7 @@ const MENUS: MenuDef[] = [
       { href: "/#compare", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
     ],
-    foot: { href: "/demo", label: "Plan your first voice campaign" },
+    foot: { href: "/demo", label: "Plan your first campaign" },
   },
 ];
 const LINKS = [{ href: "/product#how-it-works", label: "How it works" }, { href: "/pricing", label: "Pricing" }];

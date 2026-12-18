@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { partners } from "@/lib/proof";
-import { solutions, type Solution } from "@/lib/site";
+import { featuredSolutions as solutions, type Solution } from "@/lib/site";
 import { SampleEmail } from "../SampleEmail";
 import { OutreachIcon } from "./OutreachIcon";
 import { SectionHead } from "./SectionHead";
@@ -50,7 +50,7 @@ export function Showcase() {
           center
           eyebrow={partners.length ? "Partners" : "Use cases"}
           title={partners.length ? "Built with our partners" : "Who do you want to reach?"}
-          sub={partners.length ? undefined : "Choose an industry to see how a brief becomes a personal email."}
+          sub={partners.length ? undefined : "Pick an example to see how one sentence becomes a personal email."}
         />
         <div className={s.caseTabs} role="tablist" aria-label={partners.length ? "Partners" : "Use cases"}>
           {cases.map((x, n) => (

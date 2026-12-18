@@ -99,7 +99,7 @@ export function Demo() {
       </fieldset>
       <label className="field">
         <span className="label">Who do you need to reach? <span className="muted">(optional)</span></span>
-        <textarea className="textarea" rows={3} value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="Practice managers in Texas for our AI receptionist…" />
+        <textarea className="textarea" rows={3} value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="Practice managers in Texas for our scheduling app…" />
       </label>
       <input className={s.trap} tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} name="company_fax" />
       {state === "failed" && (

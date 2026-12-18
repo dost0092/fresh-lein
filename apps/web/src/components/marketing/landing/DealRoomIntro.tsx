@@ -46,7 +46,7 @@ export function DealRoomIntro() {
         <div className={s.split} data-reveal>
           <div className={`${s.splitCopy} ${story.copy}`}>
             <SectionHead eyebrow="Data Room" title={<>One link for each reader. <em>See what they open.</em></>}
-              sub="Share your agency’s call flows, service options and pricing with a private link for each prospect." />
+              sub="Give each prospect one private link to your product demo, proposal and pricing." />
             <ul className={story.notes}>
               <li><Icon name="folder" /><div><b>Keep the latest files together</b><p>Group sample conversations, integrations and setup guides by service.</p></div></li>
               <li><Icon name="eye" /><div><b>See where a reader spent time</b><p>Check visits by link, then open a visit to see time spent on each file and slide.</p></div></li>

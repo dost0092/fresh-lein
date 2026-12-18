@@ -48,7 +48,7 @@ export function Footer() {
       <div className={`container ${styles.footerTop}`}>
         <div className={styles.footerBrand}>
           <Logo />
-          <p>Email outreach for agencies selling AI receptionists. Choose your audience and let Autopilot handle the follow-ups.</p>
+          <p>Find customers for your product, website or service. Autopilot handles the emails and follow-ups you approve.</p>
           <div><Link href="/demo#schedule" className="btn btn-primary">Book a demo</Link></div>
           <nav aria-label="Follow FreshLien" className={styles.socialLinks}>
             <a

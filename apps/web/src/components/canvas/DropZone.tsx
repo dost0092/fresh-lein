@@ -21,7 +21,7 @@ const MODES: { id: Mode; icon: IconName; label: string }[] = [
   { id: "ask", icon: "agent", label: "Describe" },
 ];
 
-import { audiences } from "@/lib/voice";
+import { examples as audiences } from "@/lib/starters";
 const GOALS: { label: string; icon: IconName; text: string }[] = [
   ...audiences.map(a => ({ label: a.name, icon: a.icon, text: a.brief })),
 ];
@@ -209,7 +209,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
                   value={ask}
                   onChange={(e) => setAsk(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); goAsk(); } }}
-                  placeholder="Find dental practice managers in London for an AI receptionist demo…"
+                  placeholder="Find restaurant owners in London for my photography business…"
                   aria-label="Describe who you need"
                   rows={2}
                 />

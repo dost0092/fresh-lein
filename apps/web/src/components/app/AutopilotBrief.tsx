@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { audiences } from "@/lib/voice";
+import { examples as audiences } from "@/lib/starters";
 import { handOffBrief, markets, suggestBrief } from "@/lib/brief";
 import { Icon } from "@/components/Icon";
 import h from "./home.module.css";
@@ -26,9 +26,9 @@ export function AutopilotBrief({ owner, project, ready }: { owner: string; proje
 
   return (
     <form className={h.brief} onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <label htmlFor="autopilot-request"><span className={h.orbit} aria-hidden="true" />Who should hear your demo?</label>
+      <label htmlFor="autopilot-request"><span className={h.orbit} aria-hidden="true" />What did you build, and who is it for?</label>
       <textarea ref={input} id="autopilot-request" maxLength={1200} rows={2} value={text}
-        placeholder="We build AI receptionists for dental clinics. Find practice managers in Dallas…"
+        placeholder="I built an AI tool for interview notes. Find recruiting agencies in Dallas…"
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } }} />
       {!text && <div className={h.examples} role="group" aria-label="Try an example brief">
