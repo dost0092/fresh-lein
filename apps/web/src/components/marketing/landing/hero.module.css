@@ -167,6 +167,23 @@
 .flow li { gap:6px; padding:0 16px 0 0; font-size:13px; font-weight:500; color:#6a7892; }
 .flow li svg { color:#8796b0; }
 .flow li:not(:last-child)::after { right:4px; width:8px; border-top:1px solid #c6d1e3; }
+/* Console touch: the same restraint as the app (neutral greys, 1px borders, 6–8px corners,
+   almost no shadow). The hook, the plane and the one-screen fit stay as they are. */
+.hero { background:linear-gradient(#fff, #fafafb 70%, #f6f7f9); }
+.hero::before { opacity:.3; }
+.badge { border-radius:6px; padding:3px 10px 3px 3px; border-color:#e4e5e6; color:#3d3f43; }
+.badge b { border-radius:4px; background:#2552c9; }
+.copy h1 { color:#1f2123; }
+.perks li { border-radius:6px; background:#f4f4f5; color:#3d3f43; }
+.perks svg { color:#6d7178; }
+.start { padding:5px; border:1px solid #c9cbcf; border-radius:10px; box-shadow:0 1px 2px #1f21230d; }
+.start:focus-within { border-color:#2552c9; box-shadow:0 0 0 3px #e8eefc; }
+.start button { border-radius:6px; background:#2552c9; font-weight:500; }
+.start button:hover { background:#1d43a8; }
+.actions a, .watch { color:#6d7178; }
+.flow li { color:#6d7178; }
+.flow li svg { color:#a9acb1; }
+.flow li:not(:last-child)::after { border-top-color:#d2d3d6; }
 @media (max-width:600px) {
   .hero { min-height:calc(100vh - 64px); min-height:calc(100svh - 64px); }
   .copy h1 { font-size:clamp(32px,min(9.4vw,6svh),44px); }

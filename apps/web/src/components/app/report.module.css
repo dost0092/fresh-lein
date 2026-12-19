@@ -11,7 +11,7 @@
 .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--p-line); font-size: 12px; color: var(--p-muted); }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #14161f; letter-spacing: -0.01em; font-size: 13px; }
 .date { font-variant-numeric: tabular-nums; }
-.title { margin: 34px 0 6px; font-family: var(--font-serif); font-weight: 500; font-size: 38px; letter-spacing: -0.02em; line-height: 1.05; }
+.title { margin: 24px 0 4px; font-family: var(--font-sans); font-weight: 650; font-size: 22px; letter-spacing: -0.01em; line-height: 1.25; }
 .lede { margin: 0 0 28px; font-size: 14px; color: var(--p-muted); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 34px; border-top: 1px solid var(--p-line); border-bottom: 1px solid var(--p-line); }
 .stats > div { padding: 14px 16px 16px 0; }
@@ -43,7 +43,7 @@
 @media screen and (max-width: 620px) {
   .wrap { width: 100%; min-width: 0; padding-inline: 16px; }
   .paper { overflow-wrap: anywhere; padding: 22px 16px; }
-  .title { font-size: 30px; }
+  .title { font-size: 20px; }
   .stats > div:nth-child(3) { border-left: 0; padding-left: 0; }
   .stats > div:nth-child(n+3) { border-top: 1px solid var(--p-line); }
   .stats dd { font-size: 22px; }
@@ -68,7 +68,7 @@
   .section { break-inside: auto; }
   .section h3 { break-after: avoid; }
 }
-.options button { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: start; gap: 4px 12px; text-align: left; border: 1px solid var(--line-2); border-radius: 14px; padding: 16px; background: var(--bg-2); color: var(--fg); cursor: pointer; font: inherit; font-size: 14px; }
+.options button { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: start; gap: 4px 12px; text-align: left; border: 1px solid var(--line-2); border-radius: 8px; padding: 16px; background: var(--bg-2); color: var(--fg); cursor: pointer; font: inherit; font-size: 14px; }
 .options button[aria-pressed="true"] { border-color: var(--signal); box-shadow: 0 0 0 2px var(--signal-soft); }
 .options :global(.icon) { color: var(--signal); grid-row: span 2; }
 .options button span { color: var(--muted); font-size: 12.5px; }

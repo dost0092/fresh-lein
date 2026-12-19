@@ -14,6 +14,6 @@
 .copyHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .copy textarea { resize: vertical; min-height: 110px; line-height: 1.55; font-family: inherit; }
 .copyFoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.warn { list-style: none; margin: 0; padding: 10px 12px; border: 1px solid var(--warn-line); background: var(--warn-soft); border-radius: 10px; display: grid; gap: 4px; font-size: 13px; }
+.warn { list-style: none; margin: 0; padding: 10px 12px; border: 1px solid var(--warn-line); background: var(--warn-soft); border-radius: 8px; display: grid; gap: 4px; font-size: 13px; }
 .warn li { display: flex; gap: 6px; align-items: flex-start; }
 .warn li :global(.icon) { color: var(--warn); margin-top: 3px; flex: none; }

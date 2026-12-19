@@ -4,6 +4,7 @@ import { ANNOUNCEMENT } from "@/lib/announce";
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 import { WalkthroughDialog } from "@/components/Walkthrough";
 import "./globals.css";
+import "./console.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
