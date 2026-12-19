@@ -32,6 +32,11 @@ export function openWalkthrough(at = 0, tutorial = overview) {
   window.dispatchEvent(new CustomEvent(OPEN, { detail: { at, tutorial } }));
 }
 
+/** Pauses every video and audio on the page except `keep`, so only one ever has sound. */
+function pauseOthers(keep?: HTMLMediaElement | null) {
+  document.querySelectorAll<HTMLMediaElement>("video, audio").forEach((m) => { if (m !== keep && !m.paused) m.pause(); });
+}
+
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 /** The video with its chapters. `autoPlay` starts it (the dialog); inline it waits for a click. */
@@ -67,7 +72,7 @@ export function WalkthroughPlayer({ tutorial = overview, autoPlay = false, start
           preload={autoPlay ? "auto" : "none"}
           controls={started}
           playsInline
-          onPlay={() => setStarted(true)}
+          onPlay={(e) => { pauseOthers(e.currentTarget); setStarted(true); }}
           onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}
           aria-label={tutorial.title}
         >
@@ -110,9 +115,17 @@ export function WalkthroughDialog() {
   const back = useRef<HTMLElement | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
+  // Site-wide: when any video starts, pause the rest, so two films never talk over each other.
+  useEffect(() => {
+    const onPlay = (e: Event) => { if (e.target instanceof HTMLMediaElement) pauseOthers(e.target); };
+    document.addEventListener("play", onPlay, true);
+    return () => document.removeEventListener("play", onPlay, true);
+  }, []);
+
   useEffect(() => {
     const on = (e: Event) => {
       back.current = document.activeElement as HTMLElement | null;
+      pauseOthers();
       const detail = (e as CustomEvent<{ at: number; tutorial: Tutorial }>).detail;
       setOpen({ at: detail?.at ?? 0, tutorial: detail?.tutorial ?? overview });
     };
