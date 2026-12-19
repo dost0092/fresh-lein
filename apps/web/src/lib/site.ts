@@ -19,7 +19,7 @@ import { starters, examples } from "./starters";
 
 const voiceSolutions: Solution[] = audiences.map(a => ({
   slug: a.slug, name: a.name, short: a.short,
-  headline: "Sell AI receptionists to", headlineSerif: a.slug === "auto-service" ? "auto repair shops."
+  headline: "Sell virtual receptionists to", headlineSerif: a.slug === "auto-service" ? "auto repair shops."
     : a.slug === "home-services" ? "home service companies." : a.name.toLowerCase() + ".",
   sub: "Reach the people responsible for incoming calls. Show how your receptionist handles " + a.scenario + ".",
   audience: [...a.roles], examplePrompt: a.brief,
@@ -75,7 +75,7 @@ export const integrations: Integration[] = [
 
 export const faqs = [
   { q: "Can I start with just a website?", a: "Yes. We start with your domain and look for a company profile. If your site is too new to match, tell us what you sell in one sentence. New clients begin with a setup call. Existing clients can build a plan in Autopilot." },
-  { q: "Who is FreshLien for?", a: "Anyone selling a product or service to businesses. It works best when your product solves a specific problem for a team, such as an AI app that helps recruiters write interview summaries. FreshLien helps you find the right people and start a conversation by email." },
+  { q: "Who is FreshLien for?", a: "Startups selling products or services to businesses in any industry. A software team can reach recruiters, a food supplier can find restaurant buyers, and a design studio can meet new clients. Start with your website or a short description." },
   { q: "Can I target another industry?", a: "Yes. Describe the businesses, job titles and market you want in a custom campaign. Check your audience and local outreach permissions before approving." },
   {
     q: "What do I get for free?",

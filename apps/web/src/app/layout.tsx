@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Inter, JetBrains_Mono, Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { ANNOUNCEMENT } from "@/lib/announce";
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 import { WalkthroughDialog } from "@/components/Walkthrough";
 import "./globals.css";
 import "./console.css";
 
+const ui = Inter({ subsets: ["latin"], variable: "--font-console", preload: false });
+const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-console-mono", preload: false });
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
 // Used for the opening headline and correspondence inside the workspace.
@@ -36,7 +38,7 @@ const headScript = `(function(){var d=document.documentElement;d.classList.add('
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable} ${ui.variable} ${code.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>

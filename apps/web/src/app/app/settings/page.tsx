@@ -1,222 +1,214 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Icon } from "@/components/Icon";
-import type { IconName } from "@/components/icons";
-import { Skeleton, Tag, ui, useToast } from "@/components/ui/kit";
+import { Skeleton, Tag, useToast } from "@/components/ui/kit";
 import { CompanyLogo, Person, domainOf } from "@/components/ui/Identity";
 import { useTheme } from "@/components/ThemeToggle";
 import { useProfile, type Profile } from "@/components/app/useProfile";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
+import { Section, Sheet, type TocItem } from "@/components/app/Sheet";
 import { clearLocalAccount } from "@/lib/accountSync";
 import { hasSupabase } from "@/lib/supabase/config";
+import type { Project } from "@/lib/types";
 import s from "@/components/app/settings.module.css";
 
-const SECTIONS: { id: string; label: string; icon: IconName }[] = [
+const SECTIONS: TocItem[] = [
   { id: "profile", label: "Profile", icon: "user" },
   { id: "company", label: "Company & offer", icon: "company" },
-  { id: "project", label: "This project", icon: "folder" },
+  { id: "project", label: "Project", icon: "folder" },
   { id: "appearance", label: "Appearance", icon: "sun" },
   { id: "sending", label: "Sending", icon: "send" },
   { id: "account", label: "Account", icon: "key" },
 ];
+const WITHOUT_PROJECT = SECTIONS.filter((x) => x.id !== "project");
 
-/** One setting: what it is and why on the left, the control on the right. */
-function Row({ label, help, children, stack }: { label: string; help?: string; children: React.ReactNode; stack?: boolean }) {
+function Row({ label, help, children, field }: { label: string; help?: string; children: React.ReactNode; field?: string }) {
   return (
-    <div className={s.row} data-stack={stack || undefined}>
-      <div className={s.rowText}><b>{label}</b>{help && <small>{help}</small>}</div>
+    <div className={s.row}>
+      <div className={s.rowText}>
+        {field ? <label htmlFor={field}>{label}</label> : <b>{label}</b>}
+        {help && <small id={field && field + "-help"}>{help}</small>}
+      </div>
       <div className={s.rowControl}>{children}</div>
     </div>
   );
 }
 
-export default function SettingsPage() {
-  const { profile, save } = useProfile();
-  const [form, setForm] = useState<Profile>(profile);
+function SaveBar({ dirty, discard, pending = false, label }: { dirty: boolean; discard: () => void; pending?: boolean; label: string }) {
+  return (
+    <div className={s.saveBar} data-dirty={dirty || undefined}>
+      <span role="status">{pending ? "Saving…" : dirty ? "Unsaved changes" : ""}</span>
+      {dirty && <button type="button" className="btn btn-quiet btn-sm" onClick={discard} disabled={pending}>Discard</button>}
+      <button className="btn btn-primary btn-sm" type="submit" disabled={pending || !dirty}>
+        {pending && <Icon name="loader" size="sm" className="spin" />}{label}
+      </button>
+    </div>
+  );
+}
+
+// Keep project edits independent of the profile form and background account refreshes.
+function ProjectForm({ project }: { project: Project }) {
   const toast = useToast();
-  const { theme, set: setTheme } = useTheme();
-  const dirty = JSON.stringify(form) !== JSON.stringify(profile);
-  const [active, setActive] = useState("profile");
+  const [draft, setDraft] = useState<Partial<Pick<Project, "senderName" | "website" | "offer">>>({});
+  const [saving, setSaving] = useState(false);
+  const { senderName, website, offer } = { ...project, ...draft };
+  const dirty = senderName !== project.senderName || website !== project.website || offer !== project.offer;
 
-  useEffect(() => setForm(profile), [profile]);
-
-  const { account, loaded, project, plan } = useAccount();
-  const sending: boolean | null = loaded ? account.ready.sending : null;
-  const [proj, setProj] = useState({ senderName: "", offer: "", website: "" });
-  const [savingProj, setSavingProj] = useState(false);
-  useEffect(() => { if (project) setProj({ senderName: project.senderName, offer: project.offer, website: project.website }); }, [project]);
-  const projDirty = project ? proj.senderName !== project.senderName || proj.offer !== project.offer || proj.website !== project.website : false;
-
-  // Highlight the section in view, like a document outline.
-  useEffect(() => {
-    const els = SECTIONS.map((x) => document.getElementById(x.id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver((es) => {
-      const top = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (top) setActive(top.target.id);
-    }, { rootMargin: "-20% 0px -65% 0px" });
-    els.forEach((el) => io.observe(el));
-    // The last sections can't reach the top of the screen; at the bottom, the last one is current.
-    const onScroll = () => { if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) setActive("account"); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
-  }, [project]);
-
-  async function saveProject() {
-    if (!project) return;
-    setSavingProj(true);
-    const r = await fetch("/api/projects", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: project.id, ...proj }) });
-    setSavingProj(false);
-    if (!r.ok) { toast({ tone: "danger", title: "Couldn't save the project" }); return; }
-    refreshAccount();
-    toast({ tone: "ok", title: "Project saved", body: "New emails in this project use it." });
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!dirty || saving) return;
+    setSaving(true);
+    try {
+      const r = await fetch("/api/projects", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: project.id, ...draft }),
+      });
+      if (!r.ok) throw new Error();
+      setDraft({});
+      refreshAccount();
+      toast({ tone: "ok", title: "Project saved" });
+    } catch {
+      toast({ tone: "danger", title: "Couldn’t save the project", body: "Your edits are still here. Try again." });
+    } finally {
+      setSaving(false);
+    }
   }
 
-  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => { setForm((f) => ({ ...f, [k]: v })); };
+  return (
+    <Section id="project" title="Project" note={<span className={s.project}>{project.name}</span>}>
+      <form onSubmit={submit} aria-label="Project settings" aria-busy={saving}>
+        <div className={s.card}>
+          <Row field="sender" label="Sender first name" help="Signs emails from this project.">
+            <input id="sender" aria-describedby="sender-help" className="input" maxLength={80} disabled={saving} value={senderName}
+              onChange={(e) => setDraft({ ...draft, senderName: e.target.value })} placeholder="Jane" />
+          </Row>
+          <Row field="project-site" label="Project website">
+            <div className={s.site}>
+              <CompanyLogo domain={domainOf(website)} name={project.name} size={20} />
+              <input id="project-site" inputMode="url" autoCapitalize="none" maxLength={300} disabled={saving} value={website}
+                onChange={(e) => setDraft({ ...draft, website: e.target.value })} placeholder="acme.com" />
+            </div>
+          </Row>
+          <Row field="project-offer" label="Project offer" help="Used for new campaigns in this project.">
+            <textarea id="project-offer" aria-describedby="project-offer-help" className="textarea" maxLength={600} disabled={saving} value={offer}
+              onChange={(e) => setDraft({ ...draft, offer: e.target.value })} />
+          </Row>
+        </div>
+        <SaveBar dirty={dirty} pending={saving} discard={() => setDraft({})} label="Save project" />
+      </form>
+    </Section>
+  );
+}
+
+export default function SettingsPage() {
+  const { profile, save } = useProfile();
+  const [draft, setDraft] = useState<Partial<Profile>>({});
+  const form = { ...profile, ...draft };
+  const dirty = (Object.keys(draft) as (keyof Profile)[]).some((k) => form[k] !== profile[k]);
+  const toast = useToast();
+  const { theme, set: setTheme } = useTheme();
+  const { account, loaded, project, plan } = useAccount();
+  const sending = account.ready.sending;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    const maxBudget = Math.min(100, Math.max(1, form.maxBudget));
-    save({ ...form, maxBudget, defaultBudget: Math.min(maxBudget, Math.max(1, form.defaultBudget)) });
-    toast({ tone: "ok", title: "Settings saved", body: "Your autopilot uses these from the next email." });
+    if (!dirty) return;
+    save(form);
+    setDraft({});
+    toast({ tone: "ok", title: "Settings saved" });
   }
 
-  const sections = SECTIONS.filter((x) => x.id !== "project" || project);
-
   return (
-    <div className={s.page}>
-      <header className={s.head}>
-        <h1 className={s.title}>Settings</h1>
-        <p className={s.sub}>Who your emails come from, what they offer, and how the app looks. Changes apply from the next email.</p>
-      </header>
-
-      <div className={s.layout}>
-        <nav className={s.toc} aria-label="Settings sections">
-          {sections.map((x) => (
-            <a key={x.id} href={`#${x.id}`} className={s.tocLink} aria-current={active === x.id ? "true" : undefined} onClick={() => setActive(x.id)}>
-              <Icon name={x.icon} size="sm" />{x.label}
-            </a>
-          ))}
-        </nav>
-
-        <form className={s.body} onSubmit={submit}>
-          <section id="profile" className={s.section}>
-            <h2>Profile</h2>
+    <Sheet title="Settings" sub="Manage your sender details, company and account." toc={project ? SECTIONS : WITHOUT_PROJECT}>
+      <div className={s.body}>
+        <form className={s.profile} onSubmit={submit} aria-label="Profile and company settings">
+          <Section id="profile" title="Profile">
             <div className={s.card}>
               <div className={s.who}>
-                <Person name={form.name || account.name || "You"} photo={account.avatar} size={48} />
-                <span className={s.whoText}><b>{form.name || account.name || "Your name"}</b><small>{account.email || form.email || "Not signed in"}</small></span>
-                <Tag tone={account.paid ? "ok" : "neutral"}>{plan.name} plan</Tag>
+                <Person name={form.name || account.name || "You"} photo={account.avatar} size={36} />
+                <span className={s.whoText}>
+                  <b>{form.name || account.name || "Your name"}</b>
+                  <small>{account.email || form.email || (loaded ? "This browser only" : "Loading…")}</small>
+                </span>
+                {loaded && <Tag tone={account.plan !== "free" ? "ok" : "neutral"}>{plan.name} plan</Tag>}
               </div>
-              <Row label="Your name" help="Every email is signed with it. People answer a person.">
-                <input className="input" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Jane Doe" autoComplete="name" />
+              <Row field="profile-name" label="Your name" help="The default name on outgoing emails.">
+                <input id="profile-name" aria-describedby="profile-name-help" className="input" maxLength={120} value={form.name}
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Jane Doe" autoComplete="name" />
               </Row>
-              <Row label="Email signature" help="Added under every reply you send from the inbox." stack>
-                <textarea className="textarea" style={{ minHeight: 76 }} value={form.signature} onChange={(e) => set("signature", e.target.value)} placeholder={"Jane Doe\nCEO, Acme\n+1 415 555 0100"} />
+              <Row field="signature" label="Email signature" help="Appears under replies sent from the inbox.">
+                <textarea id="signature" aria-describedby="signature-help" className="textarea" maxLength={600} value={form.signature}
+                  onChange={(e) => setDraft({ ...draft, signature: e.target.value })} placeholder={"Jane Doe\nFounder, Acme"} />
               </Row>
             </div>
-          </section>
-
-          <section id="company" className={s.section}>
-            <h2>Company &amp; offer</h2>
+          </Section>
+          <Section id="company" title="Company & offer">
             <div className={s.card}>
-              <Row label="Company" help="As people would write it.">
-                <input className="input" value={form.company} onChange={(e) => set("company", e.target.value)} placeholder="Acme Inc." autoComplete="organization" />
+              <Row field="company-name" label="Company name">
+                <input id="company-name" className="input" value={form.company} maxLength={160}
+                  onChange={(e) => setDraft({ ...draft, company: e.target.value })} placeholder="Acme Inc." autoComplete="organization" />
               </Row>
-              <Row label="Website" help="Your autopilot reads it before writing.">
+              <Row field="company-site" label="Website" help="Autopilot uses this to learn about your product.">
                 <div className={s.site}>
-                  <CompanyLogo domain={domainOf(form.website)} name={form.company || "Company"} size={22} />
-                  <input value={form.website} onChange={(e) => set("website", e.target.value)} placeholder="acme.com" inputMode="url" aria-label="Website" />
+                  <CompanyLogo domain={domainOf(form.website)} name={form.company || "Company"} size={20} />
+                  <input id="company-site" aria-describedby="company-site-help" maxLength={300} value={form.website}
+                    onChange={(e) => setDraft({ ...draft, website: e.target.value })} placeholder="acme.com" autoCapitalize="none" inputMode="url" />
                 </div>
               </Row>
-              <Row label="What you offer" help="Two or three sentences with proof: customers, traction, prices. The more specific, the better the emails." stack>
-                <textarea className="textarea" value={form.offer} onChange={(e) => set("offer", e.target.value)} placeholder="We help clinics cut no-shows with SMS reminders. 40 clinics use it, no-shows down 31%." />
+              <Row field="company-offer" label="What you offer" help="Who do you help, and what problem do you solve?">
+                <textarea id="company-offer" aria-describedby="company-offer-help" className="textarea" maxLength={2000} value={form.offer}
+                  onChange={(e) => setDraft({ ...draft, offer: e.target.value })} placeholder="We help clinics reduce missed appointments with text reminders." />
               </Row>
             </div>
-          </section>
-
-          {project && (
-            <section id="project" className={s.section}>
-              <h2>This project <span className={s.h2Sub}>{project.name}</span></h2>
-              <div className={s.card}>
-                <Row label="Sender first name" help="How this project's emails are signed.">
-                  <input className="input" value={proj.senderName} onChange={(e) => setProj({ ...proj, senderName: e.target.value })} placeholder="Jane" />
-                </Row>
-                <Row label="Website">
-                  <div className={s.site}>
-                    <CompanyLogo domain={domainOf(proj.website)} name={project.name} size={22} />
-                    <input value={proj.website} onChange={(e) => setProj({ ...proj, website: e.target.value })} placeholder="acme.com" aria-label="Project website" />
-                  </div>
-                </Row>
-                <Row label="Offer" help="Used by campaigns you launch from now on." stack>
-                  <textarea className="textarea" value={proj.offer} onChange={(e) => setProj({ ...proj, offer: e.target.value })} />
-                </Row>
-                <div className={s.cardFoot}>
-                  <span>{projDirty ? "Unsaved project changes" : "Saved"}</span>
-                  <button type="button" className="btn btn-primary btn-sm" onClick={saveProject} disabled={savingProj || !projDirty}>{savingProj ? <Icon name="loader" size="sm" className="spin" /> : null}Save project</button>
-                </div>
-              </div>
-            </section>
-          )}
-
-          <section id="appearance" className={s.section}>
-            <h2>Appearance</h2>
-            <div className={s.card}>
-              <Row label="Theme" help="Applies to the app on this device.">
-                <div className={s.themes} role="radiogroup" aria-label="Theme">
-                  {(["light", "dark"] as const).map((t) => (
-                    <button key={t} type="button" role="radio" aria-checked={theme === t} className={s.theme} onClick={() => setTheme(t)}>
-                      <span className={s.themeArt} data-theme-art={t}><i /><i /><i /></span>
-                      {t === "light" ? "Light" : "Dark"}
-                    </button>
-                  ))}
-                </div>
-              </Row>
-            </div>
-          </section>
-
-          <section id="sending" className={s.section}>
-            <h2>Sending</h2>
-            <div className={s.card}>
-              <Row label="Outbound email" help={sending === null ? "Checking…" : sending ? "Connected. Campaigns send from warmed inboxes set up for you." : "Not connected on this server yet. Nothing is sent until it is."}>
-                {sending === null ? <Skeleton w={84} h={20} r={6} /> : <Tag tone={sending ? "ok" : "warn"} live={Boolean(sending)}>{sending ? "Connected" : "Not connected"}</Tag>}
-              </Row>
-              <Row label="Mailboxes, sender name and blocked contacts" help="Who you never email, and the inboxes your emails leave from.">
-                <Link href="/app/sending" className="btn btn-ghost btn-sm">Open sending<Icon name="arrow-right" size="sm" /></Link>
-              </Row>
-              <Row label="Reply alerts and booking link" help="Slack alerts for hot replies, and the time-picker every drafted answer offers.">
-                <Link href="/app/integrations" className="btn btn-ghost btn-sm">Integrations<Icon name="arrow-right" size="sm" /></Link>
-              </Row>
-            </div>
-          </section>
-
-          <section id="account" className={s.section}>
-            <h2>Account</h2>
-            <div className={s.card}>
-              <Row label="Plan" help={`${plan.name} · ${account.balance.toLocaleString()} emails left`}>
-                <Link href="/app/billing" className="btn btn-ghost btn-sm">Plan &amp; billing<Icon name="arrow-right" size="sm" /></Link>
-              </Row>
-              <Row label="Signed in as" help={account.email || "This browser only"}>
-                {hasSupabase && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { clearLocalAccount(); const f = document.createElement("form"); f.method = "post"; f.action = "/auth/signout"; document.body.appendChild(f); f.submit(); }}><Icon name="logout" size="sm" />Sign out</button>}
-              </Row>
-              <Row label="Delete account" help="Removes your campaigns, replies and Data Rooms. We confirm by email first.">
-                <a className={`btn btn-ghost btn-sm ${s.danger}`} href="mailto:hello@freshlien.com?subject=Delete%20my%20FreshLien%20account">Request deletion</a>
-              </Row>
-            </div>
-          </section>
-
-          {dirty && (
-            <div className={ui.saveBar} role="region" aria-label="Unsaved changes">
-              <span><Icon name="unsaved" size="sm" style={{ color: "var(--warn)" }} /> Unsaved changes</span>
-              <div style={{ display: "flex", gap: 8 }}>
-                <button type="button" className="btn btn-quiet btn-sm" onClick={() => setForm(profile)}>Discard</button>
-                <button className="btn btn-primary btn-sm" type="submit">Save changes</button>
-              </div>
-            </div>
-          )}
+          </Section>
+          <SaveBar dirty={dirty} discard={() => setDraft({})} label="Save changes" />
         </form>
+        {project && <ProjectForm key={project.id} project={project} />}
+        <Section id="appearance" title="Appearance">
+          <div className={s.card}>
+            <Row label="Theme" help="Applies immediately on this device.">
+              <div className={s.themes} role="radiogroup" aria-label="Theme">
+                {(["light", "dark"] as const).map((t) => (
+                  <label key={t}>
+                    <input type="radio" name="theme" value={t} checked={theme === t} onChange={() => setTheme(t)} />
+                    <Icon name={t === "light" ? "sun" : "moon"} size="sm" />{t === "light" ? "Light" : "Dark"}
+                  </label>
+                ))}
+              </div>
+            </Row>
+          </div>
+        </Section>
+        <Section id="sending" title="Sending">
+          <div className={s.card}>
+            <Row label="Outbound email" help={!loaded ? "Checking connection…" : sending ? "Campaigns send from your connected mailboxes." : "Campaigns can’t send until your mailboxes are connected."}>
+              {!loaded ? <Skeleton w={84} h={20} r={4} /> : <Tag tone={sending ? "ok" : "warn"}>{sending ? "Connected" : "Not connected"}</Tag>}
+            </Row>
+            <Row label="Mailboxes" help="Manage senders and blocked contacts.">
+              <Link href="/app/sending" className="btn btn-ghost btn-sm">Open sending<Icon name="arrow-right" size="sm" /></Link>
+            </Row>
+            <Row label="Alerts and booking" help="Set a calendar link and Slack alerts.">
+              <Link href="/app/integrations" className="btn btn-ghost btn-sm">Integrations<Icon name="arrow-right" size="sm" /></Link>
+            </Row>
+          </div>
+        </Section>
+        <Section id="account" title="Account">
+          <div className={s.card}>
+            <Row label="Plan" help={loaded ? `${plan.name} · ${account.balance.toLocaleString()} emails left` : "Loading…"}>
+              <Link href="/app/billing" className="btn btn-ghost btn-sm">Plan &amp; billing<Icon name="arrow-right" size="sm" /></Link>
+            </Row>
+            <Row label="Signed in as" help={account.email || (loaded ? "This browser only" : "Loading…")}>
+              {hasSupabase && <form action="/auth/signout" method="post" onSubmit={clearLocalAccount}>
+                <button type="submit" className="btn btn-ghost btn-sm"><Icon name="logout" size="sm" />Sign out</button>
+              </form>}
+            </Row>
+            <Row label="Delete account" help="We confirm by email before removing campaigns, replies and data rooms.">
+              <a className={`btn btn-ghost btn-sm ${s.danger}`} href="mailto:hello@freshlien.com?subject=Delete%20my%20FreshLien%20account"><Icon name="trash" size="sm" />Request deletion</a>
+            </Row>
+          </div>
+        </Section>
       </div>
-    </div>
+    </Sheet>
   );
 }

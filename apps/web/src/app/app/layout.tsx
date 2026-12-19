@@ -11,6 +11,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <UpgradeProvider>
       <ToastProvider>
+        <span hidden data-fresh-console="" />
         <WorkspaceFrame>{children}</WorkspaceFrame>
         <CommandPalette />
         <AppGuide />

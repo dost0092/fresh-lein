@@ -16,15 +16,19 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
   const [data, setData] = useState<Review | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [attempt, retry] = useState(0);
   const [mail, setMail] = useState(0);
 
   useEffect(() => {
-    fetch(`/api/campaigns/${id}`).then(async (r) => {
+    const controller = new AbortController();
+    setError(""); setMail(0);
+    fetch(`/api/campaigns/${id}`, { signal: controller.signal }).then(async (r) => {
       const j = (await r.json()) as Sourced<Review> & { error?: string };
       if (!r.ok) throw new Error(j.error ?? "Couldn't load the lead list.");
-      setData(j.data);
-    }).catch((e) => setError((e as Error).message));
-  }, [id]);
+      if (!controller.signal.aborted) setData(j.data);
+    }).catch((e) => { if (!controller.signal.aborted) setError((e as Error).message); });
+    return () => controller.abort();
+  }, [id, attempt]);
 
   async function approve() {
     setBusy(true); setError("");
@@ -41,20 +45,21 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
     <section className={s.panel} aria-labelledby="review-title">
       <header className={s.head}>
         <div>
-          <span className={s.eyebrow}><span className="dot dot-live" />{automatic ? "Autopilot enabled" : "Manual approval"}</span>
+          <span className={s.eyebrow}>{automatic ? "Autopilot enabled" : "Manual approval"}</span>
           <h2 id="review-title">{automatic ? "Autopilot can approve these matches" : "Review your audience"}</h2>
           <p>{automatic ? "Sending can start automatically. Turn off Autopilot to review new matches yourself." : "Check the people and first emails before you approve sending."}</p>
         </div>
-        <button className="btn btn-signal" onClick={approve} disabled={busy || !data?.people.length}>
-          {busy ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="approve" size="sm" />}Approve & start sending
+        <button className={s.run} onClick={approve} disabled={busy || !data?.people.length}>
+          {busy ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="play" size="sm" />}Approve & start sending
         </button>
       </header>
 
       {error && <p className="field-error" role="alert" style={{ padding: "0 20px" }}>{error}</p>}
 
-      <div className={s.grid}>
+      {!!error && !data ? <button className="btn btn-ghost btn-sm" onClick={() => retry(n => n + 1)}>Try again</button> : <div className={s.grid}>
         <div className={s.people}>
           <span className="label-mono">{data ? `${data.people.length} best matches` : "Loading leads"}</span>
+          {data && !data.people.length && <p className={s.mailEmpty}>No people to review yet. <button className="btn btn-ghost btn-xs" onClick={() => { setData(null); retry(n => n + 1); }}>Check again</button></p>}
           <ul>
             {!data && Array.from({ length: 5 }, (_, i) => <li key={i} className={s.skel} />)}
             {data?.people.slice(0, 12).map((p, i) => (
@@ -66,10 +71,10 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
           </ul>
         </div>
         <div className={s.mail}>
-          <div className={s.mailTabs} role="tablist" aria-label="First email previews">
+          <div className={s.mailTabs} role="group" aria-label="First email previews">
             <span className="label-mono">First email</span>
             {data?.emails.map((m, i) => (
-              <button key={i} role="tab" aria-selected={i === mail} className={s.mailTab} onClick={() => setMail(i)}>{m.to.split(",")[0] || `Lead ${i + 1}`}</button>
+              <button key={i} aria-pressed={i === mail} className={s.mailTab} onClick={() => setMail(i)}>{m.to.split(",")[0] || `Lead ${i + 1}`}</button>
             ))}
           </div>
           {e ? (
@@ -81,7 +86,7 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
             <p className={s.mailEmpty}>{data ? "No previews available yet. Refresh the page to check again." : "Loading previews…"}</p>
           )}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

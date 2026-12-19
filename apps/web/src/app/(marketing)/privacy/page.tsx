@@ -30,6 +30,9 @@ export default function Page() {
       <h2>Why we use it</h2>
       <p>To run the service you signed up for, to keep it secure, to answer you and to meet legal obligations. Contacting professionals about relevant business is based on legitimate interest, balanced by the opt-out above. We don’t sell personal data.</p>
 
+      <h2>Website scans</h2>
+      <p>When you request a scan, we use the public domain and discard paths, query strings and fragments. We may send that domain to Apify to read the homepage. Our analysis and business data providers help us identify potential customers and draft a message. A scan does not send email. Results may be reused for the same domain for up to six hours. Please enter only a public business website.</p>
+
       <h2>Who processes it for us</h2>
       <p>Our hosting provider, our database and authentication provider, our data and sending provider, and our payment processor. Each processes data only on our instructions.</p>
 

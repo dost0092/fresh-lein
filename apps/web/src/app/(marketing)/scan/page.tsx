@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Find customers from your website",
-  description: "Enter your website. FreshLien reads it, picks who buys, finds matching companies and decision makers, and writes your first email in about a minute.",
+  description: "Find potential customers for your startup, review matching companies and preview your first email. Free to scan. Nothing is sent.",
   path: "/scan",
 });
 

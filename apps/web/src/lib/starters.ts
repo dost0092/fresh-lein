@@ -3,9 +3,9 @@ import { audiences } from "./voice";
 // Shared by the public examples and the signed-in campaign editor.
 export const starters = [
   {
-    slug: "ai-tools", name: "AI tools", icon: "target", market: "US",
-    brief: "I built an AI tool that turns interviews into candidate summaries. Find recruiting agency owners in the United States.",
-    headline: "Find teams that need", end: "your AI tool.",
+    slug: "ai-tools", name: "Software", icon: "target", market: "US",
+    brief: "I built a tool that turns interviews into candidate summaries. Find recruiting agency owners in the United States.",
+    headline: "Find teams that need", end: "your app.",
     short: "Reach recruiting agency owners.",
     roles: ["Agency Owner", "Head of Recruitment", "Recruitment Director"],
     subject: "interview notes",

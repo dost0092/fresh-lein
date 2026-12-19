@@ -14,7 +14,7 @@ export function HowItWorks() {
           center
           eyebrow="How it works"
           title="Watch a second example"
-          sub="In this 28-second demo, an AI receptionist startup reaches out to dental practices. All videos use sample data."
+          sub="In this 28-second demo, a virtual receptionist startup reaches out to dental practices. All videos use sample data."
         />
         <div className={s.howPlayer} data-reveal>
           <WalkthroughPlayer />

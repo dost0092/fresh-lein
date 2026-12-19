@@ -48,7 +48,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   const server = remote.data?.find((c) => c.id === id);
   const c = local ? { ...local, ...(server ?? {}) } : server;
 
-  if (!ws.ready || (remote.loading && !local)) return <div className={s.missing}><span className="spin" style={{ width: 16, height: 16, border: "2px solid var(--line-2)", borderTopColor: "var(--signal)", borderRadius: "50%" }} /></div>;
+  if (!ws.ready || (remote.loading && !local)) return <div className={s.missing} role="status">Loading campaign…<span className="spin" style={{ width: 16, height: 16, border: "2px solid var(--line-2)", borderTopColor: "var(--signal)", borderRadius: "50%" }} /></div>;
   if (remote.error) return <div className={s.missing} role="alert">
     <b>Campaign details unavailable</b><span>{remote.error}</span>
     <button className="btn btn-outline" onClick={remote.reload}>Try again</button>
@@ -130,7 +130,11 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             <Link href="/app/campaigns" className={s.back} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Icon name="arrow-left" size="xs" /> Campaigns</Link>
             <h1 className={s.title}>{c.name}</h1>
             <p className={s.sub}>{p?.audienceSummary ?? "Replies land in your inbox."}</p>
-            <SendingNow id={id} />
+            <button type="button" className={s.campaignId} aria-label="Copy campaign ID" title={id} onClick={async () => {
+              try { await navigator.clipboard.writeText(id); setNote("Campaign ID copied."); }
+              catch { setNote("Unable to copy. Select the campaign ID manually."); }
+            }}><span>{id}</span><Icon name="copy" size="xs" /></button>
+            <SendingNow key={`${id}-${c.status}-${c.autopilot}`} id={id} />
           </div>
           <div className={s.actions}>
             <StatusBadge automatic={c.autopilot} status={c.status} />
@@ -138,7 +142,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
               <input type="checkbox" checked={c.autopilot === true} disabled={busy} onChange={(e) => setAutopilot(e.target.checked)} /> Autopilot
             </label>
             {(c.status === "active" || c.status === "paused" || c.status === "launching") && (
-              <button className="btn btn-ghost btn-sm" onClick={toggle} disabled={busy}>
+              <button className={c.status === "paused" ? s.run : "btn btn-ghost btn-sm"} onClick={toggle} disabled={busy}>
                 {c.status === "paused" ? <><Icon name="play" size="sm" /> Resume</> : <><Icon name="pause" size="sm" /> Pause</>}
               </button>
             )}
@@ -177,23 +181,23 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             Paused because your emails ran out. It starts again on its own when you <Link className="link" href="/app/billing#emails">add emails</Link>.
           </p>
         )}
-        {note && <p className={s.note} style={{ marginBottom: 12 }}>{note}</p>}
+        {note && <p role="status" className={s.note} style={{ marginBottom: 12 }}>{note}</p>}
 
       </section>
       <div className={s.inspector}>
         <nav className={s.flow} aria-label="Campaign details">
           {nodes.map((n) => (
-            <button type="button" key={n.id} className={s.node} aria-pressed={open === n.id} aria-controls="node-panel" onClick={() => setOpen(n.id)}>
+            <button type="button" key={n.id} className={s.node} title={n.hint} aria-pressed={open === n.id} aria-controls="node-panel" onClick={() => setOpen(n.id)}>
               <span className={s.nodeIcon}>{n.icon}</span>
-              <span>{n.name}<small>{n.hint}</small></span>
-              <strong>{n.value}</strong>
+              <span>{n.name}</span>
+              {n.value !== "View" && <strong>{n.value}</strong>}
             </button>
           ))}
         </nav>
         <section id="node-panel" aria-label="Selected campaign details" className={s.panel}>
         {open === "brief" && (
           <>
-            <div><span className={s.back}>01 · Brief</span><h2 className={s.panelTitle}>Target audience</h2></div>
+            <div><h2 className={s.panelTitle}>Target audience</h2></div>
             {server?.brief && <p className={s.original}>{server.brief}</p>}
             {p ? (
               <div className={s.kv}>
@@ -210,7 +214,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
         {open === "audience" && (
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
-              <div><span className={s.back}>02 · Audience</span><h2 className={s.panelTitle}>{volume == null ? "Audience" : `${volume.toLocaleString()} people found`}</h2></div>
+              <div><h2 className={s.panelTitle}>{volume == null ? "Audience" : `${volume.toLocaleString()} people found`}</h2></div>
               {people.length > 0 && <button className="btn btn-ghost btn-sm" onClick={exportPeople}><Icon name="export" size="sm" /> CSV</button>}
             </div>
             {people.length > 0 ? (
@@ -245,7 +249,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
 
         {open === "emails" && (
           <>
-            <div><span className={s.back}>03 · Emails</span><h2 className={s.panelTitle}>The sequence</h2></div>
+            <div><h2 className={s.panelTitle}>The sequence</h2></div>
             {p ? (
               <>
                 <div className={s.seq}>{p.emailPlan.map((e, i) => <div key={i} className={s.seqRow}><span className={s.seqDay}>Day {e.day}</span><span>{e.angle}</span></div>)}</div>
@@ -259,7 +263,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
 
         {open === "sending" && (
           <>
-            <div><span className={s.back}>04 · Sending</span><h2 className={s.panelTitle}>{sent} emails sent</h2></div>
+            <div><h2 className={s.panelTitle}>{sent} emails sent</h2></div>
             <div className={s.kv}>
               <div className={s.kvRow}><span>Plan</span><span style={{ textTransform: "capitalize" }}>{account.plan}</span></div>
               <div className={s.kvRow}><span>Daily budget</span><span>{c.dailyBudgetUsd != null ? `$${c.dailyBudgetUsd}/day` : "—"}</span></div>
@@ -272,9 +276,9 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
 
         {open === "replies" && (
           <>
-            <div><span className={s.back}>05 · Replies</span><h2 className={s.panelTitle}>{c.metricsUnavailable ? "Replies unavailable" : `${c.replies} replies · ${c.interested} interested`}</h2></div>
+            <div><h2 className={s.panelTitle}>{c.metricsUnavailable ? "Replies unavailable" : `${c.replies} replies · ${c.interested} interested`}</h2></div>
             <StepPerformanceTable id={id} />
-            <p className={s.note}>{c.metricsUnavailable ? "Refresh campaign metrics to check for new replies." : c.replies ? "Replies are sorted by intent in your inbox. Your autopilot drafts an answer; you press send." : "Nothing yet. Replies usually start 2–4 days after the first email."}</p>
+            <p className={s.note}>{c.metricsUnavailable ? "Refresh campaign metrics to check for new replies." : c.replies ? "Replies are sorted by intent in your inbox. Autopilot drafts an answer for you to review." : "You’ll see responses here as soon as they arrive."}</p>
             <Link href="/app/inbox" className="btn btn-primary btn-sm" style={{ justifySelf: "start" }}><Icon name="reply" size="sm" /> Open inbox</Link>
           </>
         )}

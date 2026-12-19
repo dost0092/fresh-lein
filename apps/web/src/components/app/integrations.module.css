@@ -14,7 +14,7 @@
   box-shadow: var(--shadow); display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; padding: 18px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-2);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
-.card:hover { border-color: var(--line-3); box-shadow: 0 8px 24px -12px rgba(27, 35, 80, .18); transform: translateY(-1px); }
+.card:hover { border-color: var(--line-3); background: var(--surface); }
 .card[data-on] { border-color: var(--ok-line, var(--signal-line)); }
 .card h3 { margin: 6px 0 0; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
 .card p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }

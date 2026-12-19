@@ -17,7 +17,7 @@ function Ring({ value }: { value: number }) {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" className={s.ring}>
       <circle cx="9" cy="9" r={r} fill="none" stroke="var(--line-2)" strokeWidth="2.2" />
-      <circle cx="9" cy="9" r={r} fill="none" stroke={value >= 1 ? "var(--ok)" : "var(--orange)"} strokeWidth="2.2" strokeLinecap="round"
+      <circle cx="9" cy="9" r={r} fill="none" stroke={value >= 1 ? "var(--ok)" : "var(--signal)"} strokeWidth="2.2" strokeLinecap="round"
         strokeDasharray={c} strokeDashoffset={c * (1 - value)} transform="rotate(-90 9 9)" />
     </svg>
   );
@@ -102,11 +102,11 @@ export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () =
           </Fragment>
         ))}
       </nav>
-      <button className={s.search} aria-label="Search campaigns, people and pages" onClick={openPalette}>
+      {collapsed && <button className={s.search} aria-label="Search campaigns, people and pages" onClick={openPalette}>
         <Icon name="search" size="sm" />
         <span>Search campaigns, people and pages</span>
         <kbd className="kbd">⌘K</kbd>
-      </button>
+      </button>}
       <div className={s.right}>
         <TutorialButton />
         <Setup />

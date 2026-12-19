@@ -9,12 +9,12 @@ import type { IconName } from "@/components/icons";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { refreshJourney } from "@/components/app/useJourney";
 import { useProfile } from "@/components/app/useProfile";
-import { Field, Notice, Panel, Section, sheet } from "@/components/app/Sheet";
+import { Field, Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
 import { productDomain } from "@/lib/productDomain";
 import { Flag, Person as PersonMark } from "@/components/ui/Identity";
 import { downloadFile } from "@/components/app/ui";
 import { markets as MARKETS, defaultMarket, suggestBrief, takeBrief } from "@/lib/brief";
-import { PLANS } from "@/lib/plans";
+import { PLANS, PRICE_PER_EMAIL } from "@/lib/plans";
 import type { Person, Proposal } from "@/lib/types";
 import { FIELD_LABEL, sequence, tokens } from "@/lib/messages";
 import { templates as audiences } from "@/lib/starters";
@@ -59,19 +59,21 @@ function Picker<T extends string>({ label, value, options, onChange, icon }: {
   const matches = options.filter((o) => (o.label + " " + o.id).toLowerCase().includes(filter.toLowerCase().trim()));
   const cur = options.find((o) => o.id === value);
   return (
-    <div className={s.picker} ref={ref}>
-      <button type="button" className={s.chip} aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${cur?.label}`} onClick={() => { setFilter(""); setOpen(!open); }}>
+    <div className={s.picker} ref={ref} onBlur={(event) => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
+      <button type="button" className={s.chip} aria-haspopup="dialog" aria-expanded={open} aria-label={`${label}: ${cur?.label}`} onClick={() => { setFilter(""); setOpen(!open); }}>
         {icon ?? cur?.icon}<span>{cur?.label}</span><Icon name="chevron-down" size="xs" />
       </button>
       {open && (
-        <div className={s.menu} role="menu" aria-label={label}>
+        <div className={s.menu} role="dialog" aria-label={label}>
           <p className={s.menuLabel}>{label}</p>
           {options.length > 12 && <input type="search" aria-label="Search markets" autoFocus className="input" placeholder="Search markets" value={filter} onKeyDown={(e) => {
             if (e.key === "Enter") { e.preventDefault(); if (matches.length === 1) { onChange(matches[0].id); setOpen(false); ref.current?.querySelector("button")?.focus(); } }
           }} onChange={(e) => setFilter(e.target.value)} />}
           {!matches.length && <p className={s.menuLabel}>No markets found</p>}
           {matches.map((o) => (
-            <button key={o.id} type="button" role="menuitemradio" aria-checked={o.id === value} className={s.menuItem} onClick={() => { onChange(o.id); setOpen(false); }}>
+            <button key={o.id} type="button" aria-pressed={o.id === value} className={s.menuItem} onClick={() => { onChange(o.id); setOpen(false); ref.current?.querySelector("button")?.focus(); }}>
               {o.icon && <span className={s.menuIcon}>{o.icon}</span>}
               <span className={s.menuText}><b>{o.label}</b>{o.sub && <small>{o.sub}</small>}</span>
               {o.id === value && <Icon name="check" size="sm" />}
@@ -91,8 +93,8 @@ function EmailPreview({ book, plan, sender, market, stage }: { stage: string; bo
   const e = seq[n];
   return (
     <Panel>
-      <div className={s.mailTabs} role="tablist" aria-label="Emails in the sequence">
-        {seq.map((x, i) => <button key={i} type="button" role="tab" aria-selected={n === i} onClick={() => setN(i)}>{i === 0 ? "First email" : `Follow-up · day ${x.day}`}</button>)}
+      <div className={s.mailTabs} role="group" aria-label="Emails in the sequence">
+        {seq.map((x, i) => <button key={i} type="button" aria-pressed={n === i} onClick={() => setN(i)}>{i === 0 ? "First email" : `Follow-up · day ${x.day}`}</button>)}
       </div>
       <div className={s.mail}>
         <p className={s.mailSubject}><span>Subject</span>{e.subject.replace("{first}", "Maya").replace("{their_company}", "their company")}</p>
@@ -107,32 +109,6 @@ function EmailPreview({ book, plan, sender, market, stage }: { stage: string; bo
         <span>Plain text, under 90 words</span>
       </div>
     </Panel>
-  );
-}
-
-// What the autopilot is doing while it builds the plan: each line spins, then ticks, like the tour
-// on the landing page. Nothing claims a percentage.
-function AgentWork({ busy, steps }: { busy: boolean; steps: [string, string][] }) {
-  const [at, setAt] = useState(0);
-  useEffect(() => {
-    if (!busy) { setAt(0); return; }
-    const t = setInterval(() => setAt((n) => Math.min(n + 1, steps.length - 1)), 2600);
-    return () => clearInterval(t);
-  }, [busy, steps.length]);
-  return (
-    <ol className={s.work} aria-live="polite" data-busy={busy || undefined}>
-      {steps.map(([idle, doing], i) => {
-        const state = !busy ? "idle" : i < at ? "done" : i === at ? "now" : "next";
-        return (
-          <li key={i} data-state={state}>
-            <span className={s.mark}>
-              {state === "done" ? <Icon name="check" size="xs" /> : state === "now" ? <Icon name="loader" size="xs" className="spin" /> : <b>{i + 1}</b>}
-            </span>
-            {busy ? doing : idle}
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 
@@ -247,17 +223,9 @@ function NewCampaign() {
   const dom = productDomain(website);
   const badSite = Boolean(website.trim() && !dom);
   const ready = !badSite && (Boolean(dom) || brief.length >= 12) && brief.length <= 1200;
-  const days = plan ? Math.max(1, Math.ceil(account.balance / Math.max(1, pace))) : 0;
+  const days = plan ? Math.ceil(account.balance / Math.max(1, pace)) : 0;
   const marketLabel = MARKETS.find((m) => m.id === market)?.label ?? "";
-  const where = ({ worldwide: "anywhere", gcc: "in the Gulf", US: "in the United States", GB: "in the United Kingdom", AE: "in the UAE" } as Record<string, string>)[market] ?? (marketLabel ? `in ${marketLabel}` : "");
-  const reach = goal.reach.charAt(0).toLowerCase() + goal.reach.slice(1);
-  const source = dom && deckName ? `${dom} and your deck` : dom || deckName || "your brief";
-  const steps: [string, string][] = [
-    [`Review ${source}`, `Building a plan from ${source}`],
-    [`Find ${reach}${where ? `, ${where}` : ""}`, `Working out which ${goal.who} fit`],
-    ["Look for sample contacts", `Searching decision-makers${where ? ` ${where}` : ""}`],
-    ["Draft an example email", "Preparing your preview"],
-  ];
+  const willScan = book === "customers" && !!dom && !deckText && !description.trim();
 
   async function readDeck(f: File) {
     setError(null); setDeckText(""); setDeckName(f.name); setReading(true);
@@ -280,11 +248,11 @@ function NewCampaign() {
 
   async function build(e?: React.FormEvent) {
     e?.preventDefault();
-    if (busy || reading || !account.ready.sending) return;
+    if (busy || reading || (!account.ready.sending && !willScan)) return;
     setError(null);
     if (brief.length > 1200) return;
     if (!ready) { setError({ text: "Add your website or a deck, or describe what you offer in a sentence." }); text.current?.focus(); return; }
-    if (book === "customers" && dom && !deckText && !description.trim()) {
+    if (willScan) {
       setScanSite(dom);
       window.scrollTo({ top: 0 });
       return;
@@ -327,7 +295,7 @@ function NewCampaign() {
     if (!marketChosen.current) setMarket(suggestBrief(`customers in ${seg.geography}`).market);
     setSuggested(true);
     setScanSite("");
-    setAutoBuild(true);
+    setAutoBuild(account.ready.sending);
   }
 
   async function launch() {
@@ -399,6 +367,11 @@ function NewCampaign() {
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => exportPlan(plan)}><Icon name="export" size="sm" />Download plan</button>
         </header>
         <div className={sheet.body}>
+          <nav className={s.band} aria-label="Review campaign">
+            <a href="#contacts"><Icon name="people" size="sm" />Contacts</a>
+            <a href="#emails"><Icon name="mail" size="sm" />Emails</a>
+            <a href="#controls"><Icon name="settings" size="sm" />Sending controls</a>
+          </nav>
           <section className={s.summary} aria-label="Campaign settings">
             <div><small>Potential matches</small><strong>{plan.total.toLocaleString()}</strong></div>
             <div><small>{suggested ? "Suggested audience" : "Audience"}</small><b>{book === "raise" ? stage + " investors" : goal.who}</b></div>
@@ -408,7 +381,7 @@ function NewCampaign() {
           </section>
           {!plan.total && <Notice tone="warn">No matches yet. Change your brief or market before launching.</Notice>}
           {plan.company === "Your company" && <Notice tone="warn">Use Edit to enter your company name before starting.</Notice>}
-          <Section title="Sample contacts" note={marketLabel}>
+          <Section id="contacts" title="Sample contacts" note={marketLabel}>
             <Panel>
               {plan.proposal.audienceSummary && <div className={s.audience}>{plan.proposal.audienceSummary}</div>}
               {plan.people.slice(0, 6).map((p, i) => (
@@ -423,11 +396,11 @@ function NewCampaign() {
             </Panel>
           </Section>
 
-          <Section title="Email sequence" note={`signed by ${sender.split(" ")[0] || "you"}`}>
+          <Section id="emails" title="Email sequence" note={`signed by ${sender.split(" ")[0] || "you"}`}>
             <EmailPreview book={book} plan={plan} sender={sender} market={market} stage={stage} />
           </Section>
 
-          <Section title="Sending controls">
+          <Section id="controls" title="Sending controls">
             <Panel>
               <Field label="Emails a day" help="Sent a few at a time in working hours, in each person's time zone.">
                 <input className={s.range} type="range" min={10} max={100} step={5} disabled={!!busy} value={pace} onChange={(e) => setPace(Number(e.target.value))} aria-label="Emails a day" />
@@ -436,8 +409,11 @@ function NewCampaign() {
               <Field label="Autopilot" help={autopilot ? "Finds, writes, sends and follows up on its own. Pause any time." : "Stops after finding people, so you approve the list first."}>
                 <label className={s.toggle}><input type="checkbox" aria-label="Autopilot" disabled={!!busy} checked={autopilot} onChange={(e) => setAutopilot(e.target.checked)} /><span aria-hidden="true" /></label>
               </Field>
-              <Field label="Your emails" help={account.signedIn ? `About ${days} ${days === 1 ? "day" : "days"} of sending at this pace. At zero it pauses, never overspends.` : "Sign in to keep track of your emails."}>
+              <Field label="Your emails" help={account.signedIn ? `About ${days} ${days === 1 ? "day" : "days"} of sending at this pace. Sending pauses when you run out.` : "Sign in to keep track of your emails."}>
                 <span className={sheet.value}>{account.balance.toLocaleString()}<small>left</small></span>
+              </Field>
+              <Field label="Email usage" help="Each introduction and follow-up uses one email from your balance.">
+                <span className={sheet.value}>Up to {pace} / day<small>· ${PRICE_PER_EMAIL.toFixed(2)} per extra email</small></span>
               </Field>
               {book === "raise" && (
                 <div className={sheet.cardFoot}><span><Icon name="shield" size="xs" /> First emails never mention round terms. Raising under Rule 506(b)? Check with your lawyer before writing to investors you don&apos;t know.</span></div>
@@ -449,10 +425,10 @@ function NewCampaign() {
           {account.signedIn && account.balance <= 0 && <Notice tone="warn" icon="billing" action={<Link href="/app/billing#emails" className="btn btn-signal btn-xs">Add emails</Link>}>You&apos;re out of emails on the {PLANS[account.plan].name} plan.</Notice>}
 
           <div className={s.launchBar}>
-            <span>{busy === "launch" ? "Setting up your sending and starting the search. The first launch can take up to two minutes." : "Contacts and wording may vary. You can pause at any time."}</span>
+            <span role="status">{busy === "launch" ? "Setting up your sending and starting the search. The first launch can take up to two minutes." : autopilot ? `Approving starts outreach at up to ${pace} emails per day. Pause anytime.` : "You’ll review the people before any email goes out."}</span>
             <button type="button" className="btn btn-ghost" disabled={!!busy} onClick={editBrief}>Change brief</button>
-            <button type="button" className="btn btn-signal" onClick={launch} disabled={plan.company === "Your company" || !plan.total || busy === "launch" || (account.signedIn && account.balance <= 0)}>
-              {busy === "launch" ? <><Icon name="loader" size="sm" className="spin" />Starting…</> : <><Icon name="launch" size="sm" />{autopilot ? "Start autopilot" : "Find people first"}</>}
+            <button type="button" className={s.execute} onClick={launch} disabled={plan.company === "Your company" || !plan.total || busy === "launch" || (account.signedIn && account.balance <= 0)}>
+              {busy === "launch" ? <><Icon name="loader" size="sm" className="spin" />Starting…</> : <><Icon name="play" size="sm" />{autopilot ? "Start Autopilot" : "Find people first"}</>}
             </button>
           </div>
         </div>
@@ -461,15 +437,24 @@ function NewCampaign() {
   }
 
   return (
-    <div className={s.studio}>
+    <Sheet title="New campaign" sub="Add your website or describe what you sell. Review the audience and emails before sending."
+      actions={<>
+        <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />Tutorial · {WALKTHROUGH.length}</WatchButton>
+        {usingProject && <Link className="btn btn-ghost btn-sm" href="/app/new?project=new" onClick={startFresh}><Icon name="plus" size="sm" />New project</Link>}
+      </>}>
       <form className={s.stage} onSubmit={build}>
-        <header className={s.intro}>
-          <div className={s.context}><span className={s.orbit} aria-hidden="true" />New campaign{usingProject && <span className={s.company}>{usingProject.name}</span>}</div>
-          <h1 className={s.ask}>{book === "customers" ? "Find customers for your product" : goal.title}</h1>
-        </header>
-        <p className={s.subtitle}>Start with a website. Review a sample audience and email before launch.</p>
+        <div className={s.band} aria-label="Campaign progress" role="group">
+          <span aria-current="step"><Icon name="pen" size="sm" />Brief</span>
+          <Icon name="chevron-right" size="xs" />
+          <span>Review plan</span>
+          <Icon name="chevron-right" size="xs" />
+          <span>Launch</span>
+        </div>
+        <div className={s.grid}>
+        <div className={s.entry}>
         <fieldset className={s.fields} disabled={!!busy || reading}>
         <div className={s.composer} data-busy={busy === "plan" || undefined}>
+          <div className={s.heading}><h2>{usingProject?.name || "Campaign brief"}</h2><span>{goal.title}</span></div>
           <label htmlFor="campaign-website" className={s.domainLabel}>Product website</label>
           <div className={s.domain}>
             <Icon name="link" size="sm" />
@@ -489,13 +474,13 @@ function NewCampaign() {
               }
               setWebsite(next);
               setError(null);
-            }} placeholder="yourcompany.com" spellCheck={false} autoCapitalize="none" inputMode="url" aria-invalid={badSite} />
+            }} placeholder="yourcompany.com" spellCheck={false} autoCapitalize="none" inputMode="url" aria-invalid={badSite} aria-describedby={badSite ? "domain-error" : undefined} />
             {website && <button type="button" aria-label="Remove website" onClick={() => {
               if (usingProject?.website) startFresh();
               else setWebsite("");
             }}><Icon name="x" size="sm" /></button>}
           </div>
-          {badSite && <small role="status" className={s.domainHint}>Enter a public domain like example.com, or clear this field to use a brief.</small>}
+          {badSite && <small id="domain-error" role="status" className={s.domainHint}>Enter a public domain like example.com, or clear this field to use a brief.</small>}
           {!details && <button type="button" className={s.addBrief} onClick={() => {
             setDetails(true);
             requestAnimationFrame(() => text.current?.focus());
@@ -516,6 +501,7 @@ function NewCampaign() {
             <summary>Review text from deck</summary>
             <textarea aria-label="Text from deck" rows={4} value={deckText} onChange={(e) => setDeckText(e.target.value)} />
           </details>}
+          {details && <label className={s.domainLabel} htmlFor="campaign-brief">What you offer</label>}
           {details && <textarea id="campaign-brief" ref={text} className={s.input} rows={3} value={description} onChange={(e) => { setDescription(e.target.value); setError(null); }}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void build(); } }}
             placeholder={`Describe your offer and who you want to reach.\n\n${goal.hint}`} maxLength={1200} aria-label="What you offer" />}
@@ -523,7 +509,7 @@ function NewCampaign() {
           {brief.length > 1050 && <small className={s.limit} role="status">{brief.length > 1200 ? `Shorten your brief or deck text by ${brief.length - 1200} characters.` : `${brief.length} / 1,200 characters`}</small>}
           <div className={s.bar}>
             <div className={s.tools}>
-              <button type="button" className={s.tool} onClick={() => file.current?.click()} disabled={reading} title="Add a deck or brochure"><Icon name="upload" size="sm" /><span>Deck</span></button>
+              <button type="button" className={s.tool} onClick={() => file.current?.click()} disabled={reading} title="Add a deck or brochure"><Icon name="upload" size="sm" /><span>Add file</span></button>
               <input ref={file} type="file" hidden accept=".pdf,.pptx,.docx,.txt,.md" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readDeck(f); e.target.value = ""; }} />
               <span className={s.sep} aria-hidden="true" />
               <Picker label="Where to look" value={market} onChange={(value) => { marketChosen.current = true;
@@ -534,9 +520,9 @@ function NewCampaign() {
                 options={MARKETS.map((m) => ({ id: m.id, label: m.label, icon: <Flag market={m.id} size={15} /> }))} />
               {book === "raise" && <Picker label="Your round" value={stage} onChange={setStage} icon={<Icon name="raise" size="xs" />} options={STAGES.map((x) => ({ id: x, label: x }))} />}
             </div>
-            <button className={s.go} disabled={busy === "plan" || reading || !account.ready.sending || !ready} aria-label="Build the plan" title={brief.length > 1200 ? "Shorten your brief or deck text" : ready ? "Build the plan (⌘↵)" : "Add your website, a deck or a sentence first"}>
-              {busy === "plan" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="arrow-up" size="md" />}
-              <span>{busy === "plan" ? "Building…" : "Build plan"}</span>
+            <button className={s.go} disabled={!!busy || reading || (!account.ready.sending && !willScan) || !ready} title={brief.length > 1200 ? "Shorten your brief or deck text" : willScan ? "Scan website" : ready ? "Build the plan" : "Add your website, a deck or a sentence first"}>
+              {busy === "plan" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="arrow-right" size="sm" />}
+              <span>{busy === "plan" ? "Building…" : willScan ? "Scan website" : "Build plan"}</span>
             </button>
           </div>
         </div>
@@ -544,7 +530,7 @@ function NewCampaign() {
         <div className={s.meta}>
           <span className={s.signed}>
             Signed by{" "}
-            {editSender
+            {usingProject ? <Link className="link" href="/app/settings" title="Manage the sender in settings">{sender || "you"}</Link> : editSender
               ? <input value={sender} onChange={(e) => setSender(e.target.value)} onBlur={() => setEditSender(false)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); setEditSender(false); } }} autoFocus aria-label="Emails are signed by" className={s.signInput} />
               : <button type="button" onClick={() => setEditSender(true)} title="Change who the emails are from"><PersonMark name={sender || "You"} photo={account.avatar} size={18} />{sender || "you"}</button>}
           </span>
@@ -554,7 +540,7 @@ function NewCampaign() {
         </div>
 
         <details className={s.more}>
-          <summary>Try an example or change your goal</summary>
+          <summary>Templates and campaign goals <Icon name="chevron-down" size="sm" /></summary>
           <p className={s.templateNote}>An example replaces your description and market.</p>
           <div className={s.goals}>{audiences.slice(0, 4).map(templateButton)}
             <button type="button" className={s.goal} onClick={() => {
@@ -565,6 +551,7 @@ function NewCampaign() {
             }}><Icon name="pen" size="lg" /><span>Custom brief</span></button>
           </div>
           <div className={s.goals}>{audiences.slice(4).map(templateButton)}</div>
+          <p className={s.templateNote}>Campaign goal</p>
           <div className={s.goals}>
             {BOOKS.map(b => <button key={b.id} type="button" aria-pressed={book === b.id} className={s.goal}
               onClick={() => {
@@ -577,16 +564,28 @@ function NewCampaign() {
         </details>
         </fieldset>
 
-        {busy === "plan" && <div className={s.plan}><AgentWork busy steps={steps} /></div>}
+        {busy === "plan" && <p role="status" className={s.pending}><Icon name="loader" size="sm" className="spin" />Finding matches and preparing a draft…</p>}
 
         {error && <p className={s.error} role="alert"><Icon name="alert" size="sm" />{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</p>}
 
-        {!busy && !reading && <footer className={s.project}>
-          <WatchButton className={s.tour}><Icon name="play" size="xs" />Watch tutorial · {WALKTHROUGH.length}</WatchButton>
-          {usingProject && <Link href="/app/new?project=new" onClick={startFresh}>Start a new project</Link>}
-        </footer>}
+        </div>
+        <aside className={s.aside} aria-label="Plan summary">
+          <div className={s.heading}><h2>Plan summary</h2><Icon name="file" size="sm" /></div>
+          <dl>
+            <div><dt>Goal</dt><dd>{goal.title}</dd></div>
+            <div><dt>Market</dt><dd>{marketLabel || "Worldwide"}</dd></div>
+            <div><dt>Plan preview</dt><dd>Free</dd></div>
+            {account.signedIn && <div><dt>Available</dt><dd>{account.balance.toLocaleString()} emails</dd></div>}
+          </dl>
+          <div className={s.explain}>
+            <b>What happens next?</b>
+            <p>We’ll look for {goal.who} and draft your first email. You can edit the brief or set a daily limit before you start.</p>
+          </div>
+          <Link href="/app/billing">Usage and billing <Icon name="arrow-right" size="xs" /></Link>
+        </aside>
+        </div>
       </form>
-    </div>
+    </Sheet>
   );
 }
 

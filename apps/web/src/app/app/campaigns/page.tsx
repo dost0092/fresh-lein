@@ -12,10 +12,20 @@ import { Engine } from "@/components/app/Engine";
 import { useWorkspace } from "@/lib/workspace";
 import type { Campaign } from "@/lib/types";
 import s from "@/components/app/app.module.css";
+import controls from "@/components/app/canvas.module.css";
 
 const goalLabel: Record<string, string> = { investors: "Investors", buyers: "Buyers", customers: "Customers", partners: "Partners", hiring: "Hiring" };
 type Filter = "all" | "live" | "paused" | "attention";
 type Row = Campaign & { volume?: number; sending?: number; locked?: number };
+
+type Column = "name" | "status" | "people" | "contacted" | "rate" | "interested";
+function sortValue(c: Row, key: Column) {
+  if (key === "name" || key === "status") return c[key];
+  if (key === "people") return c.peopleFound ?? c.volume;
+  if (c.metricsUnavailable) return;
+  if (key === "rate") return c.contacted ? c.replies / c.contacted : undefined;
+  return c[key];
+}
 
 function group(c: Campaign): Exclude<Filter, "all"> {
   if (c.status === "active" || c.status === "launching" || (c.status === "review" && c.autopilot)) return "live";
@@ -27,6 +37,8 @@ export default function CampaignsPage() {
   const ws = useWorkspace();
   const toast = useToast();
   const [pending, setPending] = useState<string | null>(null);
+  const [sort, setSort] = useState<{ key: Column; ascending: boolean }>();
+  const [selected, setSelected] = useState<string[]>([]);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
 
@@ -39,6 +51,27 @@ export default function CampaignsPage() {
   const shown = (data ?? []).filter((c) =>
     (filter === "all" || group(c) === filter)
     && (!q || c.name.toLowerCase().includes(q.toLowerCase())));
+
+  if (sort) shown.sort((a, b) => {
+    const left = sortValue(a, sort.key);
+    const right = sortValue(b, sort.key);
+    if (left == null || right == null) return left == null ? right == null ? 0 : 1 : -1;
+    const cmp = typeof left === "number" && typeof right === "number" ? left - right : String(left).localeCompare(String(right));
+    return sort.ascending ? cmp : -cmp;
+  });
+  const exportRows = shown.filter(c => selected.includes(c.id));
+  const allSelected = !!shown.length && shown.length === exportRows.length;
+  function header(key: Column, label: string) {
+    const active = key === sort?.key;
+    return <th className={key === "name" || key === "status" ? undefined : sheet.r} aria-sort={active ? sort.ascending ? "ascending" : "descending" : undefined}>
+      {key === "name" && <input type="checkbox" className={controls.selectRow} checked={allSelected} disabled={!shown.length}
+        ref={el => { if (el) el.indeterminate = !allSelected && !!exportRows.length; }}
+        aria-label="Select all visible campaigns" onChange={() => setSelected(allSelected ? [] : shown.map(c => c.id))} />}
+      <button className={controls.sort} type="button" onClick={() => setSort({ key, ascending: active ? !sort.ascending : key === "name" || key === "status" })}>
+        {label}<span aria-hidden="true">{active ? sort.ascending ? "↑" : "↓" : "↕"}</span>
+      </button>
+    </th>;
+  }
 
   async function setState(c: Campaign, action: "pause" | "resume", undo = true) {
     setPending(c.id);
@@ -71,19 +104,19 @@ export default function CampaignsPage() {
   const count = (f: Filter) => all.filter((c) => group(c) === f).length;
 
   const rate = (c: Campaign) => (c.contacted ? `${((c.replies / c.contacted) * 100).toFixed(1)}%` : "–");
-  const exportCsv = () => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People found", "Emails sent", "Replies", "Interested", "Mode", "Daily pace", "Approved at", "Last sync"], shown.map((c) => [c.name, c.status, c.peopleFound ?? c.volume ?? "", c.metricsUnavailable ? "" : c.contacted, c.metricsUnavailable ? "" : c.replies, c.metricsUnavailable ? "" : c.interested, c.autopilot == null ? "" : c.autopilot ? "Autopilot" : "Manual review", c.dailyPace, c.approvedAt, c.syncedAt])));
+  const exportCsv = () => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People found", "Emails sent", "Replies", "Interested", "Mode", "Daily pace", "Approved at", "Last sync"], (exportRows.length ? exportRows : shown).map((c) => [c.name, c.status, c.peopleFound ?? c.volume ?? "", c.metricsUnavailable ? "" : c.contacted, c.metricsUnavailable ? "" : c.replies, c.metricsUnavailable ? "" : c.interested, c.autopilot == null ? "" : c.autopilot ? "Autopilot" : "Manual review", c.dailyPace, c.approvedAt, c.syncedAt])));
 
   return (
     <Sheet title="Campaigns" sub="Track outreach, review matches and manage Autopilot for each campaign."
       actions={<>
-        <button className="btn btn-ghost btn-sm" disabled={!shown.length} title="Export visible campaigns" onClick={exportCsv}><Icon name="export" size="sm" />Export</button>
+        <button className="btn btn-ghost btn-sm" disabled={!shown.length} title={exportRows.length ? "Export selected campaigns" : "Export visible campaigns"} onClick={exportCsv}><Icon name="export" size="sm" />Export{exportRows.length ? ` (${exportRows.length})` : ""}</button>
         <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
       <DemoBanner show={demo} />
 
       {(loading || all.length > 0) && <Section title="Overview" note="all campaigns">
         <Overview label="Campaign results" items={[
-          { label: "Running", icon: "campaign", value: loading ? "—" : live, hint: `${all.filter(c => c.autopilot && group(c) === "live").length} on Autopilot`, selected: filter === "live", select: () => setFilter(filter === "live" ? "all" : "live") },
+          { label: "Running", icon: "campaign", value: loading ? "—" : live, hint: `${all.filter(c => c.autopilot && group(c) === "live").length} on Autopilot`, selected: filter === "live", select: () => { setFilter(filter === "live" ? "all" : "live"); setSelected([]); } },
           { label: "Emails sent", icon: "send", value: loading || unavailable ? "—" : totals.contacted.toLocaleString(), hint: unavailable ? "Incomplete data" : "All time", href: "/app/analytics" },
           { label: "Reply rate", icon: "reply", tone: "violet", value: loading || unavailable || !totals.contacted ? "—" : `${((totals.replies / totals.contacted) * 100).toFixed(1)}%`, hint: unavailable ? "Incomplete data" : `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}`, href: "/app/inbox" },
           { label: "Interested", icon: "leads", tone: "green", value: loading || unavailable ? "—" : totals.interested.toLocaleString(), hint: "See hot leads", href: "/app/leads" },
@@ -93,13 +126,25 @@ export default function CampaignsPage() {
       <Section title={loading || all.length ? "All campaigns" : undefined} note={all.length ? `${shown.length} of ${all.length}` : undefined}>
         <Panel>
           {(loading || all.length > 0) && <div className={sheet.toolbar}>
-            <Seg label="Filter" value={filter} onChange={setFilter} options={[
+            <Seg label="Filter" value={filter} onChange={(value: Filter) => { setFilter(value); setSelected([]); }} options={[
               { id: "all", label: "All", n: all.length },
               { id: "live", label: "Running", n: count("live") },
               { id: "paused", label: "Paused", n: count("paused") },
               { id: "attention", label: "Needs you", n: count("attention") },
             ]} />
-            <Find value={q} onChange={setQ} placeholder="Search campaigns" />
+            <select aria-label="Sort campaigns" className={`input ${controls.mobileSort}`} value={sort ? sort.key + (sort.ascending ? ":up" : ":down") : ""}
+              onChange={({target}) => {
+                const [key, direction] = target.value.split(":");
+                setSort(key ? {key: key as Column, ascending: direction === "up"} : undefined);
+              }}>
+              <option value="">Default order</option>
+              {Object.entries({name:"Campaign", status:"Status", ...(hasPeople ? {people:"People"} : {}), contacted:"Sent", rate:"Reply rate", interested:"Interested"}).map(([key, label]) =>
+                <optgroup label={label} key={key}>
+                  <option value={key+":up"}>{label} · ascending</option>
+                  <option value={key+":down"}>{label} · descending</option>
+                </optgroup>)}
+            </select>
+            <Find value={q} onChange={(value) => { setQ(value); setSelected([]); }} placeholder="Search campaigns" />
           </div>}
           {error ? (
             <div style={{ padding: 16 }}><InlineError title="Couldn’t load campaigns" onRetry={reload}>{error}</InlineError></div>
@@ -108,12 +153,12 @@ export default function CampaignsPage() {
               Brief your autopilot and approve the plan once. Every campaign shows up here.
             </Blank>
           ) : !loading && !shown.length ? (
-            <Blank icon="search" title="Nothing matches" actions={<button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setFilter("all"); }}>Clear filters</button>}>Try another filter or search.</Blank>
+            <Blank icon="search" title="Nothing matches" actions={<button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setFilter("all"); setSelected([]); }}>Clear filters</button>}>Try another filter or search.</Blank>
           ) : (
             <div className="table-wrap">
               <table className={`${sheet.table} ${s.campaignList}`}>
                 <thead>
-                  <tr><th>Campaign</th><th>Status</th>{hasPeople && <th className={sheet.r}>People</th>}<th className={sheet.r}>Sent</th><th className={sheet.r}>Reply rate</th><th className={sheet.r}>Interested</th><th aria-label="Actions" /></tr>
+                  <tr>{header("name","Campaign")}{header("status","Status")}{hasPeople && header("people","People")}{header("contacted","Sent")}{header("rate","Reply rate")}{header("interested","Interested")}<th aria-label="Actions" /></tr>
                 </thead>
                 <tbody>
                   {loading ? [0, 1, 2].map((i) => (
@@ -121,8 +166,10 @@ export default function CampaignsPage() {
                   )) : shown.map((c) => (
                     <tr key={c.id} className={ui.rowLink}>
                       <td>
+                        <input type="checkbox" className={controls.selectRow} aria-label={`Select ${c.name}`} checked={selected.includes(c.id)}
+                          onChange={e => setSelected(e.target.checked ? [...selected, c.id] : selected.filter(id => id !== c.id))} />
                         <Link href={`/app/campaigns/${c.id}`} className={s.cellMain}>{c.name}</Link>
-                        <div className={s.cellSub}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot == null ? "" : c.autopilot ? "Autopilot · " : "Manual review · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
+                        <div className={s.cellSub} style={{paddingLeft: 22}}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot == null ? "" : c.autopilot ? "Autopilot · " : "Manual review · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
                       </td>
                       <td><StatusBadge automatic={c.autopilot} status={c.status} /></td>
                       {hasPeople && <td data-metric="People" className={sheet.r}>
@@ -134,7 +181,7 @@ export default function CampaignsPage() {
                       <td className={sheet.r}>
                         {c.status === "review" && !c.autopilot && <Link className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} href={`/app/campaigns/${c.id}`}>Review</Link>}
                         {(c.status === "active" || c.status === "paused") && (
-                          <button className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} disabled={pending === c.id} onClick={() => setState(c, c.status === "paused" ? "resume" : "pause")} aria-label={c.status === "paused" ? `Resume ${c.name}` : `Pause ${c.name}`}>
+                          <button className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} disabled={pending !== null} onClick={() => setState(c, c.status === "paused" ? "resume" : "pause")} aria-label={c.status === "paused" ? `Resume ${c.name}` : `Pause ${c.name}`}>
                             {pending === c.id ? <Icon name="loader" size="sm" className="spin" /> : <Icon name={c.status === "paused" ? "play" : "pause"} size="sm" />}
                             {c.status === "paused" ? "Resume" : "Pause"}
                           </button>
@@ -149,7 +196,7 @@ export default function CampaignsPage() {
         </Panel>
       </Section>
 
-      {!loading && !error && <Engine state={live ? "on" : all.length ? "paused" : "ready"} />}
+      {!loading && !error && <Engine state={all.some(c => c.autopilot && group(c) === "live") ? "on" : all.some(c => c.autopilot && c.status === "paused") ? "paused" : "ready"} />}
     </Sheet>
   );
 }

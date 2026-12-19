@@ -1,153 +1,77 @@
-/* ───────────────────────────────────────────────────────────
-   Workspace look: a calm, dense working tool.
-   Applies only while the signed-in workspace is on screen (anything that renders
-   [data-workspace]), so the marketing site keeps its own look.
-   - One accent (brand blue) for actions and links, green only for "run / launch",
-     amber for warnings, red for destructive. Everything else is neutral grey.
-   - Structure comes from 1px borders and a light grey surface, not shadows.
-     Real shadows only on floating layers (menus, popovers, the command palette).
-   - Radius: 6px controls, 4px badges, 8px cards and panels.
-   - Sizes: 14px text, 32px buttons (28px compact), 36px inputs.
-   ─────────────────────────────────────────────────────────── */
-
-:root[data-theme="light"]:has([data-workspace]) {
-  --bg: #ffffff;
-  --bg-2: #ffffff;
-  --bg-3: #f9f9fa;
-  --bg-4: #f1f1f3;
-  --fg: #1f2123;
-  --fg-2: #3d3f43;
-  --muted: #6d7178;
-  --faint: #a9acb1;
-  --line: #e4e5e6;
-  --line-2: #d2d3d6;
-  --line-3: #b8bbc0;
-  --line-strong: #c9cbcf;
-  --dot: #e4e5e6;
-
-  --signal: #2552c9;
-  --signal-2: #1d43a8;
-  --signal-ink: #ffffff;
-  --signal-soft: #e8eefc;
-  --signal-line: rgba(37, 82, 201, 0.3);
-  --lav: #e8eefc;
-  --lav-2: #dbe4fa;
-  --lav-ink: #1d43a8;
-
-  --run: #008a27;
-  --run-2: #00731f;
-  --info-ink: #0043ca;
-  --info-bg: #e0ebff;
-  --ok: #086e08;
-  --ok-soft: #e4f5e5;
-  --ok-line: rgba(8, 110, 8, 0.22);
-  --warn: #8a5a00;
-  --warn-soft: #f9f6ea;
-  --warn-line: #f5b315;
-  --danger: #c4201f;
-  --danger-soft: #fdecec;
-  --danger-line: rgba(196, 32, 31, 0.25);
-
-  --hover-tint: rgba(31, 33, 35, 0.045);
-  --ring-soft: rgba(31, 33, 35, 0.06);
-  --tile-bg: #f9f9fa;
-  --tile-shadow: none;
-  --ca-bg: #f1f1f3;
-  --ca-bg-hover: #e4e5e6;
-  --focus-ring: 0 0 0 3px rgba(37, 82, 201, 0.2);
-  --shadow: none;
-  --shadow-hover: none;
-  --shadow-lg: 0 0 0 1px rgba(31, 33, 35, 0.04), 0 8px 28px -6px rgba(31, 33, 35, 0.16);
-  --mini-shadow: var(--shadow-lg);
-  --grid: #e4e5e6;
-  --series-1: #2552c9;
-  --series-2: #a9acb1;
+/* Scoped to the workspace, including portalled controls. The layout marker
+   leaves the DOM on client navigation back to the public site. */
+body:has([data-fresh-console]) {
+  --bg: #fff; --bg-2: #fff; --bg-3: #f3f4f6; --bg-4: #e4e7eb;
+  --surface: #f8f9fa; --fg: #1e2229; --fg-2: #3d434d;
+  --muted: #606774; --faint: #68707c;
+  --line: #e2e5e9; --line-2: #cdd2da; --line-3: #9099a6; --input-line: #838b98;
+  --signal: #234db5; --signal-2: #193d97; --signal-ink: #fff;
+  --signal-line: #b6cbf9; --signal-soft: #eaf1ff;
+  --execute: #087633; --execute-hover: #075e2b; --execute-ink: #fff;
+  --ok: #126331; --ok-soft: #e6f6ec; --ok-line: #aedcbe;
+  --warn: #815000; --warn-soft: #fff9e9; --warn-line: #edbe56;
+  --danger: #ad2434; --danger-soft: #ffedef; --danger-line: #efb6be;
+  --lav: var(--signal-soft); --lav-ink: var(--signal); --lav-2: var(--signal-line);
+  --hover-tint: var(--bg-3); --ring-soft: var(--signal-soft);
+  --focus-ring: 0 0 0 2px var(--signal);
+  --shadow: none; --shadow-hover: none; --tile-shadow: none;
+  --shadow-lg: 0 8px 28px rgb(12 21 40 / .13), 0 2px 6px rgb(12 21 40 / .06);
+  --radius: 8px; --r-sm: 6px; --r-md: 8px; --r-lg: 8px;
+  --badge-radius: 4px; --table-radius: 12px;
+  --unit: 4px; --gutter: 24px; --control: 32px; --field-height: 36px;
+  --font-sans: var(--font-console), Inter, system-ui, sans-serif;
+  --font-mono: var(--font-console-mono), ui-monospace, monospace;
+  --font-serif: var(--font-sans); --font-display: var(--font-sans);
+  font: 400 14px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--bg); color: var(--fg);
 }
-
-:root[data-theme="dark"]:has([data-workspace]),
-:root:not([data-theme="light"]):has([data-workspace]) {
-  --bg: #131416;
-  --bg-2: #17181b;
-  --bg-3: #1d1e22;
-  --bg-4: #25262a;
-  --fg: #ecedee;
-  --fg-2: #c5c7cb;
-  --muted: #90939a;
-  --faint: #5f6268;
-  --line: #2a2b30;
-  --line-2: #35373c;
-  --line-3: #4a4c52;
-  --line-strong: #3a3c41;
-  --dot: #26272b;
-
-  --signal: #7a96f2;
-  --signal-2: #95acf5;
-  --signal-ink: #0b1230;
-  --signal-soft: rgba(122, 150, 242, 0.13);
-  --signal-line: rgba(122, 150, 242, 0.34);
-
-  --run: #2fb457;
-  --run-2: #3fc768;
-  --info-ink: #9db4ff;
-  --info-bg: rgba(122, 150, 242, 0.14);
-  --ok: #5ccf73;
-  --ok-soft: rgba(92, 207, 115, 0.12);
-  --ok-line: rgba(92, 207, 115, 0.3);
-  --warn: #f2c14e;
-  --warn-soft: rgba(242, 193, 78, 0.1);
-  --warn-line: rgba(242, 193, 78, 0.45);
-  --danger: #f2626e;
-  --danger-soft: rgba(242, 98, 110, 0.12);
-  --danger-line: rgba(242, 98, 110, 0.3);
-
-  --hover-tint: rgba(236, 237, 238, 0.05);
-  --tile-bg: #1d1e22;
-  --tile-shadow: none;
-  --shadow: none;
-  --shadow-hover: none;
-  --shadow-lg: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
-  --series-1: #7a96f2;
-  --series-2: #5f6268;
+[data-theme="dark"] body:has([data-fresh-console]) {
+  --bg: #141619; --bg-2: #1b1e23; --bg-3: #292e35; --bg-4: #383e48;
+  --surface: #21252a; --fg: #f3f5f7; --fg-2: #d3d8df;
+  --muted: #aab3be; --faint: #9da7b4;
+  --line: #343942; --line-2: #484f5a; --line-3: #747f91; --input-line: #768396;
+  --signal: #96baff; --signal-2: #b3ceff; --signal-ink: #101d36;
+  --signal-line: #3c5d90; --signal-soft: #203550;
+  --execute: #11773c; --execute-hover: #096330;
+  --ok: #86deb0; --ok-soft: #163526; --ok-line: #315d44;
+  --warn: #f6cf7c; --warn-soft: #392e1a; --warn-line: #8d6b29;
+  --danger: #ff9ca6; --danger-soft: #401e28; --danger-line: #773441;
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / .36);
 }
-
-:root:has([data-workspace]) {
-  --radius: 8px;
-  --radius-sm: 6px;
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 8px;
+body:has([data-fresh-console]) .btn {
+  height: var(--control); padding: 0 12px; gap: 6px;
+  font-size: 14px; font-weight: 500; border-radius: var(--r-sm); box-shadow: none;
 }
-:root:has([data-workspace]) body { font-size: 14px; line-height: 20px; }
-
-/* ── Shared components, workspace sizes ─────────────────── */
-[data-workspace] .btn, :root:has([data-workspace]) [role="dialog"] .btn { height: 32px; padding: 0 12px; border-radius: 6px; font-size: 14px; gap: 6px; }
-[data-workspace] .btn-sm, [data-workspace] .btn-xs { height: 28px; padding: 0 10px; font-size: 13px; }
-[data-workspace] .btn-lg { height: 36px; padding: 0 14px; font-size: 14px; }
-[data-workspace] .btn-icon { width: 32px; padding: 0; }
-[data-workspace] :is(.btn-sm, .btn-xs).btn-icon { width: 28px; }
-:root:has([data-workspace]) :is(.btn-primary, .btn-signal, .btn-accent) { border-color: transparent; box-shadow: none; }
-:root:has([data-workspace]) :is(.btn-ghost, .btn-outline) { background: var(--bg-3); border-color: var(--line-2); box-shadow: none; }
-:root:has([data-workspace]) :is(.btn-ghost, .btn-outline):not(:disabled):hover { background: var(--bg-4); border-color: var(--line-3); }
-:root:has([data-workspace]) .btn:disabled, :root:has([data-workspace]) .btn[aria-disabled="true"] { opacity: 1; background: var(--bg-4); border-color: var(--line); color: var(--faint); box-shadow: none; }
-/* The one "run" action: launch, send, start. */
-.btn-run { background: var(--run, #008a27); color: #fff; border-color: transparent; }
-.btn-run:not(:disabled):hover { background: var(--run-2, #00731f); }
-
-:root:has([data-workspace]) :is(.card, .panel) { border-radius: 8px; box-shadow: none; }
-:root:has([data-workspace]) .icon-tile { border-radius: 6px; box-shadow: none; background: var(--bg-3); }
-:root:has([data-workspace]) .icon-tile-lg { border-radius: 8px; }
-:root:has([data-workspace]) .badge { height: 20px; padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 500; box-shadow: none; }
-:root:has([data-workspace]) :is(.badge-green, .badge-signal) { background: var(--ok-soft); color: var(--ok); }
-:root:has([data-workspace]) .badge-amber { background: var(--warn-soft); color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn-line); }
-:root:has([data-workspace]) .badge-red { background: var(--danger-soft); color: var(--danger); }
-:root:has([data-workspace]) .badge-blue { background: var(--info-bg); color: var(--info-ink); }
-:root:has([data-workspace]) .tag { border-radius: 4px; }
-:root:has([data-workspace]) .pill { border-radius: 6px; }
-:root:has([data-workspace]) :is(.input, .select, .textarea) { background: var(--bg-3); border-color: var(--line-strong); border-radius: 6px; }
-:root:has([data-workspace]) :is(.input, .select, .textarea):focus { background: var(--bg-2); }
-:root:has([data-workspace]) .label { font-size: 14px; color: var(--fg); }
-:root:has([data-workspace]) .table th { background: var(--bg-3); color: var(--muted); font-size: 12px; font-weight: 500; height: 40px; }
-:root:has([data-workspace]) .table td { padding-top: 12px; padding-bottom: 12px; }
-:root:has([data-workspace]) .label-mono { font-size: 11px; font-weight: 500; letter-spacing: .04em; }
-:root:has([data-workspace]) ::selection { background: var(--signal-soft); color: var(--fg); }
-:root:has([data-workspace]) .kbd { box-shadow: none; border-radius: 4px; background: var(--bg-3); }
+body:has([data-fresh-console]) .btn-sm { font-size: 13px; padding: 0 10px; }
+body:has([data-fresh-console]) .btn-xs { height: 28px; padding: 0 8px; font-size: 12px; }
+body:has([data-fresh-console]) .btn-icon { width: 32px; padding: 0; }
+body:has([data-fresh-console]) :is(.btn-ghost,.btn-outline):not(:hover) { background: var(--surface); }
+body:has([data-fresh-console]) .btn:is(:disabled,[aria-disabled=true]) {
+  background: var(--bg-3); color: var(--muted); border-color: var(--line); opacity: 1; cursor: not-allowed;
+}
+body:has([data-fresh-console]) :is(.input,.textarea,.select) { background-color: var(--surface); border-color: var(--input-line); }
+body:has([data-fresh-console]) :is(.input,.select) { height: var(--field-height); }
+body:has([data-fresh-console]) :is(.input,.select,.textarea):hover { border-color: var(--muted); }
+body:has([data-fresh-console]) :is(.input,.select,.textarea):focus { background-color: var(--bg-2); box-shadow: none; border-color: var(--signal); }
+body:has([data-fresh-console]) :is(.input,.select,.textarea)[aria-invalid=true] { border-color: var(--danger); }
+body:has([data-fresh-console]) :is(.input,.select,.textarea):disabled { background: var(--bg-3); color: var(--muted); cursor: not-allowed; }
+body:has([data-fresh-console]) :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+body:has([data-fresh-console]) .badge { border-radius: var(--badge-radius); padding: 2px 6px; height: auto; line-height: 16px; box-shadow: none; }
+body:has([data-fresh-console]) .badge-blue { background: var(--signal-soft); color: var(--signal); }
+body:has([data-fresh-console]) :is(code, kbd, samp) { font-family: var(--font-mono); }
+body:has([data-fresh-console]) .table th { height: 48px; background: var(--surface); }
+body:has([data-fresh-console]) .table td { height: 56px; }
+body:has([data-fresh-console]) button[aria-busy=true] { cursor: progress; }
+@media (max-width:760px) {
+  body:has([data-fresh-console]) { --gutter: 16px; --field-height: 40px; --control: 36px; }
+  body:has([data-fresh-console]) .btn-xs { min-height: 32px; }
+}
+body:has([data-fresh-console]) {
+  --run: var(--execute); --run-2: var(--execute-hover);
+  --info-ink: var(--signal); --info-bg: var(--signal-soft); --line-strong: var(--input-line);
+}
+[data-workspace] .btn-run { color: white; background: var(--execute); }
+[data-workspace] .btn-run:not(:disabled):hover { background: var(--execute-hover); }
+[data-workspace] :is(.card,.panel,.icon-tile) { border-radius: 8px; box-shadow: none; }
+[data-workspace] .kbd { border-radius: 4px; background: var(--bg-3); box-shadow: none; }

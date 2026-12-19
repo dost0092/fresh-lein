@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { checkout } from "@/components/app/Upgrade";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { Field, Lead, Notice, Panel, Section, Sheet, sheet, type TocItem } from "@/components/app/Sheet";
-import { Tag } from "@/components/ui/kit";
+import { Skeleton, Tag } from "@/components/ui/kit";
 import { FREE_EMAILS, FREE_REPLIES, PAID_PLANS, PLANS, PRICE_PER_EMAIL, TOPUPS, usd, type PlanId, type TopupId } from "@/lib/plans";
 import b from "@/components/app/billing.module.css";
 
@@ -19,70 +19,84 @@ const TOC: TocItem[] = [
 
 export default function Billing() {
   const { account, loaded, plan } = useAccount();
-  const [paid, setPaid] = useState(false);
+  const [returned, setReturned] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
+
+  useEffect(() => {
+    if (note) document.getElementById("checkout-error")?.focus();
+  }, [note]);
 
   // Back from Stripe: the webhook adds the emails, usually within seconds.
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).get("paid")) return;
-    setPaid(true);
+    setReturned(true);
     const timers = [1500, 4000, 9000].map((ms) => setTimeout(refreshAccount, ms));
     return () => timers.forEach(clearTimeout);
   }, []);
 
   async function pay(body: { plan?: PlanId; topup?: TopupId }, key: string) {
     setBusy(key); setNote("");
-    setNote(await checkout(body));
+    const error = await checkout(body);
+    if (!error) return; // A Stripe redirect is in progress.
+    setNote(error);
     setBusy(null);
   }
 
   const free = account.plan === "free";
   const renews = account.renewsAt ? new Date(account.renewsAt).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : null;
-  const monthly = free ? FREE_EMAILS : plan.emails;
-  const of = Math.max(monthly, account.balance, 1);
-  const days = account.sentThisMonth > 0 ? Math.round(account.balance / Math.max(1, account.sentThisMonth / Math.max(1, new Date().getDate()))) : null;
-  const off = loaded && !account.ready.billing;
+  // Rollovers and packs make the plan allowance an unreliable denominator.
+  // Show the two measured quantities, including credits brought into this month.
+  const total = account.sentThisMonth + account.balance;
+  const off = !loaded || !account.signedIn || !account.ready.accounts || !account.ready.billing;
 
   return (
     <Sheet title="Plan & billing" toc={TOC}
-      sub={`You pay for emails sent, ${usd(PRICE_PER_EMAIL)} each. Finding people, writing, follow-ups, the inbox and drafted answers are included.`}>
+      sub={`Track your balance and add email credits at ${usd(PRICE_PER_EMAIL)} each.`}>
 
-      {paid && <Notice tone="ok" icon="success" onClose={() => setPaid(false)}>Payment received. Your emails are added as soon as it confirms, and paused campaigns start again on their own.</Notice>}
-      {note && <Notice tone="warn" icon="alert" onClose={() => setNote("")}>{note}</Notice>}
+      {returned && <Notice onClose={() => setReturned(false)}>Your balance updates when Stripe confirms payment. If it hasn’t changed, check your receipt before paying again.</Notice>}
+      {note && <div role="alert" tabIndex={-1} id="checkout-error"><Notice tone="warn" icon="alert" onClose={() => setNote("")}>{note}</Notice></div>}
+      {loaded && off && <Notice tone="warn" icon="alert">Checkout is unavailable. <Link className={b.contact} href="/book">Contact the team</Link> for help with billing.</Notice>}
 
       <Section id="plan" title="Your plan">
-        <Panel>
-          <div className={sheet.cardHead}>
-            <span className={b.mark} data-plan={account.plan} aria-hidden="true"><Icon name={free ? "billing" : "upgrade"} size="md" /></span>
+        {!loaded ? <div role="status" aria-label="Loading your plan"><Skeleton h={238} r={8} /></div> : <Panel>
+          <div className={b.head}>
+            <span className={b.mark} aria-hidden="true"><Icon name={free ? "billing" : "upgrade"} size="md" /></span>
             <div>
-              <b>{plan.name} plan {!free && <Tag tone="ok">Active</Tag>}</b>
-              <small>{plan.price ? `$${plan.price} a month` : "$0, no card"} · {renews ? `refills on ${renews}` : free ? `${FREE_EMAILS} emails, once` : "refills every month"}</small>
+              <b>{plan.name} plan</b>
+              <small>{free ? `$${plan.price} · ${FREE_EMAILS} emails once` : `$${plan.price} per month · ${plan.emails.toLocaleString()} emails`}
+                {!free && renews && ` · Refills ${renews}`}</small>
             </div>
-            <a href="#plans" className="btn btn-ghost btn-sm">{free ? "Choose a plan" : "Change plan"}</a>
+            <a href="#plans" className="btn btn-ghost btn-sm">Compare plans</a>
           </div>
-          <Field label="Emails left" help={`${account.sentThisMonth.toLocaleString()} sent this month${days !== null ? ` · about ${days} days left at this pace` : ""}. Unused emails carry over.`}>
-            <span className={sheet.meter} aria-hidden="true"><i style={{ width: `${Math.min(100, (account.balance / of) * 100)}%` }} data-low={account.balance < of * 0.15 || undefined} /></span>
-            <span className={sheet.value}>{loaded ? account.balance.toLocaleString() : "–"}<small>of {of.toLocaleString()}</small></span>
+          <div className={b.usage}>
+            <div className={b.legend}>
+              <span><b>{account.balance.toLocaleString()}</b> emails left</span>
+              <span><b>{account.sentThisMonth.toLocaleString()}</b> sent this month</span>
+            </div>
+            <div className={b.track} aria-hidden="true">
+              <span style={{ width: total ? `${100 * account.balance / total}%` : "0%" }} />
+            </div>
+            <small>{account.balance ? "Unused credits carry over. Your balance includes any email packs." : "Sending pauses when your balance reaches zero."}</small>
+          </div>
+          <Field label="Replies you can read" help={account.paid ? "Every reply is open." : "Buying a plan or email pack unlocks all replies."}>
+            <span className={sheet.value}>{account.paid ? "All" : `${account.freeRepliesLeft} of ${FREE_REPLIES} free left`}</span>
           </Field>
-          <Field label="Replies you can read" help={account.paid ? "Every reply is open." : "Any plan or email pack opens all of them, including ones already in."}>
-            <span className={sheet.value}>{account.paid ? "All" : `${account.freeRepliesLeft} of ${FREE_REPLIES} free`}</span>
-          </Field>
-          <Field label="Projects" help="One per company, fund or listing you run outreach for.">
+          <Field label="Projects" help="Track separate products, clients or offers.">
             <span className={sheet.value}>{account.projects.length}<small>of {Number.isFinite(plan.projects) ? plan.projects : "unlimited"}</small></span>
           </Field>
-          <Field label="Price per email" help="The same on every plan and every pack.">
+          <Field label="Price per email" help="Same rate for all plans and packs.">
             <span className={sheet.value}>{usd(PRICE_PER_EMAIL)}</span>
           </Field>
-        </Panel>
+        </Panel>}
       </Section>
 
-      <Section id="emails" title="Add emails" note="one-off, never expire">
+      <Section id="emails" title="Add emails" note="One-time purchase">
         <Panel>
           {TOPUPS.map((t) => (
             <Field key={t.id} label={`${t.emails.toLocaleString()} emails`} help={`${usd(PRICE_PER_EMAIL)} each · about ${Math.round(t.emails / 30)} a day for a month`}>
               <span className={sheet.value}>${t.price}</span>
-              <button className="btn btn-ghost btn-sm" onClick={() => pay({ topup: t.id }, t.id)} disabled={busy !== null || off}>
+              <button aria-label={`Buy ${t.emails.toLocaleString()} emails for $${t.price}`} className="btn btn-ghost btn-sm" onClick={() => pay({ topup: t.id }, t.id)} disabled={busy !== null || off}>
                 {busy === t.id ? <Icon name="loader" size="sm" className="spin" /> : null}Buy
               </button>
             </Field>
@@ -90,7 +104,7 @@ export default function Billing() {
         </Panel>
       </Section>
 
-      <Section id="plans" title="Monthly plans" note="emails refill every month">
+      <Section id="plans" title="Monthly plans" note="Credits refill each month">
         <div className={b.plans}>
           {PAID_PLANS.map((id) => {
             const p = PLANS[id];
@@ -99,31 +113,32 @@ export default function Billing() {
               <div key={id} className={b.plan} data-current={current || undefined}>
                 <Lead icon={id === "starter" ? "user" : id === "growth" ? "launch" : "company"} tone={current ? "ok" : p.highlight ? "signal" : undefined} />
                 <div className={b.planText}>
-                  <b>{p.name}{p.highlight && !current && <span className={b.best}>Best value</span>}{current && <Tag tone="ok">Current</Tag>}</b>
-                  <small>{p.tagline}</small>
-                  <ul>{p.features.map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}</ul>
+                  <b>{p.name}{current && <Tag tone="ok">Current</Tag>}</b>
+                  <small>{Number.isFinite(p.projects) ? `${p.projects} projects · ${p.campaigns} live campaigns per project` : "Unlimited projects and campaigns"}</small>
+                  <ul>{p.features.filter((f) => !f.includes("projects")).map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}</ul>
                 </div>
                 <div className={b.planSide}>
                   <span className={b.price}><b>${p.price}</b> / month</span>
                   {current
                     ? <span className={b.currentNote}>Your plan</span>
-                    : <button className={`btn btn-sm ${p.highlight ? "btn-signal" : "btn-ghost"}`} onClick={() => pay({ plan: id }, id)} disabled={busy !== null || off}>
+                    : !free
+                      ? <a className="btn btn-ghost btn-sm" href={`mailto:hello@freshlien.com?subject=Change%20my%20FreshLien%20plan%20to%20${p.name}`}>Request {p.name}</a>
+                      : <button className={`btn btn-sm ${p.highlight ? "btn-signal" : "btn-ghost"}`} onClick={() => pay({ plan: id }, id)} disabled={busy !== null || off}>
                         {busy === id ? <Icon name="loader" size="sm" className="spin" /> : null}Choose {p.name}
                       </button>}
                 </div>
               </div>
             );
           })}
-          {off && <div className={sheet.cardFoot}><span>Payments aren&apos;t switched on for this server yet. The free plan works without them.</span></div>}
         </div>
       </Section>
 
       <Section id="rules" title="How you pay">
         <Panel>
-          <Field label="Only sent emails count" help="People found but never emailed cost nothing. Follow-ups are part of the same email." />
-          <Field label="Never a surprise" help="At zero, campaigns pause. They resume on their own when you add emails." />
-          <Field label="Cancel any time" help="From the receipt Stripe emails you. Emails you've paid for stay on your account.">
-            <Link href="/book" className="btn btn-ghost btn-sm">Talk to us</Link>
+          <Field label="Only sent emails count" help="Each sent email uses one credit, including follow-ups. Finding contacts is free." />
+          <Field label="When credits run out" help="At zero, campaigns pause. They resume on their own when you add emails." />
+          <Field label="Cancel any time" help="Contact us to cancel your monthly refill. You keep your unused credits.">
+            <Link href="mailto:hello@freshlien.com?subject=FreshLien%20billing" className="btn btn-ghost btn-sm">Contact billing</Link>
           </Field>
         </Panel>
       </Section>
