@@ -2,7 +2,8 @@ import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { hasClaude, runStructured, webFetch, webSearch } from "@/lib/claude";
-import { hasApify, readPageWithApify } from "@/lib/apify";
+import { hasApify, readPageWithApify, searchSiteWithApify } from "@/lib/apify";
+import { wikiFacts } from "@/lib/wiki";
 import { explee, hasExplee, type CompaniesFilters, type ExpleeCompany, type ExpleePerson } from "@/lib/explee";
 import { productDomain } from "@/lib/productDomain";
 
@@ -124,12 +125,21 @@ export async function readSite(domain: string): Promise<SiteFacts> {
   try { if (icon && home) logo = new URL(icon, home.url).toString(); } catch { /* no logo */ }
 
   let pageTitle = title, pageDescription = meta(html, "description") || meta(html, "og:description"), pageHeadings = headings, text = clean(body);
-  // Bot-blocked or JavaScript-only homepage: read it again in a real browser through Apify.
-  if (text.length < 300 && hasApify()) {
-    const page = await readPageWithApify(home?.url ?? `https://${domain}/`);
+  let publicName = "", pageRead = false;
+  // Bot-blocked or JavaScript-only homepage. Three sources at once: Apify reads the page in a
+  // real browser (this helps JavaScript-only sites), and for sites that refuse readers we take
+  // the search-engine result and the Wikidata/Wikipedia entry for the domain instead. We never
+  // try to get past a site's bot protection.
+  if (text.length < 300) {
+    const [page, hit, wiki] = await Promise.all([
+      hasApify() ? readPageWithApify(home?.url ?? `https://${domain}/`) : Promise.resolve(null),
+      hasApify() ? searchSiteWithApify(domain) : Promise.resolve(null),
+      wikiFacts(domain),
+    ]);
     let ok = false;
     try { ok = Boolean(page) && Boolean(productDomain(new URL(page!.url).hostname)) && !isClosedDomain(new URL(page!.url).hostname); } catch { ok = false; }
     if (page && ok) {
+      pageRead = true;
       const md = page.markdown;
       pageTitle = pageTitle || clean(page.title);
       pageDescription = pageDescription || clean(page.description);
@@ -138,11 +148,22 @@ export async function readSite(domain: string): Promise<SiteFacts> {
       const mdText = clean(md.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_>`|-]+/g, " "));
       if (mdText.length > text.length) text = mdText;
     }
+    if (hit) {
+      pageTitle = pageTitle || clean(hit.title);
+      pageDescription = pageDescription || clean(hit.description);
+    }
+    if (wiki) {
+      publicName = clean(wiki.name);
+      const about = clean([wiki.description && wiki.description[0].toUpperCase() + wiki.description.slice(1) + ".", wiki.extract].filter(Boolean).join(" "));
+      pageDescription = pageDescription || about.slice(0, 300);
+      if (text.length < 300 && about.length > text.length) text = about;
+    }
+    if (text.length < 300 && !page?.markdown && (pageTitle || pageDescription)) text = clean(`${pageTitle}. ${pageDescription}`);
   }
 
   return {
     domain,
-    name: (meta(html, "og:site_name") || record?.name || pageTitle.split(/[|–—:-]/)[0]?.trim() || domain).slice(0, 80),
+    name: (meta(html, "og:site_name") || record?.name || publicName || pageTitle.split(/[|–—:-]/)[0]?.trim() || domain).slice(0, 80),
     title: pageTitle.slice(0, 200),
     description: (pageDescription || record?.description || "").slice(0, 500),
     headings: [...new Set(pageHeadings)].slice(0, 14),
@@ -152,7 +173,7 @@ export async function readSite(domain: string): Promise<SiteFacts> {
     location: record?.geo ?? null,
     size: record?.size ?? null,
     funding: record?.funding_last_round_stage ?? null,
-    reachable: Boolean(home) || text.length >= 300,
+    reachable: Boolean(home) || pageRead,
   };
 }
 
@@ -196,7 +217,7 @@ const SUBMIT: Anthropic.Beta.BetaTool = {
 export async function analyze(site: SiteFacts): Promise<Analysis> {
   if (hasClaude()) {
     // Many sites block automated readers; then the model looks the company up itself.
-    const lookUp = !site.text;
+    const lookUp = site.text.length < 300;
     try {
       const r = await runStructured<{ product: string; one_liner: string; category: string; buyer_searches: string[]; segments: Segment[] }>({
         system: "You are FreshLien's go-to-market analyst. From a company's homepage you work out what it sells and which customer segments to contact first with cold email. Be concrete and specific to this product; never generic. Use only what the page supports; where it is silent, choose the most plausible buyers for a young startup. Write in plain English without hype. Then call submit_plan.",
