@@ -24,12 +24,12 @@ export function CampaignPreview() {
   }, []);
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setTimeout(() => setStep((step + 1) % steps.length), 5200);
+    const timer = window.setTimeout(() => setStep((step + 1) % steps.length), 7200);
     return () => window.clearTimeout(timer);
   }, [step, playing]);
 
   return (
-    <section className={s.preview} aria-label="Sample campaign for an AI app">
+    <section className={s.preview} aria-label="Sample campaign for a startup">
       <div className={s.panel}>
         <div className={s.top}>
           <LogoMark size={30} /><strong>Autopilot</strong><span>Example</span>

@@ -30,7 +30,7 @@ function Interview({ template, setTemplate, company, setCompany, tagline, setTag
 
       <div className={s.templates} role="radiogroup" aria-label="Deck type">
         <button type="button" role="radio" aria-checked={template === "voice"} onClick={() => setTemplate("voice")}>
-          <Icon name="target" size="md" /><b>AI receptionist</b><small>6 slides · sample call to demo</small>
+          <Icon name="target" size="md" /><b>Virtual receptionist</b><small>6 slides · sample call to demo</small>
         </button>
         <button type="button" role="radio" aria-checked={template === "investor"} onClick={() => setTemplate("investor")}>
           <Icon name="raise" size="md" /><b>Investor pitch deck</b><small>10 slides · problem to the ask</small>

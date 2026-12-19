@@ -34,17 +34,17 @@ export function AutopilotBrief({ owner, project, ready }: { owner: string; proje
 
   return (
     <form className={h.brief} onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <label htmlFor="autopilot-request"><span className={h.orbit} aria-hidden="true" />{manual ? "Who should we reach?" : "Start with your website"}</label>
+      <label htmlFor="autopilot-request"><Icon name="launch" size="sm" />{manual ? "Who should we reach?" : "Start with your website"}</label>
       {manual ? (
         <textarea ref={input} id="autopilot-request" maxLength={1200} rows={2} value={text}
-          placeholder="I built an AI tool for interview notes. Find recruiting agencies in Dallas…"
+          placeholder="I built a tool for interview notes. Find recruiting agencies in Dallas…"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } }} />
       ) : (
         <div className={h.domain}>
           <Icon name="link" size="sm" />
           <input id="autopilot-request" inputMode="url" spellCheck={false} autoCapitalize="none" placeholder="yourcompany.com"
-            value={website} onChange={(e) => setWebsite(e.target.value)} />
+            aria-invalid={!!website && !domain} aria-describedby="brief-status" value={website} onChange={(e) => setWebsite(e.target.value)} />
         </div>
       )}
       {manual && !text && <div className={h.examples} role="group" aria-label="Try an example brief">
@@ -58,8 +58,8 @@ export function AutopilotBrief({ owner, project, ready }: { owner: string; proje
         requestAnimationFrame(() => document.getElementById("autopilot-request")?.focus());
       }}>{manual ? "Use a website instead" : "No website? Write a short brief"}</button>
       <div className={h.briefFooter}>
-        <div aria-live="polite">
-          {valid && <strong>{goals[book]} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}
+        <div id="brief-status" aria-live="polite">
+          {valid && !domain && <strong>{goals[book]} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}
           <small>{!manual && website && !domain ? "Enter a public website like example.com." : manual && brief && !valid ? "Add a few more words about who you want to reach." : "Review a sample list and email before launch."}</small>
         </div>
         <button className="btn btn-signal" disabled={!valid || !ready}>Build my plan <Icon name="arrow-right" size="sm" /></button>

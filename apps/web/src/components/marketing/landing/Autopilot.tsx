@@ -26,7 +26,7 @@ export function Autopilot() {
           center
           eyebrow="Autopilot"
           title="Your first campaign, step by step"
-          sub="See how a founder selling an AI interview tool could reach recruiting agencies. This walkthrough uses sample data."
+          sub="See how a founder selling an interview tool could reach recruiting agencies. This walkthrough uses sample data."
         />
         <div className={s.features} data-reveal-group>
           {features.map(({ icon, title, text }, i) => (

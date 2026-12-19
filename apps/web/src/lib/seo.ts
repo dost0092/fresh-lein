@@ -4,7 +4,7 @@ export const SITE_URL = "https://freshlien.com";
 export const SITE_NAME = "FreshLien";
 export const SITE_TITLE = `${SITE_NAME} — Find your first customers · 100 free emails`;
 export const DEFAULT_DESCRIPTION =
-  "Start with your website. In a free 30-minute demo, we’ll choose an audience and draft your first email. Get 100 outreach emails free with FreshLien.";
+  "Enter your startup’s website to find potential business customers and preview your first email. Review your plan before sending. Your first 100 emails are free.";
 
 // A page that sets its own openGraph replaces the file-based image, so name it explicitly.
 const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: SITE_TITLE };

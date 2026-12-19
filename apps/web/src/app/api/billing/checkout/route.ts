@@ -19,7 +19,11 @@ export async function POST(req: Request) {
     cancel_url: `${origin}/app/billing`,
   });
   const db = supabaseAdmin();
-  const { data: prof } = db ? await db.from("profiles").select("stripe_customer_id, email").eq("id", user.id).maybeSingle() : { data: null };
+  const { data: prof, error } = db ? await db.from("profiles").select("stripe_customer_id, email, plan").eq("id", user.id).maybeSingle() : { data: null, error: true };
+  if (plan && (error || !prof)) return Response.json({ error: "We couldn’t verify your current plan. Please try again." }, { status: 503 });
+  if (plan && prof?.plan && prof.plan !== "free") {
+    return Response.json({ error: "You already have a subscription. Contact support from Billing to change plans." }, { status: 409 });
+  }
   if (prof?.stripe_customer_id) body.set("customer", prof.stripe_customer_id);
   else if (user.email) body.set("customer_email", user.email);
 

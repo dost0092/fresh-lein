@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Icon } from "@/components/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
 
+function subscribeTheme(notify: () => void) {
+  const observer = new MutationObserver(notify);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
 export function useTheme() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-  }, []);
+  const theme = useSyncExternalStore<"dark" | "light">(
+    subscribeTheme,
+    () => document.documentElement.dataset.theme === "light" ? "light" : "dark",
+    () => "dark",
+  );
   const set = (next: "light" | "dark") => {
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("fl-theme", next); } catch { /* storage unavailable */ }
-    setTheme(next);
   };
   const toggle = () => set(theme === "dark" ? "light" : "dark");
   return { theme, toggle, set };

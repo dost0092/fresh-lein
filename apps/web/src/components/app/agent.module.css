@@ -28,7 +28,7 @@
 .user { justify-self: end; background: var(--signal); color: var(--signal-ink); padding: 12px 16px; border-radius: 8px 18px 4px 18px; white-space: pre-wrap; font-size: 15px; }
 .assistant { display: flex; gap: 12px; align-items: flex-start; }
 .avatar { width: 26px; height: 26px; border-radius: 8px; background: var(--signal); color: var(--signal-ink); display: grid; place-items: center; flex: none; margin-top: 2px; }
-.prose { min-width: 0; font-family: var(--font-serif); font-size: 16.5px; line-height: 1.7; text-wrap: pretty; max-width: 68ch; }
+.prose { min-width: 0; font-family: var(--font-sans); font-size: 16.5px; line-height: 1.7; text-wrap: pretty; max-width: 68ch; }
 .prose p { margin: 0 0 10px; }
 .prose p:last-child { margin-bottom: 0; }
 .prose ul, .prose ol { margin: 0 0 10px; padding-left: 20px; }
@@ -77,7 +77,7 @@
 .personMeta div:last-child { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Proposal */
-.proposal { margin-left: 38px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-2); overflow: hidden; box-shadow: var(--shadow-lg); }
+.proposal { margin-left: 38px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-2); overflow: hidden; box-shadow: none; }
 .proposalHead { padding: 20px 22px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .proposalHead h3 { margin: 8px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.035em; }
 .proposalHead p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
@@ -124,14 +124,14 @@
 
 .error { margin-left: 38px; padding: 12px 14px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: 14px; border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent); }
 .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; animation: pulse 1.4s infinite; }
-.shimmer { background: linear-gradient(90deg, var(--muted) 0%, var(--fg) 50%, var(--muted) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 1.6s linear infinite; }
+.shimmer { color: var(--muted); }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
 /* Composer */
-.composerWrap { position: sticky; bottom: 0; padding: 24px 24px 18px; background: linear-gradient(to top, var(--bg) 62%, transparent); pointer-events: none; }
+.composerWrap { position: sticky; bottom: 0; padding: 24px 24px 18px; background: var(--bg); pointer-events: none; }
 .composerWrap > * { pointer-events: auto; }
 @media (max-width: 960px) { .composerWrap { padding: 16px 16px 12px; bottom: 0; } }
-.composer { max-width: 800px; margin: 0 auto; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-2); box-shadow: var(--shadow-lg); padding: 12px 10px 10px 16px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; transition: border-color .15s, box-shadow .15s; }
+.composer { max-width: 800px; margin: 0 auto; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-2); box-shadow: none; padding: 12px 10px 10px 16px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; transition: border-color .15s, box-shadow .15s; }
 .composer:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 4px var(--signal-soft), var(--shadow-lg); }
 .composer textarea { width: 100%; padding-right: 6px; border: 0; outline: none; resize: none; background: transparent; color: var(--fg); font: inherit; font-size: 15px; line-height: 1.5; max-height: 200px; padding: 6px 0; }
 .composer textarea::placeholder { color: var(--faint); }

@@ -7,14 +7,23 @@ import { Icon, type IconName } from "@/components/Icon";
 import type { Campaign, Lead } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace";
 import { allNav } from "./nav";
+import { useAccount } from "./useAccount";
+import { hasSupabase } from "@/lib/supabase/config";
+import { openGuide } from "./Guide";
 import s from "./palette.module.css";
 
-type Kind = "Page" | "Action" | "Campaign" | "Lead";
+type Kind = "Help" | "Page" | "Action" | "Campaign" | "Lead";
 type Cmd = { id: string; label: string; sub?: string; kind: Kind; icon: IconName; keywords: string; run: () => void };
 
 const RECENT = "fl-palette-recent.v1";
-const GROUPS: Kind[] = ["Campaign", "Lead", "Page", "Action"];
-const GROUP_LABEL: Record<Kind, string> = { Campaign: "Campaigns", Lead: "Leads", Page: "Pages", Action: "Actions" };
+const GROUPS: Kind[] = ["Campaign", "Lead", "Page", "Action", "Help"];
+const GROUP_LABEL: Record<Kind, string> = { Campaign: "Campaigns", Lead: "Leads", Page: "Navigation", Action: "Quick actions", Help: "Help" };
+
+const shortcuts: Record<string, string> = {
+  "/app": "A", "/app/campaigns": "C", "/app/inbox": "I",
+  "/app/pipeline": "P", "/app/leads": "L", "/app/settings": "S",
+  "/app/billing": "B", "/app/room": "D", "/app/analytics": "R",
+};
 
 export const openPalette = () => window.dispatchEvent(new Event("fl-palette"));
 
@@ -32,40 +41,68 @@ export function CommandPalette() {
   const [remote, setRemote] = useState<{ campaigns: Campaign[]; leads: Lead[] } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const returnFocus = useRef<HTMLElement | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { account } = useAccount();
+  const [modifier, setModifier] = useState("⌘");
+  useEffect(() => { if (!/Mac|iPhone|iPad|iPod/.test(navigator.platform)) setModifier("Ctrl"); }, []);
 
-  // Campaigns and leads are fetched the first time the palette opens.
+  const [searchStatus, setSearchStatus] = useState<"loading" | "ready" | "partial">("loading");
   useEffect(() => {
-    if (!open || remote) return;
-    const get = (u: string) => fetch(u).then((r) => r.json()).then((j) => (Array.isArray(j?.data) ? j.data : [])).catch(() => []);
-    Promise.all([get("/api/campaigns"), get("/api/leads")]).then(([campaigns, leads]) => setRemote({ campaigns, leads }));
-  }, [open, remote]);
+    if (!open) return;
+    // Refresh on open so new replies and campaigns can be found without reloading the app.
+    const controller = new AbortController();
+    let partial = false;
+    const get = async <T,>(endpoint: string): Promise<T[]> => {
+      try {
+        const res = await fetch(endpoint, { signal: controller.signal });
+        if (res.ok) {
+          const data = (await res.json())?.data;
+          if (Array.isArray(data)) return data;
+        }
+      } catch { /* Navigation remains available if either request fails. */ }
+      partial = true;
+      return [];
+    };
+    setSearchStatus("loading");
+    Promise.all([get<Campaign>("/api/campaigns"), get<Lead>("/api/leads")]).then(([campaigns, leads]) => {
+      if (controller.signal.aborted) return;
+      setRemote({ campaigns, leads });
+      setSearchStatus(partial ? "partial" : "ready");
+    });
+    return () => controller.abort();
+  }, [open]);
 
   const commands = useMemo<Cmd[]>(() => {
     const go = (href: string) => () => router.push(href);
     const campaigns = [...ws.campaigns, ...(remote?.campaigns ?? []).filter((r) => !ws.campaigns.some((l) => l.id === r.id))];
     return [
-      { id: "walkthrough", label: "Watch how it works", sub: `${WALKTHROUGH.length} walkthrough of the app`, kind: "Action", icon: "play", keywords: "video tutorial demo help learn walkthrough guide how", run: () => openWalkthrough() },
-      { id: "new", label: "New campaign on autopilot", kind: "Action", icon: "plus", keywords: "start create launch website campaign autopilot", run: go("/app/new") },
+      { id: "walkthrough", label: "Watch how it works", sub: `${WALKTHROUGH.length} walkthrough of the app`, kind: "Help", icon: "play", keywords: "video tutorial demo help learn walkthrough guide how", run: () => openWalkthrough() },
+      { id: "new", label: "New campaign", kind: "Action", icon: "plus", keywords: "start create launch website campaign autopilot", run: go("/app/new") },
       { id: "deck", label: "Build a deck", kind: "Action", icon: "slides", keywords: "pitch deck slides brochure pdf", run: go("/app/room/deck") },
       { id: "pipeline", label: "Open the pipeline", kind: "Action", icon: "kanban", keywords: "stages interested call committed offer", run: go("/app/pipeline") },
-      { id: "room", label: "Verify numbers in a Deal Room", kind: "Action", icon: "deal-room", keywords: "stripe github proof seal", run: go("/app/room") },
+      { id: "room", label: "Verify numbers in a data room", kind: "Action", icon: "deal-room", keywords: "stripe github proof seal", run: go("/app/room") },
       { id: "voice", label: "Find customers", kind: "Action", icon: "target", keywords: "voice dental demo calls", run: go("/app/new?book=customers") },
       { id: "csv", label: "Export hot leads (CSV)", kind: "Action", icon: "export", keywords: "sheet excel spreadsheet download", run: go("/app/leads?export=csv") },
       { id: "pdf", label: "Download PDF report", kind: "Action", icon: "report", keywords: "print board client export", run: go("/app/report") },
-      { id: "upgrade", label: "Unlock more volume", kind: "Action", icon: "upgrade", keywords: "upgrade pro scale billing", run: go("/app/billing") },
+      { id: "upgrade", label: "Add emails", kind: "Action", icon: "upgrade", keywords: "upgrade pro scale billing", run: go("/app/billing#emails") },
       {
-        id: "theme", label: "Toggle light / dark", kind: "Action", icon: "moon", keywords: "appearance mode theme", run: () => {
+        id: "theme", label: "Switch theme", kind: "Action", icon: "moon", keywords: "appearance mode theme", run: () => {
           const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
           document.documentElement.dataset.theme = next;
           try { localStorage.setItem("fl-theme", next); } catch { /* ignore */ }
         },
       },
-      ...allNav.filter((n) => !n.adminOnly).map((n): Cmd => ({ id: n.href, label: n.label, kind: "Page", icon: n.icon, keywords: n.keywords ?? "", run: go(n.href) })),
+      { id: "guide", label: "Open the setup guide", kind: "Help", icon: "info", keywords: "get started onboarding tutorial help", run: openGuide },
+      { id: "team", label: "Talk to the team", kind: "Help", icon: "calendar", keywords: "book demo support", run: go("/demo") },
+      ...(hasSupabase && account.signedIn ? [{
+        id: "logout", label: "Sign out", kind: "Action", icon: "logout", keywords: "logout log out",
+        run: () => document.querySelector<HTMLFormElement>("#workspace-signout")?.requestSubmit(),
+      } satisfies Cmd] : []),
+      ...allNav.filter((n) => !n.adminOnly || account.operator).map((n): Cmd => ({ id: n.href, label: n.label, kind: "Page", icon: n.icon, keywords: n.keywords ?? "", run: go(n.href) })),
       ...campaigns.map((c): Cmd => ({ id: `c:${c.id}`, label: c.name, sub: `${c.contacted.toLocaleString()} contacted · ${c.replies} replies`, kind: "Campaign", icon: "campaign", keywords: c.status, run: go(`/app/campaigns/${c.id}`) })),
       ...(remote?.leads ?? []).map((l): Cmd => ({ id: `l:${l.id}`, label: l.name, sub: [l.title, l.company].filter(Boolean).join(" · "), kind: "Lead", icon: "people", keywords: `${l.email ?? ""} ${l.campaignName}`, run: go("/app/leads") })),
     ];
-  }, [router, remote, ws.campaigns]);
+  }, [router, remote, ws.campaigns, account.operator, account.signedIn]);
 
   const sections = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -73,79 +110,116 @@ export function CommandPalette() {
       const recents = recent.map((id) => commands.find((c) => c.id === id)).filter(Boolean) as Cmd[];
       return [
         ...(recents.length ? [{ title: "Recent", items: recents }] : []),
-        { title: "Actions", items: commands.filter((c) => c.kind === "Action").slice(0, 5) },
-        { title: "Pages", items: commands.filter((c) => c.kind === "Page") },
+        ...(["Page", "Help", "Action"] as const).map(kind => ({
+          title: GROUP_LABEL[kind], items: commands.filter(c => c.kind === kind && !recents.includes(c)),
+        })).filter(section => section.items.length),
       ];
     }
-    const hit = (c: Cmd) => `${c.label} ${c.sub ?? ""} ${c.keywords} ${c.kind}`.toLowerCase().includes(t);
-    return GROUPS.map((g) => ({ title: GROUP_LABEL[g], items: commands.filter((c) => c.kind === g && hit(c)).slice(0, g === "Lead" ? 6 : 8) })).filter((g) => g.items.length);
+    const hit = (c: Cmd) => `${c.id} ${c.label} ${c.sub ?? ""} ${c.keywords} ${c.kind}`.toLowerCase().includes(t);
+    return GROUPS.map((g) => ({ title: GROUP_LABEL[g], items: commands.filter((c) => c.kind === g && hit(c)).slice(0, g === "Lead" ? 6 : 20) })).filter((g) => g.items.length);
   }, [q, commands, recent]);
 
   const flat = sections.flatMap((x) => x.items);
 
   useEffect(() => {
+    let prefixAt = -Infinity;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); }
+      if (e.defaultPrevented || e.isComposing || e.repeat || e.altKey) return;
+      if (!open && document.querySelector('[role="dialog"]:not([inert]), dialog[open]')) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (open) dialog.current?.close();
+        setOpen(!open);
+        return;
+      }
+      if (open) return;
+      if ((e.metaKey || e.ctrlKey) && e.key === ",") {
+        e.preventDefault();
+        router.push("/app/settings");
+        return;
+      }
+      const target = e.target;
+      if (e.metaKey || e.ctrlKey || (target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select,[role="menu"],[role="textbox"]')))) {
+        prefixAt = -Infinity;
+        return;
+      }
+      const key = e.key.toUpperCase();
+      const prefixed = performance.now() - prefixAt < 1200;
+      prefixAt = key === "G" ? performance.now() : -Infinity;
+      const path = prefixed ? Object.keys(shortcuts).find(href => shortcuts[href] === key)
+        : key === "C" ? "/app/new" : undefined;
+      if (path) { e.preventDefault(); router.push(path); }
     };
     const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKey);
     window.addEventListener("fl-palette", onOpen);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("fl-palette", onOpen); };
-  }, []);
+  }, [open, router]);
 
   useEffect(() => {
-    if (open) {
-      returnFocus.current = document.activeElement as HTMLElement | null;
-      setQ(""); setI(0); setRecent(readRecent());
-      setTimeout(() => input.current?.focus(), 10);
-    } else {
-      returnFocus.current?.focus?.();
-    }
+    const panel = dialog.current;
+    if (!open || !panel) return;
+    setQ(""); setI(0); setRecent(readRecent());
+    panel.showModal();
+    input.current?.focus();
+    return () => panel.close();
   }, [open]);
 
-  useEffect(() => setI(0), [q]);
+  useEffect(() => setI(0), [q, remote]);
   useEffect(() => {
     list.current?.querySelector<HTMLElement>(`[data-idx="${i}"]`)?.scrollIntoView({ block: "nearest" });
   }, [i]);
 
   if (!open) return null;
 
+  const close = () => {
+    dialog.current?.close();
+    setOpen(false);
+  };
+
   const run = (c: Cmd | undefined) => {
     if (!c) return;
     const next = [c.id, ...recent.filter((x) => x !== c.id)].slice(0, 5);
-    try { localStorage.setItem(RECENT, JSON.stringify(next)); } catch { /* ignore */ }
-    setOpen(false);
+    try { if (c.id !== "logout") localStorage.setItem(RECENT, JSON.stringify(next)); } catch { /* ignore */ }
+    close();
     c.run();
   };
 
   let n = -1;
   return (
-    <div className={s.backdrop} onMouseDown={() => setOpen(false)}>
-      <div className={s.panel} role="dialog" aria-modal="true" aria-label="Command menu" onMouseDown={(e) => e.stopPropagation()}>
+    <dialog ref={dialog} role="dialog" className={s.backdrop} aria-label="Command menu" onCancel={() => setOpen(false)} onMouseDown={close}>
+      <div onMouseDown={(e) => e.stopPropagation()}>
         <div className={s.inputRow}>
           <Icon name="search" size="md" />
           <input
             ref={input}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search campaigns, leads, pages…"
+            placeholder="Search by name, ID or action"
+            aria-label="Search by name, ID or action"
             role="combobox"
             aria-expanded="true"
             aria-controls="palette-list"
             aria-activedescendant={flat[i] ? `pal-${i}` : undefined}
             onKeyDown={(e) => {
-              if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, flat.length - 1)); }
+              if (e.nativeEvent.isComposing) return;
+              if (flat.length && e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, flat.length - 1)); }
               if (e.key === "ArrowUp") { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); }
               if (e.key === "Home") { e.preventDefault(); setI(0); }
-              if (e.key === "End") { e.preventDefault(); setI(flat.length - 1); }
+              if (flat.length && e.key === "End") { e.preventDefault(); setI(flat.length - 1); }
               if (e.key === "Enter") { e.preventDefault(); run(flat[i]); }
-              if (e.key === "Escape") { e.preventDefault(); setOpen(false); }
+              if (e.key === "Escape") { e.preventDefault(); close(); }
             }}
           />
           <kbd className="kbd">esc</kbd>
         </div>
-        <div className={s.list} id="palette-list" role="listbox" ref={list}>
-          {flat.length === 0 && <div className={s.none}>Nothing matches “{q}”. Try a campaign name, a person or “export”.</div>}
+        <div className={s.list} id="palette-list" role="listbox" aria-label="Search results" ref={list}>
+          {q.trim() && searchStatus !== "ready" && (
+            <div className={s.notice} role="status">
+              {searchStatus === "loading" ? "Searching campaigns and leads…" : "Some campaigns or leads couldn’t load. Reopen search to retry."}
+            </div>
+          )}
+          {flat.length === 0 && searchStatus === "ready" && <div className={s.none} role="status">Nothing matches “{q}”. Try a campaign name, a person or “export”.</div>}
           {sections.map((sec) => (
             <div key={sec.title} role="group" aria-label={sec.title}>
               <div className={s.group}>{sec.title}</div>
@@ -158,8 +232,10 @@ export function CommandPalette() {
                     className={`${s.item} ${idx === i ? s.itemOn : ""}`} onMouseMove={() => setI(idx)} onClick={() => run(c)}
                   >
                     <span className={s.icon}><Icon name={c.icon} size="sm" /></span>
-                    <span className={s.label}>{c.label}{c.sub && <small>{c.sub}</small>}</span>
-                    <span className={s.hint}>{c.kind}</span>
+                    <span className={s.label}><span>{c.kind === "Page" && "Go to "}<b>{c.label}</b></span>{c.sub && <small>{c.sub}</small>}</span>
+                    <span className={s.hint}>
+                      {shortcuts[c.id] ? <><kbd>G</kbd><kbd>{shortcuts[c.id]}</kbd></> : c.id === "new" ? <kbd>C</kbd> : null}
+                    </span>
                     <Icon name="enter" size="sm" className={s.enter} />
                   </div>
                 );
@@ -170,9 +246,9 @@ export function CommandPalette() {
         <div className={s.foot}>
           <span><kbd className="kbd">↑</kbd><kbd className="kbd">↓</kbd> move</span>
           <span><kbd className="kbd">↵</kbd> open</span>
-          <span><kbd className="kbd">⌘</kbd><kbd className="kbd">K</kbd> toggle</span>
+          <span><kbd className="kbd">{modifier}</kbd><kbd className="kbd">K</kbd> toggle</span>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

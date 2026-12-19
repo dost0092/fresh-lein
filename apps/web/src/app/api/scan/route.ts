@@ -31,7 +31,7 @@ const reply = (e: ScanEvent, status = 200) => new Response(line(e), { status, he
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
-  const domain = productDomain(String((body as { site?: unknown }).site ?? ""));
+  const domain = productDomain(typeof body?.site === "string" ? body.site : "");
   if (!domain) return reply({ step: "error", message: "Enter a public website like yourcompany.com." }, 400);
   if (isClosedDomain(domain)) return reply({ step: "error", message: "This website can't be scanned." }, 403);
 
@@ -44,11 +44,11 @@ export async function POST(req: Request) {
   const enc = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(ctl) {
-      const send = (e: ScanEvent) => ctl.enqueue(enc.encode(line(e)));
+      const send = (e: ScanEvent) => { if (!req.signal.aborted) ctl.enqueue(enc.encode(line(e))); };
       try {
         if (fresh) {
-          // A replay still unfolds step by step, like a live scan.
-          for (const e of fresh) { send(e); await new Promise(r => setTimeout(r, 700)); }
+          // Replay completed results without artificial delays.
+          for (const e of fresh) send(e);
         } else {
           const events: ScanEvent[] = [];
           for await (const e of scan(domain)) { events.push(e); send(e); }
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
         console.error("[scan] failed:", (e as Error).message);
         send({ step: "error", message: "The scan stopped partway. Try again, or book a demo and we'll run it with you." });
       } finally {
-        ctl.close();
+        if (!req.signal.aborted) ctl.close();
       }
     },
   });

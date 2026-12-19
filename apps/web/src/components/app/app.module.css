@@ -70,9 +70,9 @@
 .mobileTabs { display: none; }
 .mobileOn { color: var(--signal) !important; }
 
-.page { padding: 24px 32px 64px; max-width: 1200px; width: 100%; margin: 0 auto; }
-.pageHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-.pageTitle { font-family: var(--font-sans); font-size: 20px; font-weight: 650; letter-spacing: -0.01em; margin: 0; line-height: 28px; }
+.page { padding: 20px var(--gutter) 72px; max-width: 1180px; width: 100%; margin: 0 auto; }
+.pageHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.pageTitle { font-family: var(--font-sans); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
 .pageTitle em { font-style: normal; font-weight: inherit; color: var(--muted); }
 .pageSub { color: var(--muted); margin: 2px 0 0; font-size: 14px; line-height: 20px; max-width: 680px; }
 .demoBanner { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: var(--r-sm); margin-bottom: 20px; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 13px; }
@@ -142,7 +142,7 @@
 .inboxTop b { font-weight: 500; }
 .inboxSnippet { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .thread { padding: 28px; display: flex; flex-direction: column; gap: 20px; min-width: 0; background: var(--bg); }
-.message { border: 1px solid var(--line); border-radius: 8px; padding: 22px 24px; white-space: pre-wrap; background: var(--bg-2); font-family: var(--font-serif); font-size: 16.5px; line-height: 1.7; text-wrap: pretty; max-width: 68ch; }
+.message { border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; white-space: pre-wrap; background: var(--bg-2); font-family: var(--font-sans); font-size: 16.5px; line-height: 1.7; text-wrap: pretty; max-width: 68ch; }
 .composer { display: grid; gap: 10px; margin-top: auto; }
 .chip { border: 1px solid var(--line-2); background: transparent; border-radius: 6px; padding: 4px 11px; font-size: 12px; cursor: pointer; color: var(--muted); transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
 .chip:hover { color: var(--fg); }

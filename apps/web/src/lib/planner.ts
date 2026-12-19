@@ -128,7 +128,7 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
     : audience && about === audience.brief && audience.market === marketId
     ? `${audience.roles.join(", ")} at ${audience.industry} businesses in ${where}. Target request: ${about}. Exclude software providers and voice agencies.`
     : voice
-    ? `Find the business customers for this AI receptionist offer, not voice agencies. Target location: ${where}. Brief: ${about || oneLiner}`
+    ? `Find the business customers for this virtual receptionist offer, not voice agencies. Target location: ${where}. Brief: ${about || oneLiner}`
     : searchFor(input.playbook, sector, where, input.stage ?? "", [...new Set([oneLiner, about].filter(Boolean))].join(" "));
   const f = await explee.nlToFilters(searchQuery);
   const companyF: CompaniesFilters = { ...(f.companies_filters ?? {}) };

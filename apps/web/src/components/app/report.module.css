@@ -1,5 +1,5 @@
 /* PDF report: the page you see is the page that prints. */
-.wrap { max-width: 1040px; margin: 0 auto; padding: 32px 32px 96px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 20px var(--gutter) 96px; }
 .back { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
 .back:hover { color: var(--fg); }
 
@@ -11,7 +11,7 @@
 .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--p-line); font-size: 12px; color: var(--p-muted); }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #14161f; letter-spacing: -0.01em; font-size: 13px; }
 .date { font-variant-numeric: tabular-nums; }
-.title { margin: 24px 0 4px; font-family: var(--font-sans); font-weight: 650; font-size: 22px; letter-spacing: -0.01em; line-height: 1.25; }
+.title { margin: 34px 0 6px; font-family: var(--font-sans); font-weight: 500; font-size: 20px; letter-spacing: -0.02em; line-height: 1.05; }
 .lede { margin: 0 0 28px; font-size: 14px; color: var(--p-muted); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 34px; border-top: 1px solid var(--p-line); border-bottom: 1px solid var(--p-line); }
 .stats > div { padding: 14px 16px 16px 0; }
