@@ -2,7 +2,7 @@ import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { hasClaude, runStructured, webFetch, webSearch } from "@/lib/claude";
-import { hasApify, readPageWithApify, searchSiteWithApify } from "@/lib/apify";
+import { hasCrawl4ai, scrapeWithCrawl4ai, searchSiteWithCrawl4ai } from "@/lib/crawl4ai";
 import { wikiFacts } from "@/lib/wiki";
 import { explee, hasExplee, type CompaniesFilters, type ExpleeCompany, type ExpleePerson } from "@/lib/explee";
 import { productDomain } from "@/lib/productDomain";
@@ -126,27 +126,33 @@ export async function readSite(domain: string): Promise<SiteFacts> {
 
   let pageTitle = title, pageDescription = meta(html, "description") || meta(html, "og:description"), pageHeadings = headings, text = clean(body);
   let publicName = "", pageRead = false;
-  // Bot-blocked or JavaScript-only homepage. Three sources at once: Apify reads the page in a
-  // real browser (this helps JavaScript-only sites), and for sites that refuse readers we take
-  // the search-engine result and the Wikidata/Wikipedia entry for the domain instead. We never
-  // try to get past a site's bot protection.
+  // Bot-blocked or JavaScript-only homepage. Three free sources at once: Crawl4AI reads the page
+  // (this helps JavaScript-only sites), and for sites that refuse readers we take the search
+  // result for the domain and its Wikidata/Wikipedia entry instead. We never try to get past a
+  // site's bot protection.
   if (text.length < 300) {
     const [page, hit, wiki] = await Promise.all([
-      hasApify() ? readPageWithApify(home?.url ?? `https://${domain}/`) : Promise.resolve(null),
-      hasApify() ? searchSiteWithApify(domain) : Promise.resolve(null),
+      hasCrawl4ai() ? scrapeWithCrawl4ai(home?.url ?? `https://${domain}/`) : Promise.resolve(null),
+      hasCrawl4ai() ? searchSiteWithCrawl4ai(domain) : Promise.resolve(null),
       wikiFacts(domain),
     ]);
-    let ok = false;
-    try { ok = Boolean(page) && Boolean(productDomain(new URL(page!.url).hostname)) && !isClosedDomain(new URL(page!.url).hostname); } catch { ok = false; }
-    if (page && ok) {
+    // Crawl4AI doesn't report where redirects ended, so check the page's own canonical address.
+    const canonical = page?.html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i)?.[0]?.match(/href=["']([^"']+)["']/i)?.[1];
+    let closed = false;
+    try { closed = Boolean(canonical) && isClosedDomain(new URL(canonical!, `https://${domain}/`).hostname); } catch { closed = false; }
+    if (page && !closed) {
       pageRead = true;
+      const ph = page.html.replace(/<(script|style|noscript|svg|template)[\s\S]*?<\/\1>/gi, " ");
       const md = page.markdown;
-      pageTitle = pageTitle || clean(page.title);
-      pageDescription = pageDescription || clean(page.description);
+      pageTitle = pageTitle || clean(page.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
+      pageDescription = pageDescription || meta(page.html, "description") || meta(page.html, "og:description");
+      const htmlHeadings = [...ph.matchAll(/<h([12])[^>]*>([\s\S]*?)<\/h\1>/gi)].map(m => clean(m[2])).filter(h => h.length > 2 && h.length < 160);
       const mdHeadings = [...md.matchAll(/^#{1,2}\s+(.+)$/gm)].map(m => clean(m[1].replace(/[*_`[\]]|\(.*?\)/g, ""))).filter(h => h.length > 2 && h.length < 160);
-      if (!pageHeadings.length) pageHeadings = mdHeadings;
+      if (!pageHeadings.length) pageHeadings = htmlHeadings.length ? htmlHeadings : mdHeadings;
+      pageTitle = pageTitle || mdHeadings[0] || "";
       const mdText = clean(md.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_>`|-]+/g, " "));
-      if (mdText.length > text.length) text = mdText;
+      const best = mdText.length >= 100 ? mdText : clean(ph);
+      if (best.length > text.length) text = best;
     }
     if (hit) {
       pageTitle = pageTitle || clean(hit.title);
