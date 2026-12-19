@@ -70,18 +70,18 @@ export async function readPageWithApify(url: string): Promise<ApifyPage | null> 
 export type SearchHit = { title: string; description: string; url: string };
 
 /**
- * Looks the website up in search results (Apify's RAG Web Browser in search mode, plain HTTP)
- * and returns the result for the site itself: its title and the summary the search engine shows.
- * Used when the homepage blocks readers; nothing on the blocked site is opened again.
+ * Looks the website up on Google through Apify's Google Search Results Scraper, which returns
+ * search results only and never opens the site, and returns the result for the site itself:
+ * its title and the summary Google shows. Used when the homepage blocks readers.
  */
 export async function searchSiteWithApify(domain: string): Promise<SearchHit | null> {
   const token = process.env.APIFY_API_TOKEN;
   if (!token) return null;
   try {
-    const res = await fetch("https://api.apify.com/v2/acts/apify~rag-web-browser/run-sync-get-dataset-items?timeout=30&memory=1024", {
+    const res = await fetch("https://api.apify.com/v2/acts/apify~google-search-scraper/run-sync-get-dataset-items?timeout=30", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ query: domain, maxResults: 3, outputFormats: ["text"], scrapingTool: "raw-http", requestTimeoutSecs: 20, maxRequestRetries: 0 }),
+      body: JSON.stringify({ queries: `site:${domain}`, maxPagesPerQuery: 1, resultsPerPage: 10, countryCode: "us", languageCode: "en", mobileResults: false }),
       signal: AbortSignal.timeout(35_000),
       cache: "no-store",
     });
@@ -89,11 +89,16 @@ export async function searchSiteWithApify(domain: string): Promise<SearchHit | n
       console.warn(`[apify] search ${domain}: HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 300)}`);
       return null;
     }
-    const items = (await res.json()) as { searchResult?: { title?: string; description?: string; url?: string } }[];
-    const host = (u?: string) => { try { return new URL(u ?? "").hostname.replace(/^www\./, ""); } catch { return ""; } };
-    const hit = (Array.isArray(items) ? items : []).map(i => i.searchResult).find(r => r && (host(r.url) === domain || host(r.url).endsWith("." + domain)));
+    type Organic = { title?: string; description?: string; url?: string };
+    const pages = (await res.json()) as { organicResults?: Organic[] }[];
+    const results = (Array.isArray(pages) ? pages : []).flatMap(p => p.organicResults ?? []);
+    const parse = (u?: string) => { try { const x = new URL(u ?? ""); return { host: x.hostname.replace(/^www\./, ""), path: x.pathname }; } catch { return null; } };
+    const onSite = results.filter(r => { const x = parse(r.url); return x && (x.host === domain || x.host.endsWith("." + domain)); });
+    // The homepage first, then the shortest address on the site.
+    const hit = onSite.find(r => parse(r.url)?.path === "/" && parse(r.url)?.host === domain)
+      ?? [...onSite].sort((a, b) => (a.url ?? "").length - (b.url ?? "").length)[0];
     if (!hit?.title && !hit?.description) {
-      console.warn(`[apify] search ${domain}: no result for the site itself`);
+      console.warn(`[apify] search ${domain}: ${results.length} results, none for the site (${results.slice(0, 3).map(r => parse(r.url)?.host).join(", ")})`);
       return null;
     }
     console.info(`[apify] search ${domain}: found "${(hit.title ?? "").slice(0, 80)}"`);
