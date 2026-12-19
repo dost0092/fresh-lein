@@ -5,12 +5,12 @@
 .dropHero { display: grid; justify-items: center; gap: 14px; width: 100%; }
 /* On the front page the card is a plain white panel: no glass, no moving edge light. */
 .dropHero .drop {
-  width: 100%; padding: 6px; border-radius: 16px; border-color: var(--line-2); background: var(--bg-2);
+  width: 100%; padding: 6px; border-radius: 8px; border-color: var(--line-2); background: var(--bg-2);
   backdrop-filter: none; -webkit-backdrop-filter: none;
   box-shadow: 0 1px 2px rgba(20, 26, 51, .05), 0 24px 56px -24px rgba(27, 35, 80, .28);
 }
-.dropHero .modes { margin: 6px auto 8px; border-radius: 10px; }
-.dropHero .dropZone { min-height: 360px; padding: 28px 22px; border-radius: 12px; background: var(--bg); border-color: var(--line-3); }
+.dropHero .modes { margin: 6px auto 8px; border-radius: 8px; }
+.dropHero .dropZone { min-height: 360px; padding: 28px 22px; border-radius: 8px; background: var(--bg); border-color: var(--line-3); }
 .dropHero .dropZone[data-mode="link"], .dropHero .dropZone[data-mode="ask"], .dropHero .dropZone[data-mode="busy"] { border-color: var(--line); }
 .dropHero .dropTitle { font-size: clamp(24px, 2.4vw, 30px); }
 .dropHero .dropSub { font-size: 14.5px; }
@@ -27,7 +27,7 @@
 }
 
 .drop {
-  position: relative; width: min(760px, 100%); padding: 10px; border-radius: 18px;
+  position: relative; width: min(760px, 100%); padding: 10px; border-radius: 8px;
   border: 1px solid var(--line-2); background: var(--bg-2); box-shadow: var(--shadow-lg);
 }
 .dropOver, .dropBusy { border-color: var(--signal); box-shadow: var(--focus-ring); }
@@ -59,7 +59,7 @@
 .dropInner { display: grid; justify-items: center; gap: 16px; text-align: center; width: 100%; max-width: 520px; animation: modeIn .32s var(--ease-out) both; }
 @keyframes modeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .dropIcon {
-  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; margin-bottom: 4px;
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 8px; margin-bottom: 4px;
   border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); box-shadow: var(--shadow), 0 10px 24px -12px color-mix(in srgb, var(--fg) 30%, transparent);
 }
 .accent { font-family: inherit; font-style: normal; color: var(--signal); }
@@ -70,7 +70,7 @@
 .docs { position: relative; width: 168px; height: 96px; margin-bottom: 6px; animation: docsFloat 5s ease-in-out infinite; }
 @keyframes docsFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
 .doc {
-  position: absolute; left: 50%; bottom: 0; width: 62px; height: 80px; margin-left: -31px; border-radius: 9px;
+  position: absolute; left: 50%; bottom: 0; width: 62px; height: 80px; margin-left: -31px; border-radius: 6px;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 0 8px;
   border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); box-shadow: var(--shadow), 0 12px 24px -14px color-mix(in srgb, var(--fg) 35%, transparent);
   transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.2, .9, .25, 1.2);
@@ -120,7 +120,7 @@
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--bg) 28%, transparent) 50%, transparent 70%);
 }
 .shineBtn:hover::after { transform: translateX(120%); transition: transform .7s var(--ease-out); }
-.pickBtn { height: 44px; padding: 0 20px; border-radius: 7px; font-size: 15px; }
+.pickBtn { height: 44px; padding: 0 20px; border-radius: 6px; font-size: 15px; }
 .pickHint { font-size: 13px; color: var(--muted); }
 .hint { margin: 0; font-size: 12.5px; color: var(--faint); }
 
@@ -163,7 +163,7 @@
 /* What happens next. */
 .howFlow { display: flex; justify-self: center; align-items: center; gap: 0; list-style: none; margin: 4px 0 0; padding: 0; }
 .howFlow li { display: flex; align-items: center; gap: 10px; }
-.flowIcon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); box-shadow: var(--shadow); flex: none; }
+.flowIcon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); box-shadow: var(--shadow); flex: none; }
 .flowText { display: grid; line-height: 1.25; }
 .flowText strong { font-size: 13.5px; font-weight: 550; color: var(--fg); }
 .flowText small { font-size: 12px; color: var(--muted); }
@@ -206,7 +206,7 @@
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px;
   border-bottom: 1px solid var(--line); background: var(--bg);
 }
-.boardSwitch { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line-2); border-radius: 7px; max-width: 100%; overflow-x: auto; }
+.boardSwitch { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line-2); border-radius: 6px; max-width: 100%; overflow-x: auto; }
 .boardTab { height: 26px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: var(--muted); font-size: 13px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; }
 .boardTab:hover { color: var(--fg); }
 .boardOn { background: var(--bg-3); color: var(--fg); }
@@ -311,7 +311,7 @@
 }
 .sheet:focus { outline: none; }
 .sheetHead { display: flex; align-items: center; gap: 12px; }
-.bigAvatar { width: 40px; height: 40px; flex: none; border-radius: 7px; border: 1px solid var(--line-2); display: grid; place-items: center; font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 13px; }
+.bigAvatar { width: 40px; height: 40px; flex: none; border-radius: 6px; border: 1px solid var(--line-2); display: grid; place-items: center; font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 13px; }
 .sheetTitle { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
 .sheetSub { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheetHead > .pill { margin-left: auto; }

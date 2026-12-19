@@ -29,7 +29,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className={s.shell}>
+    <div className={s.shell} data-workspace>
       <Sidebar collapsed={hidden} />
       <main id="workspace-main" className={s.main}>
         <Topbar collapsed={hidden} toggle={toggle} />

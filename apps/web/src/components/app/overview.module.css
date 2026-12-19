@@ -15,7 +15,7 @@
   text-align: left;
   color: var(--fg);
   min-width: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--bg-2);
   box-shadow: 0 2px 4px -3px rgb(20 29 68 / .16);
@@ -40,7 +40,7 @@ a.card, button.card { cursor: pointer; }
   flex: none;
   width: 32px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--signal);
   background: color-mix(in srgb, currentColor 10%, var(--bg-2));
 }
@@ -56,7 +56,7 @@ a.card, button.card { cursor: pointer; }
   .card { padding: 13px; }
   .caption { gap: 6px; font-size: 12px; }
   .caption > :global(.icon) { display: none; }
-  .mark { width: 25px; height: 25px; border-radius: 7px; }
+  .mark { width: 25px; height: 25px; border-radius: 6px; }
 }
 @media(max-width: 760px), (min-width:901px) and (max-width:1000px) {
   .cards { gap: 9px; grid-template-columns: repeat(2,minmax(0,1fr)); }

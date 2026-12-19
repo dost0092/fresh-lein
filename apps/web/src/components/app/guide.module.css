@@ -21,21 +21,21 @@
 .panelHead { display: flex; gap: 16px; align-items: flex-start; padding: 26px 24px 18px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 13.5px; font-weight: 600; color: var(--signal); }
 .eyebrow::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: var(--orange); }
-.title { margin: 10px 0 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
+.title { margin: 10px 0 0; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 650; text-wrap: balance; }
 .sub { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
 .close { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
 .close:hover { background: var(--bg-3); color: var(--fg); }
 
-.progress { margin: 0 24px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); display: grid; gap: 10px; }
+.progress { margin: 0 24px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); display: grid; gap: 10px; }
 .progressText { font-size: 13px; color: var(--muted); }
 .progressText b { color: var(--fg); font-weight: 600; }
 .progressText span { color: var(--fg); }
 .bar { height: 6px; border-radius: 99px; background: var(--bg-4); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--signal), #6d7fd0); transition: width .5s var(--ease-out); }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--signal); transition: width .5s var(--ease-out); }
 
 /* Steps: a vertical track with one marker per step. */
 .steps { list-style: none; margin: 18px 0 0; padding: 0 24px 8px; display: grid; gap: 8px; }
-.step { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.step { position: relative; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 .step[data-status="now"] { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--ring-soft); }
 .stepHead { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 12px 14px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .marker { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--line-2); color: var(--muted); background: var(--bg); }
@@ -72,7 +72,7 @@
 /* The walkthrough video, above the steps. */
 .video {
   display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 14px; align-items: center; margin: 0 24px 12px; padding: 8px 14px 8px 8px;
-  border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); font: inherit; text-align: left; color: var(--muted); cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); font: inherit; text-align: left; color: var(--muted); cursor: pointer;
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .video:hover { border-color: var(--line-3); box-shadow: 0 8px 22px -14px rgba(16, 24, 64, .35); color: var(--fg); }
@@ -87,7 +87,7 @@
 .lessons { margin: 0 24px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 6px; }
 .lessons button {
   display: flex; align-items: center; gap: 6px; color: var(--fg); background: var(--bg-2); border: 1px solid var(--line);
-  padding: 10px; border-radius: 9px; font: inherit; font-size: 13px; cursor: pointer;
+  padding: 10px; border-radius: 6px; font: inherit; font-size: 13px; cursor: pointer;
 }
 .lessons button:hover { color: var(--signal); border-color: var(--signal-line); }
 .lessons small { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }

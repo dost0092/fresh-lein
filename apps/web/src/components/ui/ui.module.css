@@ -68,10 +68,10 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .barValue small { color: var(--muted); font-size: 11.5px; min-width: 44px; text-align: right; }
 
 /* ── Segmented control ───────────────────────────────────── */
-.seg { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--bg); }
-.segBtn { height: 24px; padding: 0 9px; border: 0; border-radius: 5px; background: none; color: var(--muted); font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: color .12s, background .12s; }
+.seg { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-4); }
+.segBtn { height: 24px; padding: 0 10px; border: 0; border-radius: 4px; background: none; color: var(--muted); font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: color .12s, background .12s; }
 .segBtn:hover { color: var(--fg); }
-.segOn { background: var(--bg-2); color: var(--fg); font-weight: 500; box-shadow: 0 0 0 1px var(--line-2), 0 1px 2px rgba(20, 26, 51, .06); }
+.segOn { background: var(--bg-2); color: var(--fg); font-weight: 500; box-shadow: 0 0 0 1px var(--line-2); }
 
 /* ── Status dot (Railway-style) ──────────────────────────── */
 .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
@@ -99,14 +99,14 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .inlineError b { font-weight: 500; }
 .inlineError p { margin: 2px 0 0; color: var(--fg-2); }
 .inlineError .icon { margin-top: 2px; }
-.emptyIcon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line-2); background: var(--bg-3); color: var(--fg-2); margin-bottom: 4px; }
+.emptyIcon { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; border: 1px solid var(--line-2); background: var(--bg-3); color: var(--fg-2); margin-bottom: 4px; }
 
 /* ── Toasts ──────────────────────────────────────────────── */
 .toasts { position: fixed; right: 16px; bottom: 16px; z-index: 80; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); }
 @media (max-width: 900px) { .toasts { bottom: 78px; } }
 .toast {
   display: grid; grid-template-columns: 16px 1fr auto auto; align-items: start; gap: 10px; padding: 12px 12px 12px 14px;
-  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 9px; box-shadow: var(--shadow-lg); font-size: 13.5px;
+  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: var(--shadow-lg); font-size: 13.5px;
   animation: toastIn .22s var(--spring) both;
 }
 .toast p { margin: 0; color: var(--muted); font-size: 12.5px; }
@@ -121,7 +121,7 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 /* ── Sticky save bar ─────────────────────────────────────── */
 .saveBar {
   position: sticky; bottom: 16px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 10px 10px 16px; border: 1px solid var(--line-2); border-radius: 10px; background: color-mix(in srgb, var(--bg-2) 92%, transparent);
+  padding: 10px 10px 10px 16px; border: 1px solid var(--line-2); border-radius: 8px; background: color-mix(in srgb, var(--bg-2) 92%, transparent);
   backdrop-filter: blur(10px); box-shadow: var(--shadow-lg); font-size: 13.5px; animation: toastIn .2s var(--ease) both;
 }
 @media (max-width: 900px) { .saveBar { bottom: 74px; } }
@@ -142,7 +142,7 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 :global([data-theme="dark"]) .avatar[data-tint="3"] { --av-bg: #222a27; --av-fg: #c4d1cb; }
 :global([data-theme="dark"]) .avatar[data-tint="4"] { --av-bg: #2c2822; --av-fg: #d9cfc1; }
 :global([data-theme="dark"]) .avatar[data-tint="5"] { --av-bg: #22252d; --av-fg: #c2c7d3; }
-.search { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--bg-2); color: var(--muted); min-width: 220px; transition: border-color .15s, box-shadow .15s; }
+.search { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-2); color: var(--muted); min-width: 220px; transition: border-color .15s, box-shadow .15s; }
 .search:focus-within { border-color: var(--fg-2); box-shadow: 0 0 0 3px var(--signal-soft); }
 .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--fg); font: inherit; font-size: 13.5px; }
 .search input::placeholder { color: var(--faint); }

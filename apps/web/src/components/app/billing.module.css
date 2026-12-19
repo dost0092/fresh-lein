@@ -1,8 +1,8 @@
 /* Plan & billing: only what the shared sheet doesn't cover. */
-.mark { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none; color: var(--signal); background: linear-gradient(180deg, var(--bg-2), var(--signal-soft)); border: 1px solid var(--signal-line); }
+.mark { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; flex: none; color: var(--signal); background: var(--bg-3); border: 1px solid var(--line); }
 .mark[data-plan="free"] { color: var(--fg-2); background: var(--bg-3); border-color: var(--line); }
 
-.plan { border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line-2); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 18px 20px; }
+.plan { border-radius: 8px; background: var(--bg-2); border: 1px solid var(--line-2); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 18px 20px; }
 .plans { display: grid; gap: 12px; min-width: 0; }
 .plan[data-current] { border-color: var(--ok-line,var(--signal-line)); background: color-mix(in srgb, var(--ok) 4%, var(--bg-2)); }
 .planText { display: grid; gap: 3px; min-width: 0; }

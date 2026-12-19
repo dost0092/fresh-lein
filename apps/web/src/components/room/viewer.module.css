@@ -3,12 +3,12 @@
 .main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 56px 20px 40px; }
 .foot { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 20px; font-size: 12px; color: var(--muted); }
 .center { display: grid; justify-items: center; gap: 8px; padding: 80px 20px; text-align: center; color: var(--muted); }
-.center:has(h1) { max-width: 500px; margin: 8vh auto; padding: 44px 24px; background: var(--bg-2); border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.center:has(h1) { max-width: 500px; margin: 8vh auto; padding: 44px 24px; background: var(--bg-2); border-radius: 8px; border: 1px solid var(--line); box-shadow: var(--shadow); }
 .center h1 { margin: 6px 0 0; font-size: 20px; color: var(--fg); letter-spacing: -0.02em; }
 .center p { margin: 0 0 8px; }
-.mark { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--fg); color: var(--bg); font-size: 20px; font-weight: 650; flex: none; }
+.mark { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; background: var(--fg); color: var(--bg); font-size: 20px; font-weight: 650; flex: none; }
 
-.gate { display: grid; gap: 14px; max-width: 400px; margin: 4vh auto 0; padding: 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2); box-shadow: 0 24px 48px -32px rgba(20, 26, 51, .3); }
+.gate { display: grid; gap: 14px; max-width: 400px; margin: 4vh auto 0; padding: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); box-shadow: 0 24px 48px -32px rgba(20, 26, 51, .3); }
 .kicker { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--orange-ink); }
 .gate h1 { margin: -8px 0 0; font-size: 24px; font-weight: 650; letter-spacing: -0.03em; }
 .sub { margin: -6px 0 4px; font-size: 14px; color: var(--muted); line-height: 1.5; }
@@ -23,7 +23,7 @@
 .count { margin-left: auto; font-size: 12.5px; color: var(--muted); }
 .empty { color: var(--muted); }
 .folder h2 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.folder ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); box-shadow: var(--shadow); overflow: hidden; }
+.folder ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); box-shadow: var(--shadow); overflow: hidden; }
 .folder li + li { border-top: 1px solid var(--line); }
 .folder button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--fg); }
 .folder button:hover { background: var(--hover-tint); }
@@ -44,7 +44,7 @@
 .close:hover { background: rgba(255, 255, 255, .1); }
 .viewerBody { flex: 1; min-height: 0; display: grid; place-items: center; padding: 16px; }
 .viewerBody .center { color: rgba(255, 255, 255, .7); }
-.viewerBody .center:has(h1) { max-width: 500px; margin: 8vh auto; padding: 44px 24px; background: var(--bg-2); border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.viewerBody .center:has(h1) { max-width: 500px; margin: 8vh auto; padding: 44px 24px; background: var(--bg-2); border-radius: 8px; border: 1px solid var(--line); box-shadow: var(--shadow); }
 .center h1 { color: #fff; }
 .frame { width: 100%; height: 100%; border: 0; border-radius: 8px; background: #fff; }
 .media { max-width: 100%; max-height: 100%; border-radius: 8px; }
@@ -72,7 +72,7 @@
 .folder button { min-height: 66px; }
 .folder time, .access { color: var(--muted); font-size: 12px; flex: none; }
 .toolbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-.search { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-2); background: var(--bg-2); border-radius: 9px; padding: 0 12px; width: min(100%, 360px); color: var(--muted); }
+.search { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-2); background: var(--bg-2); border-radius: 6px; padding: 0 12px; width: min(100%, 360px); color: var(--muted); }
 .search:focus-within { border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-soft); }
 .search input { font: inherit; font-size: 14px; background: transparent; border: 0; outline: none; color: var(--fg); width: 100%; min-width: 0; height: 40px; }
 @media (max-width: 620px) {
