@@ -22,7 +22,7 @@ export const PLAYBOOKS: Record<Playbook, { goal: Goal; vertical: Vertical; label
   partners: { goal: "partners", vertical: "partners", label: "Find partners" },
 };
 
-export type PlanInput = { companyName?: string; summary?: string; playbook: Playbook; website?: string; description?: string; market?: string; stage?: string };
+export type PlanInput = { segment?: { query: string; titles: string[]; summary: string }; companyName?: string; summary?: string; playbook: Playbook; website?: string; description?: string; market?: string; stage?: string };
 export type Plan = { company: string; oneLiner: string; sector: string; proposal: Proposal; people: Person[]; total: number };
 
 export class NeedsBrief extends Error {}
@@ -93,12 +93,12 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   const book = PLAYBOOKS[input.playbook] ?? PLAYBOOKS.customers;
   const domain = productDomain(input.website ?? "");
   const about = (input.description ?? "").trim();
-  const summary = (input.summary ?? "").trim();
+  const summary = (input.summary || input.segment?.summary || "").trim();
   const fromSite = Boolean(domain && book.goal === "customers" && !about && !summary);
 
   // Look up the hostname only. Never download a user-supplied URL or create a
   // sending project during preview. A supplied brief still works on its own.
-  const co = domain ? (await explee.companiesByDomains([domain]).catch(error => {
+  const co = domain && !input.segment ? (await explee.companiesByDomains([domain]).catch(error => {
     if (fromSite && !(error instanceof ProviderError && error.status === 404)) throw error;
     return { companies: [] };
   })).companies?.find(c => !c.domain || productDomain(c.domain) === domain) : undefined;
@@ -130,7 +130,9 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
     : voice
     ? `Find the business customers for this virtual receptionist offer, not voice agencies. Target location: ${where}. Brief: ${about || oneLiner}`
     : searchFor(input.playbook, sector, where, input.stage ?? "", [...new Set([oneLiner, about].filter(Boolean))].join(" "));
-  const f = await explee.nlToFilters(searchQuery);
+  const f = input.segment
+    ? { companies_filters: { definition: input.segment.query }, people_filters: { job_titles: input.segment.titles } }
+    : await explee.nlToFilters(searchQuery);
   const companyF: CompaniesFilters = { ...(f.companies_filters ?? {}) };
   const peopleF: PeopleFilters = { ...(f.people_filters ?? {}) };
   const buyerType = companyF.definition?.trim();
@@ -142,11 +144,11 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   else if (marketId === "worldwide") { delete companyF.geo_include; delete peopleF.geo; }
   peopleF.people_per_company_limit ??= input.playbook === "raise" ? 2 : 1;
   const res = await explee.searchPeople({ people_filters: peopleF, company_filters: companyF, page_size: 8 });
-  const people = (res.people ?? []).map(toPerson);
-  const total = res.meta?.total ?? people.length;
+  const people = (res.people ?? []).filter(p => !domain || productDomain(p.company_domain || "") !== domain).map(toPerson);
+  const total = people.length ? res.meta?.total ?? people.length : 0;
 
   const titles = (peopleF.job_titles ?? TITLES[input.playbook]).slice(0, 5);
-  const audienceSummary = fromSite
+  const audienceSummary = fromSite || input.segment
     ? [titles.join(", "), buyerType, countries.length ? market?.label : "Worldwide"].filter(Boolean).join(" · ")
     : starter || voice ? about || oneLiner : searchQuery;
   const proposal: Proposal = {

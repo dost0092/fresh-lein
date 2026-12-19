@@ -9,7 +9,10 @@ import "server-only";
 
 const BASE = "https://api.explee.com/public/api/v1";
 
-export const hasExplee = () => Boolean(process.env.EXPLEE_API_KEY);
+function apiKey() {
+  return (process.env.EXPLEE_API_KEY || "").trim().replace(/^(['"])(.*)\1$/, "$2").trim();
+}
+export const hasExplee = () => Boolean(apiKey());
 
 /** A refused provider call, with its HTTP status so callers can react (409 = not allowed right now). */
 export class ProviderError extends Error {
@@ -17,17 +20,17 @@ export class ProviderError extends Error {
 }
 
 async function call<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
-  const key = process.env.EXPLEE_API_KEY;
+  const key = apiKey();
   if (!key) throw new Error("Sending is not connected yet.");
   const res = await fetch(`${BASE}${path}`, {
     method,
+    ...(path.startsWith("/search/") ? { signal: AbortSignal.timeout(14000), redirect: "error" as const } : {}),
     headers: { "X-API-Key": key, "Content-Type": "application/json", ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });
   if (!res.ok) {
-    const text = (await res.text()).slice(0, 300);
-    console.error(`[sending provider] ${res.status} ${method} ${path}: ${text}`);
+    console.error("[sending provider]", res.status, method, path.split("?")[0]);
     if (res.status === 402) throw new ProviderError("The outreach balance is empty. Top it up to keep going.", 402);
     if (res.status === 429) throw new ProviderError("Too many requests right now. Try again in a minute.", 429);
     throw new ProviderError(`The sending provider couldn't complete that (${res.status}).`, res.status);

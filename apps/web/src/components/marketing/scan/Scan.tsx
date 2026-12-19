@@ -3,13 +3,20 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ArrowRight, Check, CircleAlert, Clipboard, Globe2, Lock, Search } from "lucide-react";
+import { Building2, Package, Target, Users, Mail, ArrowRight, Check, CircleAlert, Clipboard, Globe2, Lock, Search } from "lucide-react";
 import { FREE_EMAILS } from "@/lib/plans";
 import { productDomain } from "@/lib/productDomain";
 import type { Analysis, Company, Email, Person, ScanEvent, Segment, SiteFacts } from "@/lib/scan";
 import { useSignedIn } from "../Nav";
 import s from "./scan.module.css";
 
+const marks = [Globe2, Package, Target, Building2, Users, Mail];
+const notices = {
+  offline: "Live matching isn’t connected. Review your audience and draft below, or book a demo for help.",
+  paused: "Live matching is paused. You can still review your audience and draft.",
+  busy: "Search is busy. Try again in a few minutes.",
+  unavailable: "Some matching results couldn’t load. Please try again.",
+};
 const STEPS = [
   { key: "research", label: "Website", working: "Reading your website" },
   { key: "product", label: "Offer", working: "Identifying your offer and potential buyers" },
@@ -20,6 +27,7 @@ const STEPS = [
 ];
 
 type State = {
+  issue?: keyof typeof notices;
   site?: SiteFacts; analysis?: Analysis;
   companies?: { list: Company[]; total: number | null; live: boolean; segment: number };
   people?: { list: Person[]; live: boolean };
@@ -118,8 +126,8 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
             const e = JSON.parse(raw) as ScanEvent;
             if (e.step === "research") setSt(x => ({ ...x, site: e.site }));
             else if (e.step === "segments") setSt(x => ({ ...x, analysis: e.analysis }));
-            else if (e.step === "companies") setSt(x => ({ ...x, companies: { list: e.companies, total: e.total, live: e.live, segment: e.segment } }));
-            else if (e.step === "people") setSt(x => ({ ...x, people: { list: e.people, live: e.live } }));
+            else if (e.step === "companies") setSt(x => ({ ...x, issue: e.issue, companies: { list: e.companies, total: e.total, live: e.live, segment: e.segment } }));
+            else if (e.step === "people") setSt(x => ({ ...x, issue: e.issue ?? x.issue, people: { list: e.people, live: e.live } }));
             else if (e.step === "email") setSt(x => ({ ...x, email: e.email }));
             else if (e.step === "done" || e.step === "error") {
               if (e.step === "done") setSt(x => ({ ...x, done: true }));
@@ -152,6 +160,7 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
   };
   const pick = picked ?? st.companies?.segment ?? 0;
   const chosen = st.analysis?.segments[pick];
+  const changedAudience = inApp && pick !== (st.companies?.segment ?? 0);
   const use = () => { if (st.analysis && chosen) onUse?.(st.analysis, chosen); };
   const book = () => {
     try { sessionStorage.setItem("fl:demoSite", domain); } catch { /* the demo page still works */ }
@@ -203,6 +212,10 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
             </div>
           </aside>
           <div className={s.results}>
+            {finished && st.issue && <div className={s.notice} role="status">
+              <CircleAlert size={16} /><span>{notices[st.issue]}</span>
+              {["busy", "unavailable"].includes(st.issue) && <button className={s.secondary} onClick={() => { setPicked(null); setSt({}); setAttempt(n => n + 1); }}>Retry scan</button>}
+            </div>}
             {st.error && (
               <div className={s.errorCard} role="alert">
                 <h2><CircleAlert size={16} /> Scan interrupted</h2>
@@ -217,6 +230,7 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
             {st.site && <Research site={st.site} />}
             {st.analysis && <Product a={st.analysis} />}
             {st.analysis && <Segments a={st.analysis} best={st.companies?.segment ?? 0} pick={pick} onPick={inApp && finished ? setPicked : undefined} />}
+            {changedAudience && <div role="status" className={s.notice}><Target size={16} />Build the campaign to search for this group. The preview below is for {st.analysis?.segments[st.companies?.segment ?? 0]?.name}.</div>}
             {st.companies && <Companies c={st.companies} segment={st.analysis?.segments[st.companies.segment]?.name ?? ""} inApp={inApp} />}
             {st.people && <People p={st.people} inApp={inApp} />}
             {st.email && <EmailCard email={st.email} />}
@@ -254,7 +268,8 @@ function Skeleton() {
 }
 
 function Head({ n, title, note }: { n: number; title: string; note?: string }) {
-  return <header className={s.head}><span>{n}</span><h2>{title}</h2>{note && <small>{note}</small>}</header>;
+  const Mark = marks[n - 1];
+  return <header className={s.head}><Mark className={s.sectionMark} aria-hidden="true" size={16} /><h2>{title}</h2>{note && <small>{note}</small>}</header>;
 }
 
 function Research({ site }: { site: SiteFacts }) {
@@ -329,7 +344,7 @@ function Companies({ c, segment, inApp }: { c: { list: Company[]; total: number 
             </li>
           ))}
         </ul>
-      ) : <Locked text={inApp ? "The full company search runs when you build the campaign, with this segment already set up."
+      ) : <Locked text={inApp && c.live ? "The full company search runs when you build the campaign, with this segment already set up."
         : c.live ? "No close matches in a quick search. On your demo we widen the search together." : "Company search is unavailable here. We can review matches on your demo."} />}
     </article>
   );
@@ -349,7 +364,7 @@ function People({ p, inApp }: { p: { list: Person[]; live: boolean }; inApp: boo
             </li>
           ))}
         </ul>
-      ) : <Locked text={inApp ? "Sample decision makers come up on the next screen, when you build the campaign."
+      ) : <Locked text={inApp && p.live ? "Sample decision makers come up on the next screen, when you build the campaign."
         : p.live ? "We'll pick the right people with you on the demo." : "Contact search is unavailable here. We can review potential buyers on your demo."} />}
     </article>
   );
