@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ArrowRight, Building2, CalendarCheck, Check, Globe2, Lock, Mail, Search, Sparkles, Target, Users } from "lucide-react";
 import { FREE_EMAILS } from "@/lib/plans";
 import { productDomain } from "@/lib/productDomain";
@@ -30,9 +30,13 @@ type State = {
 const progress = (st: State, shown: number) => Math.min(shown, st.done ? STEPS.length : STEPS.length - 1);
 
 export function Scan() {
-  const [site, setSite] = useState<string | null>(null);
-  useEffect(() => { setSite(productDomain(new URLSearchParams(window.location.search).get("site") ?? "")); }, []);
-  if (site === null) return <section className={s.page} />;
+  return <Suspense fallback={<section className={s.page} />}><ScanFromUrl /></Suspense>;
+}
+
+/** Follows ?site= in the address, so changing the website starts a fresh scan instead of
+ *  leaving the previous results on screen. */
+function ScanFromUrl() {
+  const site = productDomain(useSearchParams().get("site") ?? "");
   return site ? <ScanRun key={site} domain={site} /> : <Start />;
 }
 

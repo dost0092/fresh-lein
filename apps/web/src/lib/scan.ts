@@ -2,6 +2,7 @@ import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { hasClaude, runStructured, webFetch, webSearch } from "@/lib/claude";
+import { hasApify, readPageWithApify } from "@/lib/apify";
 import { explee, hasExplee, type CompaniesFilters, type ExpleeCompany, type ExpleePerson } from "@/lib/explee";
 import { productDomain } from "@/lib/productDomain";
 
@@ -121,21 +122,37 @@ export async function readSite(domain: string): Promise<SiteFacts> {
   const icon = html.match(/<link[^>]+rel=["'](?:apple-touch-icon|icon|shortcut icon)["'][^>]*>/i)?.[0]?.match(/href=["']([^"']+)["']/i)?.[1];
   let logo: string | null = null;
   try { if (icon && home) logo = new URL(icon, home.url).toString(); } catch { /* no logo */ }
-  const siteName = meta(html, "og:site_name") || record?.name || title.split(/[|–—:-]/)[0]?.trim() || domain;
+
+  let pageTitle = title, pageDescription = meta(html, "description") || meta(html, "og:description"), pageHeadings = headings, text = clean(body);
+  // Bot-blocked or JavaScript-only homepage: read it again in a real browser through Apify.
+  if (text.length < 300 && hasApify()) {
+    const page = await readPageWithApify(home?.url ?? `https://${domain}/`);
+    let ok = false;
+    try { ok = Boolean(page) && Boolean(productDomain(new URL(page!.url).hostname)) && !isClosedDomain(new URL(page!.url).hostname); } catch { ok = false; }
+    if (page && ok) {
+      const md = page.markdown;
+      pageTitle = pageTitle || clean(page.title);
+      pageDescription = pageDescription || clean(page.description);
+      const mdHeadings = [...md.matchAll(/^#{1,2}\s+(.+)$/gm)].map(m => clean(m[1].replace(/[*_`[\]]|\(.*?\)/g, ""))).filter(h => h.length > 2 && h.length < 160);
+      if (!pageHeadings.length) pageHeadings = mdHeadings;
+      const mdText = clean(md.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_>`|-]+/g, " "));
+      if (mdText.length > text.length) text = mdText;
+    }
+  }
 
   return {
     domain,
-    name: siteName.slice(0, 80),
-    title: title.slice(0, 200),
-    description: (meta(html, "description") || meta(html, "og:description") || record?.description || "").slice(0, 500),
-    headings: [...new Set(headings)].slice(0, 14),
-    text: clean(body).slice(0, 7000),
+    name: (meta(html, "og:site_name") || record?.name || pageTitle.split(/[|–—:-]/)[0]?.trim() || domain).slice(0, 80),
+    title: pageTitle.slice(0, 200),
+    description: (pageDescription || record?.description || "").slice(0, 500),
+    headings: [...new Set(pageHeadings)].slice(0, 14),
+    text: text.slice(0, 7000),
     logo: logo && logo.startsWith("https://") ? logo : null,
     industry: record?.industry ?? null,
     location: record?.geo ?? null,
     size: record?.size ?? null,
     funding: record?.funding_last_round_stage ?? null,
-    reachable: Boolean(home),
+    reachable: Boolean(home) || text.length >= 300,
   };
 }
 
