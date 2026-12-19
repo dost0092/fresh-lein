@@ -21,7 +21,7 @@ export async function readPageWithApify(url: string): Promise<ApifyPage | null> 
   const token = process.env.APIFY_API_TOKEN;
   if (!token) return null;
   try {
-    const res = await fetch("https://api.apify.com/v2/acts/apify~rag-web-browser/run-sync-get-dataset-items?timeout=45&memory=1024", {
+    const res = await fetch("https://api.apify.com/v2/acts/apify~rag-web-browser/run-sync-get-dataset-items?timeout=45&memory=2048", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -38,19 +38,31 @@ export async function readPageWithApify(url: string): Promise<ApifyPage | null> 
       signal: AbortSignal.timeout(50_000),
       cache: "no-store",
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      // Apify's error body names the problem (bad token, plan limit, timeout); it never contains the token.
+      console.warn(`[apify] ${url}: HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 300)}`);
+      return null;
+    }
     const items = (await res.json()) as RagItem[];
     const item = Array.isArray(items) ? items[0] : null;
-    if (!item || (item.crawl?.httpStatusCode ?? 200) >= 400) return null;
+    if (!item || (item.crawl?.httpStatusCode ?? 200) >= 400) {
+      console.warn(`[apify] ${url}: ${item ? `site answered ${item.crawl?.httpStatusCode}` : "no result"}`);
+      return null;
+    }
     const markdown = (item.markdown ?? "").slice(0, 40_000);
-    if (!markdown.trim() && !item.metadata?.title) return null;
+    if (!markdown.trim() && !item.metadata?.title) {
+      console.warn(`[apify] ${url}: empty page`);
+      return null;
+    }
+    console.info(`[apify] ${url}: read ${markdown.length} characters`);
     return {
       url: item.metadata?.url || url,
       title: item.metadata?.title ?? "",
       description: item.metadata?.description ?? "",
       markdown,
     };
-  } catch {
+  } catch (e) {
+    console.warn(`[apify] ${url}: ${e instanceof Error ? e.name + " " + e.message : "failed"}`);
     return null;
   }
 }
