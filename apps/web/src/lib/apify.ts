@@ -78,11 +78,11 @@ export async function searchSiteWithApify(domain: string): Promise<SearchHit | n
   const token = process.env.APIFY_API_TOKEN;
   if (!token) return null;
   try {
-    const res = await fetch("https://api.apify.com/v2/acts/apify~google-search-scraper/run-sync-get-dataset-items?timeout=30", {
+    const res = await fetch("https://api.apify.com/v2/acts/apify~google-search-scraper/run-sync-get-dataset-items?timeout=60", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ queries: `site:${domain}`, maxPagesPerQuery: 1, resultsPerPage: 10, countryCode: "us", languageCode: "en", mobileResults: false }),
-      signal: AbortSignal.timeout(35_000),
+      signal: AbortSignal.timeout(65_000),
       cache: "no-store",
     });
     if (!res.ok) {

@@ -7,7 +7,7 @@ import { clientIp } from "@/lib/siteBlock";
 // last few hours is replayed from memory instead of being searched again.
 
 export const runtime = "nodejs";
-export const maxDuration = 90;
+export const maxDuration = 120;
 export const dynamic = "force-dynamic";
 
 const WINDOW = 15 * 60_000;
