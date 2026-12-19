@@ -142,7 +142,9 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
 
   const at = st.email ? 6 : st.people ? 5 : st.companies ? 4 : st.analysis ? 3 : st.site ? 1 : 0;
   const finished = Boolean(st.done && !st.error);
-  const status = st.error ? "Stopped" : finished ? "Complete" : "Running";
+  const unavailable = (i: number) => (i === 3 && st.companies?.live === false) || (i === 4 && st.people?.live === false);
+  const missing = STEPS.filter((_, i) => unavailable(i)).length;
+  const status = st.error ? "Stopped" : !finished ? "Running" : missing ? "Partial results" : "Complete";
   const jump = (key: string) => {
     const el = document.getElementById("scan-" + key);
     el?.focus({ preventScroll: true });
@@ -178,7 +180,7 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
           <aside className={s.rail}>
             <div className={s.summary}>
               <strong>Scan results</strong>
-              <span>{at} / {STEPS.length}</span>
+              <span>{at - missing} / {STEPS.length}</span>
             </div>
             <ol className={s.steps}>
               {STEPS.map(({ label, key }, i) => {
@@ -188,16 +190,16 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
                 return (
                   <li key={key}>
                     <button type="button" aria-current={current ? "step" : undefined} disabled={!ready} onClick={() => jump(key)}>
-                      <span className={s.dot}>{ready ? <Check size={13} /> : i + 1}</span>
+                      <span className={s.dot} data-missing={unavailable(i) || undefined}>{unavailable(i) ? <CircleAlert size={14} /> : ready ? <Check size={13} /> : i + 1}</span>
                       <span>{label}</span>
-                      {count != null && <small>{count}</small>}
+                      {unavailable(i) ? <small aria-label="Search unavailable">—</small> : count != null && <small>{count}</small>}
                     </button>
                   </li>
                 );
               })}
             </ol>
             <div className={s.activity} role="status">
-              {st.error ? "Scan stopped" : finished ? "Scan complete. No emails sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
+              {st.error ? "Scan stopped" : finished ? missing ? "Some searches were unavailable. No emails sent." : "Scan complete. No emails sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
             </div>
           </aside>
           <div className={s.results}>
@@ -375,7 +377,7 @@ function EmailCard({ email }: { email: Email }) {
         }}><Clipboard size={14} /> Copy draft</button>
         <small role="status">{copyState}</small>
       </div>
-      {email.why.length > 0 && <div className={s.why}><small>Why this person first</small><ul>{email.why.map(w => <li key={w}><Check size={13} />{w}</li>)}</ul></div>}
+      {email.why.length > 0 && <div className={s.why}><small>Why this audience</small><ul>{email.why.map(w => <li key={w}><Check size={13} />{w}</li>)}</ul></div>}
     </article>
   );
 }

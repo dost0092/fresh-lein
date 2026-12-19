@@ -57,7 +57,7 @@
 .heading > div { min-width:0; }
 .status,.steps small { padding:2px 6px; border-radius:4px; font-size:12px; line-height:16px; font-weight:500; background:var(--sc-accent-soft); color:var(--sc-accent); }
 .status[data-status=Complete] { color:var(--sc-ok); background:var(--sc-ok-soft); }
-.status[data-status=Stopped] { color:var(--sc-warm); background:var(--sc-warm-bg); }
+.status[data-status="Partial results"],.steps button:enabled .dot[data-missing],.status[data-status=Stopped] { color:var(--sc-warm); background:var(--sc-warm-bg); }
 .target { margin-top:6px; color:var(--sc-muted); font-size:13px; }
 .target code { color:var(--sc-ink-2); }
 .target button,.target a { flex:none; }
@@ -72,7 +72,7 @@
 .steps button:enabled:hover { background:var(--sc-chip); }
 .steps small { color:var(--sc-ink-2); background:var(--sc-chip); }
 .dot { display:grid; place-items:center; border:1px solid var(--sc-line); border-radius:4px; height:20px; width:20px; font-size:12px; color:inherit; }
-.steps button:enabled .dot { border:0; color:var(--sc-ok); background:var(--sc-ok-soft); }
+.steps button:enabled .dot:not([data-missing]) { border:0; color:var(--sc-ok); background:var(--sc-ok-soft); }
 .steps button[aria-current=step] .dot { border-color:currentColor; }
 .activity { padding:12px; border-top:1px solid var(--sc-line-2); color:var(--sc-muted); font-size:12px; line-height:16px; }
 .results { display:grid; min-width:0; grid-template-columns:minmax(0,1fr); gap:16px; }
