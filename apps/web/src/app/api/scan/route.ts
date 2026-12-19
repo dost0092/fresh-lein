@@ -52,7 +52,8 @@ export async function POST(req: Request) {
         } else {
           const events: ScanEvent[] = [];
           for await (const e of scan(domain)) { events.push(e); send(e); }
-          if (events.at(-1)?.step === "done") {
+          const incomplete = events.some(e => (e.step === "companies" || e.step === "people") && !e.live);
+          if (!incomplete && events.at(-1)?.step === "done") {
             cache.set(domain, { at: Date.now(), events });
             if (cache.size > 500) cache.delete(cache.keys().next().value as string);
           }

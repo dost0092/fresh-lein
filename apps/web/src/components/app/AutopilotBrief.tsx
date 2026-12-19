@@ -10,7 +10,7 @@ import h from "./home.module.css";
 
 const goals = { raise: "Raise money", customers: "Find customers", partners: "Find partners", re_buyers: "Sell property", re_partners: "Find property partners" };
 
-export function AutopilotBrief({ owner, project, ready }: { owner: string; project: string; ready: boolean }) {
+export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: string; project: string; ready: boolean; canSearch: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLTextAreaElement>(null);
   const [manual, setManual] = useState(false);
@@ -19,7 +19,7 @@ export function AutopilotBrief({ owner, project, ready }: { owner: string; proje
   const brief = text.trim();
   const domain = productDomain(manual ? brief : website);
   const { book, market, stage } = suggestBrief(domain ? "" : brief);
-  const valid = !!domain || (manual && brief.length >= 12);
+  const valid = !!domain || (canSearch && manual && brief.length >= 12);
 
   function submit() {
     if (!valid || !ready) return;
@@ -62,7 +62,7 @@ export function AutopilotBrief({ owner, project, ready }: { owner: string; proje
           {valid && !domain && <strong>{goals[book]} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}
           <small>{!manual && website && !domain ? "Enter a public website like example.com." : manual && brief && !valid ? "Add a few more words about who you want to reach." : "Review a sample list and email before launch."}</small>
         </div>
-        <button className="btn btn-signal" disabled={!valid || !ready}>Build my plan <Icon name="arrow-right" size="sm" /></button>
+        <button className="btn btn-signal" disabled={!valid || !ready}>{domain ? "Scan website" : "Build my plan"} <Icon name="arrow-right" size="sm" /></button>
       </div>
     </form>
   );

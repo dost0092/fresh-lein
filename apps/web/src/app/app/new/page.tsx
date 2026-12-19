@@ -136,6 +136,7 @@ function NewCampaign() {
   const [autopilot, setAutopilot] = useState(true);
   const [busy, setBusy] = useState<"" | "plan" | "launch">("");
   // A website with no brief first goes through the live scan, which picks the segment to target.
+  const [selectedGroup, setSelectedGroup] = useState<{ brief: string; site: string; query: string; titles: string[]; summary: string } | null>(null);
   const [scanSite, setScanSite] = useState("");
   const [error, setError] = useState<{ text: string; upgrade?: boolean } | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -171,7 +172,7 @@ function NewCampaign() {
     const choice = submittedDomain || confirmed ? suggestBrief("") : request ? suggestBrief(request) : { book: selected, market: defaultMarket[selected], stage: "Seed" };
     setBook(choice.book);
     setMarket(choice.market);
-    marketChosen.current = Boolean(request);
+    marketChosen.current = Boolean(request && !submittedDomain);
     setStage(choice.stage);
     const copy = submittedDomain ? "" : request || source?.summary || source?.offer || "";
     setWebsite(source?.website ?? site);
@@ -261,7 +262,7 @@ function NewCampaign() {
     try {
       const r = await fetch("/api/plan", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ playbook: book, companyName: usingProject?.name || companyName, summary: usingProject?.summary, website: dom, description: brief, market, stage: book === "raise" ? stage : "" }),
+        body: JSON.stringify({ playbook: book, companyName: usingProject?.name || companyName, summary: usingProject?.summary, website: dom, description: brief, segment: selectedGroup && selectedGroup.brief === brief && selectedGroup.site === dom && book === "customers" ? selectedGroup : undefined, market, stage: book === "raise" ? stage : "" }),
       });
       const j = await r.json();
       if (r.status === 401) { router.replace("/demo"); return; }
@@ -289,6 +290,7 @@ function NewCampaign() {
       `What we sell: ${a.oneLiner}`,
     ].join("\n").slice(0, 1200);
     setBook("customers");
+    setSelectedGroup({ brief: text, site: dom, query: seg.search || seg.name, titles: seg.titles, summary: a.oneLiner });
     setDescription(text);
     setDetails(true);
     if (!usingProject && !companyName.trim()) setCompanyName(a.product.slice(0, 80));

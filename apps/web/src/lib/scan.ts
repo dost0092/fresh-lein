@@ -4,12 +4,14 @@ import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { hasClaude, runStructured, webSearch } from "@/lib/claude";
-import { explee, hasExplee, type CompaniesFilters, type ExpleeCompany, type ExpleePerson } from "@/lib/explee";
+import { explee, hasExplee, ProviderError, type CompaniesFilters, type ExpleeCompany, type ExpleePerson } from "@/lib/explee";
+import { countryName, findMarket } from "./markets";
+import { suggestBrief } from "./brief";
 import { fetchHome } from "./scanHome";
 
 // The website scan behind /scan: paste a website, watch FreshLien read it, pick who buys,
 // find matching companies and decision makers, and write the first email. Public and free:
-// every step is a search (no credits), the model reads only the visitor's own homepage, and
+// the preview caps each search at ten rows and requests no enrichment. During a scan,
 // nothing is sent. Contact details stay hidden until a campaign is launched on a demo.
 
 /** Never scanned, and never shown as a lead (competitors and domains closed to FreshLien). */
@@ -60,11 +62,21 @@ export type Company = { name: string; domain: string; description: string; indus
 export type Person = { first: string; initial: string; title: string; company: string; companyDomain: string; location: string };
 export type Email = { to: string; subject: string; body: string; why: string[] };
 
+type SearchIssue = "offline" | "paused" | "busy" | "unavailable";
+function issueFor(e: unknown): SearchIssue {
+  if (e instanceof ProviderError) {
+    if (e.status === 402) return "paused";
+    if (e.status === 429) return "busy";
+    if (e.status === 401 || e.status === 403) return "offline";
+  }
+  return "unavailable";
+}
+
 export type ScanEvent =
   | { step: "research"; site: SiteFacts }
   | { step: "segments"; analysis: Analysis }
-  | { step: "companies"; companies: Company[]; total: number | null; live: boolean; segment: number }
-  | { step: "people"; people: Person[]; live: boolean }
+  | { step: "companies"; companies: Company[]; total: number | null; live: boolean; issue?: SearchIssue; segment: number }
+  | { step: "people"; people: Person[]; live: boolean; issue?: SearchIssue }
   | { step: "email"; email: Email }
   | { step: "done" }
   | { step: "error"; message: string };
@@ -223,20 +235,43 @@ export async function analyze(site: SiteFacts): Promise<Analysis> {
       console.error("[scan] analysis failed:", (e as Error).message);
     }
   }
-  return basicAnalysis(site);
+  const result = basicAnalysis(site);
+  if (hasExplee() && (site.description || site.text)) {
+    // Without the optional language model, derive an audience using the search
+    // provider. Only retain its definition and titles, never enrichment options.
+    try {
+      const inferred = await explee.nlToFilters(
+        "Identify likely business buyers of this product. Return a short definition of the buying companies and buyer job titles. Exclude the vendor. Product: " +
+        (site.description || site.text).slice(0, 450)
+      );
+      const query = inferred.companies_filters?.definition?.trim().slice(0, 300);
+      const titles = inferred.people_filters?.job_titles?.filter(Boolean).slice(0, 4);
+      if (query && titles?.length) {
+        const geography = result.segments[0].geography;
+        result.segments.unshift({
+          name: query.split(" ").slice(0, 7).join(" "), search: query, geography, titles,
+          pitch: "Check whether the people in these roles would use " + site.name + ".",
+          pain: "Which part of their current process would they want to change?",
+          criteria: [query, "Based in " + geography],
+        });
+        result.segments = result.segments.slice(0, 4);
+      }
+    } catch { /* A structured search can still run using the preliminary audience. */ }
+  }
+  return result;
 }
 
 /** Without the model: a plain plan built from the page's own words. Labelled as such on screen. */
 function basicAnalysis(site: SiteFacts): Analysis {
   const about = site.description || site.headings[0] || `${site.name} on ${site.domain}`;
   const short = about.split(/(?<=[.!?])\s/)[0].slice(0, 140);
-  const geo = site.location || "United States";
+  const geo = site.location && /^[A-Z]{2}$/.test(site.location) ? countryName(site.location) : site.location || "United States";
   const make = (name: string, why: string, pain: string, titles: string[], size: string): Segment => ({
     name, pitch: why, pain,
     criteria: [size, `Based in ${geo}`, "Hiring or growing this year"],
     titles,
     geography: geo,
-    search: `${name.toLowerCase()} in ${geo} with ${size.toLowerCase()} that could use: ${short}`,
+    search: `${name.toLowerCase()} in ${geo} with ${size.toLowerCase()}`,
   });
   return {
     product: site.name,
@@ -266,9 +301,11 @@ const toCompany = (c: ExpleeCompany): Company => ({
 
 export async function findCompanies(site: SiteFacts, seg: Segment): Promise<{ companies: Company[]; total: number | null; filters: CompaniesFilters | null }> {
   if (!hasExplee()) return { companies: [], total: null, filters: null };
-  const nl = await explee.nlToFilters(seg.search).catch(() => null);
-  const filters: CompaniesFilters = { ...(nl?.companies_filters ?? { definition: seg.search }), definition_exclude: site.name };
-  const r = await explee.searchCompanies(filters, 14);
+  // The segment already contains a search definition. Avoid a second interpretation,
+  // optional enrichment charges and a dependency on the filter generation service.
+  const countries = findMarket(suggestBrief("customers in " + seg.geography).market)?.countries;
+  const filters: CompaniesFilters = { definition: seg.search.trim() || seg.name, ...(countries?.length ? { geo_include: countries } : {}) };
+  const r = await explee.searchCompanies(filters, 10);
   const companies = r.companies.map(toCompany)
     .filter(c => c.name && c.domain && c.domain !== site.domain && !c.domain.endsWith(`.${site.domain}`) && !isClosedDomain(c.domain))
     .slice(0, 8);
@@ -288,7 +325,7 @@ const toPerson = (p: ExpleePerson): Person => ({
 export async function findPeople(site: SiteFacts, seg: Segment, filters: CompaniesFilters | null): Promise<Person[]> {
   if (!hasExplee()) return [];
   const r = await explee.searchPeople({
-    people_filters: { job_titles: seg.titles, people_per_company_limit: 1 },
+    people_filters: { job_titles: seg.titles.filter(Boolean).slice(0, 4), geo: filters?.geo_include ?? undefined, people_per_company_limit: 1 },
     company_filters: filters ?? { definition: seg.search },
     page_size: 10,
   });
@@ -316,7 +353,7 @@ const EMAIL: Anthropic.Beta.BetaTool = {
 };
 
 export async function writeEmail(site: SiteFacts, a: Analysis, seg: Segment, person: Person | null, company: Company | null): Promise<Email> {
-  const to = person ? `${person.first} ${person.initial}.`.trim() : `A ${seg.titles[0] ?? "founder"}`;
+  const to = person ? `${person.first} ${person.initial}.`.trim() : `${seg.titles[0] ?? "Founder"} · sample`;
   const first = person?.first || "there";
   if (hasClaude()) {
     try {
@@ -366,28 +403,32 @@ export async function* scan(domain: string): AsyncGenerator<ScanEvent> {
   let total: number | null = null;
   let filters: CompaniesFilters | null = null;
   let segIndex = 0;
+  let issue: SearchIssue | undefined = hasExplee() ? undefined : "offline";
   let companySearch = hasExplee();
   if (companySearch) {
     for (let i = 0; i < Math.min(2, analysis.segments.length); i++) {
       try {
         const r = await findCompanies(site, analysis.segments[i]);
-        if (r.companies.length) { ({ companies, total, filters } = r); segIndex = i; break; }
+        if (i === 0 || r.companies.length) { ({ companies, total, filters } = r); segIndex = i; }
+        if (companies.length) break;
       } catch (e) {
+        issue = issueFor(e);
         companySearch = false;
         console.warn("[scan] Company search unavailable");
         break;
       }
     }
   }
-  yield { step: "companies", companies, total, live: companySearch, segment: segIndex };
+  yield { step: "companies", companies, total, live: companySearch, issue, segment: segIndex };
 
   const seg = analysis.segments[segIndex];
   let people: Person[] = [];
-  let peopleSearch = hasExplee();
+  let peopleSearch = !issue || issue === "unavailable";
+  if (peopleSearch) issue = undefined;
   if (peopleSearch) {
-    try { people = await findPeople(site, seg, filters); } catch (e) { peopleSearch = false; console.warn("[scan] Contact search unavailable"); }
+    try { people = await findPeople(site, seg, filters); } catch (e) { issue = issueFor(e); peopleSearch = false; console.warn("[scan] Contact search unavailable"); }
   }
-  yield { step: "people", people, live: peopleSearch };
+  yield { step: "people", people, live: peopleSearch, issue };
 
   const lead = people[0] ?? null;
   const company = (lead && companies.find(c => c.domain === lead.companyDomain)) || null;

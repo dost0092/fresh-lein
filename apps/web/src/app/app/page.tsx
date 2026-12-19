@@ -177,7 +177,7 @@ function Home() {
       {!account.ready.sending && loaded && <Notice>Sending setup is still in progress. You can prepare a brief while you wait.</Notice>}
 
       <div className={h.workspace}>
-        <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded && account.ready.sending} />
+        <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
         <section className={h.queue} aria-label="Review queue">
           <header><h2>Review queue</h2>
             {!checking && !replies.loading && !campaigns.error && !replies.error && <span>{tasks.length}</span>}

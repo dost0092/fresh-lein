@@ -25,10 +25,14 @@ export async function POST(req: Request) {
   const summary = field("summary", 300);
   const website = productDomain(field("website", 2048));
   if (b.website && !website) return Response.json({ error: "Enter a public website, such as example.com." }, { status: 400 });
+  const selected = b.segment;
+  const segment = playbook === "customers" && website && typeof selected?.query === "string" && selected.query.trim() && Array.isArray(selected.titles)
+    ? { query: selected.query.trim().slice(0, 400), titles: selected.titles.filter((t: unknown) => typeof t === "string" && t.trim()).slice(0, 4).map((t: string) => t.trim().slice(0, 80)), summary: typeof selected.summary === "string" ? selected.summary.slice(0, 300) : "" }
+    : undefined;
   const description = field("description", 1200);
   if (!website && description.length < 12) return Response.json({ error: "Add your website, or describe what you offer in a sentence." }, { status: 400 });
   try {
-    return Response.json(await planCampaign({ playbook, companyName, summary, website, description, market, stage: field("stage", 60) }));
+    return Response.json(await planCampaign({ segment, playbook, companyName, summary, website, description, market, stage: field("stage", 60) }));
   } catch (e) {
     if (e instanceof NeedsBrief) return Response.json({ error: e.message, needsBrief: true }, { status: 422 });
     if (e instanceof ProviderError && [429, 402].includes(e.status)) return Response.json({ error: e.message }, { status: e.status });

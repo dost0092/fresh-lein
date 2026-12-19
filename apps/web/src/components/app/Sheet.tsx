@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { accountItems, primaryNav } from "./nav";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
@@ -15,12 +17,14 @@ export function Sheet({ title, sub, eyebrow, actions, width, toc, children }: {
   title: React.ReactNode; sub?: React.ReactNode; eyebrow?: React.ReactNode; actions?: React.ReactNode;
   width?: "wide" | "full"; toc?: TocItem[]; children: React.ReactNode;
 }) {
+  const path = usePathname();
+  const icon = [...primaryNav, ...accountItems].find(x => x.href === path)?.icon ?? (path === "/app/new" ? "launch" : null);
   return (
     <div className={s.page} data-wide={width === "wide" || undefined} data-full={width === "full" || undefined}>
       <header className={s.head}>
         <div>
           {eyebrow && <p className={s.eyebrow}>{eyebrow}</p>}
-          <h1 className={s.title}>{title}</h1>
+          <h1 className={s.title}>{icon && <span className={s.pageIcon} aria-hidden="true"><Icon name={icon} size="sm" /></span>}{title}</h1>
           {sub && <p className={s.sub}>{sub}</p>}
         </div>
         {actions && <div className={s.headActions}>{actions}</div>}
