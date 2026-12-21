@@ -109,10 +109,22 @@ async function loadHome(domain: string): Promise<Home | null> {
 
 // A double click or a remount should not start another billed crawl.
 const pending = new Map<string, Promise<Home | null>>();
+// A matching outage should not require another paid crawl on retry.
+// Only reuse a successful rendered homepage, never search results or errors.
+const recent = new Map<string, { home: Home; until: number }>();
 export function fetchHome(domain: string) {
+  const cached = recent.get(domain);
+  if (cached && cached.until > Date.now()) return Promise.resolve(cached.home);
+  recent.delete(domain);
   const active = pending.get(domain);
   if (active) return active;
-  const request = loadHome(domain).finally(() => pending.delete(domain));
+  const request = loadHome(domain).then(home => {
+    if (home?.text && home.text.length >= 300) {
+      recent.set(domain, { home, until: Date.now() + 300_000 });
+      if (recent.size > 100) recent.delete(recent.keys().next().value as string);
+    }
+    return home;
+  }).finally(() => pending.delete(domain));
   pending.set(domain, request);
   return request;
 }

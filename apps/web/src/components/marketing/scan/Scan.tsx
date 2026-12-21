@@ -2,17 +2,25 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
-import { Building2, Package, Target, Users, Mail, ArrowRight, Check, CircleAlert, Clipboard, Globe2, Lock, Search } from "lucide-react";
+import { Suspense, useEffect, useState, useTransition } from "react";
+import { Radar, LoaderCircle, BriefcaseBusiness, ChartNoAxesCombined, Landmark, Rocket, ChevronDown, ArrowUpRight, ShieldCheck, Building2, Package, Target, Users, Mail, ArrowRight, Check, CircleAlert, Clipboard, Globe2, Lock, Search } from "lucide-react";
 import { FREE_EMAILS } from "@/lib/plans";
 import { productDomain } from "@/lib/productDomain";
 import type { Analysis, Company, Email, Person, ScanEvent, Segment, SiteFacts } from "@/lib/scan";
 import { useSignedIn } from "../Nav";
 import s from "./scan.module.css";
 
+const hints = [
+  "Looking for the product description and key messages on your homepage.",
+  "Using your offer to suggest buyer groups and the roles to reach.",
+  "Organizing potential buyers by role and business need.",
+  "Looking for businesses that fit the suggested audience.",
+  "Looking for people in relevant roles at matching companies.",
+  "Preparing an editable introduction. Nothing will be sent.",
+];
 const marks = [Globe2, Package, Target, Building2, Users, Mail];
 const notices = {
-  offline: "Live matching isn’t connected. Review your audience and draft below, or book a demo for help.",
+  offline: "Live matching is unavailable. You can still review your buyer groups and edit the sample email.",
   paused: "Live matching is paused. You can still review your audience and draft.",
   busy: "Search is busy. Try again in a few minutes.",
   unavailable: "Some matching results couldn’t load. Please try again.",
@@ -20,7 +28,7 @@ const notices = {
 const STEPS = [
   { key: "research", label: "Website", working: "Reading your website" },
   { key: "product", label: "Offer", working: "Identifying your offer and potential buyers" },
-  { key: "segments", label: "Buyer groups", working: "Grouping potential buyers" },
+  { key: "segments", label: "Buyers", working: "Grouping potential buyers" },
   { key: "companies", label: "Companies", working: "Checking company matches" },
   { key: "people", label: "Contacts", working: "Checking decision makers" },
   { key: "email", label: "Email", working: "Drafting your first email" },
@@ -57,14 +65,15 @@ type RunProps = {
 
 function Start({ initial }: { initial: string }) {
   const router = useRouter();
+  const [pending, navigate] = useTransition();
   const [error, setError] = useState(Boolean(initial));
   return (
     <section className={s.page}>
       <div className={s.intro}>
-        <h1>Website scan</h1>
+        <span className={s.emblem}><Radar size={26} /></span><h1>Website scan</h1>
         <p>Find potential customers for your startup and preview a first email. Nothing gets sent during a scan.</p>
         <div className={s.card}>
-          <header className={s.head}><Globe2 size={16} /><h2>Your website</h2><small>Free · No account required</small></header>
+          <header className={s.head}><Globe2 className={s.sectionMark} size={16} /><h2>Your website</h2><small>Free · No account required</small></header>
           <form className={s.form} action="/scan" onSubmit={e => {
             e.preventDefault();
             const field = e.currentTarget.querySelector("input");
@@ -74,12 +83,12 @@ function Start({ initial }: { initial: string }) {
               field?.focus();
               return;
             }
-            router.push("/scan?site=" + encodeURIComponent(domain));
+            navigate(() => router.push("/scan?site=" + encodeURIComponent(domain)));
           }}>
             <label htmlFor="scan-site">Public website</label>
             <div>
               <input name="site" id="scan-site" defaultValue={initial} placeholder="yourcompany.com" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={4096} aria-invalid={error} aria-describedby="site-help" onChange={() => setError(false)} />
-              <button type="submit" className={s.primary}><Search size={16} /> Scan website</button>
+              <button type="submit" disabled={pending} aria-busy={pending} className={s.primary}><Search size={16} /> {pending ? "Opening scan…" : "Scan website"}</button>
             </div>
             <small id="site-help" role={error ? "alert" : undefined}>{error ? "Enter a public website like yourcompany.com." : "Third-party providers help us read your public homepage. We remove paths and tracking details."}</small>
           </form>
@@ -152,9 +161,11 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
   const finished = Boolean(st.done && !st.error);
   const unavailable = (i: number) => (i === 3 && st.companies?.live === false) || (i === 4 && st.people?.live === false);
   const missing = STEPS.filter((_, i) => unavailable(i)).length;
-  const status = st.error ? "Stopped" : !finished ? "Running" : missing ? "Partial results" : "Complete";
+  const running = !st.error && !finished;
+  const combined = missing === 2;
+  const status = st.error ? "Stopped" : !finished ? "Running" : missing ? "Preview ready" : "Complete";
   const jump = (key: string) => {
-    const el = document.getElementById("scan-" + key);
+    const el = document.getElementById("scan-" + (combined && key === "people" ? "companies" : key));
     el?.focus({ preventScroll: true });
     el?.scrollIntoView({ block: "start" });
   };
@@ -173,7 +184,7 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
         <header className={s.heading}>
           <div>
             <div className={s.title}>
-              <h1>Website scan</h1>
+              <h1>{finished ? "Customer preview" : "Website scan"}</h1>
               <span className={s.status} data-status={status}>{status}</span>
             </div>
             <div className={s.target}>
@@ -188,31 +199,34 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
         <div className={s.layout}>
           <aside className={s.rail}>
             <div className={s.summary}>
-              <strong>Scan results</strong>
-              <span>{at - missing} / {STEPS.length}</span>
+              <strong>{running ? "Scan progress" : "Your report"}</strong>
+              <span>{finished ? missing ? `${at - missing} ready` : "6 ready" : `${at} / 6`}</span>
             </div>
+            <div className={s.meter} aria-hidden="true">{STEPS.map(({ key }, i) => <i key={key} data-phase={unavailable(i) ? "skipped" : i < at ? "done" : running && (i === at || (at === 1 && i === 2)) ? "now" : "later"} />)}</div>
             <ol className={s.steps}>
               {STEPS.map(({ label, key }, i) => {
                 const ready = i < at;
-                const current = !finished && i === at;
+                const current = running && (i === at || (at === 1 && i === 2));
+                const Symbol = marks[i];
                 const count = i === 2 ? st.analysis?.segments.length : i === 3 ? st.companies?.list.length : i === 4 ? st.people?.list.length : null;
                 return (
                   <li key={key}>
-                    <button type="button" aria-current={current ? "step" : undefined} disabled={!ready} onClick={() => jump(key)}>
-                      <span className={s.dot} data-missing={unavailable(i) || undefined}>{unavailable(i) ? <CircleAlert size={14} /> : ready ? <Check size={13} /> : i + 1}</span>
+                    <button type="button" data-active={current || undefined} aria-current={current && i === at ? "step" : undefined} disabled={!ready} onClick={() => jump(key)}>
+                      <span className={s.dot} data-missing={unavailable(i) || undefined}>{current ? <LoaderCircle className={s.spin} size={16} /> : <Symbol size={15} />}</span>
                       <span>{label}</span>
-                      {unavailable(i) ? <small aria-label="Search unavailable">—</small> : count != null && <small>{count}</small>}
+                      {unavailable(i) ? <small aria-label="Search unavailable">—</small> : count != null ? <small>{count}</small> : ready && <Check className={s.tick} size={15} />}
                     </button>
                   </li>
                 );
               })}
             </ol>
             <div className={s.activity} role="status">
-              {st.error ? "Scan stopped" : finished ? missing ? "Some searches were unavailable. No emails sent." : "Scan complete. No emails sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
+              {st.error ? "Scan stopped" : finished ? missing ? "Matching unavailable · No email sent." : "Scan complete · No email sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
             </div>
           </aside>
           <div className={s.results}>
-            {finished && st.issue && <div className={s.notice} role="status">
+            {running && <Progress key={attempt} at={at} />}
+            {finished && st.issue && !combined && <div className={s.notice} role="status">
               <CircleAlert size={16} /><span>{notices[st.issue]}</span>
               {["busy", "unavailable"].includes(st.issue) && <button className={s.secondary} onClick={() => { setPicked(null); setSt({}); setAttempt(n => n + 1); }}>Retry scan</button>}
             </div>}
@@ -231,10 +245,15 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
             {st.analysis && <Product a={st.analysis} />}
             {st.analysis && <Segments a={st.analysis} best={st.companies?.segment ?? 0} pick={pick} onPick={inApp && finished ? setPicked : undefined} />}
             {changedAudience && <div role="status" className={s.notice}><Target size={16} />Build the campaign to search for this group. The preview below is for {st.analysis?.segments[st.companies?.segment ?? 0]?.name}.</div>}
-            {st.companies && <Companies c={st.companies} segment={st.analysis?.segments[st.companies.segment]?.name ?? ""} inApp={inApp} />}
-            {st.people && <People p={st.people} inApp={inApp} />}
+            {combined && <article className={s.card} id="scan-companies" tabIndex={-1}>
+              <Head n={4} title="Companies & contacts" note="Unavailable" />
+              <div className={s.locked}><CircleAlert size={17} /><span>{notices[st.issue ?? "unavailable"]}</span>
+              {finished && (st.issue === "busy" || st.issue === "unavailable") && <button className={s.secondary} onClick={() => { setPicked(null); setSt({}); setAttempt(n => n + 1); }}>Retry scan</button>}</div>
+            </article>}
+            {!combined && st.companies && <Companies c={st.companies} segment={st.analysis?.segments[st.companies.segment]?.name ?? ""} inApp={inApp} />}
+            {!combined && st.people && <People p={st.people} inApp={inApp} />}
             {st.email && <EmailCard email={st.email} />}
-            {!finished && !st.error && <Skeleton />}
+
             {finished && inApp && chosen && (
               <div className={`${s.card} ${s.final}`}>
                 <h2>Build a campaign for {chosen.name}</h2>
@@ -263,28 +282,48 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
   );
 }
 
+function Progress({ at }: { at: number }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const Mark = marks[at] ?? ShieldCheck;
+  return <div className={s.progress}>
+    <div className={s.progressTop}>
+      <span className={s.emblem}><Mark size={22} /></span>
+      <div><small>{at === 1 ? "Steps 2–3 of 6" : at < 6 ? `Step ${at + 1} of 6` : "Final checks"}</small>
+        <h2>{STEPS[at]?.working ?? "Finishing your scan"}</h2></div>
+      <span className={s.timer}><LoaderCircle size={15} className={s.spin} />{seconds}s</span>
+    </div>
+    <p>{at === 0 && seconds >= 12 ? "This homepage is taking a little longer to load. Keep this tab open while we check it." : hints[at] ?? "Preparing your report."}</p>
+    {at === 0 && <Skeleton />}
+  </div>;
+}
+
 function Skeleton() {
-  return <div className={`${s.card} ${s.skeleton}`} aria-hidden="true"><i /><i /><i /></div>;
+  return <div className={s.skeleton} aria-hidden="true"><i /><i /><i /></div>;
 }
 
 function Head({ n, title, note }: { n: number; title: string; note?: string }) {
   const Mark = marks[n - 1];
-  return <header className={s.head}><Mark className={s.sectionMark} aria-hidden="true" size={16} /><h2>{title}</h2>{note && <small>{note}</small>}</header>;
+  return <header className={s.head} data-step={n}><Mark className={s.sectionMark} aria-hidden="true" size={16} /><h2>{title}</h2>{note && <small>{note}</small>}</header>;
 }
 
 function Research({ site }: { site: SiteFacts }) {
   const facts = [site.industry, site.location, site.size && `${site.size} employees`, site.funding].filter(Boolean) as string[];
   return (
     <article className={s.card} tabIndex={-1} id="scan-research">
-      <Head n={1} title="Your company" note={site.rendered ? "Rendered homepage" : site.reachable ? "Website" : "Public sources"} />
+      <Head n={1} title="Your company" note={site.rendered ? "Homepage" : site.reachable ? "Website" : "Public sources"} />
       <div className={s.company}>
         <span className={s.logo}>{site.logo ? <img src={site.logo} alt="" referrerPolicy="no-referrer" onError={e => { e.currentTarget.style.display = "none"; }} /> : null}<b>{site.name.charAt(0)}</b></span>
-        <div><strong>{site.name}</strong><a href={`https://${site.domain}`} target="_blank" rel="noopener noreferrer nofollow">{site.domain}</a></div>
+        <div><strong>{site.name}</strong><a href={`https://${site.domain}`} target="_blank" rel="noopener noreferrer nofollow">{site.domain} <ArrowUpRight size={12} /></a></div>
       </div>
       {site.description ? <p className={s.lead}>{site.description}</p>
         : !site.reachable && <p className={s.lead}>We couldn’t read your homepage. Check the details below before using them.</p>}
       {facts.length > 0 && <ul className={s.chips}>{facts.map(f => <li key={f}>{f}</li>)}</ul>}
-      {site.headings.length > 0 && <div className={s.quote}><small>What your site leads with</small>{site.headings.slice(0, 3).map(h => <q key={h}>{h.length > 110 ? h.slice(0, 107).trimEnd() + "…" : h}</q>)}</div>}
+      {site.headings.length > 0 && <details className={s.quote}><summary><ChevronDown size={14} />Homepage headlines</summary>{site.headings.slice(0, 3).map(h => <q key={h}>{h.length > 110 ? h.slice(0, 107).trimEnd() + "…" : h}</q>)}</details>}
     </article>
   );
 }
@@ -292,7 +331,7 @@ function Research({ site }: { site: SiteFacts }) {
 function Product({ a }: { a: Analysis }) {
   return (
     <article className={s.card} tabIndex={-1} id="scan-product">
-      <Head n={2} title="What you sell" note={a.source === "basic" ? "Preliminary · review before use" : undefined} />
+      <Head n={2} title="What you sell" note={a.source === "basic" ? "Suggested · review before use" : undefined} />
       <p className={s.big}>{a.oneLiner}</p>
       <div className={s.kv}><span>Category</span><b>{a.category}</b></div>
       {a.buyerSearches.length > 0 && <>
@@ -309,15 +348,16 @@ function Segments({ a, best, pick, onPick }: { a: Analysis; best: number; pick: 
       <Head n={3} title="Who to contact first" note={onPick ? "Choose a group for your campaign" : "Suggested groups"} />
       <div className={s.segments}>
         {a.segments.map((g, i) => {
+          const Badge = /startup|founder/i.test(g.name) ? Rocket : /agenc|consult/i.test(g.name) ? BriefcaseBusiness : /growth|growing/i.test(g.name) ? ChartNoAxesCombined : /market|enterprise/i.test(g.name) ? Landmark : Building2;
           const Tag = onPick ? "button" : "div";
           return (
           <Tag key={g.name} className={s.segment} data-pick={i === pick || undefined} {...(onPick ? { type: "button" as const, onClick: () => onPick(i), "aria-pressed": i === pick } : {})}>
-            {i === best && <em>{onPick && i !== pick ? "Recommended" : "Suggested"}</em>}
+            <span className={s.groupTop}><Badge size={19} />{i === pick ? <em><Check size={12} />{onPick ? "Selected" : "Suggested"}</em> : i === best && <em>Suggested</em>}</span>
             <strong>{g.name}</strong>
             <p>{g.pitch}</p>
             <div className={s.pain}><small>Problem to address</small>{g.pain}</div>
             <ul>{g.criteria.map(c => <li key={c}><Check size={13} />{c}</li>)}</ul>
-            <div className={s.titles}>{g.titles.join(" · ")} · {g.geography}</div>
+            <div className={s.titles}><Users size={14} /> {g.titles.join(" · ")}{!g.criteria.some(c => c.includes(g.geography)) && " · " + g.geography}</div>
           </Tag>
           );
         })}
@@ -375,7 +415,7 @@ function EmailCard({ email }: { email: Email }) {
   const [body, setBody] = useState(email.body);
   return (
     <article className={s.card} tabIndex={-1} id="scan-email">
-      <Head n={6} title="Your first email" note="Preview only · copy your edits to keep them" />
+      <Head n={6} title="Your first email" note="Draft · Copy to save edits" />
       <div className={s.mail}>
         <div><span>To</span>{email.to}</div>
         <div><span>Subject</span><b>{email.subject}</b></div>
