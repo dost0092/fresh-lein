@@ -11,8 +11,8 @@
 .mailTabs button:hover { color: var(--fg); }
 .mailTabs { border-radius: 0; border-width: 0 0 1px; }
 .composer, .more, .aside { border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
-.heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-radius: 8px 8px 0 0; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--muted); }
-.heading h2 { margin: 0; font-size: 16px; font-weight: 650; line-height: 24px; color: var(--fg); overflow-wrap: anywhere; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.heading h2 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 16px; font-weight: 650; line-height: 24px; color: var(--fg); overflow-wrap: anywhere; }
 .heading span { padding: 2px 6px; border-radius: 4px; color: var(--signal); background: var(--signal-soft); font-size: 12px; white-space: nowrap; }
 .aside { font-size: 13px; }
 .aside dl { display: grid; gap: 10px; padding: 16px; margin: 0; font-variant-numeric: tabular-nums; }
@@ -87,7 +87,7 @@
 .menuText small { font-size: 12px; color: var(--muted); }
 
 /* One quiet line under the composer: who signs, and the promise. */
-.meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 6px 0; font-size: 13px; color: var(--muted); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 6px 0; font-size: 13px; color: var(--muted); }
 .meta > span:last-child { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .meta > span[data-tone="warn"] { color: var(--orange-ink); }
 
@@ -157,7 +157,7 @@
 .domainLabel { margin: 16px 16px 6px; color: var(--fg); font-size: 14px; font-weight: 500; }
 .domain { margin: 0 16px; padding: 0 10px; display: flex; gap: 8px; align-items: center; color: var(--muted); border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); }
 .toggle input:focus-visible + span { outline: 2px solid var(--signal); outline-offset: 2px; }
-.domain input { flex: 1; min-width: 0; height: 34px; padding: 0; font: inherit; font-size: 14px; color: var(--fg); border: none; outline: none; background: transparent; }
+.domain input { flex: 1; min-width: 0; height: 44px; padding: 0; font: inherit; font-size: 14px; color: var(--fg); border: none; outline: none; background: transparent; }
 .domain button, .addBrief { border: 0; background: none; color: var(--signal); cursor: pointer; font: inherit; font-size: 13px; }
 .domain button { display: grid; place-items: center; width: 32px; height: 32px; }
 .addBrief { margin: 4px 16px 12px; justify-self: start; text-align: left; padding: 4px 0; }
@@ -189,3 +189,8 @@
   .band, .mailTabs { flex-wrap: wrap; }
   .range { max-width: 52vw; }
 }
+.composer, .aside, .more, .summary, .launchBar { border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.heading h2 :global(.icon) { width: 28px; height: 28px; padding: 6px; flex: none; color: var(--signal); background: var(--signal-soft); border-radius: 8px; }
+.band span[aria-current], .band a:hover, .mailTabs button[aria-pressed=true] { color: var(--signal); background: var(--signal-soft); border-color: var(--signal-line); }
+.summary div, .aside dd { min-width: 0; overflow-wrap: anywhere; }
+.summary strong { font-size: 22px; color: var(--signal); }

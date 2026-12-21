@@ -86,11 +86,22 @@ function Picker<T extends string>({ label, value, options, onChange, icon }: {
   );
 }
 
+function previewSequence(book: Playbook, plan: Plan, sender: string, market: string, stage: string) {
+  const emails = sequence(book, {
+    stage, company: plan.company, sector: plan.sector, sender, market,
+    oneLiner: book === "customers" ? plan.proposal.offer || plan.oneLiner : plan.oneLiner,
+  });
+  const first = plan.proposal.sampleFirstEmail;
+  if (!first) return emails;
+  return emails.map((email, i) => i === 0
+    ? { ...email, ...first }
+    : { ...email, subject: `Re: ${first.subject}` });
+}
+
 /** The three emails, with the parts filled per person highlighted. */
 function EmailPreview({ book, plan, sender, market, stage }: { stage: string; book: Playbook; plan: Plan; sender: string; market: string }) {
   const [n, setN] = useState(0);
-  const seq = sequence(book, { stage, company: plan.company, oneLiner: book === "customers" ? plan.proposal.offer || plan.oneLiner : plan.oneLiner, sector: plan.sector, sender, market: MARKETS.find((m) => m.id === market)?.label ?? "" });
-  if (plan.proposal.sampleFirstEmail) seq[0] = { ...seq[0], ...plan.proposal.sampleFirstEmail };
+  const seq = previewSequence(book, plan, sender, MARKETS.find((m) => m.id === market)?.label ?? "", stage);
   const e = seq[n];
   return (
     <Panel>
@@ -138,7 +149,7 @@ function NewCampaign() {
   const [busy, setBusy] = useState<"" | "plan" | "launch">("");
   // A website with no brief first goes through the live scan, which picks the segment to target.
   const scanSample = useRef<{ subject: string; body: string } | null>(null);
-  const [selectedGroup, setSelectedGroup] = useState<{ brief: string; site: string; query: string; titles: string[]; summary: string } | null>(null);
+  const [selectedGroup, setSelectedGroup] = useState<{ name: string; product: string; brief: string; site: string; query: string; titles: string[]; summary: string } | null>(null);
   const [scanSite, setScanSite] = useState("");
   const [error, setError] = useState<{ text: string; upgrade?: boolean } | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -195,6 +206,7 @@ function NewCampaign() {
 
   function startFresh() {
     createdProject.current = "";
+    setSelectedGroup(null); scanSample.current = null;
     setOrigin("");
     setBook("customers"); setMarket("US");
     marketChosen.current = false;
@@ -229,6 +241,21 @@ function NewCampaign() {
   const days = plan ? Math.ceil(account.balance / Math.max(1, pace)) : 0;
   const marketLabel = MARKETS.find((m) => m.id === market)?.label ?? "";
   const willScan = book === "customers" && !!dom && !deckText && !description.trim();
+
+  const audience = book === "customers" && selectedGroup?.brief === brief && selectedGroup.site === dom ? selectedGroup.name : "";
+  const saveBrief = loaded && !account.ready.sending && !willScan && brief.length >= 12;
+
+  function clearScan(next: string) {
+    if (!selectedGroup || selectedGroup.site === productDomain(next)) return;
+    if (description === selectedGroup.brief) {
+      setDescription("");
+      setDetails(false);
+    }
+    if (companyName === selectedGroup.product) setCompanyName("");
+    setSelectedGroup(null);
+    scanSample.current = null;
+    setSuggested(false);
+  }
 
   async function readDeck(f: File) {
     setError(null); setDeckText(""); setDeckName(f.name); setReading(true);
@@ -301,13 +328,14 @@ function NewCampaign() {
       subject: example.subject,
       body: example.body.replace("Hi there,", "Hi {first},").replace("{Your name}", sender.trim().split(/\s+/)[0] || a.product),
     } : null;
-    setSelectedGroup({ brief: text, site: dom, query: seg.search || seg.name, titles: seg.titles, summary: a.oneLiner });
+    setSelectedGroup({ name: seg.name, product: a.product.slice(0, 80), brief: text, site: dom, query: seg.search || seg.name, titles: seg.titles, summary: a.oneLiner });
     setDescription(text);
     setDetails(true);
     if (!usingProject && !companyName.trim()) setCompanyName(a.product.slice(0, 80));
     if (!marketChosen.current) setMarket(suggestBrief(`customers in ${seg.geography}`).market);
     setSuggested(true);
     setScanSite("");
+    window.scrollTo(0, 0);
     setAutoBuild(account.ready.sending);
   }
 
@@ -356,13 +384,15 @@ function NewCampaign() {
     requestAnimationFrame(() => text.current?.focus({ preventScroll: true }));
   }
 
-  if (scanSite) return <ScanRun key={scanSite} domain={scanSite} onUse={applySegment} onChange={() => setScanSite("")} />;
+  if (scanSite) return <ScanRun key={scanSite} domain={scanSite} canSearch={account.ready.sending} onUse={applySegment} onChange={() => {
+    setScanSite("");
+    requestAnimationFrame(() => document.getElementById("campaign-website")?.focus());
+  }} />;
 
   if (step === "plan" && plan) {
     const summary = [goal.title, marketLabel, book === "raise" && stage, pace + " emails/day", autopilot ? "Autopilot" : "Manual review"].filter(Boolean).join(" · ");
     function exportPlan(value: Plan) {
-      const preview = sequence(book, { stage, company: value.company, oneLiner: book === "customers" ? value.proposal.offer || value.oneLiner : value.oneLiner, sector: value.sector, sender, market: marketLabel });
-      if (value.proposal.sampleFirstEmail) preview[0] = { ...preview[0], ...value.proposal.sampleFirstEmail };
+      const preview = previewSequence(book, value, sender, marketLabel, stage);
       const report = [value.proposal.name, "Draft for review · " + new Date().toISOString(), summary,
         "Sender: " + sender, "Brief: " + (brief || value.oneLiner), "Audience: " + value.proposal.audienceSummary,
         "Potential matches: " + value.total, "Sample messages · Each recipient’s email is personalized",
@@ -387,7 +417,7 @@ function NewCampaign() {
           </nav>
           <section className={s.summary} aria-label="Campaign settings">
             <div><small>Potential matches</small><strong>{plan.total.toLocaleString()}</strong></div>
-            <div><small>{suggested ? "Suggested audience" : "Audience"}</small><b>{book === "raise" ? stage + " investors" : goal.who}</b></div>
+            <div><small>{suggested ? "Suggested audience" : "Audience"}</small><b>{book === "raise" ? stage + " investors" : audience || goal.who}</b></div>
             <div><small>Daily pace</small><b>{pace} emails</b></div>
             <div><small>Mode</small><b>{autopilot ? "Autopilot" : "Manual review"}</b></div>
             <button type="button" className="btn btn-ghost btn-xs" disabled={!!busy} onClick={editBrief}>Edit</button>
@@ -467,7 +497,7 @@ function NewCampaign() {
         <div className={s.entry}>
         <fieldset className={s.fields} disabled={!!busy || reading}>
         <div className={s.composer} data-busy={busy === "plan" || undefined}>
-          <div className={s.heading}><h2>{usingProject?.name || "Campaign brief"}</h2><span>{goal.title}</span></div>
+          <div className={s.heading}><h2><Icon name="pen" size="sm" />{usingProject?.name || "Campaign brief"}</h2><span>{goal.title}</span></div>
           <label htmlFor="campaign-website" className={s.domainLabel}>Product website</label>
           <div className={s.domain}>
             <Icon name="link" size="sm" />
@@ -485,12 +515,13 @@ function NewCampaign() {
                 setSender(profile.name || account.name);
                 setSuggested(false);
               }
+              clearScan(next);
               setWebsite(next);
               setError(null);
             }} placeholder="yourcompany.com" spellCheck={false} autoCapitalize="none" inputMode="url" aria-invalid={badSite} aria-describedby={badSite ? "domain-error" : undefined} />
             {website && <button type="button" aria-label="Remove website" onClick={() => {
               if (usingProject?.website) startFresh();
-              else setWebsite("");
+              else { clearScan(""); setWebsite(""); }
             }}><Icon name="x" size="sm" /></button>}
           </div>
           {badSite && <small id="domain-error" role="status" className={s.domainHint}>Enter a public domain like example.com, or clear this field to use a brief.</small>}
@@ -533,10 +564,14 @@ function NewCampaign() {
                 options={MARKETS.map((m) => ({ id: m.id, label: m.label, icon: <Flag market={m.id} size={15} /> }))} />
               {book === "raise" && <Picker label="Your round" value={stage} onChange={setStage} icon={<Icon name="raise" size="xs" />} options={STAGES.map((x) => ({ id: x, label: x }))} />}
             </div>
-            <button className={s.go} disabled={!!busy || reading || (!account.ready.sending && !willScan) || !ready} title={brief.length > 1200 ? "Shorten your brief or deck text" : willScan ? "Scan website" : ready ? "Build the plan" : "Add your website, a deck or a sentence first"}>
+            {saveBrief ? (
+              <button type="button" className={s.go} disabled={!ready} onClick={() =>
+                downloadFile("freshlien-brief.txt", [goal.title, dom, marketLabel, brief].filter(Boolean).join("\n\n"), "text/plain;charset=utf-8")
+              }><Icon name="file" size="sm" />Download brief</button>
+            ) : <button className={s.go} disabled={!!busy || reading || (!account.ready.sending && !willScan) || !ready} title={brief.length > 1200 ? "Shorten your brief or deck text" : willScan ? "Scan website" : ready ? "Build the plan" : "Add your website, a deck or a sentence first"}>
               {busy === "plan" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="arrow-right" size="sm" />}
               <span>{busy === "plan" ? "Building…" : willScan ? "Scan website" : "Build plan"}</span>
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -549,7 +584,7 @@ function NewCampaign() {
           </span>
           {!loaded ? null : account.ready.sending
             ? <span><Icon name="shield" size="xs" />Nothing sends until you approve the plan.</span>
-            : <span data-tone="warn"><Icon name="info" size="xs" />Plan building is paused while we finish setup</span>}
+            : <span data-tone="warn"><Icon name="info" size="xs" />Matching is pending. <Link href="/book" className="link" target="_blank" rel="noopener">Get setup help</Link></span>}
         </div>
 
         <details className={s.more}>
@@ -583,16 +618,19 @@ function NewCampaign() {
 
         </div>
         <aside className={s.aside} aria-label="Plan summary">
-          <div className={s.heading}><h2>Plan summary</h2><Icon name="file" size="sm" /></div>
+          <div className={s.heading}><h2><Icon name="file" size="sm" />Plan summary</h2></div>
           <dl>
             <div><dt>Goal</dt><dd>{goal.title}</dd></div>
+            {audience && <div><dt>Audience</dt><dd>{audience}</dd></div>}
             <div><dt>Market</dt><dd>{marketLabel || "Worldwide"}</dd></div>
             <div><dt>Plan preview</dt><dd>Free</dd></div>
             {account.signedIn && <div><dt>Available</dt><dd>{account.balance.toLocaleString()} emails</dd></div>}
           </dl>
           <div className={s.explain}>
             <b>What happens next?</b>
-            <p>We’ll look for {goal.who} and draft your first email. You can edit the brief or set a daily limit before you start.</p>
+            {!account.ready.sending
+              ? <p>Scan a website or write a brief. Download your brief to keep it while matching is being set up.</p>
+              : <p>We’ll look for {audience || goal.who} and draft your first email. You can edit the brief or set a daily limit before you start.</p>}
           </div>
           <Link href="/app/billing">Usage and billing <Icon name="arrow-right" size="xs" /></Link>
         </aside>

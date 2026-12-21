@@ -29,7 +29,7 @@
   border-radius: 6px; font-size: 13px; font-weight: 500;
 }
 .newBtn { color: var(--fg); border: 1px solid var(--line-2); background: var(--bg-2); }
-.newBtn[aria-current="page"] { background: var(--bg-3); }
+.newBtn[aria-current="page"] { background: var(--signal-soft); color: var(--signal); border-color: var(--signal-line); }
 .newBtn span:nth-child(2) { flex: 1; }
 .newPlus { display: flex; }
 .kbd, .newKey {
@@ -50,7 +50,7 @@
 .side :is(.search, .link, .group, .alerts, .accountBtn, .tool, .popItem, .menuBtn, .newBtn):hover, .accountBtn[aria-expanded="true"], .popItem:focus-visible {
   background: var(--hover-tint); color: var(--fg);
 }
-.linkOn, .side .linkOn:hover { background: var(--bg-3); color: var(--fg); }
+.side .linkOn, .side .linkOn:hover { background: var(--signal-soft); color: var(--signal); font-weight: 600; }
 .linkOn > :global(.icon) { color: inherit; }
 .badge, .planTag { padding: 1px 6px; border-radius: 4px; background: var(--signal-soft); color: var(--signal); font: 500 12px/16px var(--font-sans); }
 .accountLinks { border-top: 1px solid var(--line); padding-top: 8px; }

@@ -60,6 +60,7 @@ function ScanRoute() {
 type RunProps = {
   domain: string;
   /** In the workspace: follows the app theme and ends with building the campaign, not a demo. */
+  canSearch?: boolean;
   onUse?: (analysis: Analysis, segment: Segment) => void;
   onChange?: () => void;
 };
@@ -100,7 +101,8 @@ function Start({ initial }: { initial: string }) {
   );
 }
 
-export function ScanRun({ domain, onUse, onChange }: RunProps) {
+export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps) {
+  const action = canSearch ? "Build this campaign" : "Prepare brief";
   const inApp = Boolean(onUse);
   const [st, setSt] = useState<State>({});
   const [picked, setPicked] = useState<number | null>(null);
@@ -195,7 +197,7 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
             </div>
           </div>
           {finished && (inApp
-            ? <button className={s.primary} onClick={use} disabled={!chosen}>Build this campaign <ArrowRight size={16} /></button>
+            ? <button className={s.primary} onClick={use} disabled={!chosen}>{action} <ArrowRight size={16} /></button>
             : <button className={s.primary} onClick={book}>Book a demo <ArrowRight size={16} /></button>)}
         </header>
         <div className={s.layout}>
@@ -249,7 +251,7 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
             {changedAudience && <div role="status" className={s.context}>Draft updated for {chosen?.name}. <button className={s.secondary} onClick={() => jump("email")}>View email <ArrowRight size={14} /></button></div>}
             {changedAudience && !combined && <article className={s.card} tabIndex={-1} id="scan-companies">
               <Head n={4} title="Companies & contacts" note="Not searched" />
-              <p className={s.lead}>{inApp ? "Build this campaign to search for " : "Book a demo to explore matches for "}{chosen?.name}.</p>
+              <p className={s.lead}>{inApp ? canSearch ? "Build this campaign to search for " : "Prepare a brief for " : "Book a demo to explore matches for "}{chosen?.name}.</p>
               <button className={s.secondary} onClick={() => setPicked(null)}>Return to the original audience</button>
             </article>}
             {combined && <article className={s.card} id="scan-companies" tabIndex={-1}>
@@ -264,9 +266,9 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
             {finished && inApp && chosen && (
               <div className={`${s.card} ${s.final}`}>
                 <h2>Build a campaign for {chosen.name}</h2>
-                <p>We’ll find contacts for this group and prepare a sequence. Review the list and emails before you approve sending.</p>
+                <p>{canSearch ? "We’ll find contacts for this group and prepare a sequence. Review the list and emails before you approve sending." : "Keep this audience and your offer in a downloadable brief while matching is being set up."}</p>
                 <div className={s.ctaRow}>
-                  <button className={s.primary} onClick={use}>Build this campaign <ArrowRight size={16} /></button>
+                  <button className={s.primary} onClick={use}>{action} <ArrowRight size={16} /></button>
                   <button type="button" className={s.secondary} onClick={onChange}>Change website</button>
                 </div>
               </div>

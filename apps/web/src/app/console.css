@@ -1,10 +1,10 @@
 /* Scoped to the workspace, including portalled controls. The layout marker
    leaves the DOM on client navigation back to the public site. */
 body:has([data-fresh-console]) {
-  --bg: #fff; --bg-2: #fff; --bg-3: #f3f4f6; --bg-4: #e4e7eb;
-  --surface: #f8f9fa; --fg: #1e2229; --fg-2: #3d434d;
-  --muted: #606774; --faint: #68707c;
-  --line: #e2e5e9; --line-2: #cdd2da; --line-3: #9099a6; --input-line: #838b98;
+  --bg: #f6f8fc; --bg-2: #fff; --bg-3: #f3f4f6; --bg-4: #e4e7eb;
+  --surface: #f8faff; --fg: #101c34; --fg-2: #344461;
+  --muted: #55647b; --faint: #68707c;
+  --line: #dfe5ef; --line-2: #ced9eb; --line-3: #9099a6; --input-line: #838b98;
   --signal: #234db5; --signal-2: #193d97; --signal-ink: #fff;
   --signal-line: #b6cbf9; --signal-soft: #eaf1ff;
   --execute: #087633; --execute-hover: #075e2b; --execute-ink: #fff;
@@ -14,9 +14,10 @@ body:has([data-fresh-console]) {
   --lav: var(--signal-soft); --lav-ink: var(--signal); --lav-2: var(--signal-line);
   --hover-tint: var(--bg-3); --ring-soft: var(--signal-soft);
   --focus-ring: 0 0 0 2px var(--signal);
-  --shadow: none; --shadow-hover: none; --tile-shadow: none;
+  --shadow: 0 1px 3px #17294a08, 0 5px 18px #17294a04;
+  --shadow-hover: 0 4px 14px #17294a10; --tile-shadow: var(--shadow);
   --shadow-lg: 0 8px 28px rgb(12 21 40 / .13), 0 2px 6px rgb(12 21 40 / .06);
-  --radius: 8px; --r-sm: 6px; --r-md: 8px; --r-lg: 8px;
+  --radius: 12px; --r-sm: 8px; --r-md: 10px; --r-lg: 14px;
   --badge-radius: 4px; --table-radius: 12px;
   --unit: 4px; --gutter: 24px; --control: 32px; --field-height: 36px;
   --font-sans: var(--font-console), Inter, system-ui, sans-serif;
