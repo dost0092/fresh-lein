@@ -136,3 +136,5 @@
 }
 
 @media (max-width: 760px) { .domain input { font-size: 16px; } .domain { min-height: 42px; } }
+.scanHint { margin:0; color:var(--muted); line-height:1.5; max-width:60ch; font-size:14px; }
+.brief .domain { border-radius:9px; min-height:46px; }

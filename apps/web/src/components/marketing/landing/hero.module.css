@@ -199,3 +199,8 @@
   .flow li:not(:last-child)::after { right:6px; width:12px; }
   .flow li:last-child { padding-right:0; }
 }
+.copy .promise { margin:20px auto 0; max-width:54ch; text-wrap:balance; font-size:clamp(16px,1.35vw,19px); line-height:1.55; letter-spacing:-.015em; color:#435572; }
+.copy .perks li { background:transparent; padding:0 6px; }
+.copy .start { border-color:#b5c4dc; border-radius:14px; box-shadow:0 4px 12px #152b5808,0 12px 32px #152b580a; }
+.copy .start button { border-radius:9px; }
+.copy .start:focus-within { border-color:#2552c9; box-shadow:0 0 0 3px #2552c91a; }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useTransition } from "react";
 import { Radar, LoaderCircle, BriefcaseBusiness, ChartNoAxesCombined, Landmark, Rocket, ChevronDown, ArrowUpRight, ShieldCheck, Building2, Package, Target, Users, Mail, ArrowRight, Check, CircleAlert, Clipboard, Globe2, Lock, Search } from "lucide-react";
+import { draftFor } from "@/lib/scanAudience";
 import { FREE_EMAILS } from "@/lib/plans";
 import { productDomain } from "@/lib/productDomain";
 import type { Analysis, Company, Email, Person, ScanEvent, Segment, SiteFacts } from "@/lib/scan";
@@ -165,13 +166,14 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
   const combined = missing === 2;
   const status = st.error ? "Stopped" : !finished ? "Running" : missing ? "Preview ready" : "Complete";
   const jump = (key: string) => {
-    const el = document.getElementById("scan-" + (combined && key === "people" ? "companies" : key));
+    const el = document.getElementById("scan-" + ((combined || changedAudience) && key === "people" ? "companies" : key));
     el?.focus({ preventScroll: true });
     el?.scrollIntoView({ block: "start" });
   };
   const pick = picked ?? st.companies?.segment ?? 0;
   const chosen = st.analysis?.segments[pick];
-  const changedAudience = inApp && pick !== (st.companies?.segment ?? 0);
+  const changedAudience = pick !== (st.companies?.segment ?? 0);
+  const preview = changedAudience && st.analysis && chosen ? draftFor(st.analysis, chosen) : st.email;
   const use = () => { if (st.analysis && chosen) onUse?.(st.analysis, chosen); };
   const book = () => {
     try { sessionStorage.setItem("fl:demoSite", domain); } catch { /* the demo page still works */ }
@@ -208,13 +210,13 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
                 const ready = i < at;
                 const current = running && (i === at || (at === 1 && i === 2));
                 const Symbol = marks[i];
-                const count = i === 2 ? st.analysis?.segments.length : i === 3 ? st.companies?.list.length : i === 4 ? st.people?.list.length : null;
+                const count = changedAudience && (i === 3 || i === 4) ? null : i === 2 ? st.analysis?.segments.length : i === 3 ? st.companies?.list.length : i === 4 ? st.people?.list.length : null;
                 return (
                   <li key={key}>
                     <button type="button" data-active={current || undefined} aria-current={current && i === at ? "step" : undefined} disabled={!ready} onClick={() => jump(key)}>
                       <span className={s.dot} data-missing={unavailable(i) || undefined}>{current ? <LoaderCircle className={s.spin} size={16} /> : <Symbol size={15} />}</span>
                       <span>{label}</span>
-                      {unavailable(i) ? <small aria-label="Search unavailable">—</small> : count != null ? <small>{count}</small> : ready && <Check className={s.tick} size={15} />}
+                      {unavailable(i) || (changedAudience && (i === 3 || i === 4)) ? <small aria-label="Search unavailable">—</small> : count != null ? <small>{count}</small> : ready && <Check className={s.tick} size={15} />}
                     </button>
                   </li>
                 );
@@ -243,16 +245,21 @@ export function ScanRun({ domain, onUse, onChange }: RunProps) {
             )}
             {st.site && <Research site={st.site} />}
             {st.analysis && <Product a={st.analysis} />}
-            {st.analysis && <Segments a={st.analysis} best={st.companies?.segment ?? 0} pick={pick} onPick={inApp && finished ? setPicked : undefined} />}
-            {changedAudience && <div role="status" className={s.notice}><Target size={16} />Build the campaign to search for this group. The preview below is for {st.analysis?.segments[st.companies?.segment ?? 0]?.name}.</div>}
+            {st.analysis && <Segments a={st.analysis} best={st.companies?.segment ?? 0} pick={pick} onPick={finished ? setPicked : undefined} />}
+            {changedAudience && <div role="status" className={s.context}>Draft updated for {chosen?.name}. <button className={s.secondary} onClick={() => jump("email")}>View email <ArrowRight size={14} /></button></div>}
+            {changedAudience && !combined && <article className={s.card} tabIndex={-1} id="scan-companies">
+              <Head n={4} title="Companies & contacts" note="Not searched" />
+              <p className={s.lead}>{inApp ? "Build this campaign to search for " : "Book a demo to explore matches for "}{chosen?.name}.</p>
+              <button className={s.secondary} onClick={() => setPicked(null)}>Return to the original audience</button>
+            </article>}
             {combined && <article className={s.card} id="scan-companies" tabIndex={-1}>
               <Head n={4} title="Companies & contacts" note="Unavailable" />
               <div className={s.locked}><CircleAlert size={17} /><span>{notices[st.issue ?? "unavailable"]}</span>
               {finished && (st.issue === "busy" || st.issue === "unavailable") && <button className={s.secondary} onClick={() => { setPicked(null); setSt({}); setAttempt(n => n + 1); }}>Retry scan</button>}</div>
             </article>}
-            {!combined && st.companies && <Companies c={st.companies} segment={st.analysis?.segments[st.companies.segment]?.name ?? ""} inApp={inApp} />}
-            {!combined && st.people && <People p={st.people} inApp={inApp} />}
-            {st.email && <EmailCard email={st.email} />}
+            {!changedAudience && !combined && st.companies && <Companies c={st.companies} segment={st.analysis?.segments[st.companies.segment]?.name ?? ""} inApp={inApp} />}
+            {!changedAudience && !combined && st.people && <People p={st.people} inApp={inApp} />}
+            {preview && <EmailCard email={preview} index={pick} />}
 
             {finished && inApp && chosen && (
               <div className={`${s.card} ${s.final}`}>
@@ -315,12 +322,12 @@ function Research({ site }: { site: SiteFacts }) {
   const facts = [site.industry, site.location, site.size && `${site.size} employees`, site.funding].filter(Boolean) as string[];
   return (
     <article className={s.card} tabIndex={-1} id="scan-research">
-      <Head n={1} title="Your company" note={site.rendered ? "Homepage" : site.reachable ? "Website" : "Public sources"} />
+      <Head n={1} title="Website" note={site.rendered ? "Homepage" : site.reachable ? "Website" : "Public sources"} />
       <div className={s.company}>
         <span className={s.logo}>{site.logo ? <img src={site.logo} alt="" referrerPolicy="no-referrer" onError={e => { e.currentTarget.style.display = "none"; }} /> : null}<b>{site.name.charAt(0)}</b></span>
         <div><strong>{site.name}</strong><a href={`https://${site.domain}`} target="_blank" rel="noopener noreferrer nofollow">{site.domain} <ArrowUpRight size={12} /></a></div>
       </div>
-      {site.description ? <p className={s.lead}>{site.description}</p>
+      {site.description ? <details className={s.quote}><summary><ChevronDown size={14} />Website description</summary><p>{site.description}</p></details>
         : !site.reachable && <p className={s.lead}>We couldn’t read your homepage. Check the details below before using them.</p>}
       {facts.length > 0 && <ul className={s.chips}>{facts.map(f => <li key={f}>{f}</li>)}</ul>}
       {site.headings.length > 0 && <details className={s.quote}><summary><ChevronDown size={14} />Homepage headlines</summary>{site.headings.slice(0, 3).map(h => <q key={h}>{h.length > 110 ? h.slice(0, 107).trimEnd() + "…" : h}</q>)}</details>}
@@ -345,7 +352,7 @@ function Product({ a }: { a: Analysis }) {
 function Segments({ a, best, pick, onPick }: { a: Analysis; best: number; pick: number; onPick?: (i: number) => void }) {
   return (
     <article className={s.card} tabIndex={-1} id="scan-segments">
-      <Head n={3} title="Who to contact first" note={onPick ? "Choose a group for your campaign" : "Suggested groups"} />
+      <Head n={3} title="Who to contact first" note={onPick ? "Select a group to preview its email" : "Suggested groups"} />
       <div className={s.segments}>
         {a.segments.map((g, i) => {
           const Badge = /startup|founder/i.test(g.name) ? Rocket : /agenc|consult/i.test(g.name) ? BriefcaseBusiness : /growth|growing/i.test(g.name) ? ChartNoAxesCombined : /market|enterprise/i.test(g.name) ? Landmark : Building2;
@@ -355,8 +362,8 @@ function Segments({ a, best, pick, onPick }: { a: Analysis; best: number; pick: 
             <span className={s.groupTop}><Badge size={19} />{i === pick ? <em><Check size={12} />{onPick ? "Selected" : "Suggested"}</em> : i === best && <em>Suggested</em>}</span>
             <strong>{g.name}</strong>
             <p>{g.pitch}</p>
-            <div className={s.pain}><small>Problem to address</small>{g.pain}</div>
-            <ul>{g.criteria.map(c => <li key={c}><Check size={13} />{c}</li>)}</ul>
+            {i === pick && <div className={s.pain}><small>What to ask about</small>{g.pain}</div>}
+            {i === pick && <ul>{g.criteria.filter(c => c !== g.pitch).map(c => <li key={c}><Check size={13} />{c}</li>)}</ul>}
             <div className={s.titles}><Users size={14} /> {g.titles.join(" · ")}{!g.criteria.some(c => c.includes(g.geography)) && " · " + g.geography}</div>
           </Tag>
           );
@@ -410,16 +417,18 @@ function People({ p, inApp }: { p: { list: Person[]; live: boolean }; inApp: boo
   );
 }
 
-function EmailCard({ email }: { email: Email }) {
+function EmailCard({ email, index }: { email: Email; index: number }) {
   const [copyState, setCopyState] = useState("");
-  const [body, setBody] = useState(email.body);
+  const [edits, setEdits] = useState<Record<number, string>>({});
+  const body = edits[index] ?? email.body;
+  useEffect(() => setCopyState(""), [index]);
   return (
     <article className={s.card} tabIndex={-1} id="scan-email">
       <Head n={6} title="Your first email" note="Draft · Copy to save edits" />
       <div className={s.mail}>
         <div><span>To</span>{email.to}</div>
         <div><span>Subject</span><b>{email.subject}</b></div>
-        <textarea aria-label="Email text" value={body} onChange={e => { setBody(e.target.value); setCopyState(""); }} rows={Math.min(14, body.split("\n").length + 3)} />
+        <textarea aria-label="Email text" value={body} onChange={e => { setEdits({ ...edits, [index]: e.target.value }); setCopyState(""); }} rows={Math.min(14, body.split("\n").length + 3)} />
       </div>
       <div className={s.ctaRow}>
         <button className={s.secondary} type="button" onClick={async () => {
