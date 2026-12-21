@@ -68,9 +68,10 @@ const REGIONS: Record<string, string[]> = {
 /** A market as its flag(s). Unknown or worldwide markets get a globe. */
 export function Flag({ market, size = 18 }: { market: string; size?: number }) {
   const m = market.trim();
+  const [failedMarket, setFailedMarket] = useState<string | null>(null);
   const codes = REGIONS[m.toLowerCase()] ?? (/^[a-z]{2}$/i.test(m) ? [m.toLowerCase()] : []);
   const h = Math.round(size * 0.72);
-  if (!codes.length) {
+  if (!codes.length || failedMarket === m) {
     return (
       <svg className={s.globe} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
         <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z" />
@@ -81,7 +82,7 @@ export function Flag({ market, size = 18 }: { market: string; size?: number }) {
     <span className={s.flags} aria-hidden>
       {codes.map((c) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={c} className={s.flag} src={`https://flagcdn.com/${c}.svg`} alt="" width={size} height={h} style={{ width: size, height: h }} />
+        <img key={c} onError={() => setFailedMarket(m)} className={s.flag} src={`https://flagcdn.com/${c}.svg`} alt="" width={size} height={h} style={{ width: size, height: h }} />
       ))}
     </span>
   );
