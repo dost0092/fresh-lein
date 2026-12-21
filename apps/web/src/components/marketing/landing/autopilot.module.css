@@ -6,11 +6,11 @@
 .tiles h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
 .tiles p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
 
-.section:not([data-tight]) { background: #fff; }
+.section:not([data-tight]) { background: var(--bg-2); }
 .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .features article {
   display: flex; align-items: flex-start; gap: 18px; padding: 28px 24px;
-  border: 1px solid var(--line); border-radius: 16px; background: #fff;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2);
 }
 .features svg { flex: none; }
 .features h3 { margin: 2px 0 10px; font-size: 18px; letter-spacing: -.025em; font-weight: 600; }

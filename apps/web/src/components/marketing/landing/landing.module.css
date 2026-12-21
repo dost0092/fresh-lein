@@ -90,23 +90,22 @@
 
 /* ── Try it (dark banner) ───────────────────────────────── */
 .tryBand {
-  padding: clamp(56px,6vw,90px) 0; color: #fff;
-  background: #101d37;
+  padding: clamp(56px,6vw,90px) 0; color: var(--fg);
+  background: var(--bg-2);
 }
 .tryGrid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: center; }
 .tryCopy { display: grid; gap: 18px; justify-items: start; }
-.tryCopy h2 { color: #fff; }
-.tryCopy > p { margin: 0; max-width: 480px; font-size: 17px; line-height: 1.65; color: rgba(255, 255, 255, .66); text-wrap: pretty; }
-.tryCopy > .tryEyebrow { margin: 0; font-size: 14px; font-weight: 600; color: #ffda74; }
-.tryFacts { list-style: none; margin: 12px 0 0; padding: 0; width: 100%; display: grid; border-top: 1px solid rgba(255, 255, 255, .14); }
-.tryFacts li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .14); font-size: 15px; }
+.tryCopy h2 { color: var(--fg); }
+.tryCopy > p { margin: 0; max-width: 480px; font-size: 17px; line-height: 1.65; color: var(--muted); text-wrap: pretty; }
+.tryCopy > .tryEyebrow { margin: 0; font-size: 14px; font-weight: 600; color: var(--signal); }
+.tryFacts { list-style: none; margin: 12px 0 0; padding: 0; width: 100%; display: grid; border-top: 1px solid var(--line); }
+.tryFacts li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .tryFacts b { display: flex; align-items: center; gap: 10px; font-weight: 500; }
-.tryFacts svg { flex: none; color: #aecbff; }
-.tryFacts span { color: rgba(255, 255, 255, .78); text-align: right; }
+.tryFacts svg { flex: none; color: var(--signal); }
+.tryFacts span { color: var(--fg-2); text-align: right; }
 .tryCard { min-width: 0; color: var(--fg); }
-/* The card's own footer link sits on the dark band. */
-.tryCard > * > :last-child a { color: rgba(255, 255, 255, .72); }
-.tryCard > * > :last-child a:hover { color: #fff; }
+.tryCard > * > :last-child a { color: var(--fg-2); }
+.tryCard > * > :last-child a:hover { color: var(--signal); }
 
 /* ── Comparison ─────────────────────────────────────────── */
 .compare { border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2); overflow: hidden; }
@@ -124,27 +123,27 @@
 .compare thead th:last-child { background: var(--signal-soft); box-shadow: inset 2px 0 0 var(--signal); }
 
 /* ── Use cases ──────────────────────────────────────────── */
-.useCases { background: #101d37; color: white; }
-.useCases .eyebrow, .caseBrief a { color: #ffda74; }
-.useCases .headSub, .caseTabs span { color: #c2cde1; }
+.useCases { background: var(--bg-2); color: var(--fg); }
+.useCases .eyebrow, .caseBrief a { color: var(--signal); }
+.useCases .headSub, .caseTabs span { color: var(--fg-2); }
 .caseTabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .caseTabs button {
   display: flex; flex-direction: column; align-items: flex-start; position: relative; padding: 24px;
-  border: 1px solid #36455e; border-radius: 15px; background: #1b2a45; color: white; cursor: pointer;
+  border: 1px solid var(--line-2); border-radius: 15px; background: var(--bg); color: var(--fg); cursor: pointer;
   text-align: left; transition: border-color var(--dur-fast), background-color var(--dur-fast);
 }
-.caseTabs button:hover { background: #23365a; border-color: #91a8cf; }
-.caseTabs button[aria-selected="true"] { background: #21365c; border-color: #ffda74; }
-.caseTabs button:focus-visible, .caseBrief a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+.caseTabs button:hover { background: var(--bg-3); border-color: var(--signal); }
+.caseTabs button[aria-selected="true"] { background: var(--signal-soft); border-color: var(--signal); }
+.caseTabs button:focus-visible, .caseBrief a:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 .caseTabs strong { margin: 18px 0 8px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
 .caseTabs span { font-size: 15px; line-height: 1.55; text-wrap: pretty; }
-.caseTabs svg:last-child { position: absolute; right: 20px; top: 22px; color: #b8c7de; }
-.caseTabs [aria-selected="true"] svg:last-child { color: #ffda74; }
+.caseTabs svg:last-child { position: absolute; right: 20px; top: 22px; color: var(--fg-2); }
+.caseTabs [aria-selected="true"] svg:last-child { color: var(--signal); }
 .casePanel {
   display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); gap: 7%; align-items: center;
-  padding-top: 44px; margin-top: 44px; border-top: 1px solid #35445d;
+  padding-top: 44px; margin-top: 44px; border-top: 1px solid var(--line-2);
 }
-.caseBrief > span { font-size: 12px; font-weight: 550; letter-spacing: .07em; text-transform: uppercase; color: #b9c8df; }
+.caseBrief > span { font-size: 12px; font-weight: 550; letter-spacing: .07em; text-transform: uppercase; color: var(--fg-2); }
 .caseBrief p { margin: 14px 0 22px; font-size: clamp(19px, 1.75vw, 23px); line-height: 1.45; letter-spacing: -.015em; text-wrap: pretty; }
 .caseBrief a { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 550; }
 .caseBrief a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -213,18 +212,19 @@
 /* ── Final CTA ──────────────────────────────────────────── */
 .final { padding: clamp(56px,6vw,90px) 0; }
 .finalCard {
+  border: 1px solid var(--line);
   display: grid; justify-items: center; gap: 28px; text-align: center; padding: 68px 36px;
-  border-radius: 18px; color: white; background: #101d37;
+  border-radius: 18px; color: var(--fg); background: var(--bg-2);
 }
 .finalCopy { position: relative; display: grid; gap: 14px; max-width: 520px; }
-.finalCopy h2 { color: #fff; }
-.finalCopy p { margin: 0; font-size: 16.5px; line-height: 1.6; color: rgba(255, 255, 255, .66); }
+.finalCopy h2 { color: var(--fg); }
+.finalCopy p { margin: 0; font-size: 16.5px; line-height: 1.6; color: var(--muted); }
 .finalActions { justify-content: center; display: flex; flex-wrap: wrap; gap: 10px; }
-.btnInvert { background: #ffcf48; color: #101d37; border-color: transparent; font-weight: 600; }
-.btnInvert:hover { background: #ffdb75; }
+.btnInvert { background: var(--fg); color: var(--bg); border-color: transparent; font-weight: 600; }
+.btnInvert:hover { background: var(--fg-2); }
 .btnOnDark { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .24); }
 .btnOnDark:hover { border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .06); }
-.finalCard :focus-visible { outline-color: #fff; }
+.finalCard :focus-visible { outline-color: var(--signal); }
 
 /* ── Photo banner ───────────────────────────────────────── */
 .photoBanner { position: relative; isolation: isolate; overflow: hidden; padding: 140px 0; color: #fff; background: var(--brand-deep); }
@@ -426,14 +426,14 @@
   justify-content: space-between;
   gap: 6px;
   padding: clamp(18px, 2vw, 30px);
-  border: 1px solid #d9e2f3;
+  border: 1px solid var(--line-2);
   border-radius: 18px;
-  background: radial-gradient(ellipse at bottom right, #e4eeff, transparent 68%), white;
+  background: radial-gradient(ellipse at bottom right, var(--signal-soft), transparent 68%), var(--bg-2);
   box-shadow: 0 5px 14px -10px #11244830;
 }
-.references h3 { margin: 0; color: #112448; font-size: clamp(17px,1.6vw,22px); letter-spacing: -.03em; font-weight: 600; }
-.references p { margin: 24px 0 0; color: #465575; font-size: 15px; line-height: 1.35; }
-.references b { display: block; margin-bottom: 6px; color: #254db5; font-size: clamp(42px,4.5vw,64px); font-weight: 550; letter-spacing: -.06em; line-height: 1; }
+.references h3 { margin: 0; color: var(--fg); font-size: clamp(17px,1.6vw,22px); letter-spacing: -.03em; font-weight: 600; }
+.references p { margin: 24px 0 0; color: var(--fg-2); font-size: 15px; line-height: 1.35; }
+.references b { display: block; margin-bottom: 6px; color: var(--signal); font-size: clamp(42px,4.5vw,64px); font-weight: 550; letter-spacing: -.06em; line-height: 1; }
 .references svg { flex: none; width: 42%; max-width: 146px; height: auto; }
 @media(max-width: 940px) {
   .references ul { grid-template-columns: 1fr; gap: 12px; }
