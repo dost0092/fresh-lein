@@ -19,6 +19,7 @@ import type { Person, Proposal } from "@/lib/types";
 import { FIELD_LABEL, sequence, tokens } from "@/lib/messages";
 import { templates as audiences } from "@/lib/starters";
 import s from "@/components/app/new.module.css";
+import { draftFor } from "@/lib/scanAudience";
 import { ScanRun } from "@/components/marketing/scan/Scan";
 import type { Analysis, Segment } from "@/lib/scan";
 
@@ -136,6 +137,7 @@ function NewCampaign() {
   const [autopilot, setAutopilot] = useState(true);
   const [busy, setBusy] = useState<"" | "plan" | "launch">("");
   // A website with no brief first goes through the live scan, which picks the segment to target.
+  const scanSample = useRef<{ subject: string; body: string } | null>(null);
   const [selectedGroup, setSelectedGroup] = useState<{ brief: string; site: string; query: string; titles: string[]; summary: string } | null>(null);
   const [scanSite, setScanSite] = useState("");
   const [error, setError] = useState<{ text: string; upgrade?: boolean } | null>(null);
@@ -271,6 +273,9 @@ function NewCampaign() {
         requestAnimationFrame(() => text.current?.focus());
       }
       if (!r.ok) throw new Error(j.error ?? "Couldn't build the plan.");
+      if (book === "customers" && selectedGroup?.brief === brief && selectedGroup.site === dom && scanSample.current) {
+        j.proposal.sampleFirstEmail = scanSample.current;
+      }
       setPlan(j as Plan);
       setStep("plan");
       window.scrollTo({ top: 0 });
@@ -290,6 +295,12 @@ function NewCampaign() {
       `What we sell: ${a.oneLiner}`,
     ].join("\n").slice(0, 1200);
     setBook("customers");
+    // Never reuse a named recipient or a personal observation for every lead.
+    const example = draftFor(a, seg);
+    scanSample.current = seg.angle ? {
+      subject: example.subject,
+      body: example.body.replace("Hi there,", "Hi {first},").replace("{Your name}", sender.trim().split(/\s+/)[0] || a.product),
+    } : null;
     setSelectedGroup({ brief: text, site: dom, query: seg.search || seg.name, titles: seg.titles, summary: a.oneLiner });
     setDescription(text);
     setDetails(true);

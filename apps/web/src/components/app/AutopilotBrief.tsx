@@ -35,6 +35,7 @@ export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: st
   return (
     <form className={h.brief} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <label htmlFor="autopilot-request"><Icon name="launch" size="sm" />{manual ? "Who should we reach?" : "Start with your website"}</label>
+      {!manual && <p className={h.scanHint}>Choose a buyer group, review the first email, then decide whether to start Autopilot.</p>}
       {manual ? (
         <textarea ref={input} id="autopilot-request" maxLength={1200} rows={2} value={text}
           placeholder="I built a tool for interview notes. Find recruiting agencies in Dallas…"
@@ -60,7 +61,7 @@ export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: st
       <div className={h.briefFooter}>
         <div id="brief-status" aria-live="polite">
           {valid && !domain && <strong>{goals[book]} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}
-          <small>{!manual && website && !domain ? "Enter a public website like example.com." : manual && brief && !valid ? "Add a few more words about who you want to reach." : "Review a sample list and email before launch."}</small>
+          <small>{!manual && website && !domain ? "Enter a public website like example.com." : manual && brief && !valid ? "Add a few more words about who you want to reach." : domain ? "Review the suggested buyers for " + domain : "Nothing is sent during a scan."}</small>
         </div>
         <button className="btn btn-signal" disabled={!valid || !ready}>{domain ? "Scan website" : "Build my plan"} <Icon name="arrow-right" size="sm" /></button>
       </div>

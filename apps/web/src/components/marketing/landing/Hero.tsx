@@ -33,8 +33,8 @@ export function Hero() {
         <image className={s.planeStill} href="/freshlien-plane.svg" x="1298" y="56" width="122" height="76" transform="rotate(-27 1359 94)" />
       </svg>
       <div className={`container ${s.copy}`}>
-        <p className={s.badge}><b>New</b> Customer outreach for startups</p>
         <h1>You built a product. <span>Let’s find your customers.</span></h1>
+        <p className={s.promise}>Enter your website to see who to contact and what to say. Once you approve, Autopilot sends the emails and follows up.</p>
         <ul className={s.perks}>
           <li><Gift size={15} aria-hidden="true" />First {FREE_EMAILS} emails free</li>
           <li><ShieldCheck size={15} aria-hidden="true" />Nothing sent without approval</li>
