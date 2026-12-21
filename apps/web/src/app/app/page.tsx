@@ -162,7 +162,7 @@ function Home() {
       width="wide"
       title="Autopilot"
       sub={automatic ? `Autopilot is running on ${automatic} ${automatic === 1 ? "campaign" : "campaigns"}. Check the queue for replies and approvals.`
-        : project ? `Outreach for ${project.name}` : "Paste your website to see who might buy your product and how to reach them."}
+        : project ? `Outreach for ${project.name}` : "Find your next customers and manage replies in one place."}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
         <Link href="/app/new" className="btn btn-outline btn-sm"><Icon name="campaign" size="sm" />New campaign</Link>

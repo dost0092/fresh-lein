@@ -19,7 +19,7 @@ export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: st
   const brief = text.trim();
   const domain = productDomain(manual ? brief : website);
   const { book, market, stage } = suggestBrief(domain ? "" : brief);
-  const valid = !!domain || (canSearch && manual && brief.length >= 12);
+  const valid = !!domain || (manual && brief.length >= 12);
 
   function submit() {
     if (!valid || !ready) return;
@@ -63,7 +63,7 @@ export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: st
           {valid && !domain && <strong>{goals[book]} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}
           <small>{!manual && website && !domain ? "Enter a public website like example.com." : manual && brief && !valid ? "Add a few more words about who you want to reach." : domain ? "Review the suggested buyers for " + domain : "Nothing is sent during a scan."}</small>
         </div>
-        <button className="btn btn-signal" disabled={!valid || !ready}>{domain ? "Scan website" : "Build my plan"} <Icon name="arrow-right" size="sm" /></button>
+        <button className="btn btn-signal" disabled={!valid || !ready}>{!manual || domain ? "Scan website" : canSearch ? "Build my plan" : "Prepare brief"} <Icon name="arrow-right" size="sm" /></button>
       </div>
     </form>
   );

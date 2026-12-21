@@ -79,7 +79,7 @@
 .taskIcon { background: var(--signal-soft); color: var(--signal); border-radius: 8px; display: grid; place-items: center; width: 34px; height: 34px; }
 .clear { margin: auto; padding: 20px; display: grid; gap: 6px; justify-items: center; text-align: center; color: var(--ok); }
 .clear small, .clear b { white-space: normal; }
-.clear small { max-width: 29ch; line-height: 1.55; }
+.clear small { color: var(--muted); max-width: 29ch; line-height: 1.55; }
 @media (max-width: 1060px) and (min-width: 901px), (max-width: 780px) {
   .workspace { grid-template-columns: minmax(0,1fr); gap: 16px; }
   .queue li a { min-height: 62px; }
@@ -106,7 +106,7 @@
 
 .journey {
   display: grid; gap: 12px; margin: 0; list-style: none; padding: 0;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .journey a {
   display: grid; grid-template-rows: auto auto 1fr auto; gap: 7px; padding: 12px; height: 100%;
@@ -130,11 +130,13 @@
   .journey strong + span { grid-column: 2 / -1; }
 }
 @media (min-width: 651px) and (max-width: 1199px) {
-  .journey { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .journey li { grid-column: span 2; }
-  .journey li:nth-child(n+4) { grid-column: span 3; }
+  .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) { .domain input { font-size: 16px; } .domain { min-height: 42px; } }
 .scanHint { margin:0; color:var(--muted); line-height:1.5; max-width:60ch; font-size:14px; }
 .brief .domain { border-radius:9px; min-height:46px; }
+.brief, .queue, .journey a { border-radius: var(--r-lg); }
+.brief label :global(.icon) { width: 30px; height: 30px; padding: 6px; background: var(--signal-soft); border-radius: 9px; }
+.journey a[data-current] { box-shadow: inset 0 2px var(--signal), var(--shadow); }
+.journey a[data-current] .stepTop { color: var(--signal); }
