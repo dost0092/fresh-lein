@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, CirclePlay, Globe2 } from "lucide-react";
@@ -12,6 +12,7 @@ import s from "./hero.module.css";
 export function WebsiteStart() {
   const me = useSignedIn();
   const router = useRouter();
+  const [pending, navigate] = useTransition();
   const [error, setError] = useState(false);
   return (
     <>
@@ -27,14 +28,14 @@ export function WebsiteStart() {
           sessionStorage.setItem(me ? "fl:website" : "fl:demoSite", domain);
         } catch { /* Without storage the next screen remains usable. */ }
         // Visitors watch the free scan first; it ends at Book a demo.
-        router.push(me ? "/app/new?project=new&book=customers&from=website&site=" + encodeURIComponent(domain) : "/scan?site=" + encodeURIComponent(domain));
+        navigate(() => router.push(me ? "/app/new?project=new&book=customers&from=website&site=" + encodeURIComponent(domain) : "/scan?site=" + encodeURIComponent(domain)));
       }}>
         <label><Globe2 size={19} aria-hidden="true" />
           <input aria-label="Your product website" name="site" type="text" inputMode="url" autoComplete="url" autoCapitalize="none"
             placeholder="Enter your website" spellCheck={false} maxLength={4096}
             onChange={() => setError(false)} aria-invalid={error} aria-describedby="website-help" />
         </label>
-        <button type="submit" aria-label={me ? "Build my plan" : "Find my customers"}><span>{me ? "Build my plan" : "Find my customers"}</span> <ArrowRight size={18} /></button>
+        <button type="submit" disabled={pending} aria-busy={pending}><span>{pending ? "Opening scan…" : me ? "Build my plan" : "Find my customers"}</span> <ArrowRight size={18} /></button>
       </form>
       <div id="website-help" className={s.help} >
         {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
