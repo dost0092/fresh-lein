@@ -11,6 +11,14 @@ const places = [
   ["uk", "GB"], ["usa", "US"], ["saudi", "SA"], ["gulf", "gcc"],
 ].sort(([a], [b]) => b.length - a.length);
 
+// City hints only apply when the brief has no explicit country or region.
+const cities = [
+  ["london", "GB"], ["riyadh", "SA"], ["jeddah", "SA"], ["doha", "QA"],
+  ["berlin", "DE"], ["munich", "DE"], ["paris", "FR"], ["amsterdam", "NL"],
+  ["toronto", "CA"], ["vancouver", "CA"], ["sydney", "AU"], ["melbourne", "AU"],
+  ["karachi", "PK"], ["lahore", "PK"], ["islamabad", "PK"],
+];
+
 // Suggest editable defaults only. The search provider still interprets the actual brief.
 export function suggestBrief(text: string, fallback: Playbook = "customers") {
   const q = text.toLowerCase();
@@ -27,7 +35,8 @@ export function suggestBrief(text: string, fallback: Playbook = "customers") {
 
   const words = " " + q.replace(/[^\p{L}\p{N}-]+/gu, " ") + " ";
   const location = places.find(([name]) => words.includes(" " + name + " "));
-  const market = location?.[1] ?? (/\bUS\b|\bU\.S\./.test(text) ? "US" : defaultMarket[book]);
+  const city = cities.find(([name]) => words.replaceAll("-", " ").includes(" " + name + " "));
+  const market = location?.[1] ?? (/\bUS\b|\bU\.S\./.test(text) ? "US" : city?.[1] ?? defaultMarket[book]);
   const stage = /\bpre[ -]?seed\b/.test(q) ? "Pre-seed" : /\bseries a\b/.test(q) ? "Series A" : "Seed";
   return { book, market, stage };
 }
