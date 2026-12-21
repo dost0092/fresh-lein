@@ -31,7 +31,7 @@
   .row { grid-template-columns: 1fr; }
 }
 
-.booking { padding-block: clamp(32px,4.5vw,70px) 80px; background: linear-gradient(#f5f8ff, white 75%); }
+.booking { padding-block: clamp(32px,4.5vw,70px) 80px; background: linear-gradient(var(--bg), var(--bg-2) 75%); }
 .booking > div { max-width: 1100px; }
 .booking .login { text-align: center; }
 .request { margin: 24px auto 14px; max-width: 600px; }
@@ -41,8 +41,8 @@
 .schedule { display: block; width: 100%; height: 740px; border: 1px solid var(--line-2); border-radius: 16px; background: white; margin-bottom: 12px; }
 .booking header strong { display: block; font-size: 14px; font-weight: 550; margin-top: 14px; }
 
-.siteNote { padding:16px 24px; text-align:center; font-size:14px; line-height:1.55; color:#40516c; background:#edf4ff; overflow-wrap:anywhere; }
-.siteNote strong { font-weight:600; color:#14254a; margin-right:6px; }
+.siteNote { padding:16px 24px; text-align:center; font-size:14px; line-height:1.55; color:var(--fg-2); background:var(--signal-soft); overflow-wrap:anywhere; }
+.siteNote strong { font-weight:600; color:var(--fg); margin-right:6px; }
 @media(max-width:420px) {
   .scheduleAnchor :global(.btn) { max-width:100%; padding-inline:10px; font-size:14px; white-space:normal; text-align:center; }
 }

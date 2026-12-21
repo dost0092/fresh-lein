@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { TutorialButton } from "./TutorialButton";
 
 import Link from "next/link";
@@ -110,6 +111,7 @@ export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () =
       <div className={s.right}>
         <TutorialButton />
         <Setup />
+        <ThemeToggle />
         <button className={s.chip} onClick={() => openGuide()}><Icon name="info" size="sm" /><span>Help</span></button>
       </div>
     </header>

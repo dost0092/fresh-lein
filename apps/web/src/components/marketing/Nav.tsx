@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -107,13 +108,6 @@ export function Nav() {
   const demoHref = path === "/demo" || path === "/book" ? "#schedule" : "/demo";
   const [scrolled, setScrolled] = useState(false);
   const me = useSignedIn();
-  // A client transition from the dark workspace can keep its document theme.
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const previous = root.dataset.theme;
-    root.dataset.theme = "light";
-    return () => { if (previous) root.dataset.theme = previous; };
-  }, []);
   const [open, setOpen] = useState<string | null>(null);
   const [geo, setGeo] = useState<{ x: number; w: number; h: number } | null>(null);
   const [morph, setMorph] = useState(false);
@@ -345,6 +339,7 @@ export function Nav() {
               )}
             </nav>
           </div>
+          <div className={s.appearance}><ThemeToggle /></div>
           <button
             ref={burgerRef}
             type="button"

@@ -8,24 +8,24 @@
 
 :root,
 :root[data-theme="dark"] {
-  --bg: #141414;
-  --bg-2: #1b1b1b;
-  --bg-3: #222222;
-  --bg-4: #2a2a2a;
-  --fg: #f2f2f0;
-  --fg-2: #c9c9c6;
-  --muted: #8f8f8c;
-  --faint: #5c5c5a;
-  --line: #262626;
-  --line-2: #313131;
+  --bg: #09090b;
+  --bg-2: #111113;
+  --bg-3: #1b1b1f;
+  --bg-4: #27272b;
+  --fg: #fafafa;
+  --fg-2: #d4d4d8;
+  --muted: #aaaab4;
+  --faint: #94949e;
+  --line: #29292e;
+  --line-2: #38383f;
   --dot: #2e2e2e;
 
-  /* Monochrome: the main action is paper on ink. No decorative colour. */
-  --signal: #8d9ef0;
-  --signal-2: #a7b4f4;
-  --signal-ink: #0d1230;
-  --signal-soft: rgba(141, 158, 240, 0.12);
-  --signal-line: rgba(141, 158, 240, 0.32);
+  /* Shared action and selection colors. */
+  --signal: #99baff;
+  --signal-2: #bed3ff;
+  --signal-ink: #08132a;
+  --signal-soft: #19243b;
+  --signal-line: #334b75;
   --orange: #f0a273;
   --orange-2: #f4b48c;
   --orange-soft: rgba(240, 162, 115, 0.12);
@@ -53,8 +53,8 @@
 
   /* Chart series (dataviz-validated vs #121317): slot 1 blue, slot 2 orange. Never status. */
   /* Charts are ink on paper: solid foreground for "now", dashed grey for "before". */
-  --series-1: #f2f2f0;
-  --series-2: #8f8f8c;
+  --series-1: #fafafa;
+  --series-2: #aaaab4;
   --grid: #232323;
 
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -63,14 +63,14 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f6f8fb;
+  --bg: #f8f9fb;
   --bg-2: #ffffff;
   --bg-3: #eff1f7;
   --bg-4: #e3e7f1;
-  --fg: #101b35;
-  --fg-2: #43506a;
-  --muted: #606c81;
-  --faint: #a0a6ba;
+  --fg: #121419;
+  --fg-2: #394354;
+  --muted: #576273;
+  --faint: #68758a;
   --line: #e2e7ef;
   --line-2: #d7dce9;
   --dot: #dde1ec;
@@ -140,7 +140,7 @@
   --line-3: #454545;
   --hover-tint: rgba(237, 237, 239, 0.05);
   --ring-soft: rgba(237, 237, 239, 0.08);
-  --nav-glass: rgba(20, 20, 20, 0.82);
+  --nav-glass: rgba(12, 12, 14, 0.9);
   --announce-bg: #1c1c1c;
   --announce-fg: #e7e7e4;
   --shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
@@ -199,7 +199,7 @@ button { font: inherit; color: inherit; }
 img, svg { display: block; }
 /* Icons go through <Icon>: absolute 1.5 / 1.75px strokes on a 12-14-16-20-24 grid. */
 svg.icon { display: block; flex-shrink: 0; }
-::selection { background: #dfe4f8; color: #101b35; }
+::selection { background: #dfe4f8; color: #121419; }
 /* One focus ring for everything interactive: ink in light, paper in dark, keyboard only. */
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 :where(a, button, [tabindex]):focus-visible { border-radius: 6px; }
@@ -463,7 +463,7 @@ html.fl-js:not(.fl-reveal-all) [data-reveal-group]:not(.is-in) > * { opacity: 0;
 
 /* ── Print (PDF reports) ─────────────────────────────────── */
 @media print {
-  :root { --bg: #fff; --bg-2: #fff; --bg-3: #f5f5f5; --fg: #111; --fg-2: #333; --muted: #666; --line: #ddd; --line-2: #ccc; }
+  :root, :root[data-theme] { --bg: #fff; --bg-2: #fff; --bg-3: #f5f5f5; --fg: #111; --fg-2: #333; --muted: #666; --line: #ddd; --line-2: #ccc; }
   .no-print { display: none !important; }
   body { background: #fff; }
 }
