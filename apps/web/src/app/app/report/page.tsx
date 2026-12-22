@@ -72,7 +72,7 @@ export default function Report() {
         </header>
         {demo && <p className={r.sample}><b>Sample</b> Made-up people and results. Yours shows up when a campaign runs.</p>}
         <h2 className={r.title}>{summary ? "Client summary" : "Outreach report"}</h2>
-        <p className={r.lede}>All-time account performance and campaign results</p>
+        <p className={r.lede}>Everything we’ve sent, and who wrote back</p>
 
         <dl className={r.stats}>
           {rows.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}

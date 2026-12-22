@@ -64,7 +64,7 @@
   background: var(--bg); border: 1px solid var(--line-2); box-shadow: var(--shadow-lg); animation: rise .22s var(--ease-out);
 }
 .dialogHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 2px 2px 14px; }
-.dialogHead h2 { margin: 0; font-family: var(--font-serif); font-weight: 500; font-size: 24px; letter-spacing: -0.02em; color: var(--fg); }
+.dialogHead h2 { margin: 0; font-family: var(--font-sans); font-weight: 600; font-size: 23px; letter-spacing: -0.04em; color: var(--fg); }
 .dialogHead p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
 .close { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 9px; background: none; color: var(--muted); cursor: pointer; }
 .close:hover { background: var(--hover-tint); color: var(--fg); }

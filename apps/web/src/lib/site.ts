@@ -102,17 +102,17 @@ export type Integration = {
 
 export const integrations: Integration[] = [
   { name: "MCP server", category: "Developers", body: "Use FreshLien from Claude, Cursor or any MCP client.", status: "live", href: "/app/integrations#mcp" },
-  { name: "CSV & Sheets", category: "Built in", body: "Export lists, replies and leads to any spreadsheet.", status: "live", href: "/app/leads" },
-  { name: "PDF reports", category: "Built in", body: "A clean campaign report, ready to send to a client or board.", status: "live", href: "/app/report" },
-  { name: "Slack", category: "Messaging", body: "A message in your channel the moment someone replies or says yes.", status: "live", connect: "slack" },
-  { name: "Webhooks", category: "Developers", body: "A JSON POST to your server on every reply and every interested person.", status: "live", connect: "webhook" },
-  { name: "Calendly & Cal.com", category: "Calendar", body: "Your booking link goes into every drafted reply.", status: "live", connect: "booking" },
-  { name: "HubSpot", category: "CRM", body: "Push interested replies as contacts and deals.", status: "soon" },
-  { name: "Salesforce", category: "CRM", body: "Sync leads and activity to your org.", status: "soon" },
-  { name: "Pipedrive", category: "CRM", body: "Create deals from warm replies automatically.", status: "soon" },
-  { name: "Google Sheets", category: "Data", body: "Live-sync campaigns and leads to a sheet.", status: "soon" },
-  { name: "Notion", category: "Data", body: "Log every interested person to a database.", status: "soon" },
-  { name: "Gmail & Outlook", category: "Messaging", body: "Reply to leads from your own inbox.", status: "soon" },
+  { name: "CSV & Sheets", category: "Built in", body: "Take your people and replies to any spreadsheet.", status: "live", href: "/app/leads" },
+  { name: "PDF reports", category: "Built in", body: "One page to send your client or your board.", status: "live", href: "/app/report" },
+  { name: "Slack", category: "Messaging", body: "Someone replies. Your channel knows.", status: "live", connect: "slack" },
+  { name: "Webhooks", category: "Developers", body: "Every reply, sent straight to your own server.", status: "live", connect: "webhook" },
+  { name: "Calendly & Cal.com", category: "Calendar", body: "Your booking link, in every reply we draft.", status: "live", connect: "booking" },
+  { name: "HubSpot", category: "CRM", body: "Turn a yes into a contact and a deal.", status: "soon" },
+  { name: "Salesforce", category: "CRM", body: "Keep your leads up to date.", status: "soon" },
+  { name: "Pipedrive", category: "CRM", body: "A warm reply becomes a deal.", status: "soon" },
+  { name: "Google Sheets", category: "Data", body: "A sheet that keeps itself up to date.", status: "soon" },
+  { name: "Notion", category: "Data", body: "Everyone who said yes, in one list.", status: "soon" },
+  { name: "Gmail & Outlook", category: "Messaging", body: "Reply from the inbox you already use.", status: "soon" },
   { name: "Zapier", category: "Developers", body: "Connect FreshLien to 6,000+ apps.", status: "soon" },
 ];
 

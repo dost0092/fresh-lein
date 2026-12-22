@@ -181,33 +181,6 @@ export default function Integrations() {
         })}
       </div>
 
-      {(cat === "All" || cat === "Developers") && !q && (
-        <section id="mcp" className={s.mcp}>
-          <div className={s.mcpText}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Mark name="MCP" size={36} /><span className={s.cat}>Developers</span></div>
-            <h2>MCP server</h2>
-            <p>Ask Claude, Cursor or any MCP client about your campaigns. It can read. It can&apos;t send or spend.</p>
-            {operator ? <ol>
-              <li>Set <code>FRESHLIEN_MCP_TOKEN</code> in the deployment&apos;s environment.</li>
-              <li>Paste this config into your MCP client, using that token.</li>
-              <li>Ask: &ldquo;Who replied this week?&rdquo;</li>
-            </ol> : <ol>
-              <li>Ask us for access. We turn it on for your account and send you a private token.</li>
-              <li>Paste this config into your MCP client, using that token.</li>
-              <li>Ask: &ldquo;Who replied this week?&rdquo;</li>
-            </ol>}
-            {!operator && <a className="btn btn-outline btn-sm" style={{ justifySelf: "start" }} href="mailto:hello@freshlien.com?subject=MCP%20access%20for%20my%20FreshLien%20account"><Icon name="mail" size="sm" />Request access</a>}
-            <div className={s.tools}>{mcpTools.map((t) => <code key={t}>{t}</code>)}</div>
-          </div>
-          <pre className={s.code}>
-            <button className={`btn btn-ghost btn-sm ${s.copy}`} onClick={() => { navigator.clipboard?.writeText(config); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
-              {copied ? <><Icon name="check" size="sm" /> Copied</> : <><Icon name="copy" size="sm" /> Copy</>}
-            </button>
-            {config}
-          </pre>
-        </section>
-      )}
-
       {soon.length > 0 && <h2 className={s.title}>Coming soon</h2>}
       <div className={s.grid}>
         {soon.map((i) => {
@@ -226,6 +199,33 @@ export default function Integrations() {
           );
         })}
       </div>
+      {(cat === "All" || cat === "Developers") && !q && (
+        <section id="mcp" className={s.mcp}>
+          <div className={s.mcpText}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Mark name="MCP" size={36} /><span className={s.cat}>Developers</span></div>
+            <h2>MCP server</h2>
+            <p>Ask Claude or Cursor how your campaigns are doing. It can look. It can&apos;t send or spend.</p>
+            {operator ? <ol>
+              <li>Set <code>FRESHLIEN_MCP_TOKEN</code> in the deployment&apos;s environment.</li>
+              <li>Paste this into your app, with your token.</li>
+              <li>Ask: &ldquo;Who replied this week?&rdquo;</li>
+            </ol> : <ol>
+              <li>Ask us for access. We send you a private token.</li>
+              <li>Paste this into your app, with your token.</li>
+              <li>Ask: &ldquo;Who replied this week?&rdquo;</li>
+            </ol>}
+            {!operator && <a className="btn btn-outline btn-sm" style={{ justifySelf: "start" }} href="mailto:hello@freshlien.com?subject=MCP%20access%20for%20my%20FreshLien%20account"><Icon name="mail" size="sm" />Request access</a>}
+            <div className={s.tools}>{mcpTools.map((t) => <code key={t}>{t}</code>)}</div>
+          </div>
+          <pre className={s.code}>
+            <button className={`btn btn-ghost btn-sm ${s.copy}`} onClick={() => { navigator.clipboard?.writeText(config); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+              {copied ? <><Icon name="check" size="sm" /> Copied</> : <><Icon name="copy" size="sm" /> Copy</>}
+            </button>
+            {config}
+          </pre>
+        </section>
+      )}
+
       {!live.length && !soon.length && (cat === "Connected" && !q
         ? <div className="muted" style={{ marginTop: 24, display: "grid", gap: 12, justifyItems: "start" }}><b style={{ color: "var(--fg)" }}>No apps connected yet</b><span>Connect Slack, a webhook or your booking link.</span><button type="button" className="btn btn-signal btn-sm" onClick={() => setCat("All")}>See all apps</button></div>
         : <p className="muted" style={{ marginTop: 24 }}>Nothing matches. Try another search or category.</p>)}

@@ -18,7 +18,7 @@ a.card, button.card { cursor: pointer; }
 .card[aria-pressed="true"] .caption, .card[aria-pressed="true"] .caption > :global(.icon) { color: var(--signal); }
 .go { margin-left: auto; display: grid; color: var(--muted); opacity: 0; transform: translateX(-3px); transition: opacity .15s, transform .15s; }
 .card:is(:hover, :focus-visible) .go { opacity: 1; transform: none; }
-.card strong { font-family: var(--font-serif); font-size: 32px; font-weight: 500; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.card strong { font-family: var(--font-sans); font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .hint { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 @media (max-width: 760px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

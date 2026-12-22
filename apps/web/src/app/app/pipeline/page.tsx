@@ -1,6 +1,5 @@
 "use client";
 
-import { companyCount } from "@/components/app/Overview";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -101,7 +100,7 @@ export default function PipelinePage() {
 
   return (
     <Sheet width="wide" eyebrow={project ? project.name : "All projects"} title="Pipeline"
-      sub={scoped.length ? `${scoped.length.toLocaleString()} recent conversations from ${companyCount(scoped).toLocaleString()} ${companyCount(scoped) === 1 ? "company" : "companies"}, sorted by how close they are to a yes.` : "Who’s close to a yes."}
+      sub="Who’s close to a yes. The warmest are at the top."
       actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export filtered people" disabled={!exportable.length}><Icon name="export" size="sm" />Export</button>}>
 
       <DemoBanner show={replies.demo || campaigns.demo} />

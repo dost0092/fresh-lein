@@ -183,15 +183,13 @@
 
 /* ── FreshLien app identity ──────────────────────────────────────────
    Three voices of type, on the brand colours:
-     · Source Serif for what you'd read aloud: page titles and the big numbers
-     · Geist for everything you act on
+     · Geist, bold and tight like the homepage hero, for page titles and the big numbers
+     · Source Serif only for letters: the emails people write to you
      · Geist Mono, small caps, for ledger labels
    Indigo is for the one action that matters on a screen; the orange dot marks a person. */
-.shell { --font-display: var(--font-serif); }
-
-/* Page titles share the serif the product tour uses. */
+/* Page titles match the homepage hero. */
 .main h1 {
-  font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere;
+  font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.045em; overflow-wrap: anywhere;
   font-optical-sizing: auto; font-variant-numeric: lining-nums;
 }
 .main h1 em { font-style: italic; color: var(--muted); }
@@ -203,7 +201,7 @@
 }
 
 /* Big numbers are set like figures in a report. */
-.main :global(.figure) { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.main :global(.figure) { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: lining-nums tabular-nums; }
 
 .main :focus-visible { outline-offset: 3px; }
 /* Narrow screens: one card per campaign, the name on its own line and the numbers under it. */

@@ -130,7 +130,7 @@
 }
 
 /* Newcomers see the one thing to do before the sample figures. */
-.workspace[data-first] { order: -1; }
+.workspace[data-first], .start[data-first] { order: -1; }
 .sample { order: -2; }
 .sample > * { margin: 0; }
 .brief h2 { font-size: 20px; letter-spacing: -.035em; }

@@ -165,14 +165,16 @@ function Home() {
 
   const firstName = account.name?.trim().split(/\s+/)[0];
   const demo = campaigns.demo || replies.demo;
+  const named = firstName && !firstName.includes("@") ? firstName : "";
+  const fresh = demo || (!list.length && !campaigns.error);
   const preview = !checking && !replies.loading && !hasWork;
 
   return (
     <Sheet
       width="wide"
-      title={firstName && !firstName.includes("@") ? "Welcome back, " + firstName : "Outreach overview"}
-      sub={demo ? "Here’s what it looks like once you’re running." : automatic ? `Autopilot is running on ${automatic} ${automatic === 1 ? "campaign" : "campaigns"}. Replies and approvals are in the queue.`
-        : project ? `Outreach for ${project.name}` : "Tell us who to reach. We’ll write the emails."}
+      title={checking ? (named ? `Hi, ${named}.` : "Hi there.") : fresh ? <>{named ? `Hi, ${named}. ` : "You built it. "}<span>Let’s find your customers.</span></> : named ? `Welcome back, ${named}.` : "Welcome back."}
+      sub={checking ? "\u00a0" : fresh ? (account.ready.sending ? "Drop in your website. We’ll find who to email and write to them." : `Drop in your website. We find who to email, write to them and have it set up ${SETUP_PROMISE}.`) : automatic ? `${automatic} ${automatic === 1 ? "campaign is" : "campaigns are"} running on Autopilot.`
+        : project ? project.name : "Here’s what’s new."}
       actions={<>
         {preview && loaded && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSampleHidden(false)}>Show sample</button>}
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
@@ -187,19 +189,18 @@ function Home() {
       {loaded && inSetup.length > 0 && <Notice icon="info" action={<Link className="btn btn-ghost btn-xs" href={`/app/campaigns/${inSetup[0].id}`}>See status</Link>}>
         <b>{inSetup.length === 1 ? `“${inSetup[0].name}” is being set up.` : `${inSetup.length} campaigns are being set up.`}</b> {inSetup.some((c) => overdue(c.intake?.dueAt)) ? "It’s running late. We’re on it." : `Ready by ${dueWord(inSetup[0].intake?.dueAt)}.`}
       </Notice>}
-      {loaded && !account.ready.sending && !inSetup.length && (demo || !list.length) && <Notice>Send us your first campaign. We set it up {SETUP_PROMISE}.</Notice>}
 
-      {hasWork && <Section title="Campaign performance"
+      {hasWork && <Section title="How it’s going"
         note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
         more={{ href: "/app/pipeline", label: "Open pipeline" }}>
-        <Overview label="Campaign performance" items={metrics} />
+        <Overview label="How it’s going" items={metrics} />
       </Section>}
-      {missing && <Notice tone="warn">Some totals are missing. Refresh the queue to try again.</Notice>}
+      {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
 
       <div className={h.workspace} data-first={demo || undefined}>
         <AutopilotBrief preview={preview} key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
-        {!preview && <section className={h.queue} aria-label="Review queue">
-          <header><h2>Review queue</h2>
+        {!preview && <section className={h.queue} aria-label="Needs you">
+          <header><h2>Needs you</h2>
             {!checking && !replies.loading && !campaigns.error && !replies.error && <span>{tasks.length}</span>}
             <div className={h.pager}>
               {lastPage > 0 && <>
@@ -207,7 +208,7 @@ function Home() {
                 <button type="button" disabled={!currentPage} aria-label="Previous review items" onClick={() => setPage(currentPage - 1)}><Icon name="arrow-left" size="xs" /></button>
                 <button type="button" disabled={currentPage === lastPage} aria-label="Next review items" onClick={() => setPage(currentPage + 1)}><Icon name="arrow-right" size="xs" /></button>
               </>}
-              <button type="button" className={h.refresh} aria-label="Refresh review queue" title="Refresh review queue" disabled={checking || replies.loading} onClick={() => { setPage(0); campaigns.reload(); replies.reload(); }}><RefreshCw size={14} aria-hidden className={checking || replies.loading ? "spin" : undefined} /></button>
+              <button type="button" className={h.refresh} aria-label="Refresh this list" title="Refresh this list" disabled={checking || replies.loading} onClick={() => { setPage(0); campaigns.reload(); replies.reload(); }}><RefreshCw size={14} aria-hidden className={checking || replies.loading ? "spin" : undefined} /></button>
             </div>
           </header>
           {checking || replies.loading ? <div className={h.pad}><Skeleton h={36} /><Skeleton h={36} /></div> : <>
@@ -228,7 +229,7 @@ function Home() {
               </div>}
           </>}
           <Link className={h.alerts} href="/app/integrations?connect=slack">
-            <Icon name="integrations" size="sm" /> Slack reply alerts <Icon name="arrow-right" size="xs" />
+            <Icon name="integrations" size="sm" /> Get replies in Slack <Icon name="arrow-right" size="xs" />
           </Link>
         </section>}
       </div>
@@ -262,7 +263,7 @@ function Home() {
           </Section>
         </div>
       ) : null}
-      {!(journey.ready && allDone) && <Journey steps={steps} pending={journey.pending} />}
+      {!(journey.ready && allDone) && <div className={h.start} data-first={demo || undefined}><Journey steps={steps} pending={journey.pending} /></div>}
     </Sheet>
   );
 }
