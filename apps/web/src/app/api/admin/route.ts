@@ -3,7 +3,7 @@ import { adminOverview, deleteClient, launchCampaignFor, updateCampaign, updateC
 import { setAccess } from "@/lib/accessAdmin";
 import { BLOCKED_MESSAGE, isBlockedEmail } from "@/lib/blocked";
 
-// The admin dashboard's data and actions. Only the two admins in lib/access.ts get past the check.
+// The admin dashboard's data and actions. Only the admins in lib/access.ts get past the check.
 
 // Launching may wait for the sending workspace to finish setting up (up to ~2 minutes).
 export const maxDuration = 300;

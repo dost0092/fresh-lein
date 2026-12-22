@@ -53,7 +53,7 @@ export async function recordCampaign(ownerId: string, p: Proposal, launched: { c
 
 /**
  * The operator runs FreshLien: the admin dashboard and the sending account. Without accounts
- * connected (a developer's own machine) that's whoever runs it; otherwise the two admins in access.ts.
+ * connected (a developer's own machine) that's whoever runs it; otherwise the admins in access.ts.
  */
 export async function isOperator(): Promise<boolean> {
   const { db, user } = await currentUser();
