@@ -10,6 +10,9 @@ import { Icon } from "@/components/Icon";
 import { handToReply } from "@/lib/replyInsert";
 import { useToast } from "@/components/ui/kit";
 import { SUPABASE_ANON_KEY } from "@/lib/supabase/config";
+import { Slide } from "@/components/room/Slide";
+import { SAMPLE_EVENT, accountIsEmpty, sampleHidden } from "@/lib/sampleClient";
+import { SAMPLE_ROOM, changeSampleRoom, sampleRoom, sampleRoomCard } from "@/lib/sampleRoom";
 import { VerifiedNumbers } from "@/components/room/VerifiedNumbers";
 import { FOLDERS, KIND_LABEL, OUTLINES, fileType, fmtBytes, fmtDuration, type RoomCard, type RoomFull, type RoomItem, type RoomKind } from "@/lib/rooms";
 import a from "@/components/app/app.module.css";
@@ -36,6 +39,20 @@ function FileIcon({ item }: { item: Pick<RoomItem, "name" | "mime" | "kind"> }) 
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return <button type="button" role="switch" aria-checked={on} aria-label={label} className={s.toggle} onClick={() => onChange(!on)}><i /></button>;
+}
+
+/** Every slide of a deck, one under the other, without leaving the room. */
+function DeckViewer({ item, onClose }: { item: RoomItem; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { ref.current?.showModal(); }, []);
+  if (!item.deck) return null;
+  const deck = item.deck;
+  return (
+    <dialog ref={ref} className={s.deckView} aria-label={item.name} onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) ref.current?.close(); }}>
+      <header><b>{item.name}</b><button type="button" className={s.iconBtn} onClick={() => ref.current?.close()} aria-label="Close"><Icon name="x" size="sm" /></button></header>
+      <div>{deck.slides.map((slide, i) => <Slide key={i} deck={deck} slide={slide} index={i} />)}</div>
+    </dialog>
+  );
 }
 
 /** First run: pick what the room is for. */
@@ -104,7 +121,10 @@ function RoomTab({ room, act, reload }: { room: RoomFull; act: (body: object) =>
     return () => document.removeEventListener("pointerdown", close);
   }, [menu]);
 
+  const sample = room.id === SAMPLE_ROOM;
+  const [viewing, setViewing] = useState<RoomItem | null>(null);
   const upload = useCallback(async (files: FileList | File[]) => {
+    if (sample) { toast({ tone: "info", title: "This is the sample room", body: "Make your own room to upload files." }); return; }
     const list = Array.from(files);
     for (const f of list) {
       if (f.size > 50 * 1024 * 1024) { toast({ tone: "danger", title: `${f.name} is over 50 MB` }); continue; }
@@ -128,9 +148,14 @@ function RoomTab({ room, act, reload }: { room: RoomFull; act: (body: object) =>
       setUploads((u) => u.filter((x) => x.name !== f.name));
     }
     reload();
-  }, [room.id, folder, toast, act, reload]);
+  }, [sample, room.id, folder, toast, act, reload]);
 
   async function open(it: RoomItem) {
+    if (sample) {
+      if (it.deck) setViewing(it);
+      else toast({ tone: "info", title: `${it.name} is a sample`, body: "There’s no file behind it." });
+      return;
+    }
     if (it.kind === "deck") { window.location.href = `/app/room/deck?room=${room.id}&item=${it.id}`; return; }
     const r = await fetch(`/api/rooms/${room.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "open-item", itemId: it.id }) });
     const j = await r.json().catch(() => ({}));
@@ -142,6 +167,7 @@ function RoomTab({ room, act, reload }: { room: RoomFull; act: (body: object) =>
       onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
       onDrop={(e) => { e.preventDefault(); setDrag(false); if (e.dataTransfer.files.length) void upload(e.dataTransfer.files); }}
       data-drag={drag || undefined}>
+      {viewing && <DeckViewer item={viewing} onClose={() => setViewing(null)} />}
       <div className={s.sectionHead}>
         <div><h2>Room contents</h2><p>Put files in folders. Pick what people can see.</p></div>
       </div>
@@ -164,7 +190,7 @@ function RoomTab({ room, act, reload }: { room: RoomFull; act: (body: object) =>
               <h3>{folder}</h3>
             </div>
             <div className={s.fileActions}>
-              <Link href={`/app/room/deck?room=${room.id}&folder=${encodeURIComponent(folder)}`} className="btn btn-outline btn-sm"><Icon name="slides" size="sm" />Build a deck</Link>
+              <Link href={sample ? "/app/room/deck" : `/app/room/deck?room=${room.id}&folder=${encodeURIComponent(folder)}`} className="btn btn-outline btn-sm"><Icon name="slides" size="sm" />Build a deck</Link>
               <button className="btn btn-signal btn-sm" onClick={() => input.current?.click()}><Icon name="upload" size="sm" />Add files</button>
               <input ref={input} type="file" multiple hidden onChange={(e) => { if (e.target.files?.length) void upload(e.target.files); e.target.value = ""; }} />
             </div>
@@ -201,7 +227,7 @@ function RoomTab({ room, act, reload }: { room: RoomFull; act: (body: object) =>
                       <button className={s.iconBtn} aria-label={`More for ${it.name}`} aria-expanded={menu === it.id} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMenu(menu === it.id ? null : it.id)}><Icon name="more" size="sm" /></button>
                       {menu === it.id && (
                         <div className={s.menu} role="menu" onPointerDown={(e) => e.stopPropagation()}>
-                          <button role="menuitem" onClick={() => { setMenu(null); void open(it); }}><Icon name={it.kind === "deck" ? "pen" : "eye"} size="sm" />{it.kind === "deck" ? "Edit deck" : "Open"}</button>
+                          <button role="menuitem" onClick={() => { setMenu(null); void open(it); }}><Icon name={it.kind === "deck" && !sample ? "pen" : "eye"} size="sm" />{it.kind === "deck" && !sample ? "Edit deck" : "Open"}</button>
                           <p className={s.menuLabel}>Move to</p>
                           {folders.filter((f) => f !== it.folder).map((f) => (
                             <button key={f} role="menuitem" onClick={() => { setMenu(null); void act({ op: "update-item", itemId: it.id, folder: f }); }}><Icon name="folder" size="sm" />{f}</button>
@@ -252,6 +278,7 @@ function ShareTab({ room, act, forWho, reply }: { room: RoomFull; act: (body: ob
     if (await act({ op: "update-link", linkId: editing.id, label: editing.label })) setEditing(null);
   }
   function copy(token: string) {
+    if (room.id === SAMPLE_ROOM) { toast({ tone: "info", title: "This is a sample link", body: "Links from your own rooms can be copied and sent." }); return; }
     void navigator.clipboard?.writeText(`${origin}/d/${token}`);
     toast({ tone: "ok", title: "Link copied" });
   }
@@ -416,28 +443,42 @@ function DataRoom() {
   const [signedIn, setSignedIn] = useState(true);
   const [creating, setCreating] = useState(false);
   const tab = (params.get("tab") as Tab) || "room";
-  const id = params.get("room") || rooms?.[0]?.id || "";
+  const wanted = params.get("room");
+  // A link to the sample room means nothing once the sample is hidden.
+  const id = (wanted && !(wanted === SAMPLE_ROOM && rooms && !rooms.some((r) => r.id === SAMPLE_ROOM)) ? wanted : rooms?.[0]?.id) || "";
 
   const loadRooms = useCallback(async () => {
     const j = await fetch("/api/rooms", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ data: [] }));
-    setRooms(j.data ?? []); setSignedIn(j.connected !== false); setError(j.error ?? "");
+    const sample = !sampleHidden() && await accountIsEmpty();
+    setRooms([...(sample ? [sampleRoomCard()] : []), ...(j.data ?? [])]); setSignedIn(sample || j.connected !== false); setError(sample ? "" : j.error ?? "");
   }, []);
   const loadRoom = useCallback(async () => {
     if (!id) { setRoom(null); return; }
+    if (id === SAMPLE_ROOM) { setRoom((r) => r?.id === SAMPLE_ROOM ? r : sampleRoom()); return; }
     const r = await fetch(`/api/rooms/${id}`, { cache: "no-store" });
     const j = await r.json().catch(() => ({}));
     if (r.ok) setRoom(j.data); else setRoom(null);
   }, [id]);
-  useEffect(() => { void loadRooms(); }, [loadRooms]);
+  useEffect(() => {
+    void loadRooms();
+    const again = () => void loadRooms();
+    window.addEventListener(SAMPLE_EVENT, again);
+    return () => window.removeEventListener(SAMPLE_EVENT, again);
+  }, [loadRooms]);
   useEffect(() => { void loadRoom(); }, [loadRoom]);
 
   const act = useCallback(async (body: object) => {
+    if (id === SAMPLE_ROOM) {
+      const next = changeSampleRoom(room ?? sampleRoom(), body as Record<string, unknown>);
+      if (next) setRoom(next);
+      return Boolean(next);
+    }
     const r = await fetch(`/api/rooms/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { toast({ tone: "danger", title: j.error ?? "Something went wrong" }); return false; }
     if (j.data?.items) setRoom(j.data);
     return true;
-  }, [id, toast]);
+  }, [id, room, toast]);
 
   const go = (next: { room?: string; tab?: Tab }) => {
     const q = new URLSearchParams(params.toString());
@@ -517,9 +558,9 @@ function DataRoom() {
                 <path d="M12 16.7V18" />
               </svg>
             </span>
-            <div><h1>{room.name}</h1>{room.summary && <p>{room.summary}</p>}</div>
+            <div><h1>{room.name}{room.id === SAMPLE_ROOM && <span className={s.sampleTag}>Sample</span>}</h1>{room.summary && <p>{room.summary}</p>}</div>
             <div className={s.headActions}>
-              <button className="btn btn-outline btn-sm" onClick={preview}><Icon name="eye" size="sm" />Preview</button>
+              {room.id !== SAMPLE_ROOM && <button className="btn btn-outline btn-sm" onClick={preview}><Icon name="eye" size="sm" />Preview</button>}
               <button className="btn btn-signal btn-sm" onClick={() => go({ tab: "share" })}><Icon name="plus" size="sm" />Create link</button>
             </div>
           </div>

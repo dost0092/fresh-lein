@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Tag, type TagTone } from "@/components/ui/kit";
 import { sampleFor } from "@/lib/sample";
 import { accountIsEmpty, rememberEmpty, SAMPLE_EVENT, sampleHidden, setSampleHidden, workspaceFetch } from "@/lib/sampleClient";
+import { WORK_COOKIE, rememberCookie } from "@/lib/sidebar";
 import type { CampaignStatus, Sourced } from "@/lib/types";
 import s from "./app.module.css";
 
@@ -37,7 +38,7 @@ export function StatusBadge({ status, automatic }: { status: CampaignStatus; aut
   return <Tag tone={tone} live={status === "active"}>{label}</Tag>;
 }
 
-/** Loads a list. An account with no campaigns sees the labelled sample unless `sample` is false. */
+/** Loads a list. An admin with no campaigns sees the labelled sample unless `sample` is false. */
 export function useSourced<T>(url: string, { sample = true }: { sample?: boolean } = {}) {
   const [data, setData] = useState<T | null>(null);
   const [demo, setDemo] = useState(false);
@@ -55,7 +56,9 @@ export function useSourced<T>(url: string, { sample = true }: { sample?: boolean
       if (isCampaigns) rememberEmpty(Array.isArray(src.data) && src.data.length === 0);
       const hasOwn = Array.isArray(src.data) ? src.data.length > 0 : Number((src.data as { contacted?: number } | null)?.contacted) > 0;
       const example = sample && !hasOwn && !sampleHidden() ? sampleFor(url) : undefined;
-      if (example !== undefined && await accountIsEmpty()) { setData(example as T); setDemo(true); }
+      const shown = example !== undefined && await accountIsEmpty();
+      if (isCampaigns) rememberCookie(WORK_COOKIE, hasOwn || shown);
+      if (shown) { setData(example as T); setDemo(true); }
       else { setData(src.data); setDemo(src.demo); }
     } catch (e) {
       setError((e as Error).message);

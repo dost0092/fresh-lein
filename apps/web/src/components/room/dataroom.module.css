@@ -186,3 +186,9 @@
 .made { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--signal-line); border-radius: 8px; background: var(--signal-soft); }
 .made code { flex: 1; min-width: 0; font-size: 12.5px; overflow-wrap: anywhere; }
 .rename { display: flex; align-items: center; gap: 6px; }
+
+.sampleTag { display: inline-block; margin-left: 10px; padding: 3px 9px; vertical-align: middle; border: 1px solid var(--warn-line); border-radius: 99px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 500; letter-spacing: 0; line-height: 1.3; }
+.deckView { width: min(880px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; overflow-y: auto; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-2); color: var(--fg); }
+.deckView::backdrop { background: rgb(0 0 0 / .6); }
+.deckView > header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg-2); font-size: 14px; }
+.deckView > div { display: grid; gap: 14px; padding: 16px; }

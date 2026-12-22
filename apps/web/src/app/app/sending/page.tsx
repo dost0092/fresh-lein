@@ -10,6 +10,10 @@ import { InlineError, Skeleton, StatusDot, Tag, useToast, type Tone } from "@/co
 import { Blank, Field, Figures, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
 import { useSetup } from "@/components/app/useSetup";
 import type { SendingOverview } from "@/lib/sending";
+import type { Analytics } from "@/lib/types";
+import { sampleFor } from "@/lib/sample";
+import { SAMPLE_EVENT, accountIsEmpty, sampleHidden } from "@/lib/sampleClient";
+import { sampleSending } from "@/lib/sampleRoom";
 import s from "@/components/app/app.module.css";
 
 type Overview = { operator: boolean; data?: SendingOverview; demo?: boolean; error?: string };
@@ -39,15 +43,24 @@ export default function SendingPage() {
       fetch("/api/sending", { cache: "no-store" }).then((r) => r.json() as Promise<Overview>).catch((e: Error): Overview => ({ operator: true, error: e.message })),
       fetch("/api/sending/suppress", { cache: "no-store" }).then(async r => r.ok ? (await r.json()).data as Blocked[] : null).catch(() => null),
     ]);
-    setO(a);
-    setSender(a.data?.senderName ?? "");
+    // An admin presenting the sample sees a working sending account, labelled like the rest.
+    const sample = !a.data && a.operator !== false && !sampleHidden() && await accountIsEmpty();
+    const shown: Overview = sample ? { operator: true, demo: true, data: sampleSending((sampleFor("/api/analytics") as Analytics).daily) } : a;
+    setO(shown);
+    setSender(shown.data?.senderName ?? "");
     setListError(!Array.isArray(b));
     setBlocked(Array.isArray(b) ? b : null);
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    const again = () => void load();
+    window.addEventListener(SAMPLE_EVENT, again);
+    return () => window.removeEventListener(SAMPLE_EVENT, again);
+  }, [load]);
 
   async function saveSender(e: React.FormEvent) {
     e.preventDefault();
+    if (o?.demo) { toast({ tone: "ok", title: "Sender name saved", body: "Sample: this isn’t saved." }); return; }
     setSavingSender(true);
     const r = await fetch("/api/sending", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ senderName: sender }) });
     const j = await r.json().catch(() => ({}));

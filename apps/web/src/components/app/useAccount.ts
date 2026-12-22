@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { FREE_EMAILS, FREE_REPLIES, PLANS } from "@/lib/plans";
 import type { AccountSummary, Project } from "@/lib/types";
 
@@ -14,6 +14,15 @@ const empty: AccountSummary = {
   signedIn: false, email: "", name: "", plan: "free", paid: false, balance: 0, sentThisMonth: 0,
   freeRepliesLeft: FREE_REPLIES, renewsAt: null, projects: [], ready: { sending: false, accounts: false, billing: false },
 };
+
+const Initial = createContext<AccountSummary | null>(null);
+const Work = createContext(false);
+/** What the server already knew for this page: the account, and whether it likely has campaigns. */
+export function InitialAccount({ value, work, children }: { value: AccountSummary | null; work: boolean; children: ReactNode }) {
+  return createElement(Initial.Provider, { value }, createElement(Work.Provider, { value: work }, children));
+}
+/** True when Home should hold space for figures while the campaigns load. */
+export const useExpectWork = () => useContext(Work);
 
 let cache: AccountSummary | null = null;
 let inflight: Promise<AccountSummary> | null = null;
@@ -37,10 +46,11 @@ export function refreshAccount() {
 }
 
 export function useAccount() {
-  // Start from the empty state on every mount so server and client render the same HTML;
-  // the cached account (if any) is applied right after hydration.
-  const [account, setAccount] = useState<AccountSummary>(empty);
-  const [loaded, setLoaded] = useState(false);
+  // Start from what the server read, so server and client render the same HTML;
+  // the newer cached account (if any) is applied right after hydration.
+  const initial = useContext(Initial);
+  const [account, setAccount] = useState<AccountSummary>(initial ?? empty);
+  const [loaded, setLoaded] = useState(Boolean(initial));
   const [projectId, setProjectId] = useState<string | null>(null);
 
   useEffect(() => {

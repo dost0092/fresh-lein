@@ -1,16 +1,24 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { allowSample } from "@/lib/sampleClient";
+import { SIDEBAR_COOKIE, rememberCookie } from "@/lib/sidebar";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import s from "./app.module.css";
 
 const preference = "freshlien.sidebar.hidden";
 
-export function WorkspaceFrame({ children }: { children: ReactNode }) {
-  const [hidden, setHidden] = useState(false);
+export function WorkspaceFrame({ children, samples, startHidden }: { children: ReactNode; samples: boolean; startHidden: boolean }) {
+  // Before any child loads its data. Browser only: on the server this module is shared by everyone.
+  if (typeof window !== "undefined") allowSample(samples);
+  const [hidden, setHidden] = useState(startHidden);
   useEffect(() => {
-    try { setHidden(localStorage.getItem(preference) === "1"); } catch { /* private browsing */ }
+    // The choice used to live in localStorage: move it to the cookie once.
+    try {
+      const old = localStorage.getItem(preference);
+      if (old !== null) { localStorage.removeItem(preference); rememberCookie(SIDEBAR_COOKIE, old === "1"); setHidden(old === "1"); }
+    } catch { /* private browsing */ }
     function shortcut(e: KeyboardEvent) {
       if (e.defaultPrevented || e.repeat || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "b") return;
       if (!matchMedia("(min-width: 901px)").matches || document.querySelector('[aria-modal="true"]:not([inert]),dialog[open]')) return;
@@ -25,7 +33,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
 
   function toggle() {
     setHidden(!hidden);
-    try { localStorage.setItem(preference, hidden ? "0" : "1"); } catch { /* session only */ }
+    rememberCookie(SIDEBAR_COOKIE, !hidden);
   }
 
   return (

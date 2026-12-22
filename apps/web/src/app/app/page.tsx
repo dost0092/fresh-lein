@@ -10,12 +10,12 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, timeAgo, useSourced } from "@/components/app/ui";
 import { Blank, Lead, Notice, Panel, Row, Section, Sheet, sheet } from "@/components/app/Sheet";
-import { refreshAccount, useAccount } from "@/components/app/useAccount";
+import { refreshAccount, useAccount, useExpectWork } from "@/components/app/useAccount";
 import { useJourney, type JourneyStep } from "@/components/app/useJourney";
 import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
 
-import { setSampleHidden, workspaceFetch } from "@/lib/sampleClient";
+import { workspaceFetch } from "@/lib/sampleClient";
 import { SETUP_PROMISE, dueWord, overdue } from "@/lib/setup";
 import type { Campaign, Reply } from "@/lib/types";
 import h from "@/components/app/home.module.css";
@@ -161,13 +161,13 @@ function Home() {
     { label: "Replies", value: show(totals.replies), hint: totals.sent && !missing ? `${(100 * totals.replies / totals.sent).toFixed(1)}% reply rate` : "View inbox", icon: "reply", tone: "violet", href: "/app/inbox" },
     { label: "Interested", value: show(totals.hot), hint: "See who", tone: "green", icon: "leads", href: "/app/leads" },
   ] as const;
-  const hasWork = list.length > 0 || recent.length > 0 || campaigns.error || replies.error;
+  const expectWork = useExpectWork();
+  const hasWork = (checking && expectWork) || list.length > 0 || recent.length > 0 || campaigns.error || replies.error;
 
   const firstName = account.name?.trim().split(/\s+/)[0];
   const demo = campaigns.demo || replies.demo;
   const named = firstName && !firstName.includes("@") ? firstName : "";
-  const fresh = demo || (!list.length && !campaigns.error);
-  const preview = !checking && !replies.loading && !hasWork;
+  const fresh = !list.length && !campaigns.error;
 
   return (
     <Sheet
@@ -176,11 +176,10 @@ function Home() {
       sub={checking ? "\u00a0" : fresh ? (account.ready.sending ? "Drop in your website. We’ll find who to email and write to them." : `Drop in your website. We find who to email, write to them and have it set up ${SETUP_PROMISE}.`) : automatic ? `${automatic} ${automatic === 1 ? "campaign is" : "campaigns are"} running on Autopilot.`
         : project ? project.name : "Here’s what’s new."}
       actions={<>
-        {preview && loaded && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSampleHidden(false)}>Show sample</button>}
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
       </>}>
 
-      {demo && <div className={h.sample}><DemoBanner show always /></div>}
+      <DemoBanner show={demo} />
       {launched && (
         <Notice tone="ok" icon="success" onClose={() => setLaunched("")}>
           {launched === "review" ? "We’re finding people. You check them before anything sends." : `We’ve got your campaign. It’s set up ${SETUP_PROMISE}. Follow it in Campaigns.`}
@@ -197,9 +196,9 @@ function Home() {
       </Section>}
       {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
 
-      <div className={h.workspace} data-first={demo || undefined}>
-        <AutopilotBrief preview={preview} key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
-        {!preview && <section className={h.queue} aria-label="Needs you">
+      <div className={h.workspace}>
+        <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
+        <section className={h.queue} aria-label="Needs you">
           <header><h2>Needs you</h2>
             {!checking && !replies.loading && !campaigns.error && !replies.error && <span>{tasks.length}</span>}
             <div className={h.pager}>
@@ -231,7 +230,7 @@ function Home() {
           <Link className={h.alerts} href="/app/integrations?connect=slack">
             <Icon name="integrations" size="sm" /> Get replies in Slack <Icon name="arrow-right" size="xs" />
           </Link>
-        </section>}
+        </section>
       </div>
 
       {hasWork ? (
@@ -263,7 +262,7 @@ function Home() {
           </Section>
         </div>
       ) : null}
-      {!(journey.ready && allDone) && <div className={h.start} data-first={demo || undefined}><Journey steps={steps} pending={journey.pending} /></div>}
+      {!(journey.ready ? allDone : expectWork) && <div className={h.start}><Journey steps={steps} pending={journey.pending} /></div>}
     </Sheet>
   );
 }

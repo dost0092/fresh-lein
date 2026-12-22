@@ -32,6 +32,9 @@ export function CodeStep({ email, onBack, onDone, resend }: { email: string; onB
   const [error, setError] = useState("");
   const [cooldown, setCooldown] = useState(45);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
+  // A code works once. Typing the last digit submits it, so a click on Continue must never send it again.
+  const sent = useRef(false);
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => { boxes.current[0]?.focus(); }, []);
   useEffect(() => {
@@ -42,16 +45,20 @@ export function CodeStep({ email, onBack, onDone, resend }: { email: string; onB
 
   async function verify(code: string) {
     const db = supabaseBrowser();
-    if (!db || busy) return;
+    if (!db || sent.current) return;
+    sent.current = true;
     setBusy(true); setError("");
     const { error: err } = await db.auth.verifyOtp({ email, token: code, type: "email" });
-    setBusy(false);
     if (err) {
-      setError(/expired/i.test(err.message) ? "That code has expired. Send a new one." : "That code isn't right. Check the latest email and try again.");
+      sent.current = false;
+      setBusy(false);
+      setError(/expired/i.test(err.message) ? "That code is wrong or has expired. Check the latest email, or send a new one." : "That code isn't right. Check the latest email and try again.");
       setDigits(Array(LENGTH).fill(""));
-      boxes.current[0]?.focus();
+      requestAnimationFrame(() => boxes.current[0]?.focus());
       return;
     }
+    // Stays busy until the app opens.
+    setOpening(true);
     onDone();
   }
 
@@ -101,13 +108,13 @@ export function CodeStep({ email, onBack, onDone, resend }: { email: string; onB
       </div>
       {error && <p className="field-error" role="alert" style={{ margin: 0 }}><Icon name="alert" size="sm" />{error}</p>}
       <button className="btn btn-signal btn-lg" type="button" disabled={busy || !digits.every(Boolean)} onClick={() => verify(digits.join(""))}>
-        {busy ? <><Icon name="loader" size="md" className="spin" /> Checking…</> : <>Continue <ArrowIcon size={11} /></>}
+        {busy ? <><Icon name="loader" size="md" className="spin" /> {opening ? "Opening your workspace…" : "Checking…"}</> : <>Continue <ArrowIcon size={11} /></>}
       </button>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13.5 }}>
-        <button type="button" className="link" style={{ background: "none", border: 0, padding: 0, cursor: "pointer" }} onClick={onBack}>Use a different email</button>
+        <button type="button" className="link" style={{ background: "none", border: 0, padding: 0, cursor: "pointer" }} disabled={busy} onClick={onBack}>Use a different email</button>
         <button
           type="button" className="link" style={{ background: "none", border: 0, padding: 0, cursor: cooldown ? "default" : "pointer", opacity: cooldown ? 0.5 : 1 }}
-          disabled={cooldown > 0}
+          disabled={busy || cooldown > 0}
           onClick={async () => { setError(""); const err = await resend(); if (err) setError(err); else setCooldown(45); }}
         >
           {cooldown ? `Resend in ${cooldown}s` : "Resend code"}
