@@ -5,6 +5,7 @@ import { companyCount } from "@/components/app/Overview";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { workspaceFetch } from "@/lib/sampleClient";
 import type { IconName } from "@/components/icons";
 import { DemoBanner, downloadFile, timeAgo, toCsv, useSourced } from "@/components/app/ui";
 import { useAccount } from "@/components/app/useAccount";
@@ -96,7 +97,7 @@ export default function PipelinePage() {
     setSaving(prev => new Set(prev).add(r.id));
     setMoved(m => ({ ...m, [r.id]: to }));
     try {
-      const res = await fetch("/api/inbox/lead", {
+      const res = await workspaceFetch("/api/inbox/lead", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ campaignId: r.campaignId, personId: r.personId, status: STATUS_OF[to] }),
       });
@@ -114,7 +115,7 @@ export default function PipelinePage() {
   const exportable = replies.error || campaigns.error || replies.loading || campaigns.loading ? [] : groups.flatMap((group) => group.list).filter((r) => !r.locked);
   function exportCsv() {
     const data = exportable.map((r) => [r.name, r.title, r.company, r.email, L[stageFor(r)], r.campaignName, r.receivedAt]);
-    downloadFile("pipeline.csv", toCsv(["Name", "Title", "Company", "Email", "Stage", "Campaign", "Last reply"], data));
+    downloadFile((replies.demo || campaigns.demo) ? "sample-pipeline.csv" : "pipeline.csv", toCsv(["Name", "Title", "Company", "Email", "Stage", "Campaign", "Last reply"], data));
   }
 
   const loading = replies.loading || campaigns.loading;

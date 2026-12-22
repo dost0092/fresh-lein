@@ -10,7 +10,7 @@ export function Events() {
   return (
     <section className={s.section}>
       <div className="container">
-        <SectionHead eyebrow="Events" title="Learn with the team." />
+        <SectionHead title="Learn with the team." />
         <div className={s.grid3} data-reveal-group>
           {events.map((e, i) => (
             <Link key={e.title} href={e.href} className={`${s.card} ${s.cardLink}`} style={{ "--i": i } as React.CSSProperties}>

@@ -7,7 +7,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "Outreach",
     items: [
-      { href: "/app", label: "Autopilot", icon: "agent", keywords: "home overview dashboard start today next" },
+      { href: "/app", label: "Overview", icon: "home", keywords: "autopilot home overview dashboard start today next" },
       { href: "/app/campaigns", label: "Campaigns", icon: "campaign", keywords: "list running paused autopilot" },
     ],
   },

@@ -18,7 +18,7 @@ export function domainOf(input?: string | null): string {
 
 /** Webmail domains say nothing about where someone works. */
 const PERSONAL = new Set(["gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "me.com", "aol.com", "proton.me", "protonmail.com", "live.com", "msn.com"]);
-export const workDomain = (email?: string | null) => { const d = domainOf(email); return d && !PERSONAL.has(d) ? d : ""; };
+export const workDomain = (email?: string | null) => { const d = domainOf(email); return d && !PERSONAL.has(d) && !d.endsWith(".example") ? d : ""; };
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
@@ -31,12 +31,13 @@ function tint(name: string) {
 
 /** A company's logo, from its website or a work email. */
 export function CompanyLogo({ domain, name = "", size = 28, square = true }: { domain?: string; name?: string; size?: number; square?: boolean }) {
-  const d = domainOf(domain);
+  // Reserved .example hosts have no logo to look up.
+  const d = domainOf(domain).replace(/^.*\.example$/, "");
   const [failed, setFailed] = useState(false);
   const style = { width: size, height: size, borderRadius: square ? Math.round(size * 0.26) : "50%" };
   if (!d || failed) {
-    const label = name || d || "?";
-    return <span className={s.mono} data-tint={tint(label)} style={{ ...style, fontSize: Math.round(size * 0.4) }} aria-hidden>{(name || d || "?").replace(/^the\s+/i, "")[0]?.toUpperCase()}</span>;
+    const label = name || domainOf(domain) || "?";
+    return <span className={s.mono} data-tint={tint(label)} style={{ ...style, fontSize: Math.round(size * 0.4) }} aria-hidden>{label.replace(/^the\s+/i, "")[0]?.toUpperCase()}</span>;
   }
   return (
     <span className={s.logo} style={style}>

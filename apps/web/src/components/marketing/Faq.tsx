@@ -14,7 +14,6 @@ export function Faq() {
   return (
     <div className={styles.faq}>
       <div className={styles.faqIntro} data-reveal>
-        <p className={styles.faqEyebrow}>FAQ</p>
         <h2 className="h-section">Questions, <span className="serif">answered.</span></h2>
         <p className={styles.faqMore}>Something else? Write to <a href="mailto:hello@freshlien.com" className="link">hello@freshlien.com</a> or <a href="/demo" className="link">book a call</a>.</p>
       </div>

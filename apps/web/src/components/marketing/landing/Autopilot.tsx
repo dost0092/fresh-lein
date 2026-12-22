@@ -23,8 +23,6 @@ export function Autopilot() {
     <section id="autopilot" className={s.section}>
       <div className="container">
         <SectionHead
-          center
-          eyebrow="Autopilot"
           title="Your first campaign, step by step"
           sub="See how a founder selling an interview tool could reach recruiting agencies. This walkthrough uses sample data."
         />

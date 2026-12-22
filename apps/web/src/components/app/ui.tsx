@@ -1,19 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { Icon, IconTile } from "@/components/Icon";
 import { Tag, type TagTone } from "@/components/ui/kit";
+import { sampleFor } from "@/lib/sample";
+import { accountIsEmpty, rememberEmpty, SAMPLE_EVENT, sampleHidden, setSampleHidden, workspaceFetch } from "@/lib/sampleClient";
 import type { CampaignStatus, Sourced } from "@/lib/types";
 import s from "./app.module.css";
 
-export function DemoBanner({ show }: { show: boolean }) {
+/** Marks a screen that is showing the fictional workspace. */
+export function DemoBanner({ show, spaced }: { show: boolean; /** For pages that don’t space their children. */ spaced?: boolean }) {
   if (!show) return null;
   return (
-    <div className={s.demoBanner} role="note">
-      <IconTile name="info" size="sm" />
-      <span><b>Demo data.</b> Nothing here is real until a sending provider is connected.</span>
-      <Link href="/app/settings#sending" className="btn btn-ghost btn-xs">Connect sending provider <Icon name="arrow-right" size="sm" /></Link>
+    <div className={s.demoBanner} data-spaced={spaced || undefined} role="note">
+      <span className={s.demoTag}>Sample</span>
+      <span>Fictional people and results. Nothing here sends. Your own data replaces it when you start a campaign.</span>
+      <button type="button" className="btn btn-ghost btn-xs" onClick={() => setSampleHidden(true)}>Hide sample</button>
     </div>
   );
 }
@@ -34,7 +35,8 @@ export function StatusBadge({ status, automatic }: { status: CampaignStatus; aut
   return <Tag tone={tone} live={status === "active"}>{label}</Tag>;
 }
 
-export function useSourced<T>(url: string) {
+/** Loads a list. An account with no campaigns sees the labelled sample unless `sample` is false. */
+export function useSourced<T>(url: string, { sample = true }: { sample?: boolean } = {}) {
   const [data, setData] = useState<T | null>(null);
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState("");
@@ -43,19 +45,28 @@ export function useSourced<T>(url: string) {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const res = await fetch(url, { cache: "no-store" });
+      const res = await workspaceFetch(url, { cache: "no-store" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't load.");
       const src = json as Sourced<T>;
-      setData(src.data); setDemo(src.demo);
+      const isCampaigns = url === "/api/campaigns";
+      if (isCampaigns) rememberEmpty(Array.isArray(src.data) && src.data.length === 0);
+      const hasOwn = Array.isArray(src.data) ? src.data.length > 0 : Number((src.data as { contacted?: number } | null)?.contacted) > 0;
+      const example = sample && !hasOwn && !sampleHidden() ? sampleFor(url) : undefined;
+      if (example !== undefined && await accountIsEmpty()) { setData(example as T); setDemo(true); }
+      else { setData(src.data); setDemo(src.demo); }
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setLoading(false);
     }
-  }, [url]);
+  }, [url, sample]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    window.addEventListener(SAMPLE_EVENT, load);
+    return () => window.removeEventListener(SAMPLE_EVENT, load);
+  }, [load]);
   return { data, demo, error, loading, reload: load, setData };
 }
 

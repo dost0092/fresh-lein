@@ -10,6 +10,7 @@ import { InlineError, Skeleton, ui, useToast } from "@/components/ui/kit";
 import { Blank, Find, Panel, Section, Seg, Sheet, sheet } from "@/components/app/Sheet";
 import { Engine } from "@/components/app/Engine";
 import { useWorkspace } from "@/lib/workspace";
+import { workspaceFetch } from "@/lib/sampleClient";
 import type { Campaign } from "@/lib/types";
 import s from "@/components/app/app.module.css";
 import controls from "@/components/app/canvas.module.css";
@@ -76,7 +77,7 @@ export default function CampaignsPage() {
   async function setState(c: Campaign, action: "pause" | "resume", undo = true) {
     setPending(c.id);
     try {
-      const res = await fetch(`/api/campaigns/${c.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const res = await workspaceFetch(`/api/campaigns/${c.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't update.");
       const status = action === "pause" ? "paused" : "active";
@@ -85,7 +86,7 @@ export default function CampaignsPage() {
       toast({
         tone: "ok",
         title: action === "pause" ? `Campaign paused · ${c.name}` : `Campaign resumed · ${c.name}`,
-        body: json.demo ? "Demo mode: the change is only shown here." : undefined,
+        body: json.demo ? "Sample: the change is only shown here." : undefined,
         action: undo ? { label: "Undo", onClick: () => setState({ ...c, status }, action === "pause" ? "resume" : "pause", false) } : undefined,
       });
     } catch (e) {
@@ -104,7 +105,7 @@ export default function CampaignsPage() {
   const count = (f: Filter) => all.filter((c) => group(c) === f).length;
 
   const rate = (c: Campaign) => (c.contacted ? `${((c.replies / c.contacted) * 100).toFixed(1)}%` : "–");
-  const exportCsv = () => downloadFile("freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People found", "Emails sent", "Replies", "Interested", "Mode", "Daily pace", "Approved at", "Last sync"], (exportRows.length ? exportRows : shown).map((c) => [c.name, c.status, c.peopleFound ?? c.volume ?? "", c.metricsUnavailable ? "" : c.contacted, c.metricsUnavailable ? "" : c.replies, c.metricsUnavailable ? "" : c.interested, c.autopilot == null ? "" : c.autopilot ? "Autopilot" : "Manual review", c.dailyPace, c.approvedAt, c.syncedAt])));
+  const exportCsv = () => downloadFile(demo ? "sample-freshlien-campaigns.csv" : "freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People found", "Emails sent", "Replies", "Interested", "Mode", "Daily pace", "Approved at", "Last sync"], (exportRows.length ? exportRows : shown).map((c) => [c.name, c.status, c.peopleFound ?? c.volume ?? "", c.metricsUnavailable ? "" : c.contacted, c.metricsUnavailable ? "" : c.replies, c.metricsUnavailable ? "" : c.interested, c.autopilot == null ? "" : c.autopilot ? "Autopilot" : "Manual review", c.dailyPace, c.approvedAt, c.syncedAt])));
 
   return (
     <Sheet title="Campaigns" sub="Track outreach, review matches and manage Autopilot for each campaign."
@@ -196,7 +197,7 @@ export default function CampaignsPage() {
         </Panel>
       </Section>
 
-      {!loading && !error && <Engine state={all.some(c => c.autopilot && group(c) === "live") ? "on" : all.some(c => c.autopilot && c.status === "paused") ? "paused" : "ready"} />}
+      {!loading && !error && !all.length && <Engine state="ready" />}
     </Sheet>
   );
 }

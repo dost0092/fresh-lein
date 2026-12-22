@@ -419,7 +419,6 @@
 /* ── FAQ ─────────────────────────────────────────────────── */
 .faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
 .faqIntro { display: grid; gap: 14px; }
-.faqEyebrow { margin: 0; font-size: 14px; font-weight: 600; color: var(--signal); }
 .faqMore { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
 .faqList { border-top: 1px solid var(--line); }
 .faqItem { border-bottom: 1px solid var(--line); }

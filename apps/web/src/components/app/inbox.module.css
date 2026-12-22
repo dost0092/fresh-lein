@@ -19,11 +19,11 @@
 .search:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--signal-soft); }
 .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 13.5px; color: var(--fg); }
 .search input::placeholder { color: var(--faint); }
-.folders { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 6px; background: var(--bg-3); border: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-.folder { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 26px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12.5px; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color var(--dur-fast), background-color var(--dur-fast); }
+.folders { display: flex; gap: 0; margin-inline: -4px; overflow-x: auto; scrollbar-width: none; }
+.folder { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 26px; padding: 0 5px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color var(--dur-fast), background-color var(--dur-fast); }
 .folder span { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .folder:hover { color: var(--fg); }
-.folder[aria-selected="true"] { background: var(--bg-2); color: var(--fg); font-weight: 500; box-shadow: 0 0 0 1px var(--line-2); }
+.folder[aria-selected="true"] { background: var(--bg-4); color: var(--fg); font-weight: 500; }
 .folder[aria-selected="true"] span { color: var(--muted); }
 
 .row {

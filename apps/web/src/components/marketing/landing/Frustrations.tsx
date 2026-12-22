@@ -19,7 +19,7 @@ export function Frustrations() {
   return (
     <section id="compare" className={s.section}>
       <div className="container">
-        <SectionHead eyebrow="Why FreshLien" title="What changes when you turn on Autopilot?" sub="You set the audience, approve the plan and choose the pace. FreshLien handles the work between introductions and replies." />
+        <SectionHead title="What changes when you turn on Autopilot?" sub="You set the audience, approve the plan and choose the pace. FreshLien handles the work between introductions and replies." />
         <div className={story.table} data-reveal>
           <table aria-label="Outreach by hand and with FreshLien">
             <thead>

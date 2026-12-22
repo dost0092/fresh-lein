@@ -8,7 +8,7 @@ export function Testimonials() {
   return (
     <section className={s.section}>
       <div className="container">
-        <SectionHead eyebrow="Customers" title="In their words." />
+        <SectionHead title="In their words." />
         <div className={s.grid3} data-reveal-group>
           {testimonials.map((t, i) => (
             <figure key={t.name} className={s.quote} style={{ "--i": i } as React.CSSProperties}>

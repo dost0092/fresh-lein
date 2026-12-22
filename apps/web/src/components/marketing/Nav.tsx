@@ -17,7 +17,9 @@ type Item = { href: string; workspace?: string; title: string; sub: string; icon
 type Feature = { image: string; label: string; title: string; action: string; href: string };
 type MenuDef = { id: string; label: string; feature: Feature; items: Item[]; foot?: { href: string; label: string } };
 
-const CASE_ICON: Record<string, IconName> = { "ai-tools": "target", websites: "integrations", services: "people", dental: "company", "home-services": "home", "auto-service": "target", salons: "people" };
+const casePhotos: Record<string, string> = {
+  "ai-tools": "agencies", "b2b-sales": "sales", investors: "fundraising", property: "real-estate",
+};
 
 // Dropdowns share one panel: moving between triggers slides and resizes it instead of
 // closing and reopening.
@@ -42,7 +44,7 @@ const MENUS: MenuDef[] = [
       image: "/photos/handshake.webp", label: "Campaign examples", title: "See what your first email could say.",
       action: "Explore examples", href: "/#use-cases",
     },
-    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: CASE_ICON[x.slug] ?? "target" })),
+    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: "target", image: `/photos/${casePhotos[x.slug]}.webp`, workspace: "/app/new?book=" + (x.goal ?? "customers") })),
     foot: { href: "/demo", label: "Book a demo" },
   },
   {

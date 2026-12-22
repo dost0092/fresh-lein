@@ -195,36 +195,47 @@
 .summary div, .aside dd { min-width: 0; overflow-wrap: anywhere; }
 .summary strong { font-size: 22px; color: var(--signal); }
 
-.progress { display:flex; align-items:center; margin:0 0 6px; list-style:none; padding:0; }
-.progress li { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:14px; font-weight:500; }
-.progress li:not(:last-child) { flex:1; }
-.progress li:not(:last-child)::after { content:""; flex:1; height:1px; background:var(--line-2); margin:0 18px 0 9px; }
-.progress span { display:grid; place-items:center; width:28px; height:28px; background:var(--bg-2); border:1px solid var(--line-2); border-radius:50%; font-size:13px; }
-.progress li[aria-current] { color:var(--fg); font-weight:600; }
-.progress li[aria-current] span { background:var(--fg); color:var(--bg); border-color:var(--fg); }
-.progress li[data-done] span { background:var(--ok-soft); color:var(--ok); border-color:var(--ok-line); }
 .heading { padding:14px 16px; background:var(--bg-2); }
 .domain { border-radius:10px; padding-inline:14px; min-height:50px; }
 .domain:focus-within { box-shadow:0 0 0 3px var(--signal-soft); }
 .go, .execute { min-height:40px; border-radius:9px; padding-inline:16px; }
-.samples { margin-top:26px; min-width:0; }
-.samples h2 { margin:0; font-size:17px; letter-spacing:-.025em; font-weight:600; }
-.samples p { margin:5px 0 14px; color:var(--muted); font-size:13px; }
-.samples > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.sample { min-width:0; display:grid; align-content:start; padding:0 0 14px; background:var(--bg-2); color:var(--fg); border-radius:13px; border:1px solid var(--line); overflow:hidden; cursor:pointer; text-align:left; font:inherit; }
-.sample:hover { border-color:var(--signal); box-shadow:var(--shadow-hover); }
-.sample img { width:100%; height:96px; object-fit:cover; object-position:center 40%; }
-.sample b { display:flex; justify-content:space-between; align-items:center; margin:12px 13px 4px; font-weight:600; }
-.sample small { margin-inline:13px; font-size:13px; line-height:1.45; color:var(--muted); }
-.sample b :global(.icon) { color:var(--signal); }
-.aside dl { gap:14px; }
-.aside dd { max-width:66%; }
-@media(max-width:600px) {
-  .progress li { font-size:12px; gap:5px; }
-  .progress span { width:23px; height:23px; }
-  .progress li:not(:last-child)::after { margin:0 6px 0 1px; }
-  .samples > div { grid-template-columns:1fr; gap:8px; }
-  .sample { grid-template-columns:78px 1fr; padding:0; }
-  .sample img { grid-row:1 / 3; height:100%; min-height:76px; }
-  .sample small { margin-bottom:11px; }
+.audience { margin: 0; padding: 0; border: 0; min-width: 0; }
+.audience legend { font-size: 15px; font-weight: 600; letter-spacing: -.015em; padding: 0; margin-bottom: 10px; }
+.audience p { font-size: 13px; color: var(--muted); margin: 10px 0 2px; }
+.filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 12px; margin: 14px 16px 0; }
+.filters label { display: grid; gap: 6px; font-weight: 550; font-size: 13px; }
+.filters small { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.filters:has([aria-invalid="true"]) small { color: var(--danger); }
+.filters input { min-width: 0; padding: 10px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--fg); font: inherit; font-weight: 400; }
+.aside dd { min-width: 0; overflow-wrap: anywhere; }
+.composer, .more, .aside { border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.heading h2 :global(.icon) { color: var(--signal); }
+@media (max-width: 650px) {
+  .filters { grid-template-columns: minmax(0,1fr); }
+  .filters input { font-size: 16px; }
+  .heading { flex-wrap: wrap; }
 }
+
+/* The brief is one column: who, then what. */
+.stage { gap: 24px; }
+.grid { grid-template-columns: minmax(0, 1fr); }
+.composer .domainLabel:first-child { margin-top: 20px; }
+.composer { border-color: var(--line-2); }
+.go { background: var(--fg); color: var(--bg); }
+
+/* Review: what goes out on the left, the decision always in view on the right. */
+.review { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.reviewMain { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
+.reviewMain .audience { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.launch { position: sticky; top: 68px; display: grid; gap: 18px; padding: 20px; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--bg-2); box-shadow: var(--shadow); }
+.matches { display: grid; gap: 4px; }
+.matches strong { font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.matches span, .launch small, .launch p { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.launch p { margin: 0; }
+.control { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.control > label { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 550; }
+.control b { font-variant-numeric: tabular-nums; }
+.launch .range { width: 100%; max-width: none; }
+.legal { padding-top: 16px; border-top: 1px solid var(--line); }
+.launch .execute { width: 100%; min-height: 44px; }
+@media (max-width: 1024px) { .review { grid-template-columns: minmax(0, 1fr); } .launch { position: static; } }

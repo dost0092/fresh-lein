@@ -49,10 +49,11 @@
   .numbers dl div:last-child { padding-right: 0; }
 }
 .network, .product { background: var(--bg-2); padding: clamp(52px,6vw,90px) 0; }
-.tools { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
-.tool { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(20px,2.2vw,32px); gap: 9px; border: 1px solid var(--line-2); border-radius: 18px; scroll-margin-top: 110px; }
+.tools { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 18px; background: var(--line-2); }
+.tool { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(20px,2.2vw,32px); gap: 9px; background: var(--bg-2); scroll-margin-top: 110px; }
 .tool > svg { position: absolute; top: 28px; right: 24px; color: var(--muted); }
-.tool:target, a.tool:hover { border-color: var(--signal); box-shadow: 0 12px 32px -20px #25428345; }
+.tool:target, a.tool:hover { background: var(--bg-3); }
+a.tool:focus-visible { outline-offset: -3px; }
 .marks { display: flex; gap: 6px; margin-bottom: 14px; }
 .marks span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; border: 1px solid var(--line); box-shadow: 0 2px 4px #16285509; }
 .tool h3 { margin: 0; font-weight: 600; letter-spacing: -.025em; font-size: 20px; }

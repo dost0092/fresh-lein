@@ -6,11 +6,10 @@ import { Icon } from "@/components/Icon";
 import { partners } from "@/lib/proof";
 import { featuredSolutions as solutions, type Solution } from "@/lib/site";
 import { SampleEmail } from "../SampleEmail";
-import { Laptop, PanelsTopLeft, Camera, PhoneCall } from "lucide-react";
 import { SectionHead } from "./SectionHead";
 import s from "./landing.module.css";
 
-const caseIcons = [Laptop, PanelsTopLeft, Camera, PhoneCall];
+const casePhotos = ["sales", "focus", "fundraising", "real-estate"];
 
 type Case = {
   tab: string;
@@ -49,25 +48,20 @@ export function Showcase() {
     <section id="use-cases" className={`${s.section} ${s.useCases}`}>
       <div className="container">
         <SectionHead
-          center
-          eyebrow={partners.length ? "Partners" : "Use cases"}
           title={partners.length ? "Built with our partners" : "Who do you want to reach?"}
-          sub={partners.length ? undefined : "Pick an example to see how one sentence becomes a personal email."}
+          sub={partners.length ? undefined : "The same steps work for customers, companies, investors and property. Pick one to read its first email."}
         />
         <div className={s.caseTabs} role="tablist" aria-label={partners.length ? "Partners" : "Use cases"}>
-          {cases.map((x, n) => {
-            const CaseIcon = caseIcons[n] ?? Laptop;
-            return (
+          {cases.map((x, n) => (
             <button key={x.tab} type="button" role="tab" id={`case-tab-${n}`} aria-label={x.tab}
               aria-controls="case-panel" aria-selected={n === i} tabIndex={n === i ? 0 : -1}
               onClick={() => setI(n)} onKeyDown={(e) => onKey(e, n)}>
-              <CaseIcon size={28} strokeWidth={1.6} aria-hidden />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/photos/${casePhotos[n % casePhotos.length]}.webp`} width={700} height={525} alt="" loading="lazy" />
               <strong>{x.tab}</strong>
               <span>{x.short}</span>
-              <Icon name={n === i ? "success" : "chevron-down"} />
             </button>
-            );
-          })}
+          ))}
         </div>
         <div className={s.casePanel} id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${i}`}>
           <div className={s.caseBrief}>

@@ -20,7 +20,6 @@ export function TryIt() {
     <section className={s.tryBand}>
       <div className={`container ${s.tryGrid}`}>
         <div className={s.tryCopy}>
-          <p className={s.tryEyebrow}>Live demo</p>
           <h2 className="h-section">Leave with your first campaign plan.</h2>
           <p>Bring your website or tell us what you sell. In 30 minutes, we’ll choose a buyer group, draft your first email and set a daily limit together.</p>
           <ul className={s.tryFacts}>
@@ -31,7 +30,7 @@ export function TryIt() {
           <Link href="/demo" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Book a demo <Icon name="calendar" /></Link>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.demoPhoto} src="/photos/sales.webp" width={1400} height={1050} loading="lazy" alt="A sales professional taking a call at his desk" />
+        <img className={s.demoPhoto} src="/photos/handshake.webp" width={2000} height={900} loading="lazy" alt="Two people shaking hands" />
       </div>
     </section>
   );

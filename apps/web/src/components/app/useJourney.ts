@@ -40,7 +40,7 @@ export function useJourney(): { steps: JourneyStep[]; done: number; ready: boole
   const property = project?.vertical === "real_estate";
   const steps: JourneyStep[] = [
     { key: "profile", icon: "user", n: 1, title: "Your profile", we: "Set your sender name, company and offer.", href: "/app/settings", cta: "Edit profile", done: Boolean((profile.name || account.name) && (project?.offer || project?.website || profile.offer)) },
-    { key: "audience", icon: "people", n: 2, title: "Who to reach", we: property ? "Buyers, family offices or brokers, in the markets you choose." : "Choose clients by industry, role and region.", href: "/app/new", cta: "Choose", done: (f?.campaigns ?? 0) > 0 },
+    { key: "audience", icon: "people", n: 2, title: "Who to reach", we: property ? "Buyers, family offices or brokers, in the markets you choose." : "Pick customers, B2B buyers, investors or partners.", href: "/app/new", cta: "Choose", done: (f?.campaigns ?? 0) > 0 },
     { key: "launch", icon: "launch", n: 3, title: "Launch campaign", we: "Approve your contacts, emails and daily limit.", href: "/app/new", cta: "Start", done: (f?.running ?? 0) > 0 || (f?.sent ?? 0) > 0 },
     { key: "replies", icon: "inbox", n: 4, title: "First replies", we: "Track interest and move conversations forward.", href: "/app/inbox", cta: "Open", done: (f?.replies ?? 0) > 0 },
   ];

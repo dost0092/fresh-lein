@@ -22,7 +22,7 @@ export default function LeadsPage() {
 
   function exportCsv() {
     if (!shown.length) return;
-    downloadFile("freshlien-hot-leads.csv", toCsv(["Name", "Title", "Company", "Email", "Campaign", "Status", "Last activity"],
+    downloadFile(demo ? "sample-freshlien-hot-leads.csv" : "freshlien-hot-leads.csv", toCsv(["Name", "Title", "Company", "Email", "Campaign", "Status", "Last activity"],
       shown.map((r) => [r.name, r.title, r.company, r.email, r.campaignName, r.status, r.lastActivity])));
     toast({ tone: "ok", title: `Exported ${shown.length} ${shown.length === 1 ? "lead" : "leads"}`, body: "freshlien-hot-leads.csv" });
   }

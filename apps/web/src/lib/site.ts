@@ -1,6 +1,8 @@
 // Marketing content in one place.
+import { goals, type OutreachGoal } from "./outreach";
 
 export type Solution = {
+  goal?: OutreachGoal;
   slug: string;
   name: string;
   short: string;
@@ -43,8 +45,49 @@ const general: Solution[] = starters.map(a => ({
     { title: "Handle replies", body: "Autopilot follows up until someone responds or opts out. You take over the conversation." },
   ],
 }));
-export const solutions = [...general, ...voiceSolutions];
-export const featuredSolutions = [...general, voiceSolutions[0]];
+const campaigns: Solution[] = [
+  {
+    slug: "b2b-sales", goal: "b2b", name: "B2B sales", short: "Find the people who sign off.",
+    headline: "Start a conversation with", headlineSerif: "the right buyer.",
+    sub: "Define the companies you sell to and the people who own the problem. Check the matches and email before reaching out.",
+    audience: ["Chief financial officers", "VPs of finance", "Finance directors"],
+    examplePrompt: goals.b2b.example,
+    email: { recipient: "VP of Finance", subject: "Freight invoice checks", opening: "How do you check invoices against route rates each month? Our software flags differences before your team releases a payment.", ask: "Could I send you a sample report?" },
+    steps: [
+      { title: "Define a company profile", body: "Name an industry, company size and market." },
+      { title: "Choose buyer roles", body: "Enter up to four job titles or let FreshLien suggest them." },
+      { title: "Review the plan", body: "Check sample contacts and the sequence, then choose a daily limit." },
+    ],
+  },
+  {
+    slug: "investors", goal: "raise", name: "Investors", short: "Reach funds that fit your round.",
+    headline: "Introduce your startup to", headlineSerif: "investors in your sector.",
+    sub: "Tell us what you’re building and the round you’re raising. Review the fund partners and angels you could reach before you send.",
+    audience: ["Angel investors", "General partners", "Fund principals"],
+    examplePrompt: goals.raise.example,
+    email: { recipient: "Seed fund partner", subject: "Seed round for clinic scheduling", opening: "We’re building a reminder tool for independent clinics. I saw your focus on practice management software and thought our seed round might fit.", ask: "May I send you a short deck?" },
+    steps: [
+      { title: "Set the round", body: "Choose pre-seed, seed or Series A and the market you want to reach." },
+      { title: "Review the introduction", body: "Check investor fit and the facts you want in the first email." },
+      { title: "Share your materials", body: "When a partner asks, send your deck or a link to your Data Room." },
+    ],
+  },
+  {
+    slug: "property", goal: "re_buyers", name: "Real estate", short: "Meet buyers and brokerages.",
+    headline: "Introduce your properties to", headlineSerif: "buyers and brokers.",
+    sub: "Run separate campaigns for investment buyers and distribution partners. Give each audience the details they need.",
+    audience: ["Family office principals", "Real estate investment directors", "Brokerage owners"],
+    examplePrompt: goals.re_buyers.example,
+    email: { recipient: "Investment director", subject: "Dubai Hills apartments", opening: "We’re releasing new apartments in Dubai Hills. I can put the floor plans, pricing and handover dates together for your acquisitions team.", ask: "Which unit sizes should I include?" },
+    steps: [
+      { title: "Pick the audience", body: "Select property buyers for direct interest or brokerages for distribution." },
+      { title: "Add the project", body: "Describe the location and inventory or attach your brochure." },
+      { title: "Continue the conversation", body: "Review replies and arrange a viewing or a call with a broker." },
+    ],
+  },
+];
+export const solutions = [...general, ...campaigns, ...voiceSolutions];
+export const featuredSolutions = [{ ...general[0], name: "Startup customers" }, ...campaigns];
 
 export type Integration = {
   name: string;

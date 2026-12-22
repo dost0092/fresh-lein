@@ -14,7 +14,13 @@
 .mono[data-tint="2"], .ini[data-tint="2"] { --id-bg: #e4f1ea; --id-fg: #285c45; }
 .mono[data-tint="3"], .ini[data-tint="3"] { --id-bg: #f3ecdf; --id-fg: #6b5323; }
 .mono[data-tint="4"], .ini[data-tint="4"] { --id-bg: #e6eef8; --id-fg: #2b4f7a; }
-:global([data-theme="dark"]) .mono, :global([data-theme="dark"]) .ini { --id-bg: #2a2a2a; --id-fg: #d6d6d2; }
+/* The same five tints, set deep enough for the dark theme. */
+:global([data-theme="dark"]) :is(.mono, .ini) { --id-bg: #2a2a2a; --id-fg: #d6d6d2; }
+:global([data-theme="dark"]) :is(.mono, .ini)[data-tint="0"] { --id-bg: #312d5c; --id-fg: #cfc9ff; }
+:global([data-theme="dark"]) :is(.mono, .ini)[data-tint="1"] { --id-bg: #54301c; --id-fg: #ffc9a6; }
+:global([data-theme="dark"]) :is(.mono, .ini)[data-tint="2"] { --id-bg: #1f4333; --id-fg: #a9e3c5; }
+:global([data-theme="dark"]) :is(.mono, .ini)[data-tint="3"] { --id-bg: #493c1c; --id-fg: #f0d893; }
+:global([data-theme="dark"]) :is(.mono, .ini)[data-tint="4"] { --id-bg: #21405f; --id-fg: #b4d6fb; }
 
 .flags { display: inline-flex; flex: none; }
 .flag { border-radius: 2.5px; object-fit: cover; box-shadow: 0 0 0 1px rgba(22, 24, 29, 0.1); }

@@ -1,0 +1,36 @@
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  text-align: left;
+  overflow: hidden;
+}
+.card header, .contact, .card footer { display: flex; align-items: center; gap: 10px; padding: 14px 18px; }
+.card header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.card header svg { color: var(--signal); }
+.card strong { font-weight: 600; letter-spacing: -.016em; line-height: 1.45; }
+.card header span { margin-left: auto; color: var(--muted); font-size: 12px; }
+.contact b {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--signal);
+  background: var(--signal-soft); font-size: 13px; font-weight: 600; flex: none;
+}
+.contact small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.views { margin: 0 16px; display: flex; padding: 3px; border-radius: 9px; background: var(--bg-3); }
+.views button {
+  border-radius: 7px; display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1;
+  border: 1px solid transparent; background: transparent; color: var(--muted); min-height: 34px;
+  font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; padding: 2px;
+}
+.views button:hover { color: var(--fg); }
+.views button[aria-pressed="true"] { background: var(--bg-2); border-color: var(--line); color: var(--fg); box-shadow: var(--shadow); }
+.views button[aria-pressed="true"] svg { color: var(--signal); }
+.body { flex: 1; min-height: 150px; padding: 18px; }
+.card .body p { margin: 8px 0 0; font-size: 14px; color: var(--fg-2); line-height: 1.55; }
+.card footer { color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+.card footer svg { color: var(--ok); }
