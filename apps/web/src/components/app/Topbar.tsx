@@ -12,7 +12,7 @@ import { crumbsFor } from "./nav";
 import { usePageName } from "@/lib/pageTitle";
 import { useJourney } from "./useJourney";
 import { useSourced } from "./ui";
-import { CAMPAIGNS_EVENT } from "@/lib/sampleClient";
+import { CAMPAIGNS_EVENT, sampleAllowed, setSampleHidden } from "@/lib/sampleClient";
 import type { Campaign } from "@/lib/types";
 import s from "./topbar.module.css";
 
@@ -77,12 +77,14 @@ function Setup() {
 
 /** What is happening right now: Autopilot at work, or a workspace that is only a sample. */
 function Status() {
-  const { data, demo, error, reload } = useSourced<Campaign[]>("/api/campaigns");
+  const { data, demo, error, loading, reload } = useSourced<Campaign[]>("/api/campaigns");
   useEffect(() => {
     window.addEventListener(CAMPAIGNS_EVENT, reload);
     return () => window.removeEventListener(CAMPAIGNS_EVENT, reload);
   }, [reload]);
-  if (demo) return <span className={s.status} data-tone="sample" title="Made-up people and results. Nothing here sends.">Sample data</span>;
+  // Only admins get here: one click hides the sample, one click brings it back.
+  if (demo) return <button type="button" className={s.status} data-tone="sample" title="Made-up people and results. Nothing here sends. Click to hide." onClick={() => setSampleHidden(true)}>Sample data</button>;
+  if (sampleAllowed() && !loading && !error && data?.length === 0) return <button type="button" className={s.status} data-tone="sample" onClick={() => setSampleHidden(false)}>Show sample data</button>;
   const running = error ? [] : (data ?? []).filter((c) => c.status === "active");
   if (!running.length) return null;
   const auto = running.filter((c) => c.autopilot).length;

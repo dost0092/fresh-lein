@@ -28,7 +28,7 @@ export default function LoginPage() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const n = q.get("next");
-    if (n && n.startsWith("/") && !n.startsWith("//")) setNext(n);
+    if (n && n.startsWith("/") && !n.startsWith("//") && !n.includes("\\")) setNext(n);
     const why: Record<string, string> = {
       link: "That sign-in link has expired or was already used. Sign in again.",
       browser: "Sign-in has to finish in the same browser it started in. Try again here.",
@@ -61,7 +61,8 @@ export default function LoginPage() {
           email={sentTo}
           onBack={() => setSentTo("")}
           resend={() => sendCode(sentTo, { create: false })}
-          onDone={() => { router.push(next); router.refresh(); }}
+          // A full load: nothing fetched while signed out is reused.
+          onDone={() => window.location.assign(next)}
         />
       </AuthShell>
     );

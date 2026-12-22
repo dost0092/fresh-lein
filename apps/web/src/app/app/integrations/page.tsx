@@ -54,7 +54,6 @@ function Mark({ name, size = 40 }: { name: string; size?: number }) {
 
 export default function Integrations() {
   const toast = useToast();
-  const operator = Boolean(useAccount().account.operator);
   const [origin, setOrigin] = useState("https://your-domain.com");
   const [copied, setCopied] = useState(false);
   const [notify, setNotify] = useState<string[]>([]);
@@ -205,16 +204,12 @@ export default function Integrations() {
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Mark name="MCP" size={36} /><span className={s.cat}>Developers</span></div>
             <h2>MCP server</h2>
             <p>Ask Claude or Cursor how your campaigns are doing. It can look. It can&apos;t send or spend.</p>
-            {operator ? <ol>
-              <li>Set <code>FRESHLIEN_MCP_TOKEN</code> in the deployment&apos;s environment.</li>
-              <li>Paste this into your app, with your token.</li>
-              <li>Ask: &ldquo;Who replied this week?&rdquo;</li>
-            </ol> : <ol>
+            <ol>
               <li>Ask us for access. We send you a private token.</li>
               <li>Paste this into your app, with your token.</li>
               <li>Ask: &ldquo;Who replied this week?&rdquo;</li>
-            </ol>}
-            {!operator && <a className="btn btn-outline btn-sm" style={{ justifySelf: "start" }} href="mailto:hello@freshlien.com?subject=MCP%20access%20for%20my%20FreshLien%20account"><Icon name="mail" size="sm" />Request access</a>}
+            </ol>
+            <a className="btn btn-outline btn-sm" style={{ justifySelf: "start" }} href="mailto:hello@freshlien.com?subject=MCP%20access%20for%20my%20FreshLien%20account"><Icon name="mail" size="sm" />Request access</a>
             <div className={s.tools}>{mcpTools.map((t) => <code key={t}>{t}</code>)}</div>
           </div>
           <pre className={s.code}>

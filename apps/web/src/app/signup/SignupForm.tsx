@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { Icon } from "@/components/Icon";
@@ -15,12 +14,10 @@ import s from "@/components/auth/auth.module.css";
 
 // Creates the account with Google or a 6-digit email code. No passwords.
 export function SignupForm() {
-  const router = useRouter();
   const { profile, save } = useProfile();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [goal, setGoal] = useState("");
-  const [plan, setPlan] = useState("");
   const [after, setAfter] = useState("");
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,18 +28,9 @@ export function SignupForm() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     setGoal(q.get("prompt") ?? "");
-    setPlan(q.get("plan") ?? "");
     const n = q.get("next");
     if (n && n.startsWith("/app") && !n.includes("\\")) setAfter(n);
   }, []);
-
-  function nextPath() {
-    if (after) return after;
-    const next = new URLSearchParams();
-    if (goal) next.set("prompt", goal);
-    if (plan) next.set("plan", plan);
-    return `/app/welcome${next.toString() ? `?${next}` : ""}`;
-  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -66,7 +54,8 @@ export function SignupForm() {
           email={sentTo}
           onBack={() => setSentTo("")}
           resend={() => sendCode(sentTo, { create: true, name: name.trim() })}
-          onDone={() => { router.push(nextPath()); router.refresh(); }}
+          // A full load: nothing fetched while signed out is reused.
+          onDone={() => window.location.assign(after || "/app")}
         />
       </AuthShell>
     );

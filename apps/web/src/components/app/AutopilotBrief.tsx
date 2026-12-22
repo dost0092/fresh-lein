@@ -3,14 +3,13 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { GoalPicker } from "@/components/GoalPicker";
-import { CampaignExample } from "@/components/CampaignExample";
 import { goals, playbookFor, type OutreachGoal } from "@/lib/outreach";
 import { handOffBrief, markets, suggestBrief } from "@/lib/brief";
 import { productDomain } from "@/lib/productDomain";
 import { Icon } from "@/components/Icon";
 import h from "./home.module.css";
 
-export function AutopilotBrief({ owner, project, ready, canSearch, preview }: { preview: boolean; owner: string; project: string; ready: boolean; canSearch: boolean }) {
+export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: string; project: string; ready: boolean; canSearch: boolean }) {
   const router = useRouter();
   const [pending, navigate] = useTransition();
   const input = useRef<HTMLTextAreaElement>(null);
@@ -76,6 +75,5 @@ export function AutopilotBrief({ owner, project, ready, canSearch, preview }: { 
           : goals[goal].hint + " Nothing sends without your OK."}
       </p>
     </form>
-    {preview && <CampaignExample goal={goal} />}
   </>);
 }

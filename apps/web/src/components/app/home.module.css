@@ -129,10 +129,6 @@
   .firstPhoto { height:112px; }
 }
 
-/* Newcomers see the one thing to do before the sample figures. */
-.workspace[data-first], .start[data-first] { order: -1; }
-.sample { order: -2; }
-.sample > * { margin: 0; }
 .brief h2 { font-size: 20px; letter-spacing: -.035em; }
 .taskIcon { background: var(--bg-3); color: var(--fg-2); }
 

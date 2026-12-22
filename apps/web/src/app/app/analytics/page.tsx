@@ -7,6 +7,8 @@ import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { PitchLab } from "@/components/app/PitchLab";
+import { useAccount } from "@/components/app/useAccount";
+import { hasSupabase } from "@/lib/supabase/config";
 import { DemoBanner, useSourced } from "@/components/app/ui";
 import { AreaChart, Legend, type Row, type Series } from "@/components/ui/charts";
 import { InlineError, Skeleton } from "@/components/ui/kit";
@@ -31,13 +33,15 @@ export default function Page() {
 function AnalyticsPage() {
   const params = useSearchParams();
   const router = useRouter();
-  const view = params.get("view") === "lab" ? "lab" : "perf";
+  // The lab only has sample numbers, so it is part of the sample.
+  const lab = Boolean(useAccount().account.operator) || !hasSupabase;
+  const view = lab && params.get("view") === "lab" ? "lab" : "perf";
   const setView = (v: string) => router.replace(v === "lab" ? "/app/analytics?view=lab" : "/app/analytics", { scroll: false });
 
   return (
     <Sheet title="Analytics" sub="What’s working, and what to change."
       actions={<>
-        <Seg label="View" value={view} onChange={setView} options={[{ id: "perf", label: "Performance" }, { id: "lab", label: "Pitch lab" }]} />
+        {lab && <Seg label="View" value={view} onChange={setView} options={[{ id: "perf", label: "Performance" }, { id: "lab", label: "Pitch lab" }]} />}
         <Link href="/app/report" className="btn btn-ghost btn-sm"><Icon name="file" size="sm" />PDF report</Link>
       </>}>
       {view === "lab" ? <PitchLab /> : <Performance />}
@@ -114,7 +118,6 @@ function Performance() {
             { icon: "target", title: "Where people drop off", text: "Emailed, replied, interested." },
             { icon: "campaign", title: "Best campaigns", text: "Best reply rate first, so you know what to keep." },
             { icon: "budget", title: "What a reply costs", text: "What you spent for each one." },
-            { icon: "pitch-lab", tone: "signal", tag: "Sample", title: "Pitch lab", text: "Which pitch wins, and where readers drop off. Sample data.", href: "/app/analytics?view=lab", foot: <>Open pitch lab<Icon name="arrow-right" size="xs" /></> },
             { icon: "report", title: "PDF report", text: "One page to share.", href: "/app/report", foot: <>Open report<Icon name="arrow-right" size="xs" /></> },
           ]} />
         </Section>
