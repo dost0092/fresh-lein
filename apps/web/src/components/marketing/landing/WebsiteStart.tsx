@@ -39,10 +39,10 @@ export function WebsiteStart() {
       </form>
       <div id="website-help" className={s.help} >
         {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
-          : me ? "Review the audience and first email before sending." : "Free scan · Our research providers read your public homepage."}
+          : me ? "Review the audience and first email before sending." : "Free scan. Our research providers read your public homepage."}
       </div>
       <div className={s.actions}>
-        <WatchButton className={s.watch}><CirclePlay size={18} />Watch the film · 0:28</WatchButton>
+        <WatchButton className={s.watch}><CirclePlay size={18} />Watch demo · 0:28</WatchButton>
         <Link href={me ? "/app/new?project=new&book=customers" : "/demo"}>No website yet?</Link>
       </div>
     </>

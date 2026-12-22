@@ -6,9 +6,11 @@ import { Icon } from "@/components/Icon";
 import { partners } from "@/lib/proof";
 import { featuredSolutions as solutions, type Solution } from "@/lib/site";
 import { SampleEmail } from "../SampleEmail";
-import { OutreachIcon } from "./OutreachIcon";
+import { Laptop, PanelsTopLeft, Camera, PhoneCall } from "lucide-react";
 import { SectionHead } from "./SectionHead";
 import s from "./landing.module.css";
+
+const caseIcons = [Laptop, PanelsTopLeft, Camera, PhoneCall];
 
 type Case = {
   tab: string;
@@ -53,16 +55,19 @@ export function Showcase() {
           sub={partners.length ? undefined : "Pick an example to see how one sentence becomes a personal email."}
         />
         <div className={s.caseTabs} role="tablist" aria-label={partners.length ? "Partners" : "Use cases"}>
-          {cases.map((x, n) => (
+          {cases.map((x, n) => {
+            const CaseIcon = caseIcons[n] ?? Laptop;
+            return (
             <button key={x.tab} type="button" role="tab" id={`case-tab-${n}`} aria-label={x.tab}
               aria-controls="case-panel" aria-selected={n === i} tabIndex={n === i ? 0 : -1}
               onClick={() => setI(n)} onKeyDown={(e) => onKey(e, n)}>
-              <OutreachIcon name={["research", "real-estate", "sales", "agencies"][n]} />
+              <CaseIcon size={28} strokeWidth={1.6} aria-hidden />
               <strong>{x.tab}</strong>
               <span>{x.short}</span>
               <Icon name={n === i ? "success" : "chevron-down"} />
             </button>
-          ))}
+            );
+          })}
         </div>
         <div className={s.casePanel} id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${i}`}>
           <div className={s.caseBrief}>

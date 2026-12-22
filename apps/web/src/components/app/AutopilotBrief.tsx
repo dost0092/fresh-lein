@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { examples } from "@/lib/starters";
 import { handOffBrief, markets, suggestBrief } from "@/lib/brief";
@@ -12,6 +12,7 @@ const goals = { raise: "Raise money", customers: "Find customers", partners: "Fi
 
 export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: string; project: string; ready: boolean; canSearch: boolean }) {
   const router = useRouter();
+  const [pending, navigate] = useTransition();
   const input = useRef<HTMLTextAreaElement>(null);
   const [manual, setManual] = useState(false);
   const [website, setWebsite] = useState("");
@@ -22,20 +23,20 @@ export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: st
   const valid = !!domain || (manual && brief.length >= 12);
 
   function submit() {
-    if (!valid || !ready) return;
+    if (pending || !valid || !ready) return;
     if (domain) {
       handOffBrief(domain, owner, "");
-      router.push("/app/new?from=autopilot&book=customers&project=new");
+      navigate(() => router.push("/app/new?from=autopilot&book=customers&project=new"));
     } else {
       handOffBrief(brief, owner, project);
-      router.push("/app/new?from=autopilot");
+      navigate(() => router.push("/app/new?from=autopilot"));
     }
   }
 
   return (
     <form className={h.brief} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <label htmlFor="autopilot-request"><Icon name="launch" size="sm" />{manual ? "Who should we reach?" : "Start with your website"}</label>
-      {!manual && <p className={h.scanHint}>Choose a buyer group, review the first email, then decide whether to start Autopilot.</p>}
+      {!manual && <p className={h.scanHint}>See suggested buyers and a first email before you decide to send.</p>}
       {manual ? (
         <textarea ref={input} id="autopilot-request" maxLength={1200} rows={2} value={text}
           placeholder="I built a tool for interview notes. Find recruiting agencies in Dallas…"
@@ -57,13 +58,13 @@ export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: st
       <button type="button" className={h.switchMode} onClick={() => {
         setManual(!manual);
         requestAnimationFrame(() => document.getElementById("autopilot-request")?.focus());
-      }}>{manual ? "Use a website instead" : "No website? Write a short brief"}</button>
+      }}><Icon name={manual ? "link" : "pen"} size="xs" />{manual ? "Use a website instead" : "No website? Write a short brief"}</button>
       <div className={h.briefFooter}>
         <div id="brief-status" aria-live="polite">
           {valid && !domain && <strong>{goals[book]} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}
           <small>{!manual && website && !domain ? "Enter a public website like example.com." : manual && brief && !valid ? "Add a few more words about who you want to reach." : domain ? "Review the suggested buyers for " + domain : "Nothing is sent during a scan."}</small>
         </div>
-        <button className="btn btn-signal" disabled={!valid || !ready}>{!manual || domain ? "Scan website" : canSearch ? "Build my plan" : "Prepare brief"} <Icon name="arrow-right" size="sm" /></button>
+        <button className="btn btn-signal" disabled={pending || !valid || !ready} aria-busy={pending}>{pending ? domain ? "Opening scan…" : "Opening brief…" : !manual || domain ? "Scan website" : canSearch ? "Build my plan" : "Prepare brief"} <Icon name={pending ? "loader" : "arrow-right"} className={pending ? "spin" : undefined} size="sm" /></button>
       </div>
     </form>
   );

@@ -140,3 +140,13 @@
 .brief label :global(.icon) { width: 30px; height: 30px; padding: 6px; background: var(--signal-soft); border-radius: 9px; }
 .journey a[data-current] { box-shadow: inset 0 2px var(--signal), var(--shadow); }
 .journey a[data-current] .stepTop { color: var(--signal); }
+
+.switchMode, .queue h2 { display:inline-flex; align-items:center; gap:7px; }
+.queue h2 svg { color:var(--muted); }
+.queue button.refresh { display:grid; place-items:center; width:32px; height:32px; border-radius:8px; }
+.queue button.refresh:hover { background:var(--signal-soft); }
+.briefFooter small { overflow-wrap:anywhere; }
+.briefFooter div { min-width:0; }
+.briefFooter button { flex:none; }
+@media(min-width:761px) { .workspace .brief { padding:22px; gap:15px; } }
+@media(max-width:760px) { .queue button.refresh { width:40px; height:40px; } }
