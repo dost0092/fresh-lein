@@ -10,7 +10,7 @@ export function PhotoBanner() {
       <div className={`container ${s.photoBannerInner}`} data-reveal>
         <p className={s.photoBannerEyebrow}>The point of all of it</p>
         <h2 className="h-section">Less time on lists. <span>More time in the room.</span></h2>
-        <Link href="/demo" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Book your setup call <ArrowIcon size={11} /></Link>
+        <Link href="/signup" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
       </div>
     </section>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { PanelLeftClose } from "lucide-react";
-import { TutorialButton } from "./TutorialButton";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,7 +10,6 @@ import { Logo } from "@/components/Logo";
 import { CompanyLogo, Person } from "@/components/ui/Identity";
 import { useTheme } from "@/components/ThemeToggle";
 import { clearLocalAccount } from "@/lib/accountSync";
-import { PLANS } from "@/lib/plans";
 import { hasSupabase } from "@/lib/supabase/config";
 import { openPalette } from "./CommandPalette";
 import { openGuide } from "./Guide";
@@ -80,25 +78,11 @@ function NavLink({ item, badge, onNavigate }: { item: NavItem; badge?: number; o
 function Usage({ onNavigate }: { onNavigate: () => void }) {
   const { account, loaded, plan } = useAccount();
   if (!loaded || !account.signedIn) return null;
-  const low = account.balance < 20;
-  const offer = account.plan === "free" && !account.paid;
-  const total = account.sentThisMonth + account.balance;
-  const meter = total ? account.balance / total : 0;
+  // One line, so Billing and Settings above it always stay in view.
   return (
-    <div className={s.usage}>
-      <div className={s.usageHead}>
-        <span>Emails left</span>
-        <Link href="/app/billing" onClick={onNavigate}>{plan.name}</Link>
-      </div>
-      <div className={s.usageCount}>
-        <strong>{account.balance.toLocaleString()}</strong>
-        {total > account.balance && <small>of {total.toLocaleString()}</small>}
-        <Link href="/app/billing#emails" onClick={onNavigate}>Add</Link>
-      </div>
-      <div className={s.meter} title={`${account.sentThisMonth.toLocaleString()} sent this month · ${account.balance.toLocaleString()} left`} aria-hidden="true"><span style={{ width: `${Math.round(meter * 100)}%` }} data-low={low || undefined} /></div>
-      {offer && <Link className={s.upgradeBtn} href="/app/billing#plans" onClick={onNavigate}>
-        Upgrade to {PLANS.starter.name} <Icon name="arrow-right" size="sm" />
-      </Link>}
+    <div className={s.usage} data-low={account.balance < 20 || undefined} title={`${account.sentThisMonth.toLocaleString()} sent this month · ${plan.name} plan`}>
+      <span><strong>{account.balance.toLocaleString()}</strong> emails left</span>
+      <Link href={account.paid ? "/app/billing#emails" : "/app/billing#plans"} onClick={onNavigate}>{account.paid ? "Add" : account.ready.billing ? "Upgrade" : "See plans"}</Link>
     </div>
   );
 }
@@ -200,6 +184,7 @@ function NavGroup({ group, replies, operator, close }: {
   const items = group.items.filter(item => !item.adminOnly || operator);
   const active = items.some(item => isActive(path, item.href));
   useEffect(() => { if (active) setExpanded(true); }, [active, path]);
+  if (!items.length) return null;
   return (
     <div className={s.navGroup}>
       <button className={s.group} type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
@@ -252,7 +237,6 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
       <header className={s.mobileBar} inert={open}>
         <button ref={opener} aria-controls="workspace-sidebar" className={s.menuBtn} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Icon name="menu" size="md" /></button>
         <Logo href="/app" size={24} />
-        <TutorialButton />
         <button className={s.menuBtn} onClick={openPalette} aria-label="Search"><Icon name="search" size="md" /></button>
       </header>
       <div className={s.scrim} data-open={open} onClick={close} aria-hidden="true" />
@@ -265,11 +249,11 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         <Link href="/app/new" aria-current={path === "/app/new" ? "page" : undefined} className={s.newBtn} onClick={close} title="New campaign (C)"><span className={s.newPlus}><Icon name="plus" size="sm" /></span><span>New campaign</span><kbd className={s.newKey}>C</kbd></Link>
         <nav className={s.nav} aria-label="Pages">
           {navGroups.map(g => <NavGroup key={g.label} group={g} operator={operator} close={close} replies={replies} />)}
+        </nav>
+        <div className={s.foot}>
           <div className={s.accountLinks}>
             {accountItems.map((n) => <NavLink key={n.href} item={n} onNavigate={close} />)}
           </div>
-        </nav>
-        <div className={s.foot}>
           <Usage onNavigate={close} />
           <div className={s.desktopBrand}>
             <Logo href="/app" size={22} />

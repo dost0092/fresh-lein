@@ -105,7 +105,7 @@
 .composeHead :global(.icon) { color: var(--muted); }
 .k { color: var(--muted); margin-right: 4px; }
 .agentNote { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 16px; background: var(--signal-soft); color: var(--signal); font-size: 12.5px; font-weight: 500; border-bottom: 1px solid var(--signal-line); }
-.editor { display: block; width: 100%; min-height: 116px; padding: 10px 16px; border: 0; outline: none; resize: vertical; background: none; font: inherit; font-size: 14.5px; line-height: 1.65; color: var(--fg); }
+.editor { display: block; width: 100%; min-height: 220px; padding: 10px 16px; border: 0; outline: none; resize: vertical; background: none; font: inherit; font-size: 14.5px; line-height: 1.65; color: var(--fg); }
 .editor::placeholder { color: var(--faint); }
 .drafting { display: grid; gap: 10px; padding: 16px; min-height: 150px; align-content: start; }
 .signature { margin: 0; padding: 0 16px 12px; font-family: inherit; font-size: 13px; line-height: 1.55; color: var(--muted); white-space: pre-wrap; }
@@ -153,3 +153,10 @@
 @media (max-width: 760px), (pointer: coarse) { .page .keys { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { .list .row, .thread > *, .compose { animation: none; } }
+
+/* The reply box keeps its height however short the window is, and Send stays in view. */
+.reader > * { flex: none; }
+.compose { overflow: clip; }
+.composeBar { position: sticky; bottom: 0; z-index: 1; background: var(--bg-2); border-top: 1px solid var(--line); }
+@media (max-width: 900px) { .composeBar { bottom: calc(62px + env(safe-area-inset-bottom)); } }
+.search input:focus-visible { outline: none; }

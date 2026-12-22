@@ -59,3 +59,5 @@
   .grid:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .grid:has(> :nth-child(5):last-child) .card { padding: 16px; }
 }
+
+.search input:focus-visible { outline: none; }

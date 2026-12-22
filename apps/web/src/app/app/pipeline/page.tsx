@@ -11,36 +11,12 @@ import { DemoBanner, downloadFile, fullDate, timeAgo, toCsv, useSourced } from "
 import { useAccount } from "@/components/app/useAccount";
 import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
+import { STATUS_OF, kindOf, stageLabel, stageOf, type Kind, type Stage } from "@/lib/stages";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/pipeline.module.css";
 import { Blank, Find, Notice, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
 
-type Stage = "won" | "diligence" | "call" | "interested" | "replied" | "passed";
 const ORDER: Stage[] = ["won", "diligence", "call", "interested", "replied", "passed"];
-const STATUS_OF: Record<Stage, string | null> = { won: "Won", diligence: "Demo", call: "Call booked", interested: "Hot", replied: null, passed: "Lost" };
-
-function labels(property: boolean): Record<Stage, string> {
-  return {
-    won: property ? "Offer made" : "Committed",
-    diligence: property ? "Viewing" : "Due diligence",
-    call: "Call booked",
-    interested: "Interested",
-    replied: "Replied",
-    passed: "Passed",
-  };
-}
-
-function stageOf(r: Reply): Stage {
-  const st = (r.leadStatus ?? "").toLowerCase();
-  if (st === "won") return "won";
-  if (st === "demo") return "diligence";
-  if (st === "call booked") return "call";
-  if (st === "lost" || st === "unqualified") return "passed";
-  if (st === "hot") return "interested";
-  if (r.sentiment === "interested") return "interested";
-  if (r.sentiment === "unsubscribe" || r.sentiment === "not_now") return "passed";
-  return "replied";
-}
 
 type Next = { text: string; icon: IconName; href?: string; tone: "due" | "go" | "calm" };
 function nextFor(r: Reply, stage: Stage, property: boolean): Next {
@@ -50,7 +26,7 @@ function nextFor(r: Reply, stage: Stage, property: boolean): Next {
   switch (stage) {
     case "interested": return { text: "Offer a time", icon: "calendar", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "go" };
     case "call": return { text: "Prepare for the call", icon: "note", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "calm" };
-    case "diligence": return { text: property ? "Send the brochure" : "Share the data room", icon: "deal-room", href: "/app/room", tone: "go" };
+    case "diligence": return { text: property ? "Send the brochure" : "Share the data room", icon: "deal-room", href: `/app/room?${new URLSearchParams({ tab: "share", for: [r.name, r.company].filter(Boolean).join(", "), reply: r.id })}`, tone: "go" };
     case "won": return { text: "Send an update", icon: "send", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "calm" };
     case "replied": return { text: "Follow up", icon: "followup", href: `/app/inbox?id=${encodeURIComponent(r.id)}`, tone: "calm" };
     default: return { text: "No action", icon: "check", tone: "calm" };
@@ -67,8 +43,6 @@ export default function PipelinePage() {
   const [closed, setClosed] = useState<Set<Stage>>(new Set());
   const [saving, setSaving] = useState<Set<string>>(new Set());
   const [moved, setMoved] = useState<Record<string, Stage>>({});
-  const property = project?.vertical === "real_estate";
-  const L = labels(property);
 
   const scoped = useMemo(() => {
     const camps = campaigns.data ?? [];
@@ -76,6 +50,11 @@ export default function PipelinePage() {
     return (replies.data ?? []).filter((r) => !camps.length || ids.has(r.campaignId));
   }, [replies.data, campaigns.data, project]);
 
+  // Each person's stage is named after what their campaign is for. A heading over several kinds names them all.
+  const kindFor = (r: Reply): Kind => kindOf(campaigns.data?.find((c) => c.id === r.campaignId)?.goal, project?.vertical);
+  const kinds = [...new Set(scoped.map(kindFor))];
+  if (!kinds.length) kinds.push(kindOf(project?.goal, project?.vertical));
+  const L = Object.fromEntries(ORDER.map((st) => [st, [...new Set(kinds.map((k) => stageLabel(st, k)))].join(" / ")])) as Record<Stage, string>;
   const stageFor = (r: Reply) => moved[r.id] ?? stageOf(r);
   const q = query.trim().toLowerCase();
   const rows = scoped.filter((r) => !q || [r.name, r.company, r.title, r.campaignName, r.card?.who].some((v) => v?.toLowerCase().includes(q)));
@@ -103,7 +82,7 @@ export default function PipelinePage() {
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Couldn’t save this stage.");
-      toast({ title: `${r.name.split(" ")[0]} moved to ${L[to]}.`, tone: "ok" });
+      toast({ title: `${r.name.split(" ")[0]} moved to ${stageLabel(to, kindFor(r))}.`, tone: "ok" });
     } catch (err) {
       setMoved(m => ({ ...m, [r.id]: from }));
       toast({ title: "Stage change reverted", body: (err as Error).message, tone: "danger" });
@@ -114,7 +93,7 @@ export default function PipelinePage() {
 
   const exportable = replies.error || campaigns.error || replies.loading || campaigns.loading ? [] : groups.flatMap((group) => group.list).filter((r) => !r.locked);
   function exportCsv() {
-    const data = exportable.map((r) => [r.name, r.title, r.company, r.email, L[stageFor(r)], r.campaignName, r.receivedAt]);
+    const data = exportable.map((r) => [r.name, r.title, r.company, r.email, stageLabel(stageFor(r), kindFor(r)), r.campaignName, r.receivedAt]);
     downloadFile((replies.demo || campaigns.demo) ? "sample-pipeline.csv" : "pipeline.csv", toCsv(["Name", "Title", "Company", "Email", "Stage", "Campaign", "Last reply"], data));
   }
 
@@ -143,8 +122,8 @@ export default function PipelinePage() {
               { st: "replied", icon: "reply", d: "Answered, but hasn't said yes yet. Your autopilot drafts the follow-up." },
               { st: "interested", icon: "success", tone: "signal", d: "Wants more. Offer a time while it's warm." },
               { st: "call", icon: "calendar", tone: "ok", d: "A call is on the calendar." },
-              { st: "diligence", icon: "deal-room", d: property ? "Coming to see it. Share the brochure and floor plans." : "Looking closer. Share the data room." },
-              { st: "won", icon: "check", tone: "ok", d: property ? "An offer is on the table." : "They're in." },
+              { st: "diligence", icon: "deal-room", d: kinds[0] === "property" ? "Coming to see it. Share the brochure and floor plans." : "Looking closer. Share the data room." },
+              { st: "won", icon: "check", tone: "ok", d: kinds[0] === "property" ? "An offer is on the table." : kinds[0] === "raise" ? "They're in." : "They signed." },
               { st: "passed", icon: "pause", tone: "quiet", d: "Not now, or not a fit. Follow-ups stop on their own." },
             ] as { st: Stage; icon: IconName; tone?: "signal" | "ok" | "quiet"; d: string }[]).map((x, i) => ({ icon: x.icon, tone: x.tone, tag: `Stage ${i + 1}`, title: L[x.st], text: x.d }))} />
           </Section>
@@ -189,7 +168,7 @@ export default function PipelinePage() {
               </button>
               {!isClosed && g.list.map((r) => {
                 const st = stageFor(r);
-                const nx = nextFor(r, st, property);
+                const nx = nextFor(r, st, kindFor(r) === "property");
                 return (
                   <div key={r.id} className={s.row} data-moved={moved[r.id] ? true : undefined}>
                     <span className={s.who}>
@@ -208,7 +187,7 @@ export default function PipelinePage() {
                     <span className={s.pick}>
                       <span className={s.pill} data-stage={st}><i /></span>
                       <select value={st} disabled={r.locked || saving.has(r.id)} onChange={(e) => void move(r, e.target.value as Stage)} aria-label={`Stage for ${r.locked ? "locked reply" : r.name}`}>
-                        {ORDER.map((o) => <option key={o} value={o}>{L[o]}</option>)}
+                        {ORDER.map((o) => <option key={o} value={o}>{stageLabel(o, kindFor(r))}</option>)}
                       </select>
                       <Icon name="chevron-down" size="xs" className={s.pickChev} />
                     </span>
@@ -219,7 +198,7 @@ export default function PipelinePage() {
           );
         })}
       </section>
-      <div className={sheet.cardFoot}><span>Stages sync with your inbox. {property ? "Viewings and offers" : "Calls, diligence and commitments"} you mark here also go to HubSpot when it&apos;s connected.</span><Link href="/app/integrations">Integrations →</Link></div>
+      <div className={sheet.cardFoot}><span>The same stages show in your inbox.</span><Link href="/app/integrations">Integrations →</Link></div>
       </Panel>
       </>)}
     </Sheet>

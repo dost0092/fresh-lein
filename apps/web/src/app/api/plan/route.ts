@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   // currentUser checks invite approval. Allow local mocks only when sign-ups are open.
   if (hasSupabase || process.env.NODE_ENV === "production" || inviteOnly()) {
     const { user } = await currentUser();
-    if (!user) return Response.json({ error: "Sign in to continue.", redirect: "/demo" }, { status: 401 });
+    if (!user) return Response.json({ error: "Sign in to continue.", redirect: "/login" }, { status: 401 });
   }
   const b = await req.json().catch(() => null);
   if (!b || typeof b !== "object" || Array.isArray(b)) return Response.json({ error: "Enter your product website." }, { status: 400 });

@@ -10,6 +10,8 @@ import { writingInstructions } from "./writing";
 import { ensureProviderProject } from "./providerProject";
 import { toStatus } from "./providerStatus";
 import { alertOps } from "./notify";
+import { PRICE_PER_EMAIL } from "./plans";
+import type { Intake } from "./setup";
 import type { Analytics, Campaign, CampaignStatus, Lead, Person, Proposal, Reply, Sourced } from "./types";
 
 // Every getter returns real data from the sending provider. Until sending is connected
@@ -23,6 +25,9 @@ async function myCampaigns(o: Owner): Promise<ExpleeCampaign[]> {
   const { campaigns } = await explee.listCampaigns();
   return mine(o, campaigns ?? [], (c) => c.id);
 }
+
+/** Our own status → the word the client's screens use. */
+export const clientStatus = (s: string): CampaignStatus => (s === "proposed" ? "queued" : s === "approved" ? "setup" : (s as CampaignStatus));
 
 /** Provider lifecycle → FreshLien status. `review` = leads found, waiting for your approval. */
 
@@ -42,22 +47,29 @@ async function campaignRow(c: ExpleeCampaign): Promise<Campaign> {
 }
 
 export async function getCampaigns(o: Owner = null): Promise<Sourced<Campaign[]>> {
-  if (!hasExplee()) return { data: [], demo: false };
-  const campaigns = await myCampaigns(o);
-  const rows = await Promise.all(campaigns.map(campaignRow));
   const db = o ? supabaseAdmin() : null;
+  const rows = hasExplee() && (!o || o.campaignIds.size) ? await Promise.all((await myCampaigns(o)).map(campaignRow)) : [];
   if (!db || !o) return { demo: false, data: rows };
   // Our own record adds the project, autopilot and why a campaign stopped by itself.
-  const { data: ours, error } = await db.from("campaigns").select("provider_campaign_id, project_id, autopilot, stop_reason, status, created_at, goal, approved_at, synced_at, daily_pace, brief:proposal->>brief").eq("owner_id", o.userId).neq("status", "archived");
+  const { data: ours, error } = await db.from("campaigns").select("id, name, brief, proposal, volume, emails_sent, replies, hot, provider_campaign_id, project_id, autopilot, stop_reason, status, created_at, goal, approved_at, synced_at, daily_pace, daily_budget_usd").eq("owner_id", o.userId).neq("status", "archived");
   if (error) throw new Error("Could not load campaign records. Try again.");
-  const byId = new Map((ours ?? []).map((r) => [String(r.provider_campaign_id), r]));
+  const remote = new Map(rows.map((c) => [c.id, c]));
   return {
     demo: false,
-    data: rows.filter((c) => byId.has(c.id)).map((c) => {
-      const r = byId.get(c.id)!;
-      return { ...c, goal: r.goal ?? undefined, approvedAt: r.approved_at ?? undefined,
-        syncedAt: r.synced_at ?? undefined, dailyPace: r.daily_pace ?? undefined,
-        brief: r.brief ?? undefined, projectId: r.project_id ?? undefined, autopilot: r.autopilot, stopReason: r.stop_reason, createdAt: r.created_at, status: r.stop_reason ? "paused" : c.status };
+    data: (ours ?? []).map((r): Campaign => {
+      const c = r.provider_campaign_id ? remote.get(String(r.provider_campaign_id)) : undefined;
+      const intake = (r.brief ?? undefined) as Intake | undefined;
+      const proposal = (r.proposal ?? undefined) as Proposal | undefined;
+      const shared = {
+        recordId: String(r.id), goal: r.goal ?? undefined, approvedAt: r.approved_at ?? undefined, syncedAt: r.synced_at ?? undefined, dailyPace: r.daily_pace ?? undefined,
+        brief: proposal?.brief || intake?.text || undefined, intake, proposal, projectId: r.project_id ?? undefined, autopilot: r.autopilot, stopReason: r.stop_reason, createdAt: r.created_at,
+      };
+      if (c) return { ...c, ...shared, status: r.stop_reason ? "paused" : c.status };
+      // Waiting for the team, or run by them: the numbers are the ones on our own record.
+      return {
+        ...shared, id: String(r.id), managed: true, name: r.name || "Untitled campaign", status: clientStatus(String(r.status)),
+        peopleFound: r.volume || undefined, contacted: r.emails_sent ?? 0, replies: r.replies ?? 0, interested: r.hot ?? 0,
+      };
     }),
   };
 }
@@ -137,6 +149,14 @@ export async function getLeads(o: Owner = null): Promise<Sourced<Lead[]>> {
 }
 
 export async function getAnalytics(o: Owner = null): Promise<Sourced<Analytics>> {
+  if (o) {
+    // Signed in: the same records the campaign list shows, so both pages always agree.
+    const { data: list } = await getCampaigns(o);
+    if (list.some((c) => c.metricsUnavailable)) throw new Error("Some campaigns could not be measured. Refresh to retry.");
+    const add = (f: (c: Campaign) => number) => list.reduce((n, c) => n + f(c), 0);
+    const sent = add((c) => c.contacted);
+    return { demo: false, data: { ...emptyAnalytics, deliveryTracked: false, contacted: sent, replied: add((c) => c.replies), interested: add((c) => c.interested), spendUsd: Number((sent * PRICE_PER_EMAIL).toFixed(2)) } };
+  }
   if (!hasExplee()) return { data: emptyAnalytics, demo: false };
   const campaigns = await myCampaigns(o);
   const rows = await Promise.all(campaigns.map((c) => explee.campaignAnalytics(c.id).catch(() => null)));

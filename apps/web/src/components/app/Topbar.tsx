@@ -1,7 +1,6 @@
 "use client";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { TutorialButton } from "./TutorialButton";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,6 +9,7 @@ import { Icon } from "@/components/Icon";
 import { openPalette } from "./CommandPalette";
 import { openGuide } from "./Guide";
 import { crumbsFor } from "./nav";
+import { usePageName } from "@/lib/pageTitle";
 import { useJourney } from "./useJourney";
 import { useSourced } from "./ui";
 import { CAMPAIGNS_EVENT } from "@/lib/sampleClient";
@@ -92,15 +92,19 @@ function Status() {
 /** The bar above every app page: where you are, search, setup progress, help. */
 export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void }) {
   const path = usePathname();
-  const crumbs = crumbsFor(path);
+  const named = usePageName(path);
+  const crumbs = crumbsFor(path).map((c) => c.label === "Details" && named ? { ...c, label: named } : c);
   // Client pages share one layout title; name the tab after where you are.
   const here = crumbs.filter((c) => c.label !== "Details").at(-1)?.label;
   useEffect(() => {
     if (!here) return;
     const name = `${here} · FreshLien`;
-    // The router writes the layout title after navigation; set ours after it.
-    const t = [0, 120, 600].map((ms) => setTimeout(() => { document.title = name; }, ms));
-    return () => t.forEach(clearTimeout);
+    // The router writes the layout title at its own time after navigation; ours goes back on top.
+    const put = () => { if (document.title !== name) document.title = name; };
+    put();
+    const seen = new MutationObserver(put);
+    seen.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => seen.disconnect();
   }, [here, path]);
   return (
     <header className={s.bar}>
@@ -126,7 +130,6 @@ export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () =
         <kbd className="kbd">⌘K</kbd>
       </button>
       <div className={s.right}>
-        <TutorialButton />
         <Setup />
         <Status />
         <ThemeToggle />

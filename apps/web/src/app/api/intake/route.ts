@@ -13,7 +13,7 @@ const MAX_FILE = 4 * 1024 * 1024; // stays under the platform's request body lim
 // URL (JSON { url }). No other questions.
 export async function POST(req: Request) {
   const { user } = await currentUser();
-  if (!user && (hasSupabase || inviteOnly())) return Response.json({ redirect: "/demo" }, { status: 401 });
+  if (!user && (hasSupabase || inviteOnly())) return Response.json({ redirect: "/login" }, { status: 401 });
   try {
     const type = req.headers.get("content-type") ?? "";
     if (type.includes("multipart/form-data")) {

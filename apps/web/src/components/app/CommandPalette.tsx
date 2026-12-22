@@ -4,7 +4,9 @@ import { WALKTHROUGH, openWalkthrough } from "@/components/Walkthrough";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
-import type { Campaign, Lead } from "@/lib/types";
+import { sampleFor } from "@/lib/sample";
+import { accountIsEmpty, sampleHidden } from "@/lib/sampleClient";
+import type { Campaign, Lead, Reply } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace";
 import { allNav } from "./nav";
 import { useAccount } from "./useAccount";
@@ -17,7 +19,7 @@ type Cmd = { id: string; label: string; sub?: string; kind: Kind; icon: IconName
 
 const RECENT = "fl-palette-recent.v1";
 const GROUPS: Kind[] = ["Campaign", "Lead", "Page", "Action", "Help"];
-const GROUP_LABEL: Record<Kind, string> = { Campaign: "Campaigns", Lead: "Leads", Page: "Navigation", Action: "Quick actions", Help: "Help" };
+const GROUP_LABEL: Record<Kind, string> = { Campaign: "Campaigns", Lead: "People", Page: "Navigation", Action: "Quick actions", Help: "Help" };
 
 const shortcuts: Record<string, string> = {
   "/app": "A", "/app/campaigns": "C", "/app/inbox": "I",
@@ -38,7 +40,7 @@ export function CommandPalette() {
   const [q, setQ] = useState("");
   const [i, setI] = useState(0);
   const [recent, setRecent] = useState<string[]>([]);
-  const [remote, setRemote] = useState<{ campaigns: Campaign[]; leads: Lead[] } | null>(null);
+  const [remote, setRemote] = useState<{ campaigns: Campaign[]; leads: Lead[]; replies: Reply[] } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -54,19 +56,23 @@ export function CommandPalette() {
     let partial = false;
     const get = async <T,>(endpoint: string): Promise<T[]> => {
       try {
+        // The sample workspace is searchable too, so what is on screen can always be found.
         const res = await fetch(endpoint, { signal: controller.signal });
         if (res.ok) {
           const data = (await res.json())?.data;
-          if (Array.isArray(data)) return data;
+          if (Array.isArray(data)) {
+            const example = data.length || sampleHidden() ? undefined : sampleFor(endpoint);
+            return example !== undefined && await accountIsEmpty() ? example as T[] : data;
+          }
         }
       } catch { /* Navigation remains available if either request fails. */ }
       partial = true;
       return [];
     };
     setSearchStatus("loading");
-    Promise.all([get<Campaign>("/api/campaigns"), get<Lead>("/api/leads")]).then(([campaigns, leads]) => {
+    Promise.all([get<Campaign>("/api/campaigns"), get<Lead>("/api/leads"), get<Reply>("/api/inbox")]).then(([campaigns, leads, replies]) => {
       if (controller.signal.aborted) return;
-      setRemote({ campaigns, leads });
+      setRemote({ campaigns, leads, replies });
       setSearchStatus(partial ? "partial" : "ready");
     });
     return () => controller.abort();
@@ -82,7 +88,7 @@ export function CommandPalette() {
       { id: "pipeline", label: "Open the pipeline", kind: "Action", icon: "kanban", keywords: "stages interested call committed offer", run: go("/app/pipeline") },
       { id: "room", label: "Verify numbers in a data room", kind: "Action", icon: "deal-room", keywords: "stripe github proof seal", run: go("/app/room") },
       { id: "voice", label: "Find customers", kind: "Action", icon: "target", keywords: "voice dental demo calls", run: go("/app/new?book=customers") },
-      { id: "csv", label: "Export hot leads (CSV)", kind: "Action", icon: "export", keywords: "sheet excel spreadsheet download", run: go("/app/leads?export=csv") },
+      { id: "csv", label: "Export interested people (CSV)", kind: "Action", icon: "export", keywords: "sheet excel spreadsheet download", run: go("/app/leads?export=csv") },
       { id: "pdf", label: "Download PDF report", kind: "Action", icon: "report", keywords: "print board client export", run: go("/app/report") },
       { id: "upgrade", label: "Add emails", kind: "Action", icon: "upgrade", keywords: "upgrade pro scale billing", run: go("/app/billing#emails") },
       {
@@ -100,7 +106,8 @@ export function CommandPalette() {
       } satisfies Cmd] : []),
       ...allNav.filter((n) => !n.adminOnly || account.operator).map((n): Cmd => ({ id: n.href, label: n.label, kind: "Page", icon: n.icon, keywords: n.keywords ?? "", run: go(n.href) })),
       ...campaigns.map((c): Cmd => ({ id: `c:${c.id}`, label: c.name, sub: `${c.contacted.toLocaleString()} contacted · ${c.replies} replies`, kind: "Campaign", icon: "campaign", keywords: c.status, run: go(`/app/campaigns/${c.id}`) })),
-      ...(remote?.leads ?? []).map((l): Cmd => ({ id: `l:${l.id}`, label: l.name, sub: [l.title, l.company].filter(Boolean).join(" · "), kind: "Lead", icon: "people", keywords: `${l.email ?? ""} ${l.campaignName}`, run: go("/app/leads") })),
+      ...(remote?.leads ?? []).map((l): Cmd => ({ id: `l:${l.id}`, label: l.name, sub: [l.title, l.company].filter(Boolean).join(" · "), kind: "Lead", icon: "people", keywords: `${l.email ?? ""} ${l.campaignName}`, run: go(remote?.replies.some((r) => r.id === l.id) ? `/app/inbox?id=${encodeURIComponent(l.id)}` : "/app/leads") })),
+      ...(remote?.replies ?? []).filter((r) => !r.locked && !remote?.leads.some((l) => l.id === r.id || (l.email && l.email === r.email))).map((r): Cmd => ({ id: `l:${r.id}`, label: r.name, sub: [r.title, r.company].filter(Boolean).join(" · "), kind: "Lead", icon: "people", keywords: `${r.email ?? ""} ${r.campaignName}`, run: go(`/app/inbox?id=${encodeURIComponent(r.id)}`) })),
     ];
   }, [router, remote, ws.campaigns, account.operator, account.signedIn]);
 

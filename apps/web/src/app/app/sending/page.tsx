@@ -8,6 +8,7 @@ import { DemoBanner, timeAgo } from "@/components/app/ui";
 import { AreaChart } from "@/components/ui/charts";
 import { InlineError, Skeleton, StatusDot, Tag, useToast, type Tone } from "@/components/ui/kit";
 import { Blank, Field, Figures, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
+import { useSetup } from "@/components/app/useSetup";
 import type { SendingOverview } from "@/lib/sending";
 import s from "@/components/app/app.module.css";
 
@@ -31,6 +32,7 @@ export default function SendingPage() {
   const [blockErr, setBlockErr] = useState("");
   const [connecting, setConnecting] = useState(false);
   const toast = useToast();
+  const setup = useSetup();
 
   const load = useCallback(async () => {
     const [a, b] = await Promise.all([
@@ -58,6 +60,9 @@ export default function SendingPage() {
     e.preventDefault();
     setBlockErr("");
     if (!block.trim()) return;
+    const entries = block.split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
+    const wrong = entries.find((x) => !/^(?:[^\s@]+@)?(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/?$/i.test(x));
+    if (wrong) { setBlockErr(`“${wrong.slice(0, 60)}” isn’t an email address or a domain. Try jane@client.com or client.com, separated by commas.`); return; }
     setBlocking(true);
     try {
       const r = await fetch("/api/sending/suppress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: block }) });
@@ -79,7 +84,7 @@ export default function SendingPage() {
     const r = await fetch("/api/sending/live", { method: "POST" });
     const j = await r.json().catch(() => ({}));
     setConnecting(false);
-    if (j.connected) { toast({ tone: "ok", title: "Live events connected", body: "Replies and hot leads now arrive the moment they happen." }); void load(); }
+    if (j.connected) { toast({ tone: "ok", title: "Live events connected", body: "Replies now arrive the moment they happen." }); void load(); }
     else toast({ tone: "info", title: "Not connected yet", body: j.reason ?? j.error ?? "Try again." });
   }
 
@@ -90,7 +95,7 @@ export default function SendingPage() {
   const blockedPanel = (
     <Panel>
       <form onSubmit={addBlock} className={s.blockForm}>
-        <input className="input" value={block} onChange={(e) => setBlock(e.target.value)} placeholder="competitor.com, jane@client.com" aria-label="Emails or domains to block" />
+        <input className="input" value={block} aria-invalid={blockErr ? true : undefined} onChange={(e) => { setBlock(e.target.value); setBlockErr(""); }} placeholder="competitor.com, jane@client.com" aria-label="Emails or domains to block" />
         <button className="btn btn-signal btn-sm" type="submit" disabled={blocking || !block.trim()}>{blocking ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="block" size="sm" />}Block</button>
       </form>
       {blockErr && <p className="field-error" role="alert" style={{ margin: "0 16px 12px" }}><Icon name="alert" size="sm" />{blockErr}</p>}
@@ -166,7 +171,7 @@ export default function SendingPage() {
                   <button className="btn btn-signal btn-sm" type="submit" disabled={savingSender || sender.trim().length < 2}>{savingSender ? <Icon name="loader" size="sm" className="spin" /> : "Save"}</button>
                 </form>
               </Field>
-              <Field label="Live events" help={d?.live ? "Every reply is saved as it lands. People who ask to be forgotten are erased automatically." : "Replies, hot leads and booked calls arrive the moment they happen, instead of on refresh."}>
+              <Field label="Live events" help={d?.live ? "Every reply is saved as it lands. People who ask to be forgotten are erased automatically." : "Replies and booked calls arrive the moment they happen, instead of on refresh."}>
                 {d?.live ? <Tag tone="ok" live>Connected</Tag> : (
                   <button className="btn btn-ghost btn-sm" onClick={connect} disabled={connecting || !d}>{connecting ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="webhook" size="sm" />}Connect</button>
                 )}
@@ -175,6 +180,10 @@ export default function SendingPage() {
           </Section>
         </>
       ))}
+
+      {!operator && <Section title="Mailboxes">
+        <Panel><Field label="Your sending mailboxes" help={setup.text}>{setup.loading ? <Skeleton w={84} h={20} /> : <Tag tone={setup.tone}>{setup.tag}</Tag>}</Field></Panel>
+      </Section>}
 
       <Section title="How your emails go out">
         <Tiles min={230} items={[

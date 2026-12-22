@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { handToReply } from "@/lib/replyInsert";
 import { useToast } from "@/components/ui/kit";
 import { SUPABASE_ANON_KEY } from "@/lib/supabase/config";
 import { VerifiedNumbers } from "@/components/room/VerifiedNumbers";
@@ -222,20 +223,33 @@ function RoomTab({ room, act, reload }: { room: RoomFull; act: (body: object) =>
   );
 }
 
-function ShareTab({ room, act }: { room: RoomFull; act: (body: object) => Promise<boolean> }) {
+function ShareTab({ room, act, forWho, reply }: { room: RoomFull; act: (body: object) => Promise<boolean>; /** From the pipeline: who the link is for and the conversation to add it to. */ forWho: string; reply: string }) {
+  const router = useRouter();
   const toast = useToast();
-  const [label, setLabel] = useState("");
+  const [label, setLabel] = useState(forWho);
+  const [missing, setMissing] = useState(false);
+  const [made, setMade] = useState("");
+  const [editing, setEditing] = useState<{ id: string; label: string } | null>(null);
   const [requireEmail, setRequireEmail] = useState(true);
   const [allowDownload, setAllowDownload] = useState(false);
   const [busy, setBusy] = useState(false);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const visitsFor = (id: string) => room.visits.filter((v) => v.link_id === id);
 
-  async function create(e: React.FormEvent) {
-    e.preventDefault();
+  const empty = !room.items.some((i) => i.visible);
+
+  async function create(name: string) {
+    setMissing(!name);
+    if (!name) { document.getElementById("link-for")?.focus(); return; }
     setBusy(true);
-    if (await act({ op: "create-link", label, requireEmail, allowDownload })) { setLabel(""); toast({ tone: "ok", title: "Link created. Copy it into your email." }); }
+    if (await act({ op: "create-link", label: name, requireEmail, allowDownload })) { setMade(name); setLabel(""); toast({ tone: "ok", title: `Link created for ${name}` }); }
     setBusy(false);
+  }
+  const fresh = made ? room.links.filter((l) => l.label === made).sort((x, y) => y.created_at.localeCompare(x.created_at))[0] : undefined;
+  async function rename(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing?.label.trim()) return;
+    if (await act({ op: "update-link", linkId: editing.id, label: editing.label })) setEditing(null);
   }
   function copy(token: string) {
     void navigator.clipboard?.writeText(`${origin}/d/${token}`);
@@ -244,15 +258,26 @@ function ShareTab({ room, act }: { room: RoomFull; act: (body: object) => Promis
 
   return (
     <div className={s.share}>
-      <form className={s.linkForm} onSubmit={create}>
+      <form className={s.linkForm} onSubmit={(e) => { e.preventDefault(); void create(label.trim()); }} noValidate>
         <div className={s.sectionHead}><div><h2>Create a link</h2><p>One link per prospect, so you can see exactly who opened what.</p></div></div>
         <div className={s.linkRow}>
           <label className="field" style={{ flex: 1 }}>
             <span className="label">Who is this link for?</span>
-            <input className="input" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} placeholder={room.kind === "property" ? "e.g. Al Noor Family Office" : "e.g. Fieldline Ventures"} />
+            <input id="link-for" className="input" value={label} onChange={(e) => { setLabel(e.target.value); setMissing(false); }} aria-invalid={missing || undefined} maxLength={80} placeholder={room.kind === "property" ? "e.g. Al Noor Family Office" : "e.g. Fieldline Ventures"} />
+            {missing && <span className="field-error" role="alert"><Icon name="alert" size="sm" />Add a name, or create a general link.</span>}
           </label>
           <button className="btn btn-signal" disabled={busy}><Icon name="link" size="sm" />Create link</button>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void create("General link")} title="One link for anyone. You won’t know who it was made for.">General link</button>
         </div>
+        {empty && <p className={s.hint}><Icon name="alert" size="xs" />This room has no visible files yet. Anyone who opens a link sees an empty room.</p>}
+        {fresh && <div className={s.made} role="status">
+          <code>{origin.replace(/^https?:\/\//, "")}/d/{fresh.token}</code>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => copy(fresh.token)}><Icon name="copy" size="sm" />Copy</button>
+          {reply && <button type="button" className="btn btn-signal btn-sm" onClick={() => {
+            handToReply(reply, `Here is the data room: ${origin}/d/${fresh.token}`);
+            router.push(`/app/inbox?id=${encodeURIComponent(reply)}`);
+          }}><Icon name="reply" size="sm" />Add to reply</button>}
+        </div>}
         <div className={s.opts}>
           <label className={s.opt}><Toggle on={requireEmail} onChange={setRequireEmail} label="Ask for email" /><span><b>Ask for their email</b><small>Know who is reading, even if the link is forwarded.</small></span></label>
           <label className={s.opt}><Toggle on={allowDownload} onChange={setAllowDownload} label="Allow downloads" /><span><b>Allow downloads</b><small>Off means view-only in the browser.</small></span></label>
@@ -263,7 +288,7 @@ function ShareTab({ room, act }: { room: RoomFull; act: (body: object) => Promis
         <div className={s.cardHead}><h3>All links</h3><span className={s.muted}>{room.links.length} link{room.links.length === 1 ? "" : "s"}</span></div>
         {room.links.length === 0 ? <p className={s.emptyLine}>No links yet. Create one above for the first prospect you&rsquo;re talking to.</p> : (
           <table className={s.table}>
-            <thead><tr><th>Link</th><th className={s.hideSm}>Created</th><th>Activity</th><th>Active</th><th aria-label="Copy" /></tr></thead>
+            <thead><tr><th>Link</th><th className={s.hideSm}>Created</th><th>Activity</th><th>Active</th><th aria-label="Actions" /></tr></thead>
             <tbody>
               {room.links.map((l) => {
                 const vs = visitsFor(l.id);
@@ -271,11 +296,13 @@ function ShareTab({ room, act }: { room: RoomFull; act: (body: object) => Promis
                 const secs = vs.reduce((n, v) => n + v.seconds, 0);
                 return (
                   <tr key={l.id} data-hidden={!l.active || undefined}>
-                    <td><span className={s.linkCell}><b>{l.label}</b><small>{origin.replace(/^https?:\/\//, "")}/d/{l.token.slice(0, 8)}…{l.require_email ? " · email required" : ""}{l.allow_download ? " · downloads on" : ""}</small></span></td>
+                    <td>{editing?.id === l.id ? <form className={s.rename} onSubmit={rename}><input className="input" autoFocus aria-label="Link name" maxLength={80} value={editing.label} onChange={(e) => setEditing({ id: l.id, label: e.target.value })} onKeyDown={(e) => { if (e.key === "Escape") setEditing(null); }} /><button className="btn btn-signal btn-xs" disabled={!editing.label.trim()}>Save</button></form> : <span className={s.linkCell}><b>{l.label}</b><small>{origin.replace(/^https?:\/\//, "")}/d/{l.token.slice(0, 8)}…{l.require_email ? " · email required" : ""}{l.allow_download ? " · downloads on" : ""}</small></span>}</td>
                     <td className={s.hideSm}>{date(l.created_at)}</td>
                     <td><span className={s.activity}><span><b>{vs.length}</b>views</span><span><b>{viewers}</b>unique</span><span><b>{vs.length ? fmtDuration(Math.round(secs / vs.length)) : "–"}</b>avg. time</span></span></td>
                     <td><Toggle on={l.active} label={`Link active: ${l.label}`} onChange={(v) => void act({ op: "update-link", linkId: l.id, active: v })} /></td>
-                    <td><button className={s.iconBtn} onClick={() => copy(l.token)} aria-label={`Copy link for ${l.label}`}><Icon name="copy" size="sm" /></button></td>
+                    <td><button className={s.iconBtn} onClick={() => copy(l.token)} aria-label={`Copy link for ${l.label}`} title="Copy link"><Icon name="copy" size="sm" /></button>
+                      <button className={s.iconBtn} onClick={() => setEditing({ id: l.id, label: l.label })} aria-label={`Rename ${l.label}`} title="Rename"><Icon name="pen" size="sm" /></button>
+                      <button className={s.iconBtn} onClick={() => { if (confirm(`Delete the link for ${l.label}? It stops working and its visits are removed.`)) void act({ op: "delete-link", linkId: l.id }); }} aria-label={`Delete ${l.label}`} title="Delete"><Icon name="trash" size="sm" /></button></td>
                   </tr>
                 );
               })}
@@ -497,13 +524,6 @@ function DataRoom() {
             </div>
           </div>
 
-          {tab === "room" && <div style={{ marginBottom: 18 }}>
-            <Overview label="Room overview" items={[
-              { label: "Files", icon: "folder", value: room.items.length.toLocaleString() },
-              { label: "Share links", icon: "link", tone: "violet", value: shown.links.length.toLocaleString(), select: () => go({ tab: "share" }) },
-              { label: "Visits", icon: "eye", tone: "green", value: shown.visits.length.toLocaleString(), select: () => go({ tab: "analytics" }) },
-            ]} />
-          </div>}
           <div className={s.tabs} role="tablist">
             {TABS.map((t) => (
               <button key={t.k} role="tab" aria-selected={tab === t.k} className={s.tab} onClick={() => go({ tab: t.k })}>
@@ -512,8 +532,15 @@ function DataRoom() {
             ))}
           </div>
 
+          {tab === "room" && <div style={{ marginBottom: 18 }}>
+            <Overview label="Room overview" items={[
+              { label: "Files", icon: "folder", value: room.items.length.toLocaleString() },
+              { label: "Share links", icon: "link", tone: "violet", value: shown.links.length.toLocaleString(), select: () => go({ tab: "share" }) },
+              { label: "Visits", icon: "eye", tone: "green", value: shown.visits.length.toLocaleString(), select: () => go({ tab: "analytics" }) },
+            ]} />
+          </div>}
           {tab === "room" && <RoomTab key={room.id} room={room} act={act} reload={loadRoom} />}
-          {tab === "share" && <ShareTab room={shown} act={act} />}
+          {tab === "share" && <ShareTab key={room.id} room={shown} act={act} forWho={(params.get("for") ?? "").slice(0, 80)} reply={params.get("reply") ?? ""} />}
           {tab === "analytics" && <AnalyticsTab room={shown} />}
           {tab === "verified" && <VerifiedNumbers />}
         </>

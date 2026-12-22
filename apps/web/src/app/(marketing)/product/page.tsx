@@ -5,7 +5,7 @@ import { Network } from "@/components/marketing/landing/Network";
 import { pageMeta } from "@/lib/seo";
 import s from "@/components/marketing/landing/story.module.css";
 
-export const metadata = pageMeta({ path: "/product", title: "Product tour", description: "Follow an example campaign from a product website to a booked call. Watch the FreshLien workspace tutorials." });
+export const metadata = pageMeta({ path: "/product", title: "Product tour", description: "Follow an example campaign from a product website to a booked call." });
 
 export default function ProductPage() {
   return (
@@ -19,8 +19,8 @@ export default function ProductPage() {
           </header>
           <ProductTour />
           <div className={s.actions}>
-            <Link className="btn btn-primary" href="/demo">Book a demo</Link>
-            <Link className="btn btn-ghost" href="#tutorials">Browse tutorials</Link>
+            <Link className="btn btn-primary" href="/signup">Start free</Link>
+            <Link className="btn btn-ghost" href="#how-it-works">Watch the demo</Link>
           </div>
         </div>
       </section>

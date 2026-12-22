@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
   const opened = token === "demo" ? { ok: true as const, payload: sampleRoom() } : openRoom(token);
   return {
-    title: opened.ok ? `${opened.payload.company} · Deal Room` : "Deal Room",
+    title: opened.ok ? `${opened.payload.company} · Data Room` : "Data Room",
     robots: { index: false, follow: false },
   };
 }

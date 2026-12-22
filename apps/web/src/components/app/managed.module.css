@@ -1,0 +1,20 @@
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.back:hover { color: var(--fg); }
+.track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 20px; list-style: none; }
+.track li { display: grid; gap: 4px; align-content: start; padding-top: 14px; border-top: 2px solid var(--line-2); font-size: 14px; }
+.track li[data-state="done"] { border-color: var(--ok); }
+.track li[data-state="now"] { border-color: var(--signal); }
+.track small { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.mark { display: grid; place-items: center; width: 22px; height: 22px; margin-bottom: 4px; border-radius: 50%; background: var(--bg-3); color: var(--muted); font-size: 12px; font-weight: 600; }
+.track li[data-state="done"] .mark { background: var(--ok); color: var(--bg-2); }
+.track li[data-state="now"] .mark { background: var(--signal); color: var(--signal-ink); }
+.foot { margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.foot:first-child { border-top: 0; }
+.long { max-width: 56ch; font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.mail { display: grid; gap: 10px; padding: 18px 20px; font-size: 14px; }
+.mail p, .follow p { margin: 0; white-space: pre-line; line-height: 1.6; color: var(--fg-2); overflow-wrap: anywhere; }
+.follow { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); font-size: 13.5px; }
+@media (max-width: 640px) {
+  .track { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .follow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

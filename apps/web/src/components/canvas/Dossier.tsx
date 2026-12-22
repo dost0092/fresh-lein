@@ -91,7 +91,7 @@ export function DossierPanel({ deal, onClose, onGenerate, onEdit, onState }: Pro
 
                 {!dossier ? (
                   <div className={s.emptyDossier}>
-                    <p>No dossier yet. The agent looks for one recent public statement by {d.person.name.split(" ")[0]} and writes a 50-word email that cites it.</p>
+                    <p>No dossier yet. Autopilot looks for one recent public statement by {d.person.name.split(" ")[0]} and writes a 50-word email that cites it.</p>
                     <button className="btn btn-primary" onClick={generate} disabled={busy}>{busy ? <><Icon name="loader" size="sm" className="spin" /> Researching…</> : "Build dossier"}</button>
                     {err && <p className={s.err}>{err}</p>}
                   </div>

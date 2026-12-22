@@ -23,7 +23,7 @@ const CHAPTERS: { id: ChapterId; label: string; title: string; nav: string; crum
 ];
 const NAV: { group: string; items: { label: string; icon: IconName }[] }[] = [
   { group: "Outreach", items: [{ label: "Home", icon: "home" }, { label: "Campaigns", icon: "campaign" }] },
-  { group: "Conversations", items: [{ label: "Inbox", icon: "inbox" }, { label: "Pipeline", icon: "kanban" }, { label: "Hot leads", icon: "leads" }] },
+  { group: "Conversations", items: [{ label: "Inbox", icon: "inbox" }, { label: "Pipeline", icon: "kanban" }, { label: "Interested", icon: "leads" }] },
   { group: "Proof", items: [{ label: "Data Room", icon: "deal-room" }, { label: "Analytics", icon: "report" }] },
 ];
 const LENGTH = 8000;

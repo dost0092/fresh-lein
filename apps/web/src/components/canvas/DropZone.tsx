@@ -44,7 +44,7 @@ export const ACTIVE_BOARD = "fl-active-board";
 export function DropZone({ onReady, landing = false, hero = false }: { onReady?: (boardId: string) => void; landing?: boolean; hero?: boolean }) {
   const ws = useWorkspace();
   function reviewWebsite() {
-    if (hero || landing) { router.push("/demo"); return; }
+    if (hero || landing) { router.push("/scan"); return; }
     const site = productDomain(url);
     if (!site) return setErr("Enter a public website like yourcompany.com.");
     try { sessionStorage.setItem("fl:website", site); } catch { /* Review manually. */ }
@@ -74,14 +74,14 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
     try {
       const res = await fetch("/api/intake", { method: "POST", body, headers: kind === "link" ? { "Content-Type": "application/json" } : undefined });
       const out = await res.json() as IntakeResult & { error?: string };
-      if (res.status === 401) { router.replace("/demo"); return; }
+      if (res.status === 401) { router.replace("/signup"); return; }
       if (!res.ok) throw new Error(out.error ?? "Couldn't read that.");
       const board = boardFromIntake(out);
       ws.addBoard(board);
       if (onReady) onReady(board.id);
       else {
         try { localStorage.setItem(ACTIVE_BOARD, board.id); } catch { /* storage unavailable */ }
-        // On the front page the result opens as a public preview; the app is invite-only.
+        // On the front page the result opens as a public preview.
         router.push(hero ? "/preview" : "/app/canvas");
       }
     } catch (e) {
@@ -194,7 +194,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
           ) : (
             <div className={s.dropInner} key="ask">
               <span className={s.dropIcon}><Icon name="agent" size="lg" /></span>
-              <Title className={s.dropTitle}>Tell the agent <span className={`serif ${s.accent}`}>who you need</span></Title>
+              <Title className={s.dropTitle}>Tell Autopilot <span className={`serif ${s.accent}`}>who you need</span></Title>
               <p className={s.dropSub}>One sentence is enough. It plans the search, finds the people and drafts the emails for you to approve.</p>
               <div className={s.goals}>
                 {GOALS.map((g) => (
@@ -212,7 +212,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
                   aria-label="Describe who you need"
                   rows={2}
                 />
-                <button className="btn btn-signal btn-sm" type="submit" disabled={!ask.trim()}>{hero ? "Plan it on a call" : "Ask the agent"} <Icon name="arrow-right" size="xs" /></button>
+                <button className="btn btn-signal btn-sm" type="submit" disabled={!ask.trim()}>{hero ? "Plan it on a call" : "Ask Autopilot"} <Icon name="arrow-right" size="xs" /></button>
               </form>
             </div>
           )}

@@ -65,7 +65,7 @@ export function AutopilotBrief({ owner, project, ready, canSearch, preview }: { 
             setText(goals[goal].example);
             input.current?.focus();
           }}>Use the example</button>}
-          <button className="btn btn-signal" disabled={!valid || !ready || pending}>{pending ? "Opening…" : scan || (goal === "customers" && !manual) ? "Scan website" : canSearch ? "Build my plan" : "Prepare brief"} <Icon name="arrow-right" size="sm" /></button>
+          <button className="btn btn-signal" disabled={!valid || !ready || pending}>{pending ? "Opening…" : scan || (goal === "customers" && !manual) ? "Scan website" : canSearch ? "Build my plan" : "Review my brief"} <Icon name="arrow-right" size="sm" /></button>
         </div>
       </div>
       <p id="brief-status" aria-live="polite" className={h.status}>

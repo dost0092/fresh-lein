@@ -4,7 +4,7 @@ import type { User } from "@supabase/supabase-js";
 import { accessAdmin, forgetAccess, isAdminEmail, statusOf, type Access } from "./access";
 import { EMAIL_RE } from "./validate";
 
-// The operator's side of invite-only access: who is waiting, who is in, and the switch for each.
+// The admin's side of access: every account, and the switch to shut one out or let it back in.
 
 export type Client = { id: string; email: string; name: string; createdAt: string; lastSignIn: string | null; status: Access; admin: boolean; via: string };
 
@@ -13,7 +13,7 @@ const nameOf = (u: User) => {
   return String(m.full_name ?? m.name ?? "").trim();
 };
 
-async function allUsers(): Promise<User[]> {
+export async function allUsers(): Promise<User[]> {
   const db = accessAdmin();
   if (!db) return [];
   const out: User[] = [];
@@ -53,7 +53,7 @@ export async function setAccess(rawEmail: string, status: "approved" | "revoked"
   if (!db) return { ok: false, error: "Accounts aren't connected on this server." };
   const email = rawEmail.trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return { ok: false, error: "Enter a full email address." };
-  if (status === "revoked" && isAdminEmail(email)) return { ok: false, error: "That's an operator account. Remove it from FRESHLIEN_ADMIN_EMAILS first." };
+  if (status === "revoked" && isAdminEmail(email)) return { ok: false, error: "That's an admin account, so it can't be shut out." };
   const user = (await allUsers()).find((u) => u.email?.toLowerCase() === email);
   if (!user) {
     if (status === "revoked") return { ok: false, error: "No account with that email." };

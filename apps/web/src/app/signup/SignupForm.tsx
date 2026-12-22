@@ -21,6 +21,7 @@ export function SignupForm() {
   const [email, setEmail] = useState("");
   const [goal, setGoal] = useState("");
   const [plan, setPlan] = useState("");
+  const [after, setAfter] = useState("");
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -31,9 +32,12 @@ export function SignupForm() {
     const q = new URLSearchParams(window.location.search);
     setGoal(q.get("prompt") ?? "");
     setPlan(q.get("plan") ?? "");
+    const n = q.get("next");
+    if (n && n.startsWith("/app") && !n.includes("\\")) setAfter(n);
   }, []);
 
   function nextPath() {
+    if (after) return after;
     const next = new URLSearchParams();
     if (goal) next.set("prompt", goal);
     if (plan) next.set("plan", plan);
@@ -46,6 +50,7 @@ export function SignupForm() {
     setError("");
     if (!name.trim() || !EMAIL_RE.test(email.trim())) return;
     save({ ...profile, name: name.trim(), email: email.trim() });
+    if (goal.trim()) try { sessionStorage.setItem("fl:prompt", goal.trim().slice(0, 1200)); } catch { /* they can type it again */ }
     if (!hasSupabase) { setError("Accounts aren't connected on this server yet."); return; }
     setBusy(true);
     const err = await sendCode(email.trim(), { create: true, name: name.trim() });
@@ -73,9 +78,9 @@ export function SignupForm() {
         <div>
           <p className={s.eyebrow}>100 emails free</p>
           <h1 className={s.title}>Let’s get you <em>replies.</em></h1>
-          <p className={s.sub}>100 emails free. Approve the plan once and it runs on its own.</p>
+          <p className={s.sub}>No card needed. Send us your first campaign today and our team sets it up within 1 day.</p>
         </div>
-        <GoogleButton next="/app" label="Sign up with Google" />
+        <GoogleButton next={after || "/app"} label="Sign up with Google" />
         <label className="field">
           <span className="label">Your name</span>
           <input className="input" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Doe" autoFocus autoComplete="name" aria-invalid={(touched && !name.trim()) || undefined} />

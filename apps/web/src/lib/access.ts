@@ -1,25 +1,33 @@
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
+import { sha256 } from "@/lib/sha256";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 
-// FreshLien is invite-only: an account uses the app once it's approved, after a call or an email.
-// Access lives on the account itself (app_metadata.access), so it travels in the session token and
+// Anyone can sign up and use the app. An operator can revoke an account at any time.
+// FRESHLIEN_INVITE_ONLY=on closes sign-up again: then an account needs approval first. Access lives on the account itself (app_metadata.access), so it travels in the session token and
 // most checks cost nothing. Accounts made before the cutoff keep the access they already had.
 // Safe in the middleware (edge) and on the server; never import it into browser code.
 
 export type Access = "approved" | "revoked" | "pending";
 
-/** FRESHLIEN_INVITE_ONLY=off reopens self-serve sign-up without a code change. */
-export const inviteOnly = () => (process.env.FRESHLIEN_INVITE_ONLY ?? "on").trim().toLowerCase() !== "off";
+/** Off by default: sign-up is open. FRESHLIEN_INVITE_ONLY=on closes it without a code change. */
+export const inviteOnly = () => (process.env.FRESHLIEN_INVITE_ONLY ?? "off").trim().toLowerCase() === "on";
 
 const CUTOFF = Date.parse(process.env.FRESHLIEN_ACCESS_CUTOFF || "2026-12-14T00:00:00Z");
 
 const list = (v?: string) => (v ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 const lower = (e?: string | null) => String(e ?? "").trim().toLowerCase();
 
-/** Operators run FreshLien itself; they always have access. */
+// The two people who run FreshLien. Only these can open the admin dashboard, and no setting can
+// add a third. This repository is public, so the addresses are kept as SHA-256 digests.
+const ADMINS = new Set([
+  "63e40c888b809628172b3e85fb83746525af572e1e017845e7debc8d2d1a99aa",
+  "ea25ea45385a238e6245bcbe64ffe4da071e0a2ad4e5d8a509fa3bf9f79a672f",
+]);
+
+/** Admins run FreshLien itself; they always have access. */
 export function isAdminEmail(email?: string | null) {
   const e = lower(email);
-  return Boolean(e) && list(process.env.FRESHLIEN_ADMIN_EMAILS).includes(e);
+  return Boolean(e) && ADMINS.has(sha256(e));
 }
 
 /** FRESHLIEN_ALLOWED_EMAILS: full addresses or whole domains ("acme.com"), no approval needed. */
@@ -58,25 +66,29 @@ export const forgetAccess = (id: string) => seen.delete(id);
  * token was issued isn't in it yet. Fails closed when the record can't be read.
  */
 export async function hasAccess(u: { id: string; email?: string | null; app_metadata?: Record<string, unknown> | null }, auth: SupabaseClient["auth"]): Promise<boolean> {
-  if (!inviteOnly()) return true;
+  // Open sign-up: everyone except an account that was revoked.
+  const allowed = (s: Access) => s === "approved" || (s === "pending" && !inviteOnly());
+  if (u.app_metadata?.access === "revoked" && !inviteOnly()) return false;
   if (u.app_metadata?.access === "approved") return true;
   if (u.app_metadata?.access !== "revoked" && (isAdminEmail(u.email) || allowListed(u.email))) return true;
   const db = accessAdmin();
   if (!db) {
     // Without an admin key, verify the current account instead of granting access by default.
     const { data } = await auth.getUser();
-    return !!data.user && data.user.id === u.id && statusOf(data.user) === "approved";
+    return !!data.user && data.user.id === u.id && allowed(statusOf(data.user));
   }
   const hit = seen.get(u.id);
   if (hit && hit.until > Date.now()) return hit.ok;
   const { data, error } = await db.auth.admin.getUserById(u.id);
-  if (error || !data?.user) return false;
+  // The record can't be read right now: while sign-up is open, the token itself decides.
+  if (error || !data?.user) return !inviteOnly() && allowed(u.app_metadata?.access === "revoked" ? "revoked" : "pending");
+
   const status = statusOf(data.user as User);
-  const ok = status === "approved";
+  const ok = allowed(status);
   // An account kept from before the cutoff gets the flag, so its next token carries it.
-  if (ok && data.user.app_metadata?.access !== "approved") {
+  if (status === "approved" && data.user.app_metadata?.access !== "approved") {
     await db.auth.admin.updateUserById(u.id, { app_metadata: { access: "approved" } }).catch(() => {});
   }
-  seen.set(u.id, { ok, until: Date.now() + (ok ? 300_000 : 10_000) });
+  seen.set(u.id, { ok, until: Date.now() + (ok ? 45_000 : 10_000) });
   return ok;
 }

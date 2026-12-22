@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { ManagedCampaign } from "@/components/app/ManagedCampaign";
+import { kindOf, stageLabel, stageOf } from "@/lib/stages";
 import { useUpgrade } from "@/components/app/Upgrade";
 import { ReviewPanel } from "@/components/app/ReviewPanel";
 import { CopyEditor, StepPerformanceTable } from "@/components/app/CampaignInsights";
 import { DemoBanner, StatusBadge, downloadFile, pct, toCsv, useSourced } from "@/components/app/ui";
 import { useAccount } from "@/components/app/useAccount";
 import { handOffBrief } from "@/lib/brief";
+import { useNamePage } from "@/lib/pageTitle";
 import { useWorkspace } from "@/lib/workspace";
 import { isSampleId } from "@/lib/sample";
 import { workspaceFetch } from "@/lib/sampleClient";
@@ -50,8 +53,11 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   const router = useRouter();
 
   const local = ws.campaigns.find((c) => c.id === id);
-  const server = remote.data?.find((c) => c.id === id);
+  const server = remote.data?.find((c) => c.id === id || c.recordId === id);
   const c = local ? { ...local, ...(server ?? {}) } : server;
+  // A link made before the campaign went live carries our record id: move it to the current one.
+  useEffect(() => { if (server && server.id !== id) router.replace(`/app/campaigns/${server.id}`); }, [server, id, router]);
+  useNamePage(c?.name);
 
   if (!ws.ready || (remote.loading && !local)) return <div className={s.missing} role="status">Loading campaign…<span className="spin" style={{ width: 16, height: 16, border: "2px solid var(--line-2)", borderTopColor: "var(--signal)", borderRadius: "50%" }} /></div>;
   if (remote.error) return <div className={s.missing} role="alert">
@@ -69,7 +75,11 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
     );
   }
 
-  const p = local?.proposal;
+  if (c.managed) return <ManagedCampaign c={c} reload={remote.reload} />;
+
+  const p = local?.proposal ?? c.proposal;
+  const kind = kindOf(c.goal, project?.vertical);
+  const answered = (inbox.data ?? []).filter((r) => r.campaignId === id);
   const volume = c.peopleFound ?? local?.volume;
   const sent = c.metricsUnavailable ? "—" : c.contacted.toLocaleString();
   const goal = p?.goal ?? c.goal;
@@ -190,7 +200,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
         </nav>
         <section id="node-panel" aria-label="Selected campaign details" className={open === "activity" ? s.open : s.panel}>
         {open === "activity" && (
-          <CampaignActivity loading={inbox.loading && !inbox.data} error={inbox.error} replies={(inbox.data ?? []).filter((r) => r.campaignId === id)} status={c.status} />
+          <CampaignActivity loading={inbox.loading && !inbox.data} error={inbox.error} replies={answered} status={c.status} />
         )}
 
         {open === "brief" && (
@@ -203,7 +213,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                 <div className={s.kvRow}><span>Industries</span><div className={s.tags}>{p.targetIndustries.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
                 <div className={s.kvRow}><span>Where</span><div className={s.tags}>{p.locations.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
                 <div className={s.kvRow}><span>Company size</span><span>{p.companySize ?? "Any"}</span></div>
-                <div className={s.kvRow}><span>Budget</span><span>{c.dailyBudgetUsd != null ? `$${c.dailyBudgetUsd}/day` : "—"}</span></div>
+                <div className={s.kvRow}><span>Offer</span><span>{p.offer || "—"}</span></div>
               </div>
             ) : !server?.brief && <p className={s.note}>No original brief was saved with this campaign.</p>}
             {server?.approvedAt && (
@@ -239,7 +249,18 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                   </div>
                 ))}
               </div>
-            ) : <p className={s.note}>{c.status === "review" ? "See the review section above for matches and first emails." : "Individual matches aren’t available in this view. Open Replies to see responses."}</p>}
+            ) : answered.length > 0 ? (<>
+              <p className={s.note}>The {answered.length} {answered.length === 1 ? "person" : "people"} who answered so far.</p>
+              <div className={s.list}>
+                {answered.map((r) => (
+                  <div key={r.id} className={s.row}>
+                    <span className={s.avatar}>{r.locked ? <Icon name="lock" size="xs" /> : initials(r.name)}</span>
+                    <div className={s.rowMeta}><div style={{ fontWeight: 500 }}>{r.locked ? r.card?.who ?? "Locked reply" : r.name}</div><div>{r.locked ? r.card?.facts[0] ?? r.teaser : [r.title, r.company].filter(Boolean).join(" · ")}</div></div>
+                    <span className="badge">{stageLabel(stageOf(r), kind)}</span>
+                  </div>
+                ))}
+              </div>
+            </>) : <p className={s.note}>{c.status === "review" ? "See the review section above for matches and first emails." : <>People appear here as they answer. <button type="button" className="link" onClick={() => setOpen("activity")}>Open Activity</button></>}</p>}
             {locked > 0 && (
               <div className={`${s.list} ${s.lockedList}`}>
                 {Array.from({ length: 5 }, (_, i) => (
@@ -278,7 +299,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             <div><h2 className={s.panelTitle}>{sent} emails sent</h2></div>
             <div className={s.kv}>
               <div className={s.kvRow}><span>Plan</span><span style={{ textTransform: "capitalize" }}>{account.plan}</span></div>
-              <div className={s.kvRow}><span>Daily budget</span><span>{c.dailyBudgetUsd != null ? `$${c.dailyBudgetUsd}/day` : "—"}</span></div>
+              <div className={s.kvRow}><span>Daily limit</span><span>{c.dailyPace ? `Up to ${c.dailyPace} emails` : c.dailyBudgetUsd != null ? `$${c.dailyBudgetUsd}` : "Not set"}</span></div>
               <div className={s.kvRow}><span>Status</span><StatusBadge automatic={c.autopilot} status={c.status} /></div>
             </div>
             <p className={s.note}>Emails go out gradually during working hours in each person’s time zone, a few at a time, the way a person would send them.</p>

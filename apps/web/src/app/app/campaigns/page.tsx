@@ -16,7 +16,7 @@ import s from "@/components/app/app.module.css";
 import controls from "@/components/app/canvas.module.css";
 
 const goalLabel: Record<string, string> = { investors: "Investors", buyers: "Buyers", customers: "Customers", partners: "Partners", hiring: "Hiring" };
-type Filter = "all" | "live" | "paused" | "attention";
+type Filter = "all" | "setup" | "live" | "paused" | "attention";
 type Row = Campaign & { volume?: number; sending?: number; locked?: number };
 
 type Column = "name" | "status" | "people" | "contacted" | "rate" | "interested";
@@ -29,6 +29,7 @@ function sortValue(c: Row, key: Column) {
 }
 
 function group(c: Campaign): Exclude<Filter, "all"> {
+  if (c.status === "queued" || c.status === "setup") return "setup";
   if (c.status === "active" || c.status === "launching" || (c.status === "review" && c.autopilot)) return "live";
   return c.status === "paused" || c.status === "stopped" ? "paused" : "attention";
 }
@@ -80,6 +81,7 @@ export default function CampaignsPage() {
       const res = await workspaceFetch(`/api/campaigns/${c.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't update.");
+      if (json.requested) { toast({ tone: "ok", title: action === "pause" ? "Pause requested" : "Resume requested", body: "Our team confirms it on the campaign page." }); return; }
       const status = action === "pause" ? "paused" : "active";
       setData((list) => list?.map((x) => (x.id === c.id ? { ...x, status } : x)) ?? null);
       ws.patchCampaign(c.id, { status });
@@ -120,7 +122,7 @@ export default function CampaignsPage() {
           { label: "Running", icon: "campaign", value: loading ? "—" : live, hint: `${all.filter(c => c.autopilot && group(c) === "live").length} on Autopilot`, selected: filter === "live", select: () => { setFilter(filter === "live" ? "all" : "live"); setSelected([]); } },
           { label: "Emails sent", icon: "send", value: loading || unavailable ? "—" : totals.contacted.toLocaleString(), hint: unavailable ? "Incomplete data" : "All time", href: "/app/analytics" },
           { label: "Reply rate", icon: "reply", tone: "violet", value: loading || unavailable || !totals.contacted ? "—" : `${((totals.replies / totals.contacted) * 100).toFixed(1)}%`, hint: unavailable ? "Incomplete data" : `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}`, href: "/app/inbox" },
-          { label: "Interested", icon: "leads", tone: "green", value: loading || unavailable ? "—" : totals.interested.toLocaleString(), hint: "See hot leads", href: "/app/leads" },
+          { label: "Interested", icon: "leads", tone: "green", value: loading || unavailable ? "—" : totals.interested.toLocaleString(), hint: "See who", href: "/app/leads" },
         ]} />
       </Section>}
 
@@ -129,6 +131,7 @@ export default function CampaignsPage() {
           {(loading || all.length > 0) && <div className={sheet.toolbar}>
             <Seg label="Filter" value={filter} onChange={(value: Filter) => { setFilter(value); setSelected([]); }} options={[
               { id: "all", label: "All", n: all.length },
+              ...(count("setup") ? [{ id: "setup" as const, label: "Setting up", n: count("setup") }] : []),
               { id: "live", label: "Running", n: count("live") },
               { id: "paused", label: "Paused", n: count("paused") },
               { id: "attention", label: "Needs you", n: count("attention") },
@@ -176,7 +179,7 @@ export default function CampaignsPage() {
                       {hasPeople && <td data-metric="People" className={sheet.r}>
                         {c.peopleFound != null ? c.peopleFound.toLocaleString() : c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">–</span>}
                       </td>}
-                      <td data-metric="Emails sent" className={sheet.r}>{c.metricsUnavailable ? "—" : c.contacted.toLocaleString()}</td>
+                      <td data-metric="Sent" className={sheet.r}>{c.metricsUnavailable ? "—" : c.contacted.toLocaleString()}</td>
                       <td data-metric="Reply rate" className={sheet.r}>{c.metricsUnavailable ? "—" : rate(c)}</td>
                       <td data-metric="Interested" className={sheet.r}>{c.metricsUnavailable ? "—" : c.interested}</td>
                       <td className={sheet.r}>

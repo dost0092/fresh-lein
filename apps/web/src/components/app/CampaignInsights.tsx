@@ -84,14 +84,14 @@ export function CopyEditor({ id }: { id: string }) {
     <form className={s.copy} onSubmit={save}>
       <div className={s.copyHead}>
         <span className="label-mono">First email{demo ? " · sample" : ""}</span>
-        <Segmented label="How the first email is written" value={mode} onChange={setMode} options={[{ value: "instructions", label: "Agent writes it" }, { value: "my_copy", label: "My copy" }]} />
+        <Segmented label="How the first email is written" value={mode} onChange={setMode} options={[{ value: "instructions", label: "Autopilot writes it" }, { value: "my_copy", label: "My copy" }]} />
       </div>
       {mode === "my_copy" && (
         <input className="input" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" aria-label="Subject" maxLength={200} />
       )}
       <textarea
         className="input" rows={mode === "my_copy" ? 8 : 5} value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000}
-        aria-label={mode === "my_copy" ? "Email body" : "Guidance for the agent"}
+        aria-label={mode === "my_copy" ? "Email body" : "Guidance for Autopilot"}
         placeholder={mode === "my_copy" ? "Hi {{first_name}}, …" : "What to stress, what to avoid, the one ask. Your autopilot writes each email from this and the person’s role and company."}
       />
       {warnings.length > 0 && <ul className={s.warn}>{warnings.map((w) => <li key={w}><Icon name="alert" size="xs" />{w}</li>)}</ul>}

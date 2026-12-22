@@ -12,9 +12,9 @@ import { PageTitle, sheet } from "@/components/app/Sheet";
 
 export default function Report() {
   const ws = useWorkspace();
-  const an = useSourced<Analytics>("/api/analytics", { sample: false });
-  const camps = useSourced<Campaign[]>("/api/campaigns", { sample: false });
-  const leads = useSourced<Lead[]>("/api/leads", { sample: false });
+  const an = useSourced<Analytics>("/api/analytics");
+  const camps = useSourced<Campaign[]>("/api/campaigns");
+  const leads = useSourced<Lead[]>("/api/leads");
   const [format, setFormat] = useState<"full" | "summary">("full");
   const summary = format === "summary";
   const demo = an.demo || camps.demo || (!summary && leads.demo) || ws.campaigns.some((c) => c.demo);
@@ -41,7 +41,7 @@ export default function Report() {
           <div>
             <p className={sheet.eyebrow}><Link href="/app/analytics" className={r.back}><Icon name="arrow-left" size="xs" />Analytics</Link></p>
             <PageTitle>PDF report</PageTitle>
-            <p className={sheet.sub}>Preview campaign results and warm leads. Choose Save as PDF in the print dialog to download your report.</p>
+            <p className={sheet.sub}>Preview campaign results and interested people. Choose Save as PDF in the print dialog to download your report.</p>
           </div>
           <div className={sheet.headActions}>
             <button className="btn btn-primary btn-sm" disabled={busy || !!incomplete} onClick={() => window.print()}><Icon name="print" size="sm" />Save as PDF</button>
@@ -68,8 +68,9 @@ export default function Report() {
       ) : <article className={r.paper} aria-label="Report preview">
         <header className={r.top}>
           <span className={r.brand}><LogoMark size={18} />FreshLien</span>
-          <span className={r.date}>{today}{demo && " · contains sample data"}</span>
+          <span className={r.date}>{today}</span>
         </header>
+        {demo && <p className={r.sample}><b>Sample</b> Fictional people and results. Your own report replaces this when a campaign runs.</p>}
         <h2 className={r.title}>{summary ? "Client summary" : "Outreach report"}</h2>
         <p className={r.lede}>All-time account performance and campaign results</p>
 
@@ -91,14 +92,14 @@ export default function Report() {
         </section>
 
         {!summary && <section className={r.section}>
-          <h3>Hot leads</h3>
+          <h3>Interested people</h3>
           <table className={r.table}>
             <thead><tr><th>Name</th><th>Company</th><th>Campaign</th><th>Status</th></tr></thead>
             <tbody>
               {(leads.data ?? []).map((l) => (
                 <tr key={l.id}><td><b>{l.name}</b>{l.title && <span className={r.sub}>{l.title}</span>}</td><td data-label="Company">{l.company}</td><td data-label="Campaign">{l.campaignName}</td><td data-label="Status">{word(l.status)}</td></tr>
               ))}
-              {!leads.data?.length && <tr><td colSpan={4} className={r.none}>No warm leads yet.</td></tr>}
+              {!leads.data?.length && <tr><td colSpan={4} className={r.none}>Nobody interested yet.</td></tr>}
             </tbody>
           </table>
         </section>}

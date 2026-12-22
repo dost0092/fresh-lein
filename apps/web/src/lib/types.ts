@@ -1,7 +1,8 @@
 export type Goal = "investors" | "buyers" | "customers" | "partners" | "hiring";
 
 /** `review`: leads are found and wait for your approval before anything sends. */
-export type CampaignStatus = "draft" | "launching" | "review" | "active" | "paused" | "stopped" | "failed";
+/** `queued`: sent to the team. `setup`: the team is setting it up. */
+export type CampaignStatus = "queued" | "setup" | "draft" | "launching" | "review" | "active" | "paused" | "stopped" | "failed";
 
 export type Campaign = {
   id: string;
@@ -21,6 +22,12 @@ export type Campaign = {
   syncedAt?: string;
   dailyPace?: number;
   brief?: string;
+  /** Run by the team for this client: nothing here talks to the sending account directly. */
+  managed?: boolean;
+  /** Our own record id, also when `id` is the sending account's. */
+  recordId?: string;
+  intake?: import("./setup").Intake;
+  proposal?: Proposal;
   /** Why it stopped on its own, e.g. "out_of_emails". */
   stopReason?: string | null;
 };
@@ -43,7 +50,7 @@ export type Project = {
 /** What the account can do right now. Read from the server, never trusted from the browser. */
 export type AccountSummary = {
   signedIn: boolean;
-  /** Runs FreshLien itself (FRESHLIEN_ADMIN_EMAILS): sees the operator pages. */
+  /** Runs FreshLien itself (lib/access.ts): sees the admin dashboard. */
   operator?: boolean;
   email: string;
   name: string;

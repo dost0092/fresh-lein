@@ -25,9 +25,10 @@ export function WebsiteStart() {
           return;
         }
         try {
-          sessionStorage.setItem(me ? "fl:website" : "fl:demoSite", domain);
+          sessionStorage.setItem("fl:website", domain);
+          sessionStorage.setItem("fl:demoSite", domain);
         } catch { /* Without storage the next screen remains usable. */ }
-        // Visitors watch the free scan first; it ends at Book a demo.
+        // Visitors watch the free scan first; it ends at a free account.
         navigate(() => router.push(me ? "/app/new?project=new&book=customers&from=website&site=" + encodeURIComponent(domain) : "/scan?site=" + encodeURIComponent(domain)));
       }}>
         <label><Globe2 size={19} aria-hidden="true" />
@@ -43,7 +44,7 @@ export function WebsiteStart() {
       </div>
       <div className={s.actions}>
         <WatchButton className={s.watch}><CirclePlay size={18} />Watch demo · 0:28</WatchButton>
-        <Link href={me ? "/app/new?project=new&book=customers" : "/demo"}>No website yet?</Link>
+        <Link href={me ? "/app/new?project=new&book=customers" : "/signup?next=" + encodeURIComponent("/app/new?project=new&book=customers")}>No website yet?</Link>
       </div>
     </>
   );

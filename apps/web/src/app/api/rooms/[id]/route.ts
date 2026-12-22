@@ -157,7 +157,8 @@ export async function POST(req: Request, { params }: Ctx) {
       return Response.json({ data: { id: row.id } });
     }
     case "create-link": {
-      const label = (b.label ?? "").trim().slice(0, 80) || "General link";
+      const label = (b.label ?? "").trim().slice(0, 80);
+      if (!label) return Response.json({ error: "Say who the link is for." }, { status: 400 });
       const { error } = await o.db.from("room_links").insert({
         room_id: id, owner_id: o.uid, label, token: newToken(), require_email: b.requireEmail !== false, allow_download: Boolean(b.allowDownload),
       });
@@ -165,11 +166,17 @@ export async function POST(req: Request, { params }: Ctx) {
       break;
     }
     case "update-link": {
-      const patch: Record<string, boolean> = {};
+      const patch: Record<string, boolean | string> = {};
+      if (typeof b.label === "string" && b.label.trim()) patch.label = b.label.trim().slice(0, 80);
       if (typeof b.active === "boolean") patch.active = b.active;
       if (typeof b.requireEmail === "boolean") patch.require_email = b.requireEmail;
       if (typeof b.allowDownload === "boolean") patch.allow_download = b.allowDownload;
       await o.db.from("room_links").update(patch).eq("id", b.linkId ?? "").eq("room_id", id);
+      break;
+    }
+    case "delete-link": {
+      const { error } = await o.db.from("room_links").delete().eq("id", b.linkId ?? "").eq("room_id", id);
+      if (error) return Response.json({ error: "Couldn't delete the link." }, { status: 500 });
       break;
     }
     default:

@@ -9,7 +9,7 @@ import { BLOCK_COOKIE, BLOCK_COOKIE_OPTIONS, clientIp, closeIp, closedPage, isCl
 const isWorkspace = (p: string) => p === "/app" || p.startsWith("/app/") || p === "/print/deck";
 const SESSION_PATHS = (p: string) => p === "/" || p === "/login" || p === "/signup" || isWorkspace(p);
 
-/** A signed-in operator (FRESHLIEN_ADMIN_EMAILS) is never shut out by an address block. */
+/** A signed-in admin is never shut out by an address block. */
 async function isOperatorSession(req: NextRequest) {
   if (!hasSupabase) return false;
   const db = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, { cookies: { getAll: () => req.cookies.getAll(), setAll: () => {} } });
@@ -29,7 +29,7 @@ export async function middleware(req: NextRequest) {
   if (!SESSION_PATHS(path)) return NextResponse.next();
   const workspace = isWorkspace(path);
   const booking = () => NextResponse.redirect(new URL("/demo", req.url));
-  if (path === "/login" && req.nextUrl.searchParams.get("error") === "no_account") return booking();
+  if (inviteOnly() && path === "/login" && req.nextUrl.searchParams.get("error") === "no_account") return booking();
   if (!hasSupabase) {
     if (inviteOnly() && (workspace || path === "/login")) return booking();
     return NextResponse.next();
@@ -66,7 +66,6 @@ export async function middleware(req: NextRequest) {
   // Verified locally when the project uses asymmetric signing keys; refreshes an expired session.
   const { data } = await db.auth.getClaims();
   if (data?.claims?.sub && isBlockedEmail(data.claims.email as string | undefined)) {
-    // A blocked account: end the session and land on the login page with a plain message.
     // A blocked account: end the session and close the whole site to this browser and address.
     await db.auth.signOut().catch(() => {});
     await closeIp(ip, "signed-in session");
@@ -79,7 +78,7 @@ export async function middleware(req: NextRequest) {
   const claims = data?.claims;
   const signedIn = Boolean(claims?.sub);
 
-  // Invite-only: only approved accounts reach the app. Only workspace routes pay for this check.
+  // A revoked account never reaches the app; while sign-up is closed, neither does an unapproved one. Only workspace routes pay for this check.
   const go = (pathname: string, search = "") => {
     const to = req.nextUrl.clone();
     to.pathname = pathname;
@@ -92,7 +91,7 @@ export async function middleware(req: NextRequest) {
     const ok = await hasAccess({ id: claims!.sub as string, email: claims!.email as string | undefined, app_metadata: claims!.app_metadata as Record<string, unknown> | undefined }, db.auth);
     if (!ok) {
       await db.auth.signOut({ scope: "local" }).catch(() => {});
-      const out = go("/demo");
+      const out = inviteOnly() ? go("/demo") : go("/login", "?error=revoked");
       req.cookies.getAll().filter((c) => c.name.startsWith("sb-")).forEach((c) => out.cookies.set(c.name, "", { path: "/", maxAge: 0 }));
       return out;
     }

@@ -27,7 +27,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
   const sol = solutions.find((x) => x.slug === slug);
   if (["fundraising", "real-estate", "sales", "agencies"].includes(slug)) permanentRedirect("/#use-cases");
   if (!sol) notFound();
-  const start = `/demo?${new URLSearchParams({ note: sol.examplePrompt })}`;
+  const start = `/signup?${new URLSearchParams({ prompt: sol.examplePrompt, next: `/app/new?book=${sol.goal ?? "customers"}` })}`;
 
   return (
     <>
@@ -38,7 +38,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
             <h1 className="h-display">{sol.headline}<br /><span>{sol.headlineSerif}</span></h1>
             <p className="lead" style={{ maxWidth: 640 }}>{sol.sub}</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
-              <Link href={start} className="btn btn-signal btn-lg">Book a demo <ArrowIcon size={11} /></Link>
+              <Link href={start} className="btn btn-signal btn-lg">Start free <ArrowIcon size={11} /></Link>
               <WatchButton className="btn btn-ghost btn-lg"><Play size={14} fill="currentColor" />See how it works</WatchButton>
             </div>
           </div>
@@ -50,7 +50,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
       <section className={s.sectionTight}>
         <div className={`container ${s.split}`}>
           <div>
-            <span className="label-mono">Who the agent reaches</span>
+            <span className="label-mono">Who Autopilot reaches</span>
             <h2 className="h-section" style={{ margin: "16px 0 28px" }}>Choose your audience.</h2>
             <ul className={s.list} data-reveal-group>
               {sol.audience.map((a, i) => <li key={a}><span>{a}</span><span>0{i + 1}</span></li>)}
@@ -72,9 +72,9 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
       <section className={s.sectionTight}>
         <div className={`container ${s.free}`}>
           <div>
-            <span className="label-mono">Start with a call</span>
+            <span className="label-mono">Start free</span>
             <h2 className="h-section" style={{ marginTop: 16 }}>Your first 100 emails are free.</h2>
-            <p className="lead" style={{ marginTop: 18 }}>Book a 30-minute call and we set it up with you. Your first 100 emails are free and you read the first two replies in full. <Link className="link" href="/pricing">See pricing</Link></p>
+            <p className="lead" style={{ marginTop: 18 }}>Create an account and send us your campaign. We set it up within 1 day. No card needed, and you read the first two replies in full. <Link className="link" href="/pricing">See pricing</Link></p>
           </div>
           <FreeCells />
         </div>

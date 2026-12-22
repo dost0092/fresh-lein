@@ -73,3 +73,6 @@
 .options :global(.icon) { color: var(--signal); grid-row: span 2; }
 .options button span { color: var(--muted); font-size: 12.5px; }
 @media (max-width:600px) { .options { grid-template-columns: 1fr; } }
+
+.sample { margin: 16px 0 0; padding: 8px 12px; border: 1px dashed #9a4a12; border-radius: 6px; font-size: 12.5px; color: #9a4a12; }
+.sample b { margin-right: 6px; text-transform: uppercase; letter-spacing: .06em; }
