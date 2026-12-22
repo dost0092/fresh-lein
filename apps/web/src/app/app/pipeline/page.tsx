@@ -131,7 +131,7 @@ export default function PipelinePage() {
         <>
           <Section>
             <Panel>
-              <Blank icon="kanban" title="Track conversations by stage"
+              <Blank icon="kanban" photo="handshake" title="Track conversations by stage"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
                 Everyone who answers lands here, sorted by how close they are to a yes. Move them along as the conversation goes.
               </Blank>

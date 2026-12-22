@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTitle } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -131,7 +132,7 @@ export default function Integrations() {
     <div className={a.page}>
       <div className={a.pageHead}>
         <div>
-          <h1 className={a.pageTitle}>Integrations</h1>
+          <PageTitle icon="integrations">Integrations</PageTitle>
           <p className={a.pageSub}>Send replies where your team already works. Connect in under a minute.</p>
         </div>
       </div>

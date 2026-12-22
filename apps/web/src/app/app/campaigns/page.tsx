@@ -149,7 +149,7 @@ export default function CampaignsPage() {
           {error ? (
             <div style={{ padding: 16 }}><InlineError title="Couldn’t load campaigns" onRetry={reload}>{error}</InlineError></div>
           ) : !loading && !all.length ? (
-            <Blank icon="campaign" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
+            <Blank icon="campaign" photo="agencies" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
               Brief your autopilot and approve the plan once. Every campaign shows up here.
             </Blank>
           ) : !loading && !shown.length ? (

@@ -166,7 +166,7 @@ function Home() {
         : project ? `Outreach for ${project.name}` : "Find your next customers and manage replies in one place."}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
-        <Link href="/app/new" className="btn btn-outline btn-sm"><Icon name="campaign" size="sm" />New campaign</Link>
+        <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
 
       <DemoBanner show={campaigns.demo || replies.demo} />
@@ -200,7 +200,11 @@ function Home() {
                 <Icon name="chevron-right" size="xs" />
               </Link></li>
             ))}</ul> : !campaigns.error && !replies.error &&
-              <div className={h.clear}><Lead icon={list.length ? "check" : "inbox"} tone={list.length ? "ok" : "signal"} /><b>{list.length ? "Nothing waiting for review" : "No pending reviews"}</b>
+              <div className={h.clear}>
+                {!list.length && !recent.length ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className={h.firstPhoto} src="/photos/sales.webp" width={420} height={146} alt="" />
+                ) : <Lead icon={list.length ? "check" : "inbox"} tone={list.length ? "ok" : "signal"} />}<b>{list.length ? "Nothing waiting for review" : "Your review queue is clear"}</b>
                 <small>{list.length ? "Approvals and recent replies that need you will appear here." : "Campaign approvals and replies that need an answer will appear here."}</small>
               </div>}
           </>}

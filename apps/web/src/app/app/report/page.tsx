@@ -8,7 +8,7 @@ import { pct, useSourced } from "@/components/app/ui";
 import { useWorkspace } from "@/lib/workspace";
 import type { Analytics, Campaign, Lead } from "@/lib/types";
 import r from "@/components/app/report.module.css";
-import { sheet } from "@/components/app/Sheet";
+import { PageTitle, sheet } from "@/components/app/Sheet";
 
 export default function Report() {
   const ws = useWorkspace();
@@ -40,7 +40,7 @@ export default function Report() {
         <header className={sheet.head}>
           <div>
             <p className={sheet.eyebrow}><Link href="/app/analytics" className={r.back}><Icon name="arrow-left" size="xs" />Analytics</Link></p>
-            <h1 className={sheet.title}>PDF report</h1>
+            <PageTitle icon="report">PDF report</PageTitle>
             <p className={sheet.sub}>Preview campaign results and warm leads. Choose Save as PDF in the print dialog to download your report.</p>
           </div>
           <div className={sheet.headActions}>
