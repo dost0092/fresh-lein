@@ -50,15 +50,15 @@ export function Hero() {
         <div className={s.copy}>
           <a className={s.kicker} href="#autopilot">Autopilot for founders <ArrowUpRight size={15} /></a>
           <h1>You built a product. <span>Let’s find your customers.</span></h1>
-          <p className={s.intro}>Share your website. FreshLien finds potential buyers, writes a personal email to each one and follows up after you approve.</p>
+          <p className={s.intro}>Paste in your website and we’ll look for people who could use what you’ve built. We write to each one, you give the OK, and we nudge anyone who goes quiet.</p>
           <WebsiteStart />
         </div>
         <CampaignStory />
       </div>
       <div className={`container ${s.assurances}`}>
-        <span><Check size={17} />First {FREE_EMAILS} emails free</span>
-        <span><ShieldCheck size={17} />You approve before sending</span>
-        <span><Reply size={17} />Follow-ups stop on reply</span>
+        <span><Check size={17} />Your first {FREE_EMAILS} emails are on us</span>
+        <span><ShieldCheck size={17} />Nothing goes out until you say yes</span>
+        <span><Reply size={17} />Once they reply, we stop chasing</span>
       </div>
     </section>
   );

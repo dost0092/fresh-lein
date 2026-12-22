@@ -40,11 +40,11 @@ export function WebsiteStart() {
       </form>
       <div id="website-help" className={s.help} >
         {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
-          : me ? "Review the audience and first email before sending." : "Free scan. Our research providers read your public homepage."}
+          : me ? "We’ll show you who we’d write to and what we’d say." : "It’s free, no account needed. Our research providers read your public homepage."}
       </div>
       <div className={s.actions}>
-        <WatchButton className={s.watch}><CirclePlay size={18} />Watch demo · 0:28</WatchButton>
-        <Link href={me ? "/app/new?project=new&book=customers" : "/signup?next=" + encodeURIComponent("/app/new?project=new&book=customers")}>No website yet?</Link>
+        <WatchButton className={s.watch}><CirclePlay size={18} />See how it works · 28 sec</WatchButton>
+        <Link href={me ? "/app/new?project=new&book=customers" : "/signup?next=" + encodeURIComponent("/app/new?project=new&book=customers")}>No website? Describe it</Link>
       </div>
     </>
   );
