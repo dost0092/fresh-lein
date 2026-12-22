@@ -116,12 +116,14 @@ export default function SendingPage() {
   );
 
   return (
-    <Sheet title="Sending" sub={operator ? "Your balance, your mailboxes and who we never email." : "How your emails go out, and who we never email."}>
+    <Sheet title="Sending" sub="How your emails go out, and who we never email.">
       <DemoBanner show={Boolean(o?.demo)} />
 
-      {operator && (o?.error ? <InlineError title="Couldn’t load sending" onRetry={load}>{o.error}</InlineError> : (
+      {operator && (o?.error && /isn.t connected/.test(o.error) ? (
+        <Panel><Blank icon="mail" title="No sending account yet">You set campaigns up by hand for now. Once the sending key is on the server, your balance and mailboxes show up here.</Blank></Panel>
+      ) : o?.error ? <InlineError title="Couldn’t load sending" onRetry={load}>{o.error}</InlineError> : (
         <>
-          <Section title="Account" note="sending provider">
+          <Section title="Account" note="last 30 days">
             <Panel>
               <Figures items={[
                 { label: "Balance", value: d ? money(d.balanceUsd) : <Skeleton w={80} h={22} />, hint: d ? (d.sendStatus === "ok" ? "Sending normally" : d.sendStatus === "no_funds" ? "Top up to keep sending" : "Add a card to keep sending") : "" },
@@ -187,10 +189,10 @@ export default function SendingPage() {
 
       <Section title="How your emails go out">
         <Tiles min={230} items={[
-          { icon: "mail-check", tone: "ok", tag: "Deliverability", title: "Warmed-up mailboxes", text: "We send from separate addresses, warmed up first. Your own inbox stays out of it." },
-          { icon: "budget", title: "A daily cap", text: "A few at a time, up to your limit. Stops when your emails run out." },
-          { icon: "followup", title: "Two follow-ups, then quiet", text: "A reply or an opt-out ends it." },
-          { icon: "shield", tone: "signal", title: "Opt-outs honoured", text: "Unsubscribe once and no campaign of yours writes to them again." },
+          { icon: "mail-check", tone: "ok", title: "Not from your inbox", text: "We use separate addresses, warmed up first. Yours stays clean." },
+          { icon: "budget", title: "A few a day", text: "Never a blast. It stops when your emails run out." },
+          { icon: "followup", title: "Two follow-ups, then quiet", text: "A reply ends it sooner." },
+          { icon: "shield", tone: "signal", title: "No means no", text: "Unsubscribe once and you never email them again." },
         ]} />
       </Section>
 

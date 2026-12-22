@@ -205,9 +205,9 @@ function Performance() {
 
       <Section title="Spend" note="every campaign">
         <Panel>
-          <Field label="Total spend" help="Reported campaign spend across all time."><span className={sheet.value}>${data.spendUsd.toLocaleString()}</span></Field>
+          <Field label="Total spend" help="Everything so far."><span className={sheet.value}>${data.spendUsd.toLocaleString()}</span></Field>
           <Field label="Cost per reply"><span className={sheet.value}>{data.replied ? `$${(data.spendUsd / data.replied).toFixed(2)}` : "–"}</span></Field>
-          <Field label="Cost per interested person" help="What one real conversation cost."><span className={sheet.value}>{data.interested ? `$${(data.spendUsd / data.interested).toFixed(2)}` : "–"}</span></Field>
+          <Field label="Cost per interested person" help="What one real conversation costs you."><span className={sheet.value}>{data.interested ? `$${(data.spendUsd / data.interested).toFixed(2)}` : "–"}</span></Field>
         </Panel>
       </Section>
     </>
