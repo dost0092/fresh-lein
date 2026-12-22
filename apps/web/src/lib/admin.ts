@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isAdminEmail, statusOf, type Access } from "./access";
+import { forgetAccess, isAdminEmail, statusOf, type Access } from "./access";
 import { allUsers } from "./accessAdmin";
 import { billingReady, grantEmails, resumeAfterPayment } from "./billing";
 import { explee, hasExplee } from "./explee";
@@ -188,6 +188,38 @@ export async function updateClient(id: string, patch: { emails?: unknown; ref?: 
     said.push("Request cleared.");
   }
   return { ok: true, message: said.join(" ") || "Nothing changed." };
+}
+
+/** What counts as work we must not delete by accident. */
+const HOLDS = [["campaigns", "campaigns"], ["projects", "projects"], ["leads", "leads"], ["replies", "replies"], ["payments", "payments"],
+  ["room_items", "data room files"], ["room_links", "data room links"], ["integrations", "integrations"], ["suppressions", "blocked contacts"]] as const;
+
+/**
+ * Deletes an unused account for good; the database removes its profile and settings with it.
+ * Refuses an admin, an account that paid, one that holds any work, and one it can't fully check.
+ * `check` only reports.
+ */
+export async function deleteClient(id: string, email: unknown, check: boolean): Promise<Done> {
+  const db = supabaseAdmin();
+  if (!db) return { error: "Accounts aren't connected on this server.", status: 503 };
+  const { data, error } = await db.auth.admin.getUserById(id);
+  const user = data?.user;
+  if (error || !user) return { error: "No account with that id.", status: 404 };
+  if (typeof email !== "string" || !user.email || email.trim().toLowerCase() !== user.email.toLowerCase()) return { error: "The email doesn't match that account.", status: 400 };
+  if (isAdminEmail(user.email)) return { error: "That's an admin account, so it can't be deleted.", status: 403 };
+  const [profile, ...counts] = await Promise.all([
+    db.from("profiles").select("paid_ever").eq("id", id).maybeSingle(),
+    ...HOLDS.map(([table]) => db.from(table).select("*", { count: "exact", head: true }).eq("owner_id", id)),
+  ]);
+  if (profile.error || counts.some((c) => c.error || c.count === null)) return { error: "Couldn't check what this account holds, so nothing was deleted.", status: 502 };
+  const held = HOLDS.flatMap(([, label], i) => (counts[i].count ? [`${counts[i].count} ${label}`] : []));
+  if (profile.data?.paid_ever) held.unshift("a payment or added emails");
+  if (held.length) return { error: `Not deleted. This account has ${held.join(", ")}.`, status: 409 };
+  if (check) return { ok: true, message: "Unused. Safe to delete." };
+  const gone = await db.auth.admin.deleteUser(id);
+  if (gone.error) return { error: "Couldn't delete the account. Refresh and check before trying again.", status: 502 };
+  forgetAccess(id);
+  return { ok: true, message: `${user.email} is deleted.` };
 }
 
 /** What a client may ask for, by id. Null when it isn't on the price list. */
