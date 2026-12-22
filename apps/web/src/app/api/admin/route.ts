@@ -1,5 +1,5 @@
 import { isOperator } from "@/lib/account";
-import { adminOverview, launchCampaignFor, updateCampaign, updateClient } from "@/lib/admin";
+import { adminOverview, deleteClient, launchCampaignFor, updateCampaign, updateClient } from "@/lib/admin";
 import { setAccess } from "@/lib/accessAdmin";
 import { BLOCKED_MESSAGE, isBlockedEmail } from "@/lib/blocked";
 
@@ -20,7 +20,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   if (!(await isOperator())) return no();
-  const b = (await req.json().catch(() => ({}))) as { action?: string; id?: unknown; email?: unknown; status?: unknown; patch?: Record<string, unknown> };
+  const b = (await req.json().catch(() => ({}))) as { action?: string; id?: unknown; email?: unknown; status?: unknown; patch?: Record<string, unknown>; check?: unknown };
   const id = typeof b.id === "string" && /^[0-9a-f-]{36}$/i.test(b.id) ? b.id : "";
   const patch = b.patch && typeof b.patch === "object" ? b.patch : {};
   try {
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       return r.ok ? Response.json({ ok: true, message: r.created ? "Account created. They log in with an email code or Google." : status === "approved" ? "They can use FreshLien." : "Access removed." }) : Response.json({ error: r.error }, { status: 400 });
     }
     if (!id) return Response.json({ error: "Unknown record." }, { status: 400 });
-    const r = b.action === "campaign" ? await updateCampaign(id, patch) : b.action === "launch" ? await launchCampaignFor(id) : b.action === "client" ? await updateClient(id, patch) : null;
+    const r = b.action === "campaign" ? await updateCampaign(id, patch) : b.action === "launch" ? await launchCampaignFor(id) : b.action === "client" ? await updateClient(id, patch) : b.action === "delete-client" ? await deleteClient(id, b.email, b.check === true) : null;
     if (!r) return Response.json({ error: "Unknown action." }, { status: 400 });
     return "error" in r ? Response.json({ error: r.error }, { status: r.status }) : Response.json(r);
   } catch (e) {

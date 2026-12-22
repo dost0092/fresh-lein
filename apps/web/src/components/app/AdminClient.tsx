@@ -19,6 +19,7 @@ export function AdminClientCard({ c, act }: { c: AdminClient; act: (body: Record
   // One id per change, renewed after it lands: pressing twice can't add emails twice.
   const [ref, setRef] = useState(() => crypto.randomUUID());
   const [confirm, setConfirm] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const run = async (body: Record<string, unknown>) => { setBusy(true); const ok = await act(body); if (ok) setRef(crypto.randomUUID()); setBusy(false); return ok; };
   const patch = (p: Record<string, unknown>) => run({ action: "client", id: c.id, patch: { ref, ...p } });
   const pack = c.request?.kind === "topup" ? TOPUPS.find((t) => t.id === c.request?.item)?.emails : undefined;
@@ -56,6 +57,10 @@ export function AdminClientCard({ c, act }: { c: AdminClient; act: (body: Record
             ? <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run({ action: "access", email: c.email, status: "approved" })}>Give access back</button>
             : confirm ? <button className="btn btn-outline btn-sm" disabled={busy} onClick={async () => { await run({ action: "access", email: c.email, status: "revoked" }); setConfirm(false); }}>Yes, remove access</button>
             : <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setConfirm(true)}>Remove access</button>)}
+          {!c.admin && (removing
+            ? <><button className="btn btn-outline btn-sm" disabled={busy} onClick={async () => { await run({ action: "delete-client", id: c.id, email: c.email }); setRemoving(false); }}>Yes, delete for good</button>
+              <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setRemoving(false)}>Keep</button></>
+            : <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setRemoving(true)}>Delete account</button>)}
         </div>
       </div>}
     </article>
