@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { DemoBanner, fullDate, timeAgo, useSourced } from "@/components/app/ui";
 import { profileText, useProfile } from "@/components/app/useProfile";
 import { LeadTools } from "@/components/app/LeadTools";
+import { workspaceFetch } from "@/lib/sampleClient";
 import type { Reply, ReplyMessage } from "@/lib/types";
 import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
@@ -184,12 +185,12 @@ export default function InboxPage() {
     <div className={s.page} data-narrow={empty || undefined}>
       <header className={sheet.head}>
         <div>
-          <PageTitle icon="inbox">Inbox</PageTitle>
+          <PageTitle>Inbox</PageTitle>
           <p className={sheet.sub}>Autopilot drafts replies. You review and send them.{all.length >= 40 && " Showing recent conversations."}</p>
         </div>
         {!empty && <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>}
       </header>
-      <DemoBanner show={demo} />
+      <DemoBanner show={demo} spaced />
 
       {loading && !data ? <Skeleton h={420} r={12} /> : empty ? (
         <div className={sheet.body}>
@@ -355,7 +356,7 @@ function ReplyComposer({ current, subject, editor, drafts, sent, onDelivery }: {
     if (sent) onDelivery();
     setState("drafting"); setNote("");
     try {
-      const res = await fetch("/api/inbox/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reply: current, profile: profileText(profile) }) });
+      const res = await workspaceFetch("/api/inbox/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reply: current, profile: profileText(profile) }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't draft.");
       setDraft(json.draft);
@@ -375,12 +376,12 @@ function ReplyComposer({ current, subject, editor, drafts, sent, onDelivery }: {
     setState("sending"); setNote("");
     try {
       const body = withSignature(draft, signature, useSig);
-      const res = await fetch("/api/inbox/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: current.campaignId, personId: current.personId, body }) });
+      const res = await workspaceFetch("/api/inbox/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: current.campaignId, personId: current.personId, body }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't send.");
       drafts.delete(current.id);
       onDelivery("sent");
-      toast({ tone: "ok", title: `Reply sent to ${current.name}`, body: json.demo ? "Demo mode: nothing was actually sent." : undefined });
+      toast({ tone: "ok", title: `Reply sent to ${current.name}`, body: json.demo ? "Sample: nothing was sent." : undefined });
     } catch (e) {
       onDelivery();
       toast({ tone: "danger", title: "Couldn't send to " + current.name, body: (e as Error).message });

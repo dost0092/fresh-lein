@@ -11,8 +11,6 @@ export function HowItWorks() {
     <section id="how-it-works" className={s.section} data-tight>
       <div className="container">
         <SectionHead
-          center
-          eyebrow="How it works"
           title="See a campaign in 28 seconds"
           sub="Follow a virtual receptionist startup as it reaches out to dental practices. The demo uses sample data."
         />

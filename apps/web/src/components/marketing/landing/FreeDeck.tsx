@@ -60,7 +60,6 @@ export function FreeDeck() {
         <div className={s.split} data-reveal>
           <div className={`${s.splitCopy} ${story.copy}`}>
             <SectionHead
-              eyebrow="Free deck review"
               title={<>Your deck, through <em>an investor’s eyes.</em></>}
               sub="Send the deck you have. We’ll read it as a first-time investor would, then show you where the story gets hard to follow."
             />

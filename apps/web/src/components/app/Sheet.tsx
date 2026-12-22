@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { accountItems, primaryNav } from "./nav";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
@@ -13,22 +11,20 @@ export { s as sheet };
 /** A page in the app: a title, a short line under it, actions on the right. */
 export type TocItem = { id: string; label: string; icon: IconName };
 
-export function PageTitle({ icon, children }: { icon?: IconName | null; children: React.ReactNode }) {
-  return <h1 className={s.title}>{icon && <span className={s.pageIcon} aria-hidden="true"><Icon name={icon} size="md" /></span>}{children}</h1>;
+export function PageTitle({ children }: { children: React.ReactNode }) {
+  return <h1 className={s.title}>{children}</h1>;
 }
 
 export function Sheet({ title, sub, eyebrow, actions, width, toc, children }: {
   title: React.ReactNode; sub?: React.ReactNode; eyebrow?: React.ReactNode; actions?: React.ReactNode;
   width?: "wide" | "full"; toc?: TocItem[]; children: React.ReactNode;
 }) {
-  const path = usePathname();
-  const icon = [...primaryNav, ...accountItems].find(x => x.href === path)?.icon ?? (path === "/app/new" ? "launch" : null);
   return (
     <div className={s.page} data-wide={width === "wide" || undefined} data-full={width === "full" || undefined}>
       <header className={s.head}>
         <div>
           {eyebrow && <p className={s.eyebrow}>{eyebrow}</p>}
-          <PageTitle icon={icon}>{title}</PageTitle>
+          <PageTitle>{title}</PageTitle>
           {sub && <p className={s.sub}>{sub}</p>}
         </div>
         {actions && <div className={s.headActions}>{actions}</div>}

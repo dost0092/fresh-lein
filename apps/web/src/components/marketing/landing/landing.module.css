@@ -8,10 +8,8 @@
 .headCenter { justify-content: center; text-align: center; }
 .headCenter .headText { margin: 0 auto; justify-items: center; }
 .headText { display: grid; gap: 14px; max-width: 680px; }
-.eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 12px; font-weight: 600; color: var(--signal); letter-spacing: .08em; text-transform: uppercase; }
-.headText h2 { font-size: clamp(30px, 3.2vw, 40px); line-height: 1.14; }
+.headText h2 { font-size: clamp(31px, 4vw, 52px); line-height: 1.06; letter-spacing: -.045em; text-wrap: balance; }
 .headText h2 em { color: inherit; font-style: normal; }
-.headCenter .eyebrow { justify-content: center; }
 .headSub { margin: 0; font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 580px; text-wrap: pretty; }
 .headAside { display: flex; align-items: center; gap: 8px; }
 
@@ -94,11 +92,10 @@
   background: var(--bg-2);
 }
 .tryGrid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: center; }
-.demoPhoto { width:100%; height:auto; object-fit:cover; border-radius:20px; }
+.demoPhoto { width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:20px; }
 .tryCopy { display: grid; gap: 18px; justify-items: start; }
 .tryCopy h2 { color: var(--fg); }
 .tryCopy > p { margin: 0; max-width: 480px; font-size: 17px; line-height: 1.65; color: var(--muted); text-wrap: pretty; }
-.tryCopy > .tryEyebrow { margin: 0; font-size: 14px; font-weight: 600; color: var(--signal); }
 .tryFacts { list-style: none; margin: 12px 0 0; padding: 0; width: 100%; display: grid; border-top: 1px solid var(--line); }
 .tryFacts li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .tryFacts b { display: flex; align-items: center; gap: 10px; font-weight: 500; }
@@ -125,40 +122,39 @@
 
 /* ── Use cases ──────────────────────────────────────────── */
 .useCases { background: var(--bg-2); color: var(--fg); }
-.useCases .eyebrow, .caseBrief a { color: var(--signal); }
-.useCases .headSub, .caseTabs span { color: var(--fg-2); }
-.caseTabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.caseBrief a { color: var(--signal); }
+.useCases .headSub { color: var(--fg-2); }
+.caseTabs { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 10px; }
 .caseTabs button {
-  display: flex; flex-direction: column; align-items: flex-start; position: relative; padding: 24px;
-  border: 1px solid var(--line-2); border-radius: 15px; background: var(--bg); color: var(--fg); cursor: pointer;
-  text-align: left; transition: border-color var(--dur-fast), background-color var(--dur-fast);
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  min-height: 380px; padding: 24px; border: 0; border-radius: 16px; background: #0c1220; color: #fff; font: inherit; text-align: left; cursor: pointer;
 }
-.caseTabs button:hover { background: var(--bg-3); border-color: var(--signal); }
-.caseTabs button[aria-selected="true"] { background: var(--signal-soft); border-color: var(--signal); }
-.caseTabs button:focus-visible, .caseBrief a:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
-.caseTabs strong { margin: 18px 0 8px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
-.caseTabs span { font-size: 15px; line-height: 1.55; text-wrap: pretty; }
-.caseTabs svg:last-child { position: absolute; right: 20px; top: 22px; color: var(--fg-2); }
-.caseTabs [aria-selected="true"] svg:last-child { color: var(--signal); }
+.caseTabs img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out); }
+.caseTabs button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(6 10 20 / .88), rgb(6 10 20 / .5) 38%, rgb(6 10 20 / .08) 72%); }
+.caseTabs button:hover img { transform: scale(1.03); }
+.caseTabs button[aria-selected="true"] { outline: 3px solid var(--signal); outline-offset: 3px; }
+.caseTabs button:focus-visible, .caseBrief a:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+.caseTabs strong { font-size: clamp(20px, 1.9vw, 27px); font-weight: 600; line-height: 1.12; letter-spacing: -.035em; }
+.caseTabs button:first-child strong { font-size: clamp(24px, 2.9vw, 40px); }
+.caseTabs button span { margin-top: 8px; font-size: 15px; line-height: 1.45; color: rgb(255 255 255 / .86); text-wrap: pretty; }
+@media (prefers-reduced-motion: reduce) { .caseTabs img { transition: none; } .caseTabs button:hover img { transform: none; } }
 .casePanel {
   display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); gap: 7%; align-items: center;
   padding-top: 44px; margin-top: 44px; border-top: 1px solid var(--line-2);
 }
-.caseBrief > span { font-size: 12px; font-weight: 550; letter-spacing: .07em; text-transform: uppercase; color: var(--fg-2); }
+.caseBrief > span { font-size: 14px; color: var(--muted); }
 .caseBrief p { margin: 14px 0 22px; font-size: clamp(19px, 1.75vw, 23px); line-height: 1.45; letter-spacing: -.015em; text-wrap: pretty; }
 .caseBrief a { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 550; }
 .caseBrief a:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 900px) {
-  .caseTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .caseTabs button { padding: 20px; }
+  .caseTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .caseTabs button { min-height: 250px; padding: 18px; }
   .casePanel { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 28px; padding-top: 28px; }
 }
 @media (max-width: 540px) {
-  .caseTabs span { display: none; }
-  .caseTabs button { padding: 15px; }
-  .caseTabs svg:first-child { width: 40px; height: 40px; }
-  .caseTabs svg:last-child { right: 12px; top: 14px; }
-  .caseTabs strong { margin: 11px 0 0; font-size: 15px; }
+  .caseTabs button { min-height: 190px; padding: 14px; border-radius: 13px; }
+  .caseTabs button span { display: none; }
+  .caseTabs button:first-child strong { font-size: 20px; }
 }
 
 /* ── Deal Room ──────────────────────────────────────────── */

@@ -132,7 +132,7 @@ export default function Integrations() {
     <div className={a.page}>
       <div className={a.pageHead}>
         <div>
-          <PageTitle icon="integrations">Integrations</PageTitle>
+          <PageTitle>Integrations</PageTitle>
           <p className={a.pageSub}>Send replies where your team already works. Connect in under a minute.</p>
         </div>
       </div>

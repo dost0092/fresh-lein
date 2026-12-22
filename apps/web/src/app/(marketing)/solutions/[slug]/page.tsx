@@ -45,7 +45,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
           <SampleEmail email={sol.email} />
         </div>
       </section>
-      <Coverage />
+      <Coverage goal={sol.goal ?? "customers"} />
 
       <section className={s.sectionTight}>
         <div className={`container ${s.split}`}>

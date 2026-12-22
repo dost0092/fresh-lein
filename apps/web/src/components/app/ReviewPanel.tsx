@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Avatar } from "@/components/ui/kit";
+import { workspaceFetch } from "@/lib/sampleClient";
 import type { Person, Sourced } from "@/lib/types";
 import s from "./review.module.css";
 
@@ -22,7 +23,7 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
   useEffect(() => {
     const controller = new AbortController();
     setError(""); setMail(0);
-    fetch(`/api/campaigns/${id}`, { signal: controller.signal }).then(async (r) => {
+    workspaceFetch(`/api/campaigns/${id}`, { signal: controller.signal }).then(async (r) => {
       const j = (await r.json()) as Sourced<Review> & { error?: string };
       if (!r.ok) throw new Error(j.error ?? "Couldn't load the lead list.");
       if (!controller.signal.aborted) setData(j.data);
@@ -33,7 +34,7 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
   async function approve() {
     setBusy(true); setError("");
     try {
-      const r = await fetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "approve" }) });
+      const r = await workspaceFetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "approve" }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Couldn't approve.");
       onApproved(Boolean(j.demo));
@@ -45,7 +46,6 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
     <section className={s.panel} aria-labelledby="review-title">
       <header className={s.head}>
         <div>
-          <span className={s.eyebrow}>{automatic ? "Autopilot enabled" : "Manual approval"}</span>
           <h2 id="review-title">{automatic ? "Autopilot can approve these matches" : "Review your audience"}</h2>
           <p>{automatic ? "Sending can start automatically. Turn off Autopilot to review new matches yourself." : "Check the people and first emails before you approve sending."}</p>
         </div>
@@ -58,7 +58,7 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
 
       {!!error && !data ? <button className="btn btn-ghost btn-sm" onClick={() => retry(n => n + 1)}>Try again</button> : <div className={s.grid}>
         <div className={s.people}>
-          <span className="label-mono">{data ? `${data.people.length} best matches` : "Loading leads"}</span>
+          <span className={s.label}>{data ? `${data.people.length} best matches` : "Loading leads"}</span>
           {data && !data.people.length && <p className={s.mailEmpty}>No people to review yet. <button className="btn btn-ghost btn-xs" onClick={() => { setData(null); retry(n => n + 1); }}>Check again</button></p>}
           <ul>
             {!data && Array.from({ length: 5 }, (_, i) => <li key={i} className={s.skel} />)}
@@ -72,7 +72,7 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
         </div>
         <div className={s.mail}>
           <div className={s.mailTabs} role="group" aria-label="First email previews">
-            <span className="label-mono">First email</span>
+            <span className={s.label}>First email</span>
             {data?.emails.map((m, i) => (
               <button key={i} aria-pressed={i === mail} className={s.mailTab} onClick={() => setMail(i)}>{m.to.split(",")[0] || `Lead ${i + 1}`}</button>
             ))}

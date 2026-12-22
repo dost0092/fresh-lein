@@ -1,6 +1,6 @@
 "use client";
 
-import { Inbox, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Overview, companyCount } from "@/components/app/Overview";
 
 import { WatchButton } from "@/components/Walkthrough";
@@ -15,6 +15,7 @@ import { useJourney, type JourneyStep } from "@/components/app/useJourney";
 import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
 
+import { setSampleHidden, workspaceFetch } from "@/lib/sampleClient";
 import type { Campaign, Reply } from "@/lib/types";
 import h from "@/components/app/home.module.css";
 
@@ -27,7 +28,7 @@ function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
   async function act(action: "pause" | "resume") {
     setBusy(true);
     try {
-      const r = await fetch(`/api/campaigns/${c.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const r = await workspaceFetch(`/api/campaigns/${c.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       const j = await r.json().catch(() => ({}));
 
       if (!r.ok) { toast({ title: j.error ?? "Couldn't change the campaign.", tone: "danger" }); return; }
@@ -151,25 +152,30 @@ function Home() {
   const offset = currentPage * 3;
   const automatic = running.filter(c => c.autopilot).length;
   const metrics = [
-    { label: "Active campaigns", value: checking || campaigns.error ? "—" : running.length, hint: `${automatic} on Autopilot`, icon: "campaign", href: "/app/campaigns" },
+    { label: "Active campaigns", tone: "amber", value: checking || campaigns.error ? "—" : running.length, hint: `${automatic} on Autopilot`, icon: "campaign", href: "/app/campaigns" },
     { label: "Emails sent", value: show(totals.sent), hint: list.length && list.every(c => c.peopleFound != null) && !missing ? `${list.reduce((n,c) => n + (c.peopleFound ?? 0), 0).toLocaleString()} matches found` : "View analytics", icon: "send", href: "/app/analytics" },
     { label: "Replies", value: show(totals.replies), hint: totals.sent && !missing ? `${(100 * totals.replies / totals.sent).toFixed(1)}% reply rate` : "View inbox", icon: "reply", tone: "violet", href: "/app/inbox" },
     { label: "Interested", value: show(totals.hot), hint: "View hot leads", tone: "green", icon: "leads", href: "/app/leads" },
   ] as const;
   const hasWork = list.length > 0 || recent.length > 0 || campaigns.error || replies.error;
 
+  const firstName = account.name?.trim().split(/\s+/)[0];
+  const demo = campaigns.demo || replies.demo;
+  const preview = !checking && !replies.loading && !hasWork;
+
   return (
     <Sheet
       width="wide"
-      title="Autopilot"
-      sub={automatic ? `Autopilot is running on ${automatic} ${automatic === 1 ? "campaign" : "campaigns"}. Check the queue for replies and approvals.`
-        : project ? `Outreach for ${project.name}` : "Find your next customers and manage replies in one place."}
+      title={firstName && !firstName.includes("@") ? "Welcome back, " + firstName : "Outreach overview"}
+      sub={demo ? "This is how your workspace looks once a campaign is running." : automatic ? `Autopilot is running on ${automatic} ${automatic === 1 ? "campaign" : "campaigns"}. Check the queue for replies and approvals.`
+        : project ? `Outreach for ${project.name}` : "Choose an audience, review your outreach and follow up on replies."}
       actions={<>
+        {preview && loaded && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSampleHidden(false)}>Show sample</button>}
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
         <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
 
-      <DemoBanner show={campaigns.demo || replies.demo} />
+      {demo && <div className={h.sample}><DemoBanner show /></div>}
       {launched && (
         <Notice tone="ok" icon="success" onClose={() => setLaunched("")}>
           {launched === "review" ? "Search requested. Review the people before sending." : launched === "queued" ? "Campaign saved. Waiting for the search to start." : "Autopilot started. Check Campaigns for progress."}
@@ -177,10 +183,17 @@ function Home() {
       )}
       {!account.ready.sending && loaded && <Notice>Sending setup is still in progress. You can prepare a brief while you wait.</Notice>}
 
-      <div className={h.workspace}>
-        <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
-        <section className={h.queue} aria-label="Review queue">
-          <header><h2><Inbox size={16} aria-hidden />Review queue</h2>
+      {hasWork && <Section title="Campaign performance"
+        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} companies in recent replies`}
+        more={{ href: "/app/pipeline", label: "Open pipeline" }}>
+        <Overview label="Campaign performance" items={metrics} />
+      </Section>}
+      {missing && <Notice tone="warn">Campaign totals are incomplete. Refresh the review queue to retry.</Notice>}
+
+      <div className={h.workspace} data-first={demo || undefined}>
+        <AutopilotBrief preview={preview} key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
+        {!preview && <section className={h.queue} aria-label="Review queue">
+          <header><h2>Review queue</h2>
             {!checking && !replies.loading && !campaigns.error && !replies.error && <span>{tasks.length}</span>}
             <div className={h.pager}>
               {lastPage > 0 && <>
@@ -211,17 +224,8 @@ function Home() {
           <Link className={h.alerts} href="/app/integrations?connect=slack">
             <Icon name="integrations" size="sm" /> Slack reply alerts <Icon name="arrow-right" size="xs" />
           </Link>
-        </section>
+        </section>}
       </div>
-
-      {hasWork && <Section title="Campaign performance"
-        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} companies in recent replies`}
-        more={{ href: "/app/pipeline", label: "Open pipeline" }}>
-        <Overview label="Campaign performance" items={metrics} />
-      </Section>}
-      {missing && <Notice tone="warn">Campaign totals are incomplete. Refresh the review queue to retry.</Notice>}
-
-      {!(journey.ready && allDone) && <Journey steps={steps} pending={journey.pending} />}
 
       {hasWork ? (
         <div className={sheet.cols}>
@@ -252,6 +256,7 @@ function Home() {
           </Section>
         </div>
       ) : null}
+      {!(journey.ready && allDone) && <Journey steps={steps} pending={journey.pending} />}
     </Sheet>
   );
 }

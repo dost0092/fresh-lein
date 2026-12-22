@@ -22,7 +22,7 @@ export const PLAYBOOKS: Record<Playbook, { goal: Goal; vertical: Vertical; label
   partners: { goal: "partners", vertical: "partners", label: "Find partners" },
 };
 
-export type PlanInput = { segment?: { query: string; titles: string[]; summary: string }; companyName?: string; summary?: string; playbook: Playbook; website?: string; description?: string; market?: string; stage?: string };
+export type PlanInput = { b2b?: { companies: string; titles: string[] }; segment?: { query: string; titles: string[]; summary: string }; companyName?: string; summary?: string; playbook: Playbook; website?: string; description?: string; market?: string; stage?: string };
 export type Plan = { company: string; oneLiner: string; sector: string; proposal: Proposal; people: Person[]; total: number };
 
 export class NeedsBrief extends Error {}
@@ -121,7 +121,10 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   const voice = book.goal === "customers" && isVoice(focus);
   const starter = book.goal === "customers" ? starters.find(a => a.brief === about) : undefined;
   const audience = voice ? voiceAudience(focus) : undefined;
-  const searchQuery = fromSite
+  const sales = input.playbook === "customers" && input.b2b;
+  const searchQuery = sales
+    ? `Find ${sales.titles.join(", ") || "business decision makers"} at ${sales.companies || "companies likely to buy this product"} in ${where}. Exclude the supplier and competing vendors. Offer: ${focus}`
+    : fromSite
     ? `Find likely business buyers in ${where} for the following product. Identify specific buyer job titles and the types of companies that would use it. Exclude the supplier and similar vendors. Supplier: ${domain}. Product description: ${focus}`
     : starter
     ? `${starter.roles.join(", ")} in ${where}. Buyer request: ${starter.brief}. Find buyers, not sellers of the same service.`
@@ -135,6 +138,8 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
     : await explee.nlToFilters(searchQuery);
   const companyF: CompaniesFilters = { ...(f.companies_filters ?? {}) };
   const peopleF: PeopleFilters = { ...(f.people_filters ?? {}) };
+  if (sales && sales.titles.length) peopleF.job_titles = sales.titles;
+  if (sales && sales.companies) companyF.definition = sales.companies;
   const buyerType = companyF.definition?.trim();
   if (fromSite && !buyerType && !companyF.industry_nace_section && !peopleF.job_titles?.length) {
     throw new NeedsBrief("We found your website but couldn’t narrow down the audience. Add a sentence about who usually buys your product.");
@@ -148,11 +153,11 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   const total = people.length ? res.meta?.total ?? people.length : 0;
 
   const titles = (peopleF.job_titles ?? TITLES[input.playbook]).slice(0, 5);
-  const audienceSummary = fromSite || input.segment
+  const audienceSummary = sales || fromSite || input.segment
     ? [titles.join(", "), buyerType, countries.length ? market?.label : "Worldwide"].filter(Boolean).join(" · ")
     : starter || voice ? about || oneLiner : searchQuery;
   const proposal: Proposal = {
-    name: `${starter?.name ?? audience?.name ?? (voice ? "Voice demos" : book.label)} · ${company}`.slice(0, 120),
+    name: `${sales ? "B2B sales" : starter?.name ?? audience?.name ?? (voice ? "Voice demos" : book.label)} · ${company}`.slice(0, 120),
     goal: book.goal,
     audienceSummary,
     targetTitles: titles,

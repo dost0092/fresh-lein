@@ -11,6 +11,8 @@ import { DemoBanner, StatusBadge, downloadFile, pct, toCsv, useSourced } from "@
 import { useAccount } from "@/components/app/useAccount";
 import { handOffBrief } from "@/lib/brief";
 import { useWorkspace } from "@/lib/workspace";
+import { isSampleId } from "@/lib/sample";
+import { workspaceFetch } from "@/lib/sampleClient";
 import type { Campaign } from "@/lib/types";
 import s from "@/components/app/canvas.module.css";
 
@@ -76,19 +78,19 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
     const action = c!.status === "paused" ? "resume" : "pause";
     setBusy(true); setNote("");
     try {
-      const res = await fetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const res = await workspaceFetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't update.");
       ws.patchCampaign(id, { status: action === "pause" ? "paused" : "active" });
       remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, status: action === "pause" ? "paused" : "active" } : x)) ?? null);
-      if (json.demo) setNote("Demo mode: the change is only shown here.");
+      if (json.demo) setNote("Sample: the change is only shown here.");
     } catch (e) { setNote((e as Error).message); } finally { setBusy(false); }
   }
 
   async function setAutopilot(on: boolean) {
     setBusy(true); setNote("");
     try {
-      const res = await fetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: on ? "autopilot-on" : "autopilot-off" }) });
+      const res = await workspaceFetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: on ? "autopilot-on" : "autopilot-off" }) });
       if (!res.ok) throw new Error((await res.json()).error ?? "Couldn't update.");
       remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, autopilot: on } : x)) ?? null);
       setNote(on ? "Autopilot on: new leads are approved and emailed without waiting for you." : "Autopilot off: new leads wait for your review before they're emailed.");
@@ -99,7 +101,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
     if (!confirmArchive) { setConfirmArchive(true); window.setTimeout(() => setConfirmArchive(false), 4000); return; }
     setBusy(true); setNote("");
     try {
-      const res = await fetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "archive" }) });
+      const res = await workspaceFetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "archive" }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't archive.");
       ws.patchCampaign(id, { status: "stopped" });
@@ -108,7 +110,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   }
 
   function exportPeople() {
-    downloadFile(`${c!.name.replace(/\W+/g, "-").toLowerCase()}-people.csv`,
+    downloadFile(`${isSampleId(id) ? "sample-" : ""}${c!.name.replace(/\W+/g, "-").toLowerCase()}-people.csv`,
       toCsv(["Name", "Title", "Company", "Location", "LinkedIn"], people.map((x) => [x.name, x.title, x.company, x.location, x.linkedin])));
   }
 
@@ -130,10 +132,10 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             <Link href="/app/campaigns" className={s.back} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Icon name="arrow-left" size="xs" /> Campaigns</Link>
             <h1 className={s.title}>{c.name}</h1>
             <p className={s.sub}>{p?.audienceSummary ?? "Replies land in your inbox."}</p>
-            <button type="button" className={s.campaignId} aria-label="Copy campaign ID" title={id} onClick={async () => {
+            {!isSampleId(id) && <button type="button" className={s.campaignId} aria-label="Copy campaign ID" title={id} onClick={async () => {
               try { await navigator.clipboard.writeText(id); setNote("Campaign ID copied."); }
               catch { setNote("Unable to copy. Select the campaign ID manually."); }
-            }}><span>{id}</span><Icon name="copy" size="xs" /></button>
+            }}><span>{id}</span><Icon name="copy" size="xs" /></button>}
             <SendingNow key={`${id}-${c.status}-${c.autopilot}`} id={id} />
           </div>
           <div className={s.actions}>
@@ -167,13 +169,13 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             {server.brief && <details><summary>Original brief</summary>{server.brief}</details>}
           </section>
         )}
-        {local?.demo && <DemoBanner show />}
+        <DemoBanner show={Boolean(local?.demo) || isSampleId(id)} spaced />
         {c.metricsUnavailable && <p className={s.note} role="alert">Performance data couldn’t load. <button className="btn btn-ghost btn-xs" onClick={remote.reload}>Try again</button></p>}
         {c.status === "review" && (
           <ReviewPanel key={id} automatic={!!c.autopilot} id={id} onApproved={(demo) => {
             ws.patchCampaign(id, { status: "active" });
             remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, status: "active" } : x)) ?? null);
-            setNote(demo ? "Demo mode: approval is only shown here." : "Approved. The first emails go out within the day.");
+            setNote(demo ? "Sample: approval is only shown here." : "Approved. The first emails go out within the day.");
           }} />
         )}
         {c.stopReason === "out_of_emails" && (

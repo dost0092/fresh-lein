@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/ui/kit";
+import { workspaceFetch } from "@/lib/sampleClient";
 import type { Reply } from "@/lib/types";
 import s from "./leadTools.module.css";
 
@@ -24,7 +25,7 @@ export function LeadTools({ reply, onChange }: { reply: Reply; onChange: (patch:
   useEffect(() => {
     setNote(""); setSaved(""); setOpenNote(false);
     loaded.current = key;
-    fetch(`/api/inbox/lead?campaignId=${encodeURIComponent(reply.campaignId)}&personId=${encodeURIComponent(reply.personId)}`)
+    workspaceFetch(`/api/inbox/lead?campaignId=${encodeURIComponent(reply.campaignId)}&personId=${encodeURIComponent(reply.personId)}`)
       .then((r) => r.json()).then((j: { note?: string }) => {
         if (loaded.current !== key || !j.note) return;
         setNote(j.note); setSaved(j.note); setOpenNote(true);
@@ -34,7 +35,7 @@ export function LeadTools({ reply, onChange }: { reply: Reply; onChange: (patch:
   async function post(body: Record<string, unknown>, what: string) {
     setBusy(what);
     try {
-      const r = await fetch("/api/inbox/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: reply.campaignId, personId: reply.personId, ...body }) });
+      const r = await workspaceFetch("/api/inbox/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: reply.campaignId, personId: reply.personId, ...body }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Couldn't save.");
       return j as { demo?: boolean };
@@ -50,7 +51,7 @@ export function LeadTools({ reply, onChange }: { reply: Reply; onChange: (patch:
     const r = await post({ status: next || null }, "stage");
     if (r) onChange({ leadStatus: next || null });
     if (!r) setStage(prev);
-    else if (next) toast({ tone: "ok", title: `${reply.name}: ${next}`, body: r.demo ? "Demo mode: saved here only." : /Hot|Call booked|Won|Demo/.test(next) ? "Also sent to your CRM if one is connected." : undefined });
+    else if (next) toast({ tone: "ok", title: `${reply.name}: ${next}`, body: r.demo ? "Sample: this isn’t saved." : /Hot|Call booked|Won|Demo/.test(next) ? "Also sent to your CRM if one is connected." : undefined });
   }
 
   async function saveNote() {

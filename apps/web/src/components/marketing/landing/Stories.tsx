@@ -42,7 +42,6 @@ export function Stories() {
     <section id="stories" className={`${s.section} ${s.band}`}>
       <div className="container">
         <SectionHead
-          eyebrow="What it looks like"
           title={<>You say who. <em>It does the rest.</em></>}
           sub="Three campaigns as the planner sets them up on day one, in the Gulf, the US and Europe. Names are illustrative."
         />

@@ -37,7 +37,7 @@ export function Network({ guide = false, approved = false }: { guide?: boolean; 
           <p>Integrations &amp; MCP</p>
           <h1>Where your replies go next</h1>
           <span>Connect your calendar, alert your team or take campaign results into a meeting.</span>
-        </header> : <SectionHead eyebrow="Integrations" title="Keep your tools connected." sub="Get replies in Slack, share a calendar link and bring campaign results into your team’s reports.">
+        </header> : <SectionHead title="Keep your tools connected." sub="Get replies in Slack, share a calendar link and bring campaign results into your team’s reports.">
           <Link href="/integrations" className="btn btn-ghost">Explore integrations <ArrowRight size={15} /></Link>
         </SectionHead>}
         <div className={s.tools}>

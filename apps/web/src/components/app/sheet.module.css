@@ -194,11 +194,6 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
   .tiles:has(> li:nth-child(6):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 
-.pageIcon {
-  display:inline-grid; place-items:center; vertical-align:middle; margin:-3px 11px 0 0;
-  width:38px; height:38px; border-radius:11px; border:1px solid var(--signal-line);
-  color:var(--signal); background:var(--signal-soft);
-}
 
 .empty[data-photo] { container-type:inline-size; padding:0; gap:0; }
 .empty[data-photo] img { width:100%; height:clamp(128px,20vw,210px); object-fit:cover; }

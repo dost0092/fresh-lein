@@ -20,19 +20,17 @@ export function Overview({ label, items }: { label: string; items: readonly Item
       {items.map(item => {
         const content = <>
           <span className={s.caption}>
-            <span className={s.mark} data-tone={item.tone}>
-              <Icon name={item.icon} size="sm" />
-            </span>
+            <Icon name={item.icon} size="sm" />
             {item.label}
-            {item.href && <Icon name="arrow-up-right" size="xs" />}
-            {item.selected && <Icon name="check" size="xs" />}
+            {item.href && <span className={s.go}><Icon name="arrow-right" size="xs" /></span>}
+
           </span>
           <strong>{item.value}</strong>
           {item.hint != null && <span className={s.hint}>{item.hint}</span>}
         </>;
-        if (item.href) return <Link key={item.label} className={s.card} href={item.href}>{content}</Link>;
-        if (item.select) return <button key={item.label} className={s.card} type="button" aria-pressed={item.selected} onClick={item.select}>{content}</button>;
-        return <div key={item.label} className={s.card}>{content}</div>;
+        if (item.href) return <Link key={item.label} className={s.card} data-tone={item.tone} href={item.href}>{content}</Link>;
+        if (item.select) return <button key={item.label} className={s.card} data-tone={item.tone} type="button" aria-pressed={item.selected} onClick={item.select}>{content}</button>;
+        return <div key={item.label} className={s.card} data-tone={item.tone}>{content}</div>;
       })}
     </div>
   );

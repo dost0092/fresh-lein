@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Segmented, Skeleton, useToast } from "@/components/ui/kit";
+import { workspaceFetch } from "@/lib/sampleClient";
 import type { Copy, StepPerformance } from "@/lib/explee";
 import s from "./insights.module.css";
 
@@ -13,7 +14,7 @@ function useInsights(id: string) {
   const [state, setState] = useState<{ data?: Insights; demo?: boolean; error?: string }>({});
   useEffect(() => {
     if (!cache.has(id)) {
-      cache.set(id, fetch(`/api/campaigns/${id}/insights`, { cache: "no-store" }).then(async (r) => {
+      cache.set(id, workspaceFetch(`/api/campaigns/${id}/insights`, { cache: "no-store" }).then(async (r) => {
         const j = await r.json();
         if (!r.ok) throw new Error(j.error ?? "Couldn't load.");
         return j;
@@ -69,7 +70,7 @@ export function CopyEditor({ id }: { id: string }) {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    const r = await fetch(`/api/campaigns/${id}/insights`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, subject, body }) });
+    const r = await workspaceFetch(`/api/campaigns/${id}/insights`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, subject, body }) });
     const j = await r.json().catch(() => ({}));
     setSaving(false);
     if (!r.ok) { toast({ tone: "danger", title: "Couldn’t save", body: j.error }); return; }

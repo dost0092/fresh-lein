@@ -1,66 +1,30 @@
+/* One strip of figures, split by hairlines. Colour is kept for the figure you select. */
 .cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  min-width: 0;
-  container-type: inline-size;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-width: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--line); gap: 1px; box-shadow: var(--shadow);
 }
 .cards[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card {
-  display: grid;
-  align-content: start;
-  gap: 5px;
-  padding: 12px 16px;
-  font: inherit;
-  text-align: left;
-  color: var(--fg);
-  min-width: 0;
-  border-radius: var(--r-lg); box-shadow: var(--shadow);
-  border: 1px solid var(--line);
-  background: var(--bg-2);
-  overflow-wrap: anywhere;
-  transition: border-color .15s, box-shadow .15s;
+  position: relative; display: grid; align-content: start; gap: 6px; padding: 18px 20px 16px; min-width: 0;
+  font: inherit; text-align: left; color: var(--fg); border: 0; border-radius: 0; background: var(--bg-2); overflow-wrap: anywhere;
+  transition: background-color .15s;
 }
 a.card, button.card { cursor: pointer; }
-.card:is(a,button):hover {
-  border-color: var(--signal-line);
+.card:is(a, button):hover { background: var(--surface); }
+.card:is(a, button):focus-visible { outline-offset: -3px; }
+.card[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--signal); }
+.caption { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.35; color: var(--fg-2); }
+.caption > :global(.icon) { flex: none; color: var(--muted); }
+.card[aria-pressed="true"] .caption, .card[aria-pressed="true"] .caption > :global(.icon) { color: var(--signal); }
+.go { margin-left: auto; display: grid; color: var(--muted); opacity: 0; transform: translateX(-3px); transition: opacity .15s, transform .15s; }
+.card:is(:hover, :focus-visible) .go { opacity: 1; transform: none; }
+.card strong { font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.hint { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+@media (max-width: 760px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 14px; }
+  .card strong { font-size: 25px; }
+  .cards[data-count="3"] .card { padding: 12px 10px; }
+  .cards[data-count="3"] .card strong { font-size: 21px; }
+  .cards[data-count="3"] .caption > :global(.icon), .go { display: none; }
 }
-.card[aria-pressed="true"] {
-  border-color: var(--signal);
-  background: color-mix(in srgb, var(--signal) 4%, var(--bg-2));
-}
-.caption { display: flex; align-items: center; gap: 9px; font-weight: 540; font-size: 13px; color: var(--fg-2); line-height: 1.35; }
-.caption > :global(.icon) { margin-left: auto; flex: none; color: var(--muted); }
-.card[aria-pressed="true"] .caption { color: var(--signal); }
-.mark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  color: var(--muted);
-}
-.mark[data-tone="green"] { color: var(--ok); }
-.mark[data-tone="amber"] { color: var(--warn); }
-.mark[data-tone="violet"] { color: var(--muted); }
-.card strong { font-size: 25px; font-weight: 600; line-height: 1.12; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-top: 2px; }
-.hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
-@container (max-width: 815px) {
-  .card { padding: 13px; }
-  .caption { gap: 6px; font-size: 12px; }
-  .caption > :global(.icon) { display: none; }
-  .mark { width: 18px; height: 18px; border-radius: 7px; }
-}
-@media(max-width: 760px), (min-width:901px) and (max-width:1000px) {
-  .cards { gap: 9px; grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
-@container (max-width: 460px) {
-  .cards[data-count="3"] .caption { flex-direction: column; align-items: flex-start; }
-  .cards[data-count="3"] .card { padding: 10px 8px; }
-  .cards[data-count="3"] .card strong { font-size: 19px; }
-}
-.mark { width: 28px; height: 28px; border-radius: 8px; color: var(--signal); background: var(--signal-soft); }
-.mark[data-tone="green"] { background: var(--ok-soft); }
-.mark[data-tone="amber"] { background: var(--warn-soft); }
-.mark[data-tone="violet"] { background: color-mix(in srgb, #8055ed 12%, transparent); color: color-mix(in srgb, #8055ed 65%, var(--fg)); }

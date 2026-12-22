@@ -20,7 +20,7 @@ const cities = [
 ];
 
 // Suggest editable defaults only. The search provider still interprets the actual brief.
-export function suggestBrief(text: string, fallback: Playbook = "customers") {
+export function suggestBrief(text: string, fallback: Playbook = "customers", selected?: Playbook) {
   const q = text.toLowerCase();
   const realEstate = /\b(apartments?|villas?|property|properties|real estate|condos?|off-plan|brokerages?)\b/.test(q);
   const partners = /\b(brokers?|brokerages?|resellers?|distributors?|partners?|partnerships?|referrals?|channel partners?)\b/.test(q);
@@ -33,6 +33,7 @@ export function suggestBrief(text: string, fallback: Playbook = "customers") {
   else if (partners) book = "partners";
   else if (/\b(customers?|clients?|sales|leads?|sell|buyers?|demos?)\b/.test(q)) book = "customers";
 
+  if (selected) book = selected;
   const words = " " + q.replace(/[^\p{L}\p{N}-]+/gu, " ") + " ";
   const location = places.find(([name]) => words.includes(" " + name + " "));
   const city = cities.find(([name]) => words.replaceAll("-", " ").includes(" " + name + " "));

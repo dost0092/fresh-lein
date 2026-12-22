@@ -433,7 +433,7 @@ function DataRoom() {
   const header = (
     <div className={a.pageHead}>
       <div>
-        <PageTitle icon="deal-room">Data Room</PageTitle>
+        <PageTitle>Data Room</PageTitle>
         <p className={a.pageSub}>Your demo deck, pricing and documents in one private place. Share a tracked link with each prospect, and see who read what.</p>
       </div>
     </div>
