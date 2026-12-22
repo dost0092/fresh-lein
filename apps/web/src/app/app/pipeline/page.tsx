@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { workspaceFetch } from "@/lib/sampleClient";
 import type { IconName } from "@/components/icons";
-import { DemoBanner, downloadFile, timeAgo, toCsv, useSourced } from "@/components/app/ui";
+import { DemoBanner, downloadFile, fullDate, timeAgo, toCsv, useSourced } from "@/components/app/ui";
 import { useAccount } from "@/components/app/useAccount";
 import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
@@ -122,7 +122,7 @@ export default function PipelinePage() {
 
   return (
     <Sheet width="wide" eyebrow={project ? project.name : "All projects"} title="Pipeline"
-      sub="Autopilot sorts your latest replies by stage. Select a stage to see the next action."
+      sub={scoped.length ? `${scoped.length.toLocaleString()} recent conversations from ${companyCount(scoped).toLocaleString()} ${companyCount(scoped) === 1 ? "company" : "companies"}, sorted by how close they are to a yes.` : "Autopilot sorts your latest replies by stage."}
       actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export filtered people" disabled={!exportable.length}><Icon name="export" size="sm" />Export</button>}>
 
       <DemoBanner show={replies.demo || campaigns.demo} />
@@ -157,31 +157,19 @@ export default function PipelinePage() {
       )}
 
       {(replies.data?.length ?? 0) >= 40 && <small className={sheet.rowAside}>Based on the latest 40 conversations across all projects.</small>}
-      <Section title="Pipeline stages" note={`${scoped.length.toLocaleString()} recent conversations · ${companyCount(scoped).toLocaleString()} named companies`}>
-        <div className={s.stages} role="group" aria-label="Filter by stage">
-          {stages.map(st => {
-            const total = counts.get(st) ?? 0;
-            return (
-              <button key={st} type="button" aria-pressed={only === st} onClick={() => setOnly(only === st ? null : st)}>
-                <span className={s.pill} data-stage={st}><i />{L[st]}</span>
-                <strong>{total.toLocaleString()}</strong>
-                <span className={s.track} aria-hidden="true"><i style={{ width: `${100 * total / scoped.length}%` }} /></span>
-              </button>
-            );
-          })}
-        </div>
-      </Section>
-      <Section title={only ? L[only] : "People"} note={`${groups.reduce((n,g) => n + g.list.length, 0)} shown`}>
       <Panel>
       <div className={sheet.toolbar}>
-        {only || query ? <button className="btn btn-ghost btn-xs" onClick={() => { setOnly(null); setQuery(""); }}>Show everyone</button> : <span className={sheet.rowAside}>Grouped by stage</span>}
+        <div className={s.stages} role="group" aria-label="Filter by stage">
+          <button type="button" aria-pressed={!only} onClick={() => setOnly(null)}>All <span>{scoped.length.toLocaleString()}</span></button>
+          {stages.map(st => (
+            <button key={st} type="button" aria-pressed={only === st} onClick={() => setOnly(only === st ? null : st)}>
+              {L[st]} <span>{(counts.get(st) ?? 0).toLocaleString()}</span>
+            </button>
+          ))}
+        </div>
         <Find value={query} onChange={setQuery} placeholder="Search by name or firm" />
       </div>
       <section className={s.table} aria-label="People by stage">
-        <div className={s.cols} aria-hidden="true">
-          <span>Name</span><span>Next action</span><span>Campaign</span><span>Last reply</span><span>Stage</span>
-        </div>
-
         {loading ? (
           <div className={s.pad}><Skeleton h={44} /><Skeleton h={44} /><Skeleton h={44} /></div>
         ) : !groups.length ? (
@@ -203,7 +191,7 @@ export default function PipelinePage() {
                 const st = stageFor(r);
                 const nx = nextFor(r, st, property);
                 return (
-                  <div key={r.id} className={s.row}>
+                  <div key={r.id} className={s.row} data-moved={moved[r.id] ? true : undefined}>
                     <span className={s.who}>
                       {r.locked ? <span className={s.lockMark}><Icon name="lock" size="sm" /></span> : <Person name={r.name} company={workDomain(r.email)} size={30} />}
                       <span className={s.whoText}>
@@ -211,12 +199,12 @@ export default function PipelinePage() {
                         <small>{r.locked ? (r.card?.facts[0] ?? r.teaser) : [r.title, r.company].filter(Boolean).join(" · ") || r.email}</small>
                       </span>
                     </span>
-                    <span>
+                    <span className={s.camp}>{r.campaignName}</span>
+                    <time className={s.when} dateTime={r.receivedAt} title={fullDate(r.receivedAt)}>{timeAgo(r.receivedAt)}</time>
+                    <span className={s.do}>
                       {nx.href ? <Link href={nx.href} className={s.next} data-tone={nx.tone}><Icon name={nx.icon} size="xs" />{nx.text}</Link>
                         : <span className={s.next} data-tone="calm"><Icon name={nx.icon} size="xs" />{nx.text}</span>}
                     </span>
-                    <span className={s.camp}>{r.campaignName}</span>
-                    <time className={s.when} dateTime={r.receivedAt}>{timeAgo(r.receivedAt)}</time>
                     <span className={s.pick}>
                       <span className={s.pill} data-stage={st}><i /></span>
                       <select value={st} disabled={r.locked || saving.has(r.id)} onChange={(e) => void move(r, e.target.value as Stage)} aria-label={`Stage for ${r.locked ? "locked reply" : r.name}`}>
@@ -233,7 +221,6 @@ export default function PipelinePage() {
       </section>
       <div className={sheet.cardFoot}><span>Stages sync with your inbox. {property ? "Viewings and offers" : "Calls, diligence and commitments"} you mark here also go to HubSpot when it&apos;s connected.</span><Link href="/app/integrations">Integrations →</Link></div>
       </Panel>
-      </Section>
       </>)}
     </Sheet>
   );

@@ -4,6 +4,8 @@ import { sampleResponse } from "./sample";
 
 const KEY = "fl:sample";
 export const SAMPLE_EVENT = "fl-sample";
+/** Fires after a campaign is paused, resumed, approved or archived, so the top bar never shows an old state. */
+export const CAMPAIGNS_EVENT = "fl-campaigns";
 
 /** The sample shows for empty accounts until someone hides it. */
 export function sampleHidden() {
@@ -17,7 +19,10 @@ export function setSampleHidden(hidden: boolean) {
 /** fetch() for the workspace. Anything about a sample record is answered here and never sent. */
 export async function workspaceFetch(url: string, init?: RequestInit): Promise<Response> {
   const local = sampleResponse(url, init);
-  return local === undefined ? fetch(url, init) : Response.json(local);
+  if (local !== undefined) return Response.json(local);
+  const res = await fetch(url, init);
+  if (res.ok && init?.method === "POST" && url.startsWith("/api/campaigns")) window.dispatchEvent(new Event(CAMPAIGNS_EVENT));
+  return res;
 }
 
 let real: Promise<boolean> | null = null;

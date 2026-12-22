@@ -40,38 +40,41 @@ export function AutopilotBrief({ owner, project, ready, canSearch, preview }: { 
     <form className={h.brief} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <h2>Who do you want to reach?</h2>
       <GoalPicker compact value={goal} onChange={setSelected} />
-      <p className={h.scanHint}>{goals[goal].hint}</p>
-      <label htmlFor="autopilot-request">{manual ? "Your brief" : "Your website"}</label>
-      {manual ? (
-        <textarea ref={input} id="autopilot-request" maxLength={1200} rows={2} value={text}
-          placeholder={goals[goal].example}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } }} />
-      ) : (
-        <div className={h.domain}>
-          <Icon name="link" size="sm" />
-          <input id="autopilot-request" inputMode="url" spellCheck={false} autoCapitalize="none" placeholder="yourcompany.com"
+      <div className={h.composer}>
+        <label className="sr-only" htmlFor="autopilot-request">{manual ? "Your brief" : "Your website"}</label>
+        {manual ? (
+          <textarea ref={input} id="autopilot-request" maxLength={1200} rows={3} value={text} aria-describedby="brief-status"
+            placeholder={goals[goal].example}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } }} />
+        ) : (
+          <input id="autopilot-request" inputMode="url" spellCheck={false} autoCapitalize="none" autoComplete="url" placeholder="yourcompany.com"
             aria-invalid={!!website && !domain} aria-describedby="brief-status" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        )}
+        <div className={h.bar}>
+          <div className={h.modes} role="group" aria-label="Start from">
+            {([[false, "link", "Website"], [true, "pen", "Write a brief"]] as const).map(([mode, icon, label]) => (
+              <button key={label} type="button" aria-pressed={manual === mode} onClick={() => {
+                setManual(mode);
+                requestAnimationFrame(() => document.getElementById("autopilot-request")?.focus());
+              }}><Icon name={icon} size="xs" />{label}</button>
+            ))}
+          </div>
+          {manual && !text && <button type="button" className={h.example} onClick={() => {
+            setSelected(goal);
+            setText(goals[goal].example);
+            input.current?.focus();
+          }}>Use the example</button>}
+          <button className="btn btn-signal" disabled={!valid || !ready || pending}>{pending ? "Opening…" : scan || (goal === "customers" && !manual) ? "Scan website" : canSearch ? "Build my plan" : "Prepare brief"} <Icon name="arrow-right" size="sm" /></button>
         </div>
-      )}
-      {manual && !text && <div className={h.examples}>
-        <button type="button" onClick={() => {
-          setSelected(goal);
-          setText(goals[goal].example);
-          input.current?.focus();
-        }}><Icon name="pen" size="sm" />Try an example brief</button>
-      </div>}
-      <button type="button" className={h.switchMode} onClick={() => {
-        setManual(!manual);
-        requestAnimationFrame(() => document.getElementById("autopilot-request")?.focus());
-      }}><Icon name={manual ? "link" : "pen"} size="xs" />{manual ? "Use a website instead" : "No website? Write a short brief"}</button>
-      <div className={h.briefFooter}>
-        <div id="brief-status" aria-live="polite">
-          {valid && !domain && <strong>{goals[goal].label} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}
-          <small>{!manual && website && !domain ? "Enter a public website like example.com." : manual && brief && !valid ? "Add a few more words about who you want to reach." : scan ? "Review suggested buyers for " + domain : "Nothing sends without your approval."}</small>
-        </div>
-        <button className="btn btn-signal" disabled={!valid || !ready || pending}>{pending ? "Opening…" : scan || (goal === "customers" && !manual) ? "Scan website" : canSearch ? "Build my plan" : "Prepare brief"} <Icon name="arrow-right" size="sm" /></button>
       </div>
+      <p id="brief-status" aria-live="polite" className={h.status}>
+        {!manual && website && !domain ? "Enter a public website like example.com."
+          : manual && brief && !valid ? "Add a few more words about who you want to reach."
+          : scan ? "Next: suggested buyers for " + domain
+          : valid && !domain ? `${goals[goal].label} in ${markets.find((m) => m.id === market)?.label}${book === "raise" ? " · " + stage : ""}`
+          : goals[goal].hint + " Nothing sends without your approval."}
+      </p>
     </form>
     {preview && <CampaignExample goal={goal} />}
   </>);

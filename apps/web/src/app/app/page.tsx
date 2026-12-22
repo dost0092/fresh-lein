@@ -172,10 +172,9 @@ function Home() {
       actions={<>
         {preview && loaded && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSampleHidden(false)}>Show sample</button>}
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
-        <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
 
-      {demo && <div className={h.sample}><DemoBanner show /></div>}
+      {demo && <div className={h.sample}><DemoBanner show always /></div>}
       {launched && (
         <Notice tone="ok" icon="success" onClose={() => setLaunched("")}>
           {launched === "review" ? "Search requested. Review the people before sending." : launched === "queued" ? "Campaign saved. Waiting for the search to start." : "Autopilot started. Check Campaigns for progress."}
@@ -184,7 +183,7 @@ function Home() {
       {!account.ready.sending && loaded && <Notice>Sending setup is still in progress. You can prepare a brief while you wait.</Notice>}
 
       {hasWork && <Section title="Campaign performance"
-        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} companies in recent replies`}
+        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
         more={{ href: "/app/pipeline", label: "Open pipeline" }}>
         <Overview label="Campaign performance" items={metrics} />
       </Section>}

@@ -18,17 +18,14 @@ import { openGuide } from "./Guide";
 import { accountItems, isActive, navGroups, type NavItem } from "./nav";
 import { useAccount } from "./useAccount";
 import { useProfile } from "./useProfile";
+import { useSourced } from "./ui";
+import type { Reply } from "@/lib/types";
 import s from "./sidebar.module.css";
 
-export function useReplyCount() {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    fetch("/api/inbox").then((r) => r.json()).then((j) => {
-      const list = Array.isArray(j?.data) ? j.data as { sentiment: string; locked?: boolean; needsReply?: boolean }[] : [];
-      setN(list.filter((r) => r.needsReply && !r.locked && !["unsubscribe", "not_now"].includes(r.sentiment)).length);
-    }).catch(() => {});
-  }, []);
-  return n;
+/** Replies waiting on an answer. The sample counts only where the page says it is a sample. */
+export function useReplyCount({ sample = false }: { sample?: boolean } = {}) {
+  const { data } = useSourced<Reply[]>("/api/inbox", { sample });
+  return (Array.isArray(data) ? data : []).filter((r) => r.needsReply && !r.locked && !["unsubscribe", "not_now"].includes(r.sentiment)).length;
 }
 
 function menuItems(root: HTMLElement | null) {
@@ -91,13 +88,14 @@ function Usage({ onNavigate }: { onNavigate: () => void }) {
     <div className={s.usage}>
       <div className={s.usageHead}>
         <span>Emails left</span>
+        <Link href="/app/billing" onClick={onNavigate}>{plan.name}</Link>
+      </div>
+      <div className={s.usageCount}>
         <strong>{account.balance.toLocaleString()}</strong>
+        {total > account.balance && <small>of {total.toLocaleString()}</small>}
+        <Link href="/app/billing#emails" onClick={onNavigate}>Add</Link>
       </div>
       <div className={s.meter} title={`${account.sentThisMonth.toLocaleString()} sent this month · ${account.balance.toLocaleString()} left`} aria-hidden="true"><span style={{ width: `${Math.round(meter * 100)}%` }} data-low={low || undefined} /></div>
-      <div className={s.usageHead}>
-        <span className={s.planTag}>{plan.name}</span>
-        <Link href="/app/billing#emails" onClick={onNavigate}>Add emails</Link>
-      </div>
       {offer && <Link className={s.upgradeBtn} href="/app/billing#plans" onClick={onNavigate}>
         Upgrade to {PLANS.starter.name} <Icon name="arrow-right" size="sm" />
       </Link>}
@@ -219,7 +217,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
   useEffect(() => {
     if (!/Mac|iPhone|iPad|iPod/.test(navigator.platform)) setModifier("Ctrl+");
   }, []);
-  const replies = useReplyCount();
+  const replies = useReplyCount({ sample: true });
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const opener = useRef<HTMLButtonElement>(null);
@@ -264,15 +262,6 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
           <button ref={dismiss} type="button" className={s.menuBtn} onClick={close} aria-label="Close menu"><Icon name="x" size="md" /></button>
         </div>
         <AccountRow onNavigate={close} modifier={modifier} />
-        <div className={s.tools}>
-          <button className={s.search} type="button" aria-label="Search campaigns, people and pages" onClick={() => { close(); openPalette(); }}>
-            <Icon name="search" size="md" /><span>Search</span><kbd className={s.kbd}>{modifier}K</kbd>
-          </button>
-          <Link href="/app/inbox" className={s.alerts} onClick={close} title="Open inbox"
-            aria-label={replies ? `Inbox, ${replies} awaiting your reply` : "Open inbox"}>
-            <Icon name="notify" size="md" />{replies > 0 && <i />}
-          </Link>
-        </div>
         <Link href="/app/new" aria-current={path === "/app/new" ? "page" : undefined} className={s.newBtn} onClick={close} title="New campaign (C)"><span className={s.newPlus}><Icon name="plus" size="sm" /></span><span>New campaign</span><kbd className={s.newKey}>C</kbd></Link>
         <nav className={s.nav} aria-label="Pages">
           {navGroups.map(g => <NavGroup key={g.label} group={g} operator={operator} close={close} replies={replies} />)}

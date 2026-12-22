@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
+import { CountUp } from "./motion";
 import s from "./overview.module.css";
 
 type Item = {
@@ -25,7 +26,7 @@ export function Overview({ label, items }: { label: string; items: readonly Item
             {item.href && <span className={s.go}><Icon name="arrow-right" size="xs" /></span>}
 
           </span>
-          <strong>{item.value}</strong>
+          <strong><CountUp value={item.value} /></strong>
           {item.hint != null && <span className={s.hint}>{item.hint}</span>}
         </>;
         if (item.href) return <Link key={item.label} className={s.card} data-tone={item.tone} href={item.href}>{content}</Link>;

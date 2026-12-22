@@ -286,15 +286,17 @@ code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 .corner-action:hover, :is(a, .tile-host):hover .corner-action { background: var(--ca-bg-hover); }
 .corner-action:hover .icon, :is(a, .tile-host):hover .corner-action .icon { transform: translate(1px, -1px); }
 
-/* Status tag: a 6px dot and ink text, so state reads calmly. */
+/* Status tag: a soft tint per state. Only something live carries a dot. */
 .tag {
   display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 7px; border-radius: 6px; flex: none;
-  border: 1px solid var(--line-2); background: var(--bg-2); font-size: 12px; font-weight: 500; color: var(--fg); white-space: nowrap;
+  background: var(--bg-3); font-size: 12px; font-weight: 500; color: var(--fg-2); white-space: nowrap;
 }
+.tag:not(.tag-live) > i { display: none; }
 .tag > i { position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); flex: none; }
+.tag-ok { background: var(--ok-soft); color: var(--ok); }
+.tag-warn { background: var(--warn-soft); color: var(--warn); }
+.tag-danger { background: color-mix(in srgb, var(--danger) 11%, transparent); color: var(--danger); }
 .tag-ok > i { background: var(--ok); }
-.tag-warn > i { background: var(--warn); }
-.tag-danger > i { background: var(--danger); }
 .tag-live > i::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1px solid var(--ok); animation: tag-ring 1.8s var(--ease-out) infinite; }
 @keyframes tag-ring { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
 
@@ -478,3 +480,5 @@ html.fl-js:not(.fl-reveal-all) [data-reveal-group]:not(.is-in) > * { opacity: 0;
   .input, .select, .textarea { font-size: 16px; }
   .btn:not(.btn-xs, .btn-sm, .btn-icon) { min-height: 40px; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

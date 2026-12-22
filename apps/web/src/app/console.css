@@ -15,7 +15,6 @@ body:has([data-fresh-console]) {
   --radius: 12px; --r-sm: 8px; --r-md: 10px; --r-lg: 14px;
   --badge-radius: 4px; --table-radius: 12px;
   --unit: 4px; --gutter: 24px; --control: 32px; --field-height: 36px;
-  --font-serif: var(--font-sans); --font-display: var(--font-sans);
   font: 400 14px/20px var(--font-sans);
   font-variant-numeric: tabular-nums;
   background-color: var(--bg); color: var(--fg);

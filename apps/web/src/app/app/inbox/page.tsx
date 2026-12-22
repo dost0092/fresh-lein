@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, fullDate, timeAgo, useSourced } from "@/components/app/ui";
 import { profileText, useProfile } from "@/components/app/useProfile";
+import { useTyped } from "@/components/app/motion";
 import { LeadTools } from "@/components/app/LeadTools";
 import { workspaceFetch } from "@/lib/sampleClient";
 import type { Reply, ReplyMessage } from "@/lib/types";
@@ -93,7 +94,7 @@ function Message({ m, r, me, open, onToggle }: {
         <div className={s.from}>
           <div className={s.fromLine}>
             <b>{fromName}</b>
-            {fromEmail && <span className={s.addr}>&lt;{fromEmail}&gt;</span>}
+            {!mine && <span className={s.addr}>{[r.title, r.company].filter(Boolean).join(", ")}</span>}
             {mine && <span className={s.sentTag}><Icon name="send" size="xs" />Sent</span>}
           </div>
           <button type="button" className={s.toLine} onClick={() => setDetails((v) => !v)} aria-expanded={details}>
@@ -111,7 +112,7 @@ function Message({ m, r, me, open, onToggle }: {
           <dt>Campaign</dt><dd>{r.campaignName}</dd>
         </dl>
       )}
-      <div className={s.body}>{body}</div>
+      <div className={s.body} data-dir={m.direction}>{body}</div>
     </article>
   );
 }
@@ -241,16 +242,17 @@ export default function InboxPage() {
             const n = r.messages?.length ?? 1;
             return (
               <button key={r.id} type="button" className={s.row} data-on={current?.id === r.id} data-new={r.sentiment === "interested" || r.sentiment === "question"} onClick={() => pick(r.id)}>
-                {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="sm" /></span> : <Person name={r.name} company={workDomain(r.email)} size={36} />}
+                {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="sm" /></span> : <Person name={r.name} company={workDomain(r.email)} size={32} />}
                 <span className={s.rowMain}>
                   <span className={s.rowTop}>
                     <b>{r.locked && r.card ? r.card.who : r.name}</b>
                     {n > 1 && <span className={s.rowCount} aria-label={`${n} messages`}>{n}</span>}
-                    <time dateTime={r.receivedAt} title={fullDate(r.receivedAt)}>{timeAgo(r.receivedAt)}</time>
                   </span>
-                  <span className={s.rowSubject}>{r.subject ? `Re: ${r.subject}` : r.company || r.campaignName}</span>
                   <span className={s.rowSnippet}>{r.locked ? (r.card?.facts[0] ?? r.teaser) : r.snippet}</span>
-                  <span className={s.rowMeta}>{wantsCall(r) ? <Tag tone="ok"><Icon name="calendar" size="xs" />Wants a call</Tag> : <Tag tone={tone}>{label}</Tag>}<span>{r.campaignName}</span></span>
+                </span>
+                <span className={s.rowMeta}>
+                  {wantsCall(r) ? <Tag tone="ok">Wants a call</Tag> : <Tag tone={tone}>{label}</Tag>}
+                  <time dateTime={r.receivedAt} title={fullDate(r.receivedAt)}>{timeAgo(r.receivedAt)}</time>
                 </span>
               </button>
             );
@@ -275,26 +277,18 @@ export default function InboxPage() {
             </div>
           ) : current ? (
             <>
-              <div className={s.readerBar}>
+              <div className={s.readerHead}>
                 <button type="button" className={s.back} onClick={() => setMobileOpen(false)} aria-label="Back to inbox"><Icon name="arrow-left" size="sm" /></button>
-                <span className={s.position}>{index + 1} of {list.length}</span>
+                <h2 className={s.subject}>{subject ?? `Conversation with ${current.name}`}</h2>
                 <div className={s.nav}>
+                  <span className={s.position}>{index + 1} of {list.length}</span>
                   <button type="button" aria-label="Previous conversation" disabled={index <= 0} onClick={() => pick(list[index - 1].id, false)}><Icon name="chevron-left" size="sm" /></button>
                   <button type="button" aria-label="Next conversation" disabled={index >= list.length - 1} onClick={() => pick(list[index + 1].id, false)}><Icon name="chevron-right" size="sm" /></button>
                 </div>
-              </div>
-
-              <div className={s.subjectRow}>
-                <h2 className={s.subject}>{subject ?? `Conversation with ${current.name}`}</h2>
-                <div className={s.labels}><Tag tone={SENTIMENT[current.sentiment][0]}>{SENTIMENT[current.sentiment][1]}</Tag><span className={s.campaign}><Icon name="campaign" size="xs" />{current.campaignName}</span></div>
-              </div>
-
-              <div className={s.contact}>
-                <div className={s.contactId}>
-                  <b>{current.name}</b>
-                  <span>{[current.title, current.company].filter(Boolean).join(" · ")}</span>
+                <div className={s.labels}>
+                  <span className={s.campaign}><Icon name="campaign" size="xs" />{current.campaignName}</span>
+                  <LeadTools key={current.id} reply={current} onChange={patch => updateReply(current.id, patch)} />
                 </div>
-                <LeadTools key={current.id} reply={current} onChange={patch => updateReply(current.id, patch)} />
               </div>
 
               <div className={s.thread}>
@@ -313,7 +307,7 @@ export default function InboxPage() {
                       setDeliveries(prev => ({ ...prev, [current.id]: status }));
                       if (status === "sent") updateReply(current.id, { needsReply: false });
                     }}
-                    key={current.id} current={current} subject={subject} editor={editor} drafts={drafts.current} />}
+                    key={current.id} current={current} editor={editor} drafts={drafts.current} />}
             </>
           ) : !loading && !error && list.length > 0 && <Empty icon="reply" title={missing ? "This conversation is unavailable" : "Select a conversation"}>Pick one on the left to read the thread.</Empty>}
         </section>
@@ -324,11 +318,10 @@ export default function InboxPage() {
 }
 
 // Remount per recipient so delayed responses cannot overwrite a different conversation.
-function ReplyComposer({ current, subject, editor, drafts, sent, onDelivery }: {
+function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
   sent: boolean;
   onDelivery: (status?: "sending" | "sent") => void;
   current: Reply;
-  subject?: string;
   editor: React.RefObject<HTMLTextAreaElement | null>;
   drafts: Map<string, string>;
 }) {
@@ -340,6 +333,8 @@ function ReplyComposer({ current, subject, editor, drafts, sent, onDelivery }: {
   const [useSig, setUseSig] = useState(true);
   const [state, setState] = useState<"idle" | "drafting" | "sending" | "sent">(sent ? "sent" : "idle");
   const [note, setNote] = useState("");
+  const [run, setRun] = useState(0);
+  const typed = useTyped(draft, run);
   const toast = useToast();
   const signature = profile.signature || [profile.name, profile.company].filter(Boolean).join("\n");
 
@@ -361,6 +356,7 @@ function ReplyComposer({ current, subject, editor, drafts, sent, onDelivery }: {
       if (!res.ok) throw new Error(json.error ?? "Couldn't draft.");
       setDraft(json.draft);
       setAgentDrafted(true);
+      setRun((n) => n + 1);
     } catch (e) {
       setNote((e as Error).message);
     } finally {
@@ -369,7 +365,7 @@ function ReplyComposer({ current, subject, editor, drafts, sent, onDelivery }: {
   }
 
   async function send() {
-    if (!draft.trim() || state !== "idle" || sending.current) return;
+    if (!draft.trim() || typed.typing || state !== "idle" || sending.current) return;
     sending.current = true;
     drafts.set(current.id, draft);
     onDelivery("sending");
@@ -389,41 +385,40 @@ function ReplyComposer({ current, subject, editor, drafts, sent, onDelivery }: {
   }
 
   return (
-    <div className={s.compose} data-busy={state === "drafting"}>
+    <div className={s.compose} data-busy={state === "drafting"} data-agent={agentDrafted || state === "drafting" || undefined}>
       <div className={s.composeHead}>
-        <Icon name="reply" size="sm" />
-        <span><span className={s.k}>To</span> {current.name}{current.email ? <span className={s.addr}> &lt;{current.email}&gt;</span> : null}</span>
+        <span className={s.composeLabel}>
+          {state === "drafting" ? <><Icon name="loader" size="xs" className="spin" />Reading the thread and drafting…</>
+            : agentDrafted ? <><Icon name="draft" size="xs" />Drafted in your voice</>
+            : <><Icon name="reply" size="xs" />Your reply</>}
+        </span>
+        <span className={s.composeTo} title={current.email}>To {current.name}</span>
       </div>
-      {subject && <div className={s.composeRow}><span className={s.k}>Subject</span> Re: {subject}</div>}
-      {agentDrafted && state !== "drafting" && (
-        <p className={s.agentNote}><Icon name="agent" size="xs" />Drafted by your autopilot from this thread and your offer. Read it before you send.</p>
-      )}
       {state === "drafting" ? (
         <div className={s.drafting} aria-busy="true" aria-label="Your autopilot is drafting a reply">
-          <span className={s.draftingLabel}><Icon name="loader" size="xs" className="spin" />Reading the thread and drafting in your voice…</span>
           <Skeleton w="72%" h={12} /><Skeleton w="94%" h={12} /><Skeleton w="60%" h={12} />
         </div>
       ) : (
-        <textarea ref={editor} className={s.editor} rows={7} value={draft} placeholder={`Write to ${current.name.split(" ")[0]}…`} aria-label={`Reply to ${current.name}`}
+        <textarea ref={editor} className={s.editor} rows={Math.min(12, Math.max(5, draft.split("\n").length + 2))} value={typed.text} readOnly={typed.typing} aria-busy={typed.typing} placeholder={`Write to ${current.name.split(" ")[0]}…`} aria-label={`Reply to ${current.name}`}
           disabled={state === "sending"} onChange={(e) => { sending.current = false; drafts.set(current.id, e.target.value); setDraft(e.target.value); setAgentDrafted(false); if (state === "sent") { onDelivery(); setState("idle"); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } }} />
       )}
       {signature && useSig && state !== "drafting" && <pre className={s.signature} aria-label="Signature">{`-- \n${signature}`}</pre>}
       <div className={s.composeBar}>
         <div className={s.composeLeft}>
-          <button className="btn btn-primary btn-sm" onClick={send} disabled={!draft.trim() || state === "sending" || state === "sent" || state === "drafting"}>
-            {state === "sending" ? <Icon name="loader" size="sm" className="spin" /> : state === "sent" ? <Icon name="check" size="sm" /> : <Icon name="send" size="sm" />}
-            {state === "sent" ? "Sent" : state === "sending" ? "Sending…" : "Send"}
-          </button>
-          <button className="btn btn-ghost btn-sm" onClick={makeDraft} disabled={state !== "idle"}>
+          <button className="btn btn-quiet btn-sm" onClick={makeDraft} disabled={state !== "idle" || typed.typing}>
             <Icon name="draft" size="sm" />{draft ? "Redraft" : "Draft a reply"}
           </button>
-        </div>
-        <div className={s.composeRight}>
           {signature && (
             <label className={s.sigToggle}><input type="checkbox" checked={useSig} onChange={(e) => setUseSig(e.target.checked)} />Signature</label>
           )}
+        </div>
+        <div className={s.composeRight}>
           <span className={s.keys}><kbd className="kbd">⌘</kbd><kbd className="kbd">↵</kbd></span>
+          <button className="btn btn-primary btn-sm" onClick={send} disabled={!draft.trim() || typed.typing || state === "sending" || state === "sent" || state === "drafting"}>
+            {state === "sending" ? <Icon name="loader" size="sm" className="spin" /> : state === "sent" ? <Icon name="check" size="sm" /> : <Icon name="send" size="sm" />}
+            {state === "sent" ? "Sent" : state === "sending" ? "Sending…" : "Send"}
+          </button>
         </div>
       </div>
       {note && <p className="field-error" role="alert" style={{ margin: 0 }}><Icon name="alert" size="sm" />{note}</p>}

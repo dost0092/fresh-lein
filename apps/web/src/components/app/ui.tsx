@@ -8,10 +8,10 @@ import type { CampaignStatus, Sourced } from "@/lib/types";
 import s from "./app.module.css";
 
 /** Marks a screen that is showing the fictional workspace. */
-export function DemoBanner({ show, spaced }: { show: boolean; /** For pages that don’t space their children. */ spaced?: boolean }) {
+export function DemoBanner({ show, spaced, always }: { show: boolean; /** For pages that don’t space their children. */ spaced?: boolean; /** Also on wide screens, where the top bar already says “Sample data”. */ always?: boolean }) {
   if (!show) return null;
   return (
-    <div className={s.demoBanner} data-spaced={spaced || undefined} role="note">
+    <div className={s.demoBanner} data-spaced={spaced || undefined} data-always={always || undefined} role="note">
       <span className={s.demoTag}>Sample</span>
       <span>Fictional people and results. Nothing here sends. Your own data replaces it when you start a campaign.</span>
       <button type="button" className="btn btn-ghost btn-xs" onClick={() => setSampleHidden(true)}>Hide sample</button>

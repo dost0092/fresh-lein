@@ -11,6 +11,9 @@ import { openPalette } from "./CommandPalette";
 import { openGuide } from "./Guide";
 import { crumbsFor } from "./nav";
 import { useJourney } from "./useJourney";
+import { useSourced } from "./ui";
+import { CAMPAIGNS_EVENT } from "@/lib/sampleClient";
+import type { Campaign } from "@/lib/types";
 import s from "./topbar.module.css";
 
 function Ring({ value }: { value: number }) {
@@ -72,6 +75,20 @@ function Setup() {
   );
 }
 
+/** What is happening right now: Autopilot at work, or a workspace that is only a sample. */
+function Status() {
+  const { data, demo, error, reload } = useSourced<Campaign[]>("/api/campaigns");
+  useEffect(() => {
+    window.addEventListener(CAMPAIGNS_EVENT, reload);
+    return () => window.removeEventListener(CAMPAIGNS_EVENT, reload);
+  }, [reload]);
+  if (demo) return <span className={s.status} data-tone="sample" title="Fictional people and results. Nothing here sends.">Sample data</span>;
+  const running = error ? [] : (data ?? []).filter((c) => c.status === "active");
+  if (!running.length) return null;
+  const auto = running.filter((c) => c.autopilot).length;
+  return <Link href="/app/campaigns" className={s.status} title={`${running.length} running, ${auto} on Autopilot`}><i aria-hidden="true" />{auto ? "Autopilot on" : `${running.length} running`}</Link>;
+}
+
 /** The bar above every app page: where you are, search, setup progress, help. */
 export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void }) {
   const path = usePathname();
@@ -103,16 +120,17 @@ export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () =
           </Fragment>
         ))}
       </nav>
-      {collapsed && <button className={s.search} aria-label="Search campaigns, people and pages" onClick={openPalette}>
+      <button className={s.search} aria-label="Search campaigns, people and pages" onClick={openPalette}>
         <Icon name="search" size="sm" />
-        <span>Search campaigns, people and pages</span>
+        <span>Search</span>
         <kbd className="kbd">⌘K</kbd>
-      </button>}
+      </button>
       <div className={s.right}>
         <TutorialButton />
         <Setup />
+        <Status />
         <ThemeToggle />
-        <button className={s.chip} onClick={() => openGuide()}><Icon name="info" size="sm" /><span>Help</span></button>
+        <button className={s.help} onClick={() => openGuide()} aria-label="Help" title="Help"><Icon name="info" size="sm" /></button>
       </div>
     </header>
   );
