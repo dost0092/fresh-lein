@@ -33,18 +33,18 @@ export function WebsiteStart() {
       }}>
         <label><Globe2 size={19} aria-hidden="true" />
           <input aria-label="Your product website" name="site" type="text" inputMode="url" autoComplete="url" autoCapitalize="none"
-            placeholder="Enter your website" spellCheck={false} maxLength={4096}
+            placeholder="yourcompany.com" spellCheck={false} maxLength={4096}
             onChange={() => setError(false)} aria-invalid={error} aria-describedby="website-help" />
         </label>
         <button type="submit" disabled={pending} aria-busy={pending}><span>{pending ? "Opening scan…" : me ? "Build my plan" : "Find my customers"}</span> <ArrowRight size={18} /></button>
       </form>
       <div id="website-help" className={s.help} >
         {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
-          : me ? "We’ll show you who we’d write to and what we’d say." : "It’s free, no account needed. Our research providers read your public homepage."}
+          : me ? "You see everything before it sends." : "Free scan. No sign-up."}
       </div>
       <div className={s.actions}>
-        <WatchButton className={s.watch}><CirclePlay size={18} />See how it works · 28 sec</WatchButton>
-        <Link href={me ? "/app/new?project=new&book=customers" : "/signup?next=" + encodeURIComponent("/app/new?project=new&book=customers")}>No website? Describe it</Link>
+        <WatchButton className={s.watch}><CirclePlay size={18} />Watch the demo</WatchButton>
+        <Link href={me ? "/app/new?project=new&book=customers" : "/signup?next=" + encodeURIComponent("/app/new?project=new&book=customers")}>Start without a website</Link>
       </div>
     </>
   );
