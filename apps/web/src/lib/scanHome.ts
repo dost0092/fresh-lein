@@ -1,8 +1,10 @@
 import "server-only";
 import { get } from "node:https";
+import { get as getPlain } from "node:http";
 import { lookup as resolveHost } from "node:dns";
 import { BlockList, isIPv4 } from "node:net";
 import { productDomain } from "./productDomain";
+import { isClosedDomain } from "./closedDomains";
 
 // A homepage is untrusted input. Only the normalized hostname reaches the crawler.
 export type Home = { url: string; html: string; text?: string; title?: string; description?: string; headings?: string[] };
@@ -50,13 +52,27 @@ async function crawl(domain: string, token: string): Promise<Home | null> {
   return { url: url.href, html: "", title, description, text: content.slice(0, 7000), headings };
 }
 
-// Direct fallback uses the validated address for the socket itself. Every redirect
-// is re-checked and no cookies, caller headers or credentials are forwarded.
-function read(url: URL, domain: string, signal: AbortSignal, redirects = 0): Promise<Home | null> {
+/** A public web address on a normal port. Redirects may lead to a new brand or country domain. */
+function publicUrl(url: URL) {
+  return (url.protocol === "https:" || url.protocol === "http:") && !url.port && !url.username && !url.password
+    && Boolean(productDomain(url.hostname)) && !isClosedDomain(url.hostname);
+}
+
+/** The site answered, but asked us not to read it (or to slow down). We don't try another way in. */
+export class Refused extends Error {}
+
+function decodePage(body: Buffer, type: string) {
+  const label = type.match(/charset=["']?([\w-]+)/i)?.[1] ?? body.subarray(0, 2048).toString("latin1").match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] ?? "utf-8";
+  try { return new TextDecoder(label).decode(body); } catch { return body.toString("utf8"); }
+}
+
+// Our own reader connects to the validated address itself. Every redirect is
+// re-checked and no cookies, caller headers or credentials are forwarded.
+function read(url: URL, signal: AbortSignal, redirects = 0): Promise<Home | null> {
   return new Promise((resolve, reject) => {
-    if (!sameSite(url, domain) || redirects > 3) return resolve(null);
-    const req = get(url, {
-      agent: false, family: 4, signal, headers: { "User-Agent": "FreshLienScan/1.0 (+https://freshlien.com)", Accept: "text/html" },
+    if (!publicUrl(url) || redirects > 6) return resolve(null);
+    const req = (url.protocol === "http:" ? getPlain : get)(url, {
+      agent: false, family: 4, signal, headers: { "User-Agent": "FreshLienScan/1.0 (+https://freshlien.com)", Accept: "text/html,application/xhtml+xml", "Accept-Language": "en,*;q=0.5" },
       lookup(host, _options, callback) {
         resolveHost(host, { family: 4 }, (error, ip) => {
           if (error || !publicAddress(ip)) return callback(error || new Error("Not a public address"), "", 4);
@@ -67,44 +83,64 @@ function read(url: URL, domain: string, signal: AbortSignal, redirects = 0): Pro
       const status = res.statusCode ?? 0;
       if (status >= 300 && status < 400 && res.headers.location) {
         res.destroy();
-        try { resolve(read(new URL(res.headers.location, url), domain, signal, redirects + 1)); }
+        try { resolve(read(new URL(res.headers.location, url), signal, redirects + 1)); }
         catch { resolve(null); }
         return;
       }
-      if (status !== 200 || !res.headers["content-type"]?.includes("text/html")) {
+      if ([401, 403, 429, 451, 503].includes(status)) {
+        res.destroy();
+        return reject(new Refused("HTTP " + status));
+      }
+      const type = res.headers["content-type"] ?? "";
+      if (status !== 200 || !/text\/html|xhtml/.test(type)) {
         res.destroy();
         return resolve(null);
       }
-      let html = "";
-      res.setEncoding("utf8");
-      res.on("error", reject);
-      res.on("data", chunk => {
-        html += chunk;
-        if (html.length >= 600000) {
-          resolve({ html: html.slice(0, 600000), url: url.href });
-          res.destroy();
-        }
+      const chunks: Buffer[] = [];
+      let size = 0;
+      const finish = () => resolve({ html: decodePage(Buffer.concat(chunks), type), url: url.href });
+      // A page that stalls halfway is still worth reading.
+      res.on("error", e => (size > 2000 ? finish() : reject(e)));
+      res.on("data", (chunk: Buffer) => {
+        chunks.push(chunk);
+        size += chunk.length;
+        if (size >= 1_500_000) { finish(); res.destroy(); }
       });
-      res.once("end", () => resolve({ html, url: url.href }));
+      res.once("end", finish);
     });
     req.once("error", reject);
   });
 }
 
+/** Rough count of readable words, to tell a real page from an empty JavaScript shell. */
+export const pageText = (html: string) => html.replace(/<(script|style|noscript|svg|template)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
 async function loadHome(domain: string): Promise<Home | null> {
   if (!domain || productDomain(domain) !== domain) return null;
-  const token = (process.env.APIFY_API_TOKEN || process.env.APIFY_TOKEN || "").trim();
-  if (token && !token.includes("*")) {
-    try { return await crawl(domain, token); }
-    catch { console.warn("[scan] Crawler unavailable. Using the homepage reader."); }
-  }
-  for (const host of [domain, "www." + domain]) {
+  // Our own reader first: it is free and takes about a second.
+  let shell: Home | null = null, refused = false;
+  const budget = Date.now() + 9000;
+  for (const start of ["https://" + domain, "https://www." + domain, "http://" + domain]) {
+    if (Date.now() > budget - 1000) break;
     try {
-      const home = await read(new URL("https://" + host), domain, AbortSignal.timeout(4500));
-      if (home) return home;
-    } catch { /* No usable public page at this address. */ }
+      const home = await read(new URL(start), AbortSignal.timeout(Math.min(6000, budget - Date.now())));
+      if (home && pageText(home.html).length >= 300) return home;
+      shell ??= home;
+      if (home) break;
+    } catch (e) {
+      if (e instanceof Refused) { refused = true; break; }
+      /* No usable public page at this address. */
+    }
   }
-  return null;
+  // JavaScript-only or slow homepage: a real browser can render it. Never for a site that refused us.
+  const token = (process.env.APIFY_API_TOKEN || process.env.APIFY_TOKEN || "").trim();
+  if (!refused && token && !token.includes("*")) {
+    try {
+      const page = await crawl(shell ? productDomain(new URL(shell.url).hostname) || domain : domain, token);
+      if (page) return { ...page, html: shell?.html ?? "" };
+    } catch { console.warn("[scan] Crawler unavailable. Using the homepage reader."); }
+  }
+  return shell;
 }
 
 // A double click or a remount should not start another billed crawl.

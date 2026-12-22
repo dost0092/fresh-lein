@@ -1,18 +1,21 @@
 import type { Analysis, Email, Person, Segment, SiteFacts } from "./scan";
 import { audiences } from "./voice";
+import { BUYERS, buyerKind, matchSeller } from "./buyers";
 
 type Angle = { subject: string; opening: string; ask: string };
 type Fit = [name: string, role: string, signal: string, pain: string, subject: string, opening: string, ask: string];
 
 // Match the seller's offer first. Navigation and customer examples often mention
 // industries the vendor does not work in itself.
-export function inferAudience(site: SiteFacts, geography: string): Analysis {
+export function inferAudience(facts: SiteFacts, geography: string): Analysis {
+  // The visitor's own line replaces what the homepage suggested, instead of competing with it.
+  const site = facts.said ? { ...facts, title: "", headings: [], description: facts.said, text: facts.said, industry: null } : facts;
   const primary = [site.title, site.description, ...site.headings.slice(0, 3)].join(" ");
   const page = primary + " " + site.text;
   const product = site.name;
-  const segment = ([name, role, signal, pain, subject, opening, ask]: Fit): Segment => ({
+  const segment = ([name, role, signal, pain, subject, opening, ask]: Fit, pitch = signal): Segment => ({
     name, geography, titles: role.split("|"), search: name + " " + signal,
-    criteria: [signal, geography], pitch: signal, pain, angle: { subject, opening, ask },
+    criteria: [signal, geography], pitch, pain, angle: { subject, opening, ask },
   });
   const plan = (category: string, oneLiner: string, segments: Segment[]): Analysis =>
     ({ category, product, oneLiner, segments, source: "basic", buyerSearches: [] });
@@ -30,7 +33,7 @@ export function inferAudience(site: SiteFacts, geography: string): Analysis {
     if (/receptionist|patient calls|voice agent/i.test(page)) {
       groups.splice(1, 0, ["Virtual receptionist providers", "Founder|Head of Sales", "Sell call answering to local businesses", "A call demo only helps if it reaches the person managing the front desk.", "practice managers for a call demo", "Have you tried sending a short after-hours call demo directly to dental practice managers?", "Could I share a sample list of practices and a first email?"]);
     }
-    return plan("Customer outreach", product + " helps " + (/startup/i.test(page) ? "startups" : "sales teams") + " " + offer + ".", groups.slice(0, 4).map(segment));
+    return plan("Customer outreach", product + " helps " + (/startup/i.test(page) ? "startups" : "sales teams") + " " + offer + ".", groups.slice(0, 4).map(g => segment(g)));
   }
 
   if (/virtual receptionist|ai receptionist|answer(?:s|ing)? (?:your )?(?:phone )?calls|voice agent/i.test(primary)) {
@@ -44,38 +47,40 @@ export function inferAudience(site: SiteFacts, geography: string): Analysis {
 
   const line = [site.description, ...site.headings, site.title].flatMap(v => v.split(/(?<=[.!?])\s+| [|–—] /))
     .map(t => t.trim()).find(t => t.length > 12 && t.length <= 200 && !/^(?:enter|paste|get started|book a|sign up|start your|try |welcome|contact us)/i.test(t));
-  const offer = line || site.industry || site.domain;
-  const profiles: [RegExp, string, string, string, string][] = [
-    [/recruit|interview notes|candidate screening/i, "Recruiting agencies", "Recruitment Director|Agency Owner", "Run candidate interviews for clients", "interview feedback and shortlists"],
-    [/restaurant|menu photography|food delivery/i, "Independent restaurants", "Restaurant Owner|General Manager", "Offer online ordering", "updating menus across ordering channels"],
-    [/dental|dentist/i, "Dental practices", "Practice Manager|Practice Owner", "Accept new patients", "new patient enquiries"],
-    [/warehouse|logistics|freight/i, "Distribution centers", "Warehouse Manager|Logistics Director", "Coordinate inbound deliveries", "scheduling freight pickups"],
-    [/wedding venues?|venue directory/i, "Wedding venues", "Events Manager|Venue Manager", "Take wedding enquiries", "matching events to available dates"],
-    [/construction|contractors/i, "General contractors", "Project Manager|Owner", "Manage multiple job sites", "coordination across job sites"],
-    [/accounting|bookkeeping|invoice/i, "Accounting firms", "Managing Partner|Finance Director", "Manage client accounts", "month-end reconciliation"],
-    [/real estate|property management/i, "Property managers", "Property Manager|Managing Director", "Manage rental portfolios", "tenant requests across properties"],
-    [/ecommerce|e-commerce|shopify/i, "Online retailers", "Ecommerce Manager|Founder", "Sell through an online store", "managing online orders"],
-  ];
-  const named = primary.match(/\b(?:for|helps?|serving)\s+((?:[\w-]+ ){0,3}(?:teams|agencies|clinics|firms|companies|shops|studios|manufacturers|retailers|hotels|operators|schools|lawyers|designers|developers|businesses))\b/i)?.[1];
-  const matches = profiles.filter(([re]) => re.test(primary)).slice(0, 3);
-  const groups = matches.map(([,name,role,signal,task]) => segment([name,role,signal,"Who handles " + task + "?",task,"How does your team handle " + task + " today?", "Could I send an example for your team?"]));
-  if (named && !groups.some(g => g.name.toLowerCase() === named.toLowerCase())) {
+  const offer = line || site.description.slice(0, 200) || site.title || site.industry || site.domain;
+  // Everything else, from a payroll tool to a bakery, goes through the buyer map.
+  const headings = site.headings.join(" ");
+  // "Bookkeeping for restaurants" sells bookkeeping; "an app for restaurants" sells to that trade.
+  const before = site.said?.split(/\s+(?:for|to)\s+/i)[0] ?? "";
+  const own = before && !/\b(?:software|saas|platform|app|tool|system|ai|crm)\b/i.test(before) ? matchSeller(before, "", "") : null;
+  const seller = own?.sure ? own : matchSeller([site.title, site.description, site.industry ?? ""].join(" "), headings, site.text.slice(0, 5000));
+  const groups = seller.buyers.map(kind => {
+    const b = BUYERS[kind];
+    return segment([b.name, b.titles.join("|"), b.signal, "Who looks after " + seller.task + "?", seller.task, "Who looks after " + seller.task + " at your company?", "Could I send you a short example?"], `Often looking for help with ${seller.task}.`);
+  });
+  // The website names its own customers: put them first.
+  const named = primary.match(/\b(?:for|helps?|serving|trusted by|built for|to)\s+((?:[\w-]+ ){0,3}(?:teams|agencies|clinics|firms|shops|studios|manufacturers|retailers|hotels|restaurants|operators|schools|offices|businesses|companies|lawyers|dentists|salons|gyms|cafes|designers|developers|contractors|landlords|nonprofits|startups))\b/i)?.[1]
+    ?.replace(/^(?:(?:all|the|your|our|every|any|kinds of|types of|of|more|modern|busy|ambitious|growing|leading|top|small)\s+)+/i, "");
+  const kind = named ? buyerKind(named) : null;
+  if (named && kind && !/^(?:businesses|companies)$/i.test(named)) {
+    const b = BUYERS[kind];
     const name = named[0].toUpperCase() + named.slice(1);
-    groups.unshift(segment([name,"Owner|Head of Operations","Named on the website", "Check who evaluates " + product + " for the team.", product + " for " + named, "Who evaluates new services for your team?", "Could I send a short example?"]));
-    groups[0].search = name;
+    const own = segment([name, b.titles.join("|"), facts.said ? "Named in your answer" : "Named on your website", "Who looks after " + seller.task + "?", seller.task, "Who looks after " + seller.task + " at your company?", "Could I send you a short example?"]);
+    own.search = name;
+    groups.splice(0, groups.length, own, ...groups.filter(g => g.name !== b.name).slice(0, 3));
   }
-  return plan(site.industry || named || matches[0]?.[4] || "Offer to review", offer, groups);
+  return plan(seller.category, offer, groups);
 }
 
-export function draftFor(a: Analysis, seg: Segment, person?: Person | null): Email {
+export function draftFor(a: Analysis, seg: Segment, person?: Person | null, company?: { name: string } | null): Email {
   const angle: Angle = seg.angle ?? {
     subject: a.product + " for " + seg.name.toLowerCase(),
     opening: seg.pain.endsWith("?") ? seg.pain : "Is this something you run into? " + seg.pain,
-    ask: "Could I send a short example for " + (person?.company || "your team") + "?",
+    ask: "Could I send a short example for " + (person?.company || company?.name || "your team") + "?",
   };
   const intro = a.oneLiner.replace(/[.!?]+$/, "") + ".";
   return {
-    to: person ? [person.first, person.initial && person.initial + "."].filter(Boolean).join(" ") : seg.titles[0] + " · sample",
+    to: person ? [person.first, person.initial && person.initial + "."].filter(Boolean).join(" ") : seg.titles[0] + " · " + (company?.name ?? "sample"),
     subject: angle.subject,
     body: ["Hi " + (person?.first || "there") + ",", angle.opening, intro, angle.ask, "{Your name}"].join("\n\n"),
     why: [seg.name, seg.pain],
