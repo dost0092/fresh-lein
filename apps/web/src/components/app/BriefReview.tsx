@@ -64,8 +64,8 @@ export function BriefReview({ draft, onChange, onBack, onSubmit, busy, error, ba
       <header className={sheet.head}>
         <div>
           <p className={sheet.eyebrow}><button type="button" className={s.back} disabled={busy} onClick={onBack}><Icon name="arrow-left" size="xs" />Start over from the website or brief</button></p>
-          <PageTitle>Review your brief</PageTitle>
-          <p className={sheet.sub}>Check who we write to, what we say and the first email. Then send it to our team.</p>
+          <PageTitle>Did we get this right?</PageTitle>
+          <p className={sheet.sub}>Fix anything that’s off, then send it to us.</p>
         </div>
         <span className={s.saved} role="status">{saved ? <><Icon name="check" size="xs" />Saved on this device</> : "Saving…"}</span>
       </header>
@@ -76,22 +76,22 @@ export function BriefReview({ draft, onChange, onBack, onSubmit, busy, error, ba
               <div className={s.reviewFields}>
                 {field("company", "Company", "The name people see in your emails.", undefined, 80)}
                 {field("audience", "Audience", `Who should hear from you, in ${market || "any market"}.`, 3)}
-                {field("problem", "Problem", "What they struggle with today. Optional, but it makes better emails.", 2)}
+                {field("problem", "Problem", "What’s bugging them today? Optional, but the emails get better.", 2)}
                 {field("offer", "Offer", "What you sell and what they get.", 3, 1200)}
               </div>
             </Panel>
           </Section>
-          <Section title="First email" note="We adapt it for each person">
+          <Section title="First email" note="Changed for each person">
             <Panel>
               <div className={s.reviewFields}>
                 {field("sender", "Signed by", "Your name, as you’d sign an email.", undefined, 80)}
-                {field("subject", "Subject", "Short and specific works best.", undefined, 200)}
+                {field("subject", "Subject", "Short beats clever.", undefined, 200)}
                 {field("body", "Email", "{first} becomes each person’s first name, {their_company} their company.", 10, 3000)}
                 {blanks.length > 0 && <Notice icon="pen">Fill in the {blanks.length === 1 ? "part" : `${blanks.length} parts`} in [brackets] if you can. We’ll ask you about anything left.</Notice>}
               </div>
             </Panel>
           </Section>
-          {draft.followUps.length > 0 && <Section title="Follow-ups" note="Sent only to people who haven’t answered">
+          {draft.followUps.length > 0 && <Section title="Follow-ups" note="Only if they haven’t answered">
             <Panel>{draft.followUps.map((f, i) => <div key={i} className={s.follow}><b>Day {f.day}</b><p>{f.body}</p></div>)}</Panel>
           </Section>}
         </div>
@@ -103,17 +103,17 @@ export function BriefReview({ draft, onChange, onBack, onSubmit, busy, error, ba
           </div>
           <div className={s.control}>
             <label>Autopilot<span className={s.toggle}><input type="checkbox" aria-label="Autopilot" disabled={busy} checked={draft.autopilot} onChange={(e) => set("autopilot", e.target.checked)} /><span aria-hidden="true" /></span></label>
-            <small>{draft.autopilot ? "Once it’s set up, we send and follow up without asking again." : "We check the list of people with you before the first email goes out."}</small>
+            <small>{draft.autopilot ? "Once it’s set up, we send and follow up without asking again." : "You see the people before the first email goes out."}</small>
           </div>
           <ol className={s.nextSteps}>
             <li><b>You send it to us</b>Nothing goes out yet.</li>
-            <li><b>We set it up {SETUP_PROMISE}</b>We find the people, check their emails and prepare the mailboxes.</li>
-            <li><b>It goes live</b>Follow it on the campaign page and pause it any time.</li>
+            <li><b>We set it up {SETUP_PROMISE}</b>People, email checks, mailboxes. All us.</li>
+            <li><b>It goes live</b>Watch it on the campaign page. Pause any time.</li>
           </ol>
           {error && <Notice tone="warn" icon="alert">{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</Notice>}
           {balance <= 0 && <Notice tone="warn" icon="billing" action={<Link href="/app/billing#emails" className="btn btn-signal btn-xs">Add emails</Link>}>You’re out of emails.</Notice>}
           <button type="submit" className={s.execute} disabled={busy || balance <= 0}>{busy ? <><Icon name="loader" size="sm" className="spin" />Sending…</> : "Approve and send for setup"}</button>
-          <p role="status">By sending it you approve this brief and these emails.</p>
+          <p role="status">Sending it means you approve this brief and these emails.</p>
         </aside>
       </div>
     </form>

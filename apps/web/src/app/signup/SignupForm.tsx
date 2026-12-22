@@ -78,13 +78,13 @@ export function SignupForm() {
         <div>
           <p className={s.eyebrow}>100 emails free</p>
           <h1 className={s.title}>Let’s get you <em>replies.</em></h1>
-          <p className={s.sub}>No card needed. Send us your first campaign today and our team sets it up within 1 day.</p>
+          <p className={s.sub}>No card needed. We set your first campaign up within 1 day.</p>
         </div>
         <GoogleButton next={after || "/app"} label="Sign up with Google" />
         <label className="field">
           <span className="label">Your name</span>
           <input className="input" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Doe" autoFocus autoComplete="name" aria-invalid={(touched && !name.trim()) || undefined} />
-          {touched && !name.trim() && <span className="field-error"><Icon name="alert" size="sm" />Add your name so emails come from a real person.</span>}
+          {touched && !name.trim() && <span className="field-error"><Icon name="alert" size="sm" />Add your name. Emails should come from a real person.</span>}
         </label>
         <label className="field">
           <span className="label">Work email</span>

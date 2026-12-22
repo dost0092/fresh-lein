@@ -71,7 +71,7 @@ function ProjectForm({ project }: { project: Project }) {
       refreshAccount();
       toast({ tone: "ok", title: "Project saved" });
     } catch {
-      toast({ tone: "danger", title: "Couldn’t save the project", body: "Your edits are still here. Try again." });
+      toast({ tone: "danger", title: "Couldn’t save the project", body: "Your edits are safe. Try again." });
     } finally {
       setSaving(false);
     }
@@ -124,7 +124,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <Sheet title="Settings" sub="Manage your sender details, company and account." toc={project ? SECTIONS : WITHOUT_PROJECT}>
+    <Sheet title="Settings" sub="Your name, your company, your account." toc={project ? SECTIONS : WITHOUT_PROJECT}>
       <div className={s.body}>
         <form className={s.profile} onSubmit={submit} aria-label="Profile and company settings">
           <Section id="profile" title="Profile">
@@ -137,14 +137,14 @@ export default function SettingsPage() {
                 </span>
                 {loaded && <Tag tone={account.plan !== "free" ? "ok" : "neutral"}>{plan.name} plan</Tag>}
               </div>
-              <Row field="profile-name" label="Your name" help="The default name on outgoing emails.">
+              <Row field="profile-name" label="Your name" help="The name on your emails.">
                 <span style={{ display: "grid", gap: 6, width: "100%", minWidth: 0 }}>
                 <input id="profile-name" aria-describedby="profile-name-help" className="input" maxLength={120} value={form.name}
                   aria-invalid={nameError || undefined} onChange={(e) => { setNameError(false); setDraft({ ...draft, name: e.target.value }); }} placeholder="Jane Doe" autoComplete="name" />
-                {nameError && <small className="field-error" role="alert">Add your name. Every email is signed with it.</small>}
+                {nameError && <small className="field-error" role="alert">Add your name. It signs every email.</small>}
                 </span>
               </Row>
-              <Row field="signature" label="Email signature" help="Appears under replies sent from the inbox.">
+              <Row field="signature" label="Email signature" help="Goes under the replies you send.">
                 <textarea id="signature" aria-describedby="signature-help" className="textarea" maxLength={600} value={form.signature}
                   onChange={(e) => setDraft({ ...draft, signature: e.target.value })} placeholder={"Jane Doe\nFounder, Acme"} />
               </Row>
@@ -156,14 +156,14 @@ export default function SettingsPage() {
                 <input id="company-name" className="input" value={form.company} maxLength={160}
                   onChange={(e) => setDraft({ ...draft, company: e.target.value })} placeholder="Acme Inc." autoComplete="organization" />
               </Row>
-              <Row field="company-site" label="Website" help="Autopilot uses this to learn about your product.">
+              <Row field="company-site" label="Website" help="We read this to learn what you sell.">
                 <div className={s.site}>
                   <CompanyLogo domain={domainOf(form.website)} name={form.company || "Company"} size={20} />
                   <input id="company-site" aria-describedby="company-site-help" maxLength={300} value={form.website}
                     onChange={(e) => setDraft({ ...draft, website: e.target.value })} placeholder="acme.com" autoCapitalize="none" inputMode="url" />
                 </div>
               </Row>
-              <Row field="company-offer" label="What you offer" help="Who do you help, and what problem do you solve?">
+              <Row field="company-offer" label="What you offer" help="Who is it for, and what does it fix?">
                 <textarea id="company-offer" aria-describedby="company-offer-help" className="textarea" maxLength={2000} value={form.offer}
                   onChange={(e) => setDraft({ ...draft, offer: e.target.value })} placeholder="We help clinics reduce missed appointments with text reminders." />
               </Row>
@@ -191,10 +191,10 @@ export default function SettingsPage() {
             <Row label="Mailboxes" help={setup.text}>
               {setup.loading ? <Skeleton w={84} h={20} r={4} /> : <Tag tone={setup.tone}>{setup.tag}</Tag>}
             </Row>
-            <Row label="Do-not-contact" help="People and companies no campaign ever emails.">
+            <Row label="Do-not-contact" help="People and companies we never email.">
               <Link href="/app/sending" className="btn btn-ghost btn-sm">Open sending<Icon name="arrow-right" size="sm" /></Link>
             </Row>
-            <Row label="Alerts and booking" help="Set a calendar link and Slack alerts.">
+            <Row label="Alerts and booking" help="Your calendar link and Slack alerts.">
               <Link href="/app/integrations" className="btn btn-ghost btn-sm">Integrations<Icon name="arrow-right" size="sm" /></Link>
             </Row>
           </div>

@@ -26,7 +26,7 @@ function Interview({ template, setTemplate, company, setCompany, tagline, setTag
       <div className={s.intHead}>
         <p className={s.step}>Step 1 of 2</p>
         <PageTitle>Deck builder</PageTitle>
-        <p>Choose a format and answer one question per slide. You can fill in missing details when you review your draft.</p>
+        <p>One question per slide. Skip what you don’t know, you can fill it in later.</p>
       </div>
 
       <div className={s.templates} role="radiogroup" aria-label="Deck type">
@@ -179,7 +179,7 @@ function Editor({ deck, setDeck, name, setName, saving, saved, onSave, onBack }:
               <button className="btn btn-ghost btn-xs" onClick={() => { setDeck({ ...deck, slides: deck.slides.filter((_, n) => n !== i) }); setI(Math.max(0, i - 1)); }}><Icon name="trash" size="sm" />Remove</button>
             </div>
           )}
-          <p className={s.tip}><Icon name="info" size="xs" />Use a concrete example and make the next step easy to find.</p>
+          <p className={s.tip}><Icon name="info" size="xs" />One real example. One clear next step.</p>
         </aside>
       </div>
     </div>
@@ -278,7 +278,7 @@ function DeckBuilder() {
       <div className={s.noRoom}>
         <Icon name="slides" size="lg" />
         <h1>Sign in to build a deck</h1>
-        <p>Your deck is saved in your data room, so it's ready to share and you can see who reads it.</p>
+        <p>It saves to your data room, ready to share.</p>
         <Link href="/login?next=/app/room/deck" className="btn btn-signal">Sign in</Link>
       </div>
     );

@@ -60,7 +60,7 @@ export default function Billing() {
 
   return (
     <Sheet title="Plan & billing" toc={TOC}
-      sub={`Track your balance and add email credits at ${usd(PRICE_PER_EMAIL)} each.`}>
+      sub={`${usd(PRICE_PER_EMAIL)} an email, on every plan.`}>
 
       {returned && <Notice onClose={() => setReturned(false)}>Your balance updates when Stripe confirms payment. If it hasn’t changed, check your receipt before paying again.</Notice>}
       {note && <div role="alert" tabIndex={-1} id="checkout-error"><Notice tone="warn" icon="alert" onClose={() => setNote("")}>{note}</Notice></div>}
@@ -88,12 +88,12 @@ export default function Billing() {
             <div className={b.track} aria-hidden="true">
               <span style={{ width: total ? `${100 * account.balance / total}%` : "0%" }} />
             </div>
-            <small>{account.balance ? "Unused credits carry over. Your balance includes any email packs." : "Sending pauses when your balance reaches zero."}</small>
+            <small>{account.balance ? "Unused emails carry over." : "Sending pauses when your balance reaches zero."}</small>
           </div>
           <Field label="Replies you can read" help={account.paid ? "Every reply is open." : "Buying a plan or email pack unlocks all replies."}>
             <span className={sheet.value}>{account.paid ? "All" : `${account.freeRepliesLeft} of ${FREE_REPLIES} free left`}</span>
           </Field>
-          <Field label="Projects" help="Track separate products, clients or offers.">
+          <Field label="Projects" help="One for each product, client or offer.">
             <span className={sheet.value}>{account.projects.length}<small>of {Number.isFinite(plan.projects) ? plan.projects : "unlimited"}</small></span>
           </Field>
           <Field label="Price per email" help="Same rate for all plans and packs.">
@@ -146,9 +146,9 @@ export default function Billing() {
 
       <Section id="rules" title="How you pay">
         <Panel>
-          <Field label="Only sent emails count" help="Each sent email uses one credit, including follow-ups. Finding contacts is free." />
-          <Field label="When credits run out" help="At zero, campaigns pause. They resume on their own when you add emails." />
-          <Field label="Cancel any time" help="Contact us to cancel your monthly refill. You keep your unused credits.">
+          <Field label="Only sent emails count" help="One credit per email sent, follow-ups too. Finding people is free." />
+          <Field label="When credits run out" help="Campaigns pause at zero and start again when you add emails." />
+          <Field label="Cancel any time" help="Tell us and we stop the monthly refill. You keep what’s left.">
             <Link href="mailto:hello@freshlien.com?subject=FreshLien%20billing" className="btn btn-ghost btn-sm">Contact billing</Link>
           </Field>
         </Panel>

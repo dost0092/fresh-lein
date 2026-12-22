@@ -5,16 +5,16 @@ import s from "./autopilot.module.css";
 
 const features = [
   {
-    icon: "research", title: "Find the right people",
-    text: "Enter your website. Check which companies might need your product and who makes the decision.",
+    icon: "research", title: "We find the people",
+    text: "Companies that fit, and the person who decides.",
   },
   {
-    icon: "mail", title: "Follow up automatically",
-    text: "Approve the emails and schedule. FreshLien stops following up as soon as someone replies.",
+    icon: "mail", title: "We email and follow up",
+    text: "You approve once. A reply stops the follow-ups.",
   },
   {
-    icon: "replies", title: "See who’s interested",
-    text: "See who wants a call, who has a question and who passed. Review each suggested reply.",
+    icon: "replies", title: "You talk to the yeses",
+    text: "They come first, with an answer drafted.",
   },
 ];
 
@@ -23,8 +23,8 @@ export function Autopilot() {
     <section id="autopilot" className={s.section}>
       <div className="container">
         <SectionHead
-          title="Your first campaign, step by step"
-          sub="See how a founder selling an interview tool could reach recruiting agencies. This walkthrough uses sample data."
+          title="Here’s how it goes"
+          sub="A founder sells an interview tool to recruiters. Sample data."
         />
         <div className={s.features} data-reveal-group>
           {features.map(({ icon, title, text }, i) => (

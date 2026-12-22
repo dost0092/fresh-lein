@@ -6,12 +6,12 @@ import s from "./landing.module.css";
 
 // The chore as it is today, and what FreshLien does instead.
 const ROWS: { icon: IconName; topic: string; before: string; after: string }[] = [
-  { icon: "people", topic: "Finding people", before: "Research companies and check contact details", after: "Find matches for your brief and verify their email addresses" },
-  { icon: "pen", topic: "Writing", before: "Write and adapt each email by hand", after: "A short, personal draft for every person, in your voice" },
-  { icon: "followup", topic: "Following up", before: "Track dates and write reminders", after: "Scheduled reminders stop when someone replies" },
-  { icon: "inbox", topic: "Replies", before: "Scan your inbox for interested prospects", after: "Interested replies appear first, with a suggested answer for each" },
-  { icon: "volume", topic: "Pace", before: "Monitor mailbox limits across campaigns", after: "Set a daily sending limit and pause a campaign at any time" },
-  { icon: "budget", topic: "Cost", before: "Pay for research and sending tools separately", after: "$0.08 per email after your first 100 free emails. Sending stops at zero credits." },
+  { icon: "people", topic: "Finding people", before: "Hours of searching and checking", after: "People who fit, emails checked" },
+  { icon: "pen", topic: "Writing", before: "The same template, edited again", after: "A personal draft for each person" },
+  { icon: "followup", topic: "Following up", before: "Reminders in a spreadsheet", after: "Automatic. Stops when they reply." },
+  { icon: "inbox", topic: "Replies", before: "Digging through your inbox", after: "The yeses on top, answer drafted" },
+  { icon: "volume", topic: "Pace", before: "Watching mailbox limits", after: "Pick a daily number. Pause any time." },
+  { icon: "budget", topic: "Cost", before: "A bill for every tool", after: "100 free, then $0.08 an email. Stops at zero." },
 ];
 
 /** Before and after, as a plain comparison table. */
@@ -19,7 +19,7 @@ export function Frustrations() {
   return (
     <section id="compare" className={s.section}>
       <div className="container">
-        <SectionHead title="What changes when you turn on Autopilot?" sub="You set the audience, approve the plan and choose the pace. FreshLien handles the work between introductions and replies." />
+        <SectionHead title="Stop doing this by hand" sub="Cold email is a full-time job. It doesn’t have to be yours." />
         <div className={story.table} data-reveal>
           <table aria-label="Outreach by hand and with FreshLien">
             <thead>

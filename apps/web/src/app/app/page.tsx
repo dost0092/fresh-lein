@@ -171,8 +171,8 @@ function Home() {
     <Sheet
       width="wide"
       title={firstName && !firstName.includes("@") ? "Welcome back, " + firstName : "Outreach overview"}
-      sub={demo ? "This is how your workspace looks once a campaign is running." : automatic ? `Autopilot is running on ${automatic} ${automatic === 1 ? "campaign" : "campaigns"}. Check the queue for replies and approvals.`
-        : project ? `Outreach for ${project.name}` : "Choose an audience, review your outreach and follow up on replies."}
+      sub={demo ? "Here’s what it looks like once you’re running." : automatic ? `Autopilot is running on ${automatic} ${automatic === 1 ? "campaign" : "campaigns"}. Replies and approvals are in the queue.`
+        : project ? `Outreach for ${project.name}` : "Tell us who to reach. We’ll write the emails."}
       actions={<>
         {preview && loaded && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSampleHidden(false)}>Show sample</button>}
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
@@ -181,20 +181,20 @@ function Home() {
       {demo && <div className={h.sample}><DemoBanner show always /></div>}
       {launched && (
         <Notice tone="ok" icon="success" onClose={() => setLaunched("")}>
-          {launched === "review" ? "Search requested. Review the people before sending." : `Your campaign is with our team. We set it up ${SETUP_PROMISE}: check Campaigns to see where it stands.`}
+          {launched === "review" ? "We’re finding people. You check them before anything sends." : `We’ve got your campaign. It’s set up ${SETUP_PROMISE}. Follow it in Campaigns.`}
         </Notice>
       )}
       {loaded && inSetup.length > 0 && <Notice icon="info" action={<Link className="btn btn-ghost btn-xs" href={`/app/campaigns/${inSetup[0].id}`}>See status</Link>}>
-        <b>{inSetup.length === 1 ? `“${inSetup[0].name}” is being set up.` : `${inSetup.length} campaigns are being set up.`}</b> {inSetup.some((c) => overdue(c.intake?.dueAt)) ? "It’s taking a little longer than planned." : `Ready by ${dueWord(inSetup[0].intake?.dueAt)}.`}
+        <b>{inSetup.length === 1 ? `“${inSetup[0].name}” is being set up.` : `${inSetup.length} campaigns are being set up.`}</b> {inSetup.some((c) => overdue(c.intake?.dueAt)) ? "It’s running late. We’re on it." : `Ready by ${dueWord(inSetup[0].intake?.dueAt)}.`}
       </Notice>}
-      {loaded && !account.ready.sending && !inSetup.length && (demo || !list.length) && <Notice>Send us your first campaign and our team sets up the mailboxes and the list of people {SETUP_PROMISE}.</Notice>}
+      {loaded && !account.ready.sending && !inSetup.length && (demo || !list.length) && <Notice>Send us your first campaign. We set it up {SETUP_PROMISE}.</Notice>}
 
       {hasWork && <Section title="Campaign performance"
         note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
         more={{ href: "/app/pipeline", label: "Open pipeline" }}>
         <Overview label="Campaign performance" items={metrics} />
       </Section>}
-      {missing && <Notice tone="warn">Campaign totals are incomplete. Refresh the review queue to retry.</Notice>}
+      {missing && <Notice tone="warn">Some totals are missing. Refresh the queue to try again.</Notice>}
 
       <div className={h.workspace} data-first={demo || undefined}>
         <AutopilotBrief preview={preview} key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
@@ -223,8 +223,8 @@ function Home() {
                 {!list.length && !recent.length ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={h.firstPhoto} src="/photos/sales.webp" width={420} height={146} alt="" />
-                ) : <Lead icon={list.length ? "check" : "inbox"} tone={list.length ? "ok" : "signal"} />}<b>{list.length ? "Nothing waiting for review" : "Your review queue is clear"}</b>
-                <small>{list.length ? "Approvals and recent replies that need you will appear here." : "Campaign approvals and replies that need an answer will appear here."}</small>
+                ) : <Lead icon={list.length ? "check" : "inbox"} tone={list.length ? "ok" : "signal"} />}<b>{list.length ? "All caught up" : "Nothing to do yet"}</b>
+                <small>{list.length ? "If something needs you, it shows up here." : "Replies and approvals show up here."}</small>
               </div>}
           </>}
           <Link className={h.alerts} href="/app/integrations?connect=slack">
@@ -256,7 +256,7 @@ function Home() {
               ) : replies.error ? <p className={h.pad}>{replies.error}</p> : recent.length ? (
                 <ul className={sheet.rows}>{recent.map((r) => <ReplyRow key={r.id} r={r} />)}</ul>
               ) : (
-                <Blank icon="inbox" title="No replies yet">You’ll see replies here when someone responds to a campaign.</Blank>
+                <Blank icon="inbox" title="No replies yet">The first one lands here.</Blank>
               )}
             </Panel>
           </Section>

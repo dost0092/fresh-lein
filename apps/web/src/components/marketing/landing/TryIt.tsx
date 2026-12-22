@@ -20,8 +20,8 @@ export function TryIt() {
     <section className={s.tryBand}>
       <div className={`container ${s.tryGrid}`}>
         <div className={s.tryCopy}>
-          <h2 className="h-section">Leave with your first campaign plan.</h2>
-          <p>Bring your website or tell us what you sell. In 30 minutes, we’ll choose a buyer group, draft your first email and set a daily limit together.</p>
+          <h2 className="h-section">Rather do it together?</h2>
+          <p>Bring your website. We’ll pick your buyers and write the first email with you.</p>
           <ul className={s.tryFacts}>
             <li><b><Icon name="clock" />30 minutes</b><span>with the founder</span></li>
             <li><b><Icon name="calendar" />Pick a time</b><span>in your time zone</span></li>

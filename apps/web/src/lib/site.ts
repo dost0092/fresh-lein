@@ -117,32 +117,32 @@ export const integrations: Integration[] = [
 ];
 
 export const faqs = [
-  { q: "Can I start with just a website?", a: "Yes. We start with your domain and look for a company profile. If your site is too new to match, tell us what you sell in one sentence. Create an account, approve your plan and our team sets the campaign up within 1 day." },
-  { q: "Who is FreshLien for?", a: "Startups selling products or services to businesses in any industry. A software team can reach recruiters, a food supplier can find restaurant buyers, and a design studio can meet new clients. Start with your website or a short description." },
-  { q: "Can I target another industry?", a: "Yes. Describe the businesses, job titles and market you want in a custom campaign. Check your audience and local outreach permissions before approving." },
+  { q: "Can I start with just a website?", a: "Yes. We read your site and work out who buys. If it’s too new to tell us much, one sentence about what you sell is enough." },
+  { q: "Who is FreshLien for?", a: "Anyone who sells to businesses. Software to recruiters, food to restaurants, design to startups. If you know who buys, we can write to them." },
+  { q: "Can I pick any industry?", a: "Yes. Tell us the businesses, job titles and country. Check the local rules on cold email before you approve." },
   {
     q: "What do I get for free?",
-    a: "100 emails, free, no card. You read your first two replies in full; after that any plan or email pack opens every reply. Each email after the free ones is $0.08.",
+    a: "100 emails and your first two replies, no card. After that it’s $0.08 an email, and any plan or email pack opens every reply.",
   },
   {
     q: "Does anything send without my approval?",
-    a: "Never. Autopilot researches and plans on its own, but a campaign only starts when you approve it once. After that it runs on autopilot, and it stops on its own when your emails run out.",
+    a: "Never. You approve the campaign once, then it runs by itself. It stops when your emails run out, or when you pause it.",
   },
   {
     q: "Can I choose how many emails go out?",
-    a: "Yes. Every campaign has a volume dial — from a handful to thousands. Each email, including a follow-up, costs $0.08 after your free allowance.",
+    a: "Yes. Pick a number per day, from a handful up. Follow-ups count as emails too.",
   },
   {
     q: "Who writes the emails?",
-    a: "Autopilot writes short, specific emails from your brief and changes the angle on each follow-up. You can edit the plan before you approve it.",
+    a: "We draft them from your brief, short and specific. You can change any of it before you approve.",
   },
   {
     q: "Can I use it from my own tools?",
-    a: "Yes. Export to CSV and PDF, connect through our MCP server from Claude or Cursor, and more integrations are on the way.",
+    a: "Yes. Slack, webhooks, CSV and PDF work today. You can also ask Claude or Cursor about your campaigns.",
   },
   {
     q: "Is it compliant?",
-    a: "Every email has a real sender and a one-click opt-out, and unsubscribes are honoured across all your campaigns.",
+    a: "Every email has a real sender and a one-click opt-out. If someone unsubscribes, no campaign of yours writes to them again. The local rules are still yours to check.",
   },
 ];
 

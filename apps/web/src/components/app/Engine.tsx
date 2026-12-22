@@ -10,11 +10,11 @@ import e from "./engine.module.css";
 export type EngineState = "ready" | "on" | "paused" | "loading";
 
 const STEPS: { icon: IconName; title: string; text: string; see: string; href: string }[] = [
-  { icon: "search", title: "Find", text: "Find people by role, company and market.", see: "The plan you approve", href: "/app/new" },
-  { icon: "research", title: "Research", text: "Check each person’s role and company.", see: "Check matches", href: "/app/campaigns" },
-  { icon: "pen", title: "Write", text: "Draft a personal email for each match.", see: "Review emails", href: "/app/campaigns" },
-  { icon: "followup", title: "Send & follow up", text: "Send at your daily pace, with two follow-ups.", see: "Sent, opened, replied", href: "/app/analytics" },
-  { icon: "inbox", title: "Sort replies", text: "Review interested replies first.", see: "Open inbox", href: "/app/inbox" },
+  { icon: "search", title: "Find", text: "The right role, at the right company.", see: "The plan you approve", href: "/app/new" },
+  { icon: "research", title: "Research", text: "A second look at each person.", see: "Check matches", href: "/app/campaigns" },
+  { icon: "pen", title: "Write", text: "A personal email for each one.", see: "Review emails", href: "/app/campaigns" },
+  { icon: "followup", title: "Send & follow up", text: "At your pace, with two follow-ups.", see: "Sent, opened, replied", href: "/app/analytics" },
+  { icon: "inbox", title: "Sort replies", text: "The yeses come first.", see: "Open inbox", href: "/app/inbox" },
 ];
 
 const STEP_STATE: Record<EngineState, string> = { on: "Running", paused: "Paused", ready: "", loading: "" };
@@ -42,7 +42,7 @@ export function Engine({ state = "ready", title = "How Autopilot works" }: { sta
           ))}
         </ol>
         <div className={e.foot}>
-          <span>{word && <span className={e.state}><i />{word}</span>}Follow-ups stop on reply or opt-out. Sending pauses at zero credits.</span>
+          <span>{word && <span className={e.state}><i />{word}</span>}A reply or opt-out stops the follow-ups. Sending pauses at zero emails.</span>
           <Link href="/app/integrations">Get replies in Slack<Icon name="arrow-right" size="xs" /></Link>
         </div>
       </div>

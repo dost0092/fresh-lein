@@ -57,7 +57,7 @@ export default function LeadsPage() {
   const word = (l: Lead) => (l.status === "meeting" ? "Meeting" : l.status === "interested" ? "Interested" : "Replied");
 
   return (
-    <Sheet title="Interested" sub="Start with people who showed interest or asked a question. Open a conversation to follow up."
+    <Sheet title="Interested" sub="These people want to hear more. Start here."
       actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export visible people" disabled={!shown.length}><Icon name="export" size="sm" />Export CSV</button>}>
       <DemoBanner show={demo} />
       {!loading && !error && !!data?.length && <Overview label="Coverage" items={[
@@ -87,7 +87,7 @@ export default function LeadsPage() {
             : loading ? <div style={{ display: "grid", gap: 8, padding: "16px 20px" }}><Skeleton h={40} /><Skeleton h={40} /><Skeleton h={40} /></div>
             : !data?.length ? (
               <Blank icon="leads" photo="sales" title="No hot leads yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
-                Everyone who replies with interest or a real question lands here, with their email ready to copy.
+                Anyone who says yes or asks a real question lands here.
               </Blank>
             ) : !shown.length ? (
               <Blank icon="search" title="Nothing matches" actions={<button className="btn btn-ghost btn-sm" onClick={clear}>Clear filters</button>}>Try another name, company or campaign.</Blank>
@@ -111,16 +111,16 @@ export default function LeadsPage() {
                 ))}
               </ul>
             )}
-          {!!data?.length && <div className={sheet.cardFoot}><span>Track stages in Pipeline and add notes in Inbox.</span><Link href="/app/pipeline">Open pipeline →</Link></div>}
+          {!!data?.length && <div className={sheet.cardFoot}><span>Stages are in Pipeline. Notes are in Inbox.</span><Link href="/app/pipeline">Open pipeline →</Link></div>}
         </Panel>
       </Section>
       {!loading && !error && !data?.length && (
         <Section title="Who shows up here">
           <Tiles min={240} items={[
-            { icon: "calendar", tone: "ok", tag: "First", title: "Asked for a call", text: "Open the conversation to offer a time." },
-            { icon: "success", tone: "signal", title: "Said yes", text: "Interested, and asked for the deck, the numbers or the brochure." },
-            { icon: "info", title: "Asked a real question", text: "Fees, terms, timing. One good answer often turns into a call." },
-            { icon: "kanban", tone: "quiet", title: "Everyone else", text: "Every other reply stays in the inbox and the pipeline.", href: "/app/pipeline", foot: <>Open pipeline<Icon name="arrow-right" size="xs" /></> },
+            { icon: "calendar", tone: "ok", tag: "First", title: "Asked for a call", text: "Offer a time while it’s warm." },
+            { icon: "success", tone: "signal", title: "Said yes", text: "Wants the deck, the numbers or the brochure." },
+            { icon: "info", title: "Asked a real question", text: "Fees, terms, timing. A good answer can turn into a call." },
+            { icon: "kanban", tone: "quiet", title: "Everyone else", text: "They’re in the inbox and the pipeline.", href: "/app/pipeline", foot: <>Open pipeline<Icon name="arrow-right" size="xs" /></> },
           ]} />
         </Section>
       )}

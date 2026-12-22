@@ -63,7 +63,7 @@ function NewRoom({ onCreated, compact = false }: { onCreated: (id: string) => vo
       {!compact && (
         <div className={s.newHead}>
           <h2>Create a data room</h2>
-          <p>One private place for everything a prospect asks for. Share it with a tracked link and see who read what, and for how long.</p>
+          <p>Send one link. See who read what, and for how long.</p>
         </div>
       )}
       <div className={s.kinds} role="radiogroup" aria-label="What the room is for">
@@ -143,7 +143,7 @@ function RoomTab({ room, act, reload }: { room: RoomFull; act: (body: object) =>
       onDrop={(e) => { e.preventDefault(); setDrag(false); if (e.dataTransfer.files.length) void upload(e.dataTransfer.files); }}
       data-drag={drag || undefined}>
       <div className={s.sectionHead}>
-        <div><h2>Room contents</h2><p>Organise files into folders and choose what viewers can see.</p></div>
+        <div><h2>Room contents</h2><p>Put files in folders. Pick what people can see.</p></div>
       </div>
       <div className={s.panes}>
         <nav className={s.folders} aria-label="Folders">
@@ -216,7 +216,7 @@ function RoomTab({ room, act, reload }: { room: RoomFull; act: (body: object) =>
               </tbody>
             </table>
           )}
-          {items.length > 0 && <p className={s.hint}><Icon name="info" size="xs" />Hidden files stay in the room but viewers can&rsquo;t see them. Drag files anywhere here to upload.</p>}
+          {items.length > 0 && <p className={s.hint}><Icon name="info" size="xs" />Viewers can&rsquo;t see hidden files. Drag files anywhere here to upload.</p>}
         </div>
       </div>
     </div>
@@ -259,7 +259,7 @@ function ShareTab({ room, act, forWho, reply }: { room: RoomFull; act: (body: ob
   return (
     <div className={s.share}>
       <form className={s.linkForm} onSubmit={(e) => { e.preventDefault(); void create(label.trim()); }} noValidate>
-        <div className={s.sectionHead}><div><h2>Create a link</h2><p>One link per prospect, so you can see exactly who opened what.</p></div></div>
+        <div className={s.sectionHead}><div><h2>Create a link</h2><p>One link per person, so you know who opened what.</p></div></div>
         <div className={s.linkRow}>
           <label className="field" style={{ flex: 1 }}>
             <span className="label">Who is this link for?</span>
@@ -267,9 +267,9 @@ function ShareTab({ room, act, forWho, reply }: { room: RoomFull; act: (body: ob
             {missing && <span className="field-error" role="alert"><Icon name="alert" size="sm" />Add a name, or create a general link.</span>}
           </label>
           <button className="btn btn-signal" disabled={busy}><Icon name="link" size="sm" />Create link</button>
-          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void create("General link")} title="One link for anyone. You won’t know who it was made for.">General link</button>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void create("General link")} title="One link for anyone, with no name on it.">General link</button>
         </div>
-        {empty && <p className={s.hint}><Icon name="alert" size="xs" />This room has no visible files yet. Anyone who opens a link sees an empty room.</p>}
+        {empty && <p className={s.hint}><Icon name="alert" size="xs" />No visible files yet. Anyone who opens a link sees an empty room.</p>}
         {fresh && <div className={s.made} role="status">
           <code>{origin.replace(/^https?:\/\//, "")}/d/{fresh.token}</code>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => copy(fresh.token)}><Icon name="copy" size="sm" />Copy</button>
@@ -279,8 +279,8 @@ function ShareTab({ room, act, forWho, reply }: { room: RoomFull; act: (body: ob
           }}><Icon name="reply" size="sm" />Add to reply</button>}
         </div>}
         <div className={s.opts}>
-          <label className={s.opt}><Toggle on={requireEmail} onChange={setRequireEmail} label="Ask for email" /><span><b>Ask for their email</b><small>Know who is reading, even if the link is forwarded.</small></span></label>
-          <label className={s.opt}><Toggle on={allowDownload} onChange={setAllowDownload} label="Allow downloads" /><span><b>Allow downloads</b><small>Off means view-only in the browser.</small></span></label>
+          <label className={s.opt}><Toggle on={requireEmail} onChange={setRequireEmail} label="Ask for email" /><span><b>Ask for their email</b><small>Know who’s reading, even if it gets forwarded.</small></span></label>
+          <label className={s.opt}><Toggle on={allowDownload} onChange={setAllowDownload} label="Allow downloads" /><span><b>Allow downloads</b><small>Off means they can only view it.</small></span></label>
         </div>
       </form>
 
@@ -328,7 +328,7 @@ function AnalyticsTab({ room }: { room: RoomFull }) {
         <div className={s.emptyBig}>
           <Icon name="eye" size="lg" />
           <b>No one has opened this room yet</b>
-          <p>Create a link in Share and send it. You&rsquo;ll see each viewer here: when they came, what they opened, and which slides they spent time on.</p>
+          <p>Create a link in Share and send it. You&rsquo;ll see who came, what they opened and how long they stayed.</p>
         </div>
       </div>
     );
@@ -461,14 +461,14 @@ function DataRoom() {
     <div className={a.pageHead}>
       <div>
         <PageTitle>Data Room</PageTitle>
-        <p className={a.pageSub}>Your demo deck, pricing and documents in one private place. Share a tracked link with each prospect, and see who read what.</p>
+        <p className={a.pageSub}>Send one link. See who read what.</p>
       </div>
     </div>
   );
 
   if (!signedIn) return <div className={a.page}>{header}<Panel>
     <Blank icon="deal-room" title="Sign in to create a data room" actions={<Link href="/login?next=/app/room" className="btn btn-primary">Sign in</Link>}>
-      Organize your materials and manage who can open each link.
+      Your files, and who can open them.
     </Blank>
   </Panel></div>;
   if (rooms === null) return <div className={a.page}>{header}<div className={s.skeleton} /></div>;

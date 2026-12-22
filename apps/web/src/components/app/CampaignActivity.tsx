@@ -14,9 +14,9 @@ const TAG: Record<Reply["sentiment"], [TagTone, string]> = {
 };
 
 const EMPTY: Partial<Record<CampaignStatus, string>> = {
-  launching: "Autopilot is finding people. Anyone who answers appears here.",
-  review: "Approve the matches above. Anyone who answers appears here.",
-  paused: "Nothing is going out while this is paused.",
+  launching: "We’re finding people. Replies land here.",
+  review: "Approve the people above. Replies land here.",
+  paused: "Paused. Nothing goes out.",
 };
 
 /** The people who answered, beside the email they were sent and what they said. */
@@ -30,7 +30,7 @@ export function CampaignActivity({ replies, status, loading, error }: { replies:
   };
   if (loading) return <Skeleton h={280} r={14} />;
   if (error) return <p className={s.empty} role="alert">Replies couldn’t load. {error}</p>;
-  if (!replies.length) return <p className={s.empty}><b>No replies yet</b>{EMPTY[status] ?? "Anyone who answers appears here, next to the email they got."}</p>;
+  if (!replies.length) return <p className={s.empty}><b>No replies yet</b>{EMPTY[status] ?? "Replies land here, next to the email they answer."}</p>;
   const now = replies.find((r) => r.id === picked) ?? replies.find((r) => !r.locked) ?? replies[0];
   const sent = now.locked ? undefined : now.messages?.find((m) => m.direction === "sent");
   return (
@@ -55,7 +55,7 @@ export function CampaignActivity({ replies, status, loading, error }: { replies:
       <div className={s.side} ref={mail}>
       <article className={s.mail} key={now.id}>
         {now.locked ? (
-          <div className={s.lockedMail}><p>This reply opens with any plan or email pack.</p><Link className="btn btn-signal btn-sm" href="/app/billing#emails">Add emails</Link></div>
+          <div className={s.lockedMail}><p>Any plan or email pack opens it.</p><Link className="btn btn-signal btn-sm" href="/app/billing#emails">Add emails</Link></div>
         ) : <>
           {sent && <>
             <p className={s.mailHead}><Icon name="send" size="xs" />Sent to <b>{now.name}</b><time dateTime={sent.at} title={fullDate(sent.at)}>{timeAgo(sent.at)} ago</time></p>

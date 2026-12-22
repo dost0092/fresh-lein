@@ -46,8 +46,8 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
     <section className={s.panel} aria-labelledby="review-title">
       <header className={s.head}>
         <div>
-          <h2 id="review-title">{automatic ? "Autopilot can approve these matches" : "Review your audience"}</h2>
-          <p>{automatic ? "Sending can start automatically. Turn off Autopilot to review new matches yourself." : "Check the people and first emails before you approve sending."}</p>
+          <h2 id="review-title">{automatic ? "Autopilot can approve these for you" : "Are these the right people?"}</h2>
+          <p>{automatic ? "Sending can start by itself. Turn Autopilot off to check new people first." : "Look them over and read the emails. Then say go."}</p>
         </div>
         <button className={s.run} onClick={approve} disabled={busy || !data?.people.length}>
           {busy ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="play" size="sm" />}Approve & start sending
@@ -83,7 +83,7 @@ export function ReviewPanel({ id, automatic = false, onApproved }: { id: string;
               <p>{e.body}</p>
             </article>
           ) : (
-            <p className={s.mailEmpty}>{data ? "No previews available yet. Refresh the page to check again." : "Loading previews…"}</p>
+            <p className={s.mailEmpty}>{data ? "No previews yet. Refresh in a bit." : "Loading previews…"}</p>
           )}
         </div>
       </div>}

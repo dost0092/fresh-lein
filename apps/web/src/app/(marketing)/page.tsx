@@ -39,8 +39,8 @@ export default function Home() {
         <div className="container">
           <div className={s.finalCard} data-reveal>
             <div className={s.finalCopy}>
-              <h2 className="h-section">Who do you want to reach?</h2>
-              <p>Create an account, tell us who your buyers are and approve the first email. We set your campaign up within 1 day. Your first 100 emails are free.</p>
+              <h2 className="h-section">You build. We’ll email.</h2>
+              <p>Your first 100 emails are free. We set your campaign up within 1 day.</p>
             </div>
             <div className={s.finalActions}>
               <Link href="/signup" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>

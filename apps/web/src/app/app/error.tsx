@@ -12,7 +12,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <div style={{ display: "grid", gap: 18, justifyItems: "center", maxWidth: 460 }}>
         <span className="icon-tile icon-tile-lg"><Icon name="alert" size="xl" /></span>
         <h1 style={{ margin: 0, fontWeight: 600, fontSize: 30, lineHeight: 1, letterSpacing: "-0.04em" }}>This page didn’t load</h1>
-        <p className="muted" style={{ margin: 0 }}>Try again or return to your workspace.</p>
+        <p className="muted" style={{ margin: 0 }}>Try again, or head back home.</p>
         {error.digest && <code className="muted" style={{ fontSize: 12 }}>ref {error.digest}</code>}
         <div style={{ display: "flex", gap: 8 }}>
           <button className="btn btn-signal" onClick={reset}><Icon name="retry" size="md" /> Try again</button>

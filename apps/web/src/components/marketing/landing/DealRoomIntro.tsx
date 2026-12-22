@@ -45,12 +45,12 @@ export function DealRoomIntro() {
       <div className="container">
         <div className={s.split} data-reveal>
           <div className={`${s.splitCopy} ${story.copy}`}>
-            <SectionHead title={<>One link for each reader. <em>See what they open.</em></>}
-              sub="Give each prospect one private link to your product demo, proposal and pricing." />
+            <SectionHead title={<>Send one link. <em>See who reads it.</em></>}
+              sub="Your demo, proposal and pricing, all in one private place." />
             <ul className={story.notes}>
-              <li><Icon name="folder" /><div><b>Keep the latest files together</b><p>Group sample reports, integrations and setup guides by service.</p></div></li>
-              <li><Icon name="eye" /><div><b>See where a reader spent time</b><p>Check visits by link, then open a visit to see time spent on each file and slide.</p></div></li>
-              <li><Icon name="shield" /><div><b>Control access</b><p>Revoke a prospect’s link when the conversation ends.</p></div></li>
+              <li><Icon name="folder" /><div><b>No more attachments</b><p>Update a file. The link stays the same.</p></div></li>
+              <li><Icon name="eye" /><div><b>See what they read</b><p>Which file, which slide, how long.</p></div></li>
+              <li><Icon name="shield" /><div><b>Switch it off</b><p>Turn a link off when the deal’s over.</p></div></li>
             </ul>
             <Link href="/demo?note=I%20want%20to%20see%20the%20data%20room" className="btn btn-ghost">Book a Data Room demo <Icon name="arrow-right" size="xs" /></Link>
           </div>

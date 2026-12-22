@@ -110,7 +110,7 @@ export default function CampaignsPage() {
   const exportCsv = () => downloadFile(demo ? "sample-freshlien-campaigns.csv" : "freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People found", "Emails sent", "Replies", "Interested", "Mode", "Daily pace", "Approved at", "Last sync"], (exportRows.length ? exportRows : shown).map((c) => [c.name, c.status, c.peopleFound ?? c.volume ?? "", c.metricsUnavailable ? "" : c.contacted, c.metricsUnavailable ? "" : c.replies, c.metricsUnavailable ? "" : c.interested, c.autopilot == null ? "" : c.autopilot ? "Autopilot" : "Manual review", c.dailyPace, c.approvedAt, c.syncedAt])));
 
   return (
-    <Sheet title="Campaigns" sub="Track outreach, review matches and manage Autopilot for each campaign."
+    <Sheet title="Campaigns" sub="Everything you’ve got running."
       actions={<>
         <button className="btn btn-ghost btn-sm" disabled={!shown.length} title={exportRows.length ? "Export selected campaigns" : "Export visible campaigns"} onClick={exportCsv}><Icon name="export" size="sm" />Export{exportRows.length ? ` (${exportRows.length})` : ""}</button>
         <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
@@ -154,7 +154,7 @@ export default function CampaignsPage() {
             <div style={{ padding: 16 }}><InlineError title="Couldn’t load campaigns" onRetry={reload}>{error}</InlineError></div>
           ) : !loading && !all.length ? (
             <Blank icon="campaign" photo="agencies" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
-              Brief your autopilot and approve the plan once. Every campaign shows up here.
+              Tell us who to reach. We’ll do the rest once you say yes.
             </Blank>
           ) : !loading && !shown.length ? (
             <Blank icon="search" title="Nothing matches" actions={<button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setFilter("all"); setSelected([]); }}>Clear filters</button>}>Try another filter or search.</Blank>

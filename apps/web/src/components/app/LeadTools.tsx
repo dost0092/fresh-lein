@@ -75,14 +75,14 @@ export function LeadTools({ reply, kind, onChange }: { reply: Reply; kind: Kind;
         <button type="button" className="btn btn-quiet btn-sm" onClick={() => setOpenNote((v) => !v)} aria-expanded={openNote}>
           <Icon name="note" size="sm" />{saved ? "Note" : "Add note"}
         </button>
-        <button type="button" className="btn btn-quiet btn-sm" onClick={markReplied} disabled={busy === "replied"} title="You answered outside FreshLien: stop the follow-ups">
+        <button type="button" className="btn btn-quiet btn-sm" onClick={markReplied} disabled={busy === "replied"} title="Answered somewhere else? This stops the follow-ups.">
           {busy === "replied" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="mail-check" size="sm" />}Answered elsewhere
         </button>
       </div>
       {openNote && (
         <div className={s.noteWrap}>
           <textarea className="input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} maxLength={4000}
-            placeholder="Only your team sees this. Saved when you click away." aria-label={`Note about ${reply.name}`} />
+            placeholder="Only your team sees this. Saves by itself." aria-label={`Note about ${reply.name}`} />
           <span className={s.noteState}>{busy === "note" ? "Saving…" : note !== saved ? "Unsaved" : saved ? "Saved" : ""}</span>
         </div>
       )}

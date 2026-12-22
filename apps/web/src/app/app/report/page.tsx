@@ -41,7 +41,7 @@ export default function Report() {
           <div>
             <p className={sheet.eyebrow}><Link href="/app/analytics" className={r.back}><Icon name="arrow-left" size="xs" />Analytics</Link></p>
             <PageTitle>PDF report</PageTitle>
-            <p className={sheet.sub}>Preview campaign results and interested people. Choose Save as PDF in the print dialog to download your report.</p>
+            <p className={sheet.sub}>One page to share. Pick Save as PDF in the print window.</p>
           </div>
           <div className={sheet.headActions}>
             <button className="btn btn-primary btn-sm" disabled={busy || !!incomplete} onClick={() => window.print()}><Icon name="print" size="sm" />Save as PDF</button>
@@ -54,7 +54,7 @@ export default function Report() {
           </button>
           <button type="button" aria-pressed={summary} onClick={() => setFormat("summary")}>
             <Icon name="shield" size="md" /><b>Client summary</b>
-            <span>Hides contact details, campaign names and spend.</span>
+            <span>No contact details, campaign names or spend.</span>
           </button>
         </div>
       </div>
@@ -62,7 +62,7 @@ export default function Report() {
       {busy ? <p role="status">Preparing your report…</p> : incomplete ? (
         <div role="alert" className={r.paper}>
           <h2>Report incomplete</h2>
-          <p>Some campaign data is unavailable. Reload the report before sharing it.</p>
+          <p>Some numbers are missing. Reload before you share it.</p>
           <button className="btn btn-outline" onClick={() => { an.reload(); camps.reload(); leads.reload(); }}>Reload report</button>
         </div>
       ) : <article className={r.paper} aria-label="Report preview">
@@ -70,7 +70,7 @@ export default function Report() {
           <span className={r.brand}><LogoMark size={18} />FreshLien</span>
           <span className={r.date}>{today}</span>
         </header>
-        {demo && <p className={r.sample}><b>Sample</b> Fictional people and results. Your own report replaces this when a campaign runs.</p>}
+        {demo && <p className={r.sample}><b>Sample</b> Made-up people and results. Yours shows up when a campaign runs.</p>}
         <h2 className={r.title}>{summary ? "Client summary" : "Outreach report"}</h2>
         <p className={r.lede}>All-time account performance and campaign results</p>
 
