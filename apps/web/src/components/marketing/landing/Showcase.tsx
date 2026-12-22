@@ -57,7 +57,7 @@ export function Showcase() {
               aria-controls="case-panel" aria-selected={n === i} tabIndex={n === i ? 0 : -1}
               onClick={() => setI(n)} onKeyDown={(e) => onKey(e, n)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/photos/${casePhotos[n % casePhotos.length]}.webp`} width={700} height={525} alt="" loading="lazy" />
+              <img src={`/photos/tiles/${casePhotos[n % casePhotos.length]}.webp`} width={700} height={525} alt="" loading="lazy" />
               <strong>{x.tab}</strong>
               <span>{x.short}</span>
             </button>
