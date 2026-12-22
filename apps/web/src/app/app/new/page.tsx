@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTitle } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, Suspense, useEffect, useRef, useState } from "react";
@@ -83,6 +84,18 @@ function Picker<T extends string>({ label, value, options, onChange, icon }: {
         </div>
       )}
     </div>
+  );
+}
+
+function CampaignProgress({ review }: { review: boolean }) {
+  return (
+    <ol className={s.progress} aria-label="Campaign progress">
+      {["Brief", "Review", "Launch"].map((label, index) => (
+        <li key={label} aria-current={index === Number(review) ? "step" : undefined} data-done={review && index === 0 || undefined}>
+          <span>{review && !index ? <Icon name="check" size="xs" /> : index + 1}</span>{label}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -220,9 +233,9 @@ function NewCampaign() {
 
   const [companyName, setCompanyName] = useState("");
   const usingProject = !newProject && project?.id === origin ? project : null;
-  const templateButton = (a: (typeof audiences)[number]) => (
+  const templateButton = (a: (typeof audiences)[number], photo?: string) => (
     <button key={a.slug} type="button" aria-pressed={book === "customers" && description === a.brief}
-    className={s.goal} onClick={() => {
+    className={photo ? s.sample : s.goal} onClick={() => {
       setBook("customers");
       setDetails(true);
       setDescription(a.brief);
@@ -231,7 +244,12 @@ function NewCampaign() {
       setSuggested(false);
       requestAnimationFrame(() => text.current?.focus());
     }}>
-    <Icon name={a.icon} size="lg" /><span>{a.name}</span>
+    {photo ? <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/photos/${photo}.webp`} width={240} height={110} alt="" />
+      <b>{a.name}<Icon name="arrow-right" size="xs" /></b>
+      <small>{a.short}</small>
+    </> : <><Icon name={a.icon} size="lg" /><span>{a.name}</span></>}
   </button>
   );
   const goal = BOOKS.find((b) => b.id === book)!;
@@ -404,12 +422,13 @@ function NewCampaign() {
         <header className={sheet.head}>
           <div>
             <p className={sheet.eyebrow}><button type="button" className={s.back} disabled={!!busy} onClick={editBrief}><Icon name="arrow-left" size="xs" />Back to brief</button></p>
-            <h1 className={sheet.title}>Review your campaign</h1>
+            <PageTitle icon="launch">Review your campaign</PageTitle>
             <p className={sheet.sub}>{plan.company} · {goal.title} · {marketLabel}</p>
           </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => exportPlan(plan)}><Icon name="export" size="sm" />Download plan</button>
         </header>
         <div className={sheet.body}>
+          <CampaignProgress review />
           <nav className={s.band} aria-label="Review campaign">
             <a href="#contacts"><Icon name="people" size="sm" />Contacts</a>
             <a href="#emails"><Icon name="mail" size="sm" />Emails</a>
@@ -480,19 +499,13 @@ function NewCampaign() {
   }
 
   return (
-    <Sheet title="New campaign" sub="Add your website or describe what you sell. Review the audience and emails before sending."
+    <Sheet title="New campaign" sub="Start with a website or a brief. You’ll review the audience and emails before launch."
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />Tutorial · {WALKTHROUGH.length}</WatchButton>
         {usingProject && <Link className="btn btn-ghost btn-sm" href="/app/new?project=new" onClick={startFresh}><Icon name="plus" size="sm" />New project</Link>}
       </>}>
       <form className={s.stage} onSubmit={build}>
-        <div className={s.band} aria-label="Campaign progress" role="group">
-          <span aria-current="step"><Icon name="pen" size="sm" />Brief</span>
-          <Icon name="chevron-right" size="xs" />
-          <span>Review plan</span>
-          <Icon name="chevron-right" size="xs" />
-          <span>Launch</span>
-        </div>
+        <CampaignProgress review={false} />
         <div className={s.grid}>
         <div className={s.entry}>
         <fieldset className={s.fields} disabled={!!busy || reading}>
@@ -570,7 +583,7 @@ function NewCampaign() {
               }><Icon name="file" size="sm" />Download brief</button>
             ) : <button className={s.go} disabled={!!busy || reading || (!account.ready.sending && !willScan) || !ready} title={brief.length > 1200 ? "Shorten your brief or deck text" : willScan ? "Scan website" : ready ? "Build the plan" : "Add your website, a deck or a sentence first"}>
               {busy === "plan" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="arrow-right" size="sm" />}
-              <span>{busy === "plan" ? "Building…" : willScan ? "Scan website" : "Build plan"}</span>
+              <span>{busy === "plan" ? "Building…" : willScan || (!website && !details && !deckName && book === "customers") ? "Scan website" : "Build plan"}</span>
             </button>}
           </div>
         </div>
@@ -587,10 +600,17 @@ function NewCampaign() {
             : <span data-tone="warn"><Icon name="info" size="xs" />Matching is pending. <Link href="/book" className="link" target="_blank" rel="noopener">Get setup help</Link></span>}
         </div>
 
+        {!description && !website && !deckName && book === "customers" && (
+          <section className={s.samples} aria-label="Example briefs">
+            <h2>Start with an example</h2>
+            <p>Choose a brief to edit. Nothing sends when you select one.</p>
+            <div>{audiences.slice(0, 3).map((a, i) => templateButton(a, ["agencies", "real-estate", "focus"][i]))}</div>
+          </section>
+        )}
         <details className={s.more}>
           <summary>Templates and campaign goals <Icon name="chevron-down" size="sm" /></summary>
           <p className={s.templateNote}>An example replaces your description and market.</p>
-          <div className={s.goals}>{audiences.slice(0, 4).map(templateButton)}
+          <div className={s.goals}>{audiences.slice(0, 4).map(a => templateButton(a))}
             <button type="button" className={s.goal} onClick={() => {
               setBook("customers");
               setDetails(true);
@@ -598,7 +618,7 @@ function NewCampaign() {
               requestAnimationFrame(() => text.current?.focus());
             }}><Icon name="pen" size="lg" /><span>Custom brief</span></button>
           </div>
-          <div className={s.goals}>{audiences.slice(4).map(templateButton)}</div>
+          <div className={s.goals}>{audiences.slice(4).map(a => templateButton(a))}</div>
           <p className={s.templateNote}>Campaign goal</p>
           <div className={s.goals}>
             {BOOKS.map(b => <button key={b.id} type="button" aria-pressed={book === b.id} className={s.goal}
@@ -620,6 +640,7 @@ function NewCampaign() {
         <aside className={s.aside} aria-label="Plan summary">
           <div className={s.heading}><h2><Icon name="file" size="sm" />Plan summary</h2></div>
           <dl>
+            {dom && <div><dt>Website</dt><dd>{dom}</dd></div>}
             <div><dt>Goal</dt><dd>{goal.title}</dd></div>
             {audience && <div><dt>Audience</dt><dd>{audience}</dd></div>}
             <div><dt>Market</dt><dd>{marketLabel || "Worldwide"}</dd></div>

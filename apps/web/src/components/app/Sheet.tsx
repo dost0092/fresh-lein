@@ -13,6 +13,10 @@ export { s as sheet };
 /** A page in the app: a title, a short line under it, actions on the right. */
 export type TocItem = { id: string; label: string; icon: IconName };
 
+export function PageTitle({ icon, children }: { icon?: IconName | null; children: React.ReactNode }) {
+  return <h1 className={s.title}>{icon && <span className={s.pageIcon} aria-hidden="true"><Icon name={icon} size="md" /></span>}{children}</h1>;
+}
+
 export function Sheet({ title, sub, eyebrow, actions, width, toc, children }: {
   title: React.ReactNode; sub?: React.ReactNode; eyebrow?: React.ReactNode; actions?: React.ReactNode;
   width?: "wide" | "full"; toc?: TocItem[]; children: React.ReactNode;
@@ -24,7 +28,7 @@ export function Sheet({ title, sub, eyebrow, actions, width, toc, children }: {
       <header className={s.head}>
         <div>
           {eyebrow && <p className={s.eyebrow}>{eyebrow}</p>}
-          <h1 className={s.title}>{icon && <span className={s.pageIcon} aria-hidden="true"><Icon name={icon} size="sm" /></span>}{title}</h1>
+          <PageTitle icon={icon}>{title}</PageTitle>
           {sub && <p className={s.sub}>{sub}</p>}
         </div>
         {actions && <div className={s.headActions}>{actions}</div>}
@@ -149,9 +153,13 @@ export function Notice({ icon = "info", tone, children, action, onClose }: {
   );
 }
 
-export function Blank({ icon, title, children, actions }: { icon: IconName; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
+export function Blank({ icon, title, children, actions, photo }: { photo?: string; icon: IconName; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className={s.empty}>
+    <div className={s.empty} data-photo={photo || undefined}>
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/photos/${photo}.webp`} loading="lazy" alt="" width={320} height={220} />
+      )}
       <span className={s.emptyIcon}><Icon name={icon} size="lg" /></span>
       <b>{title}</b>
       {children && <p>{children}</p>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Users, Mail, Reply } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { examples } from "@/lib/starters";
@@ -36,7 +37,7 @@ export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: st
   return (
     <form className={h.brief} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <label htmlFor="autopilot-request"><Icon name="launch" size="sm" />{manual ? "Who should we reach?" : "Start with your website"}</label>
-      {!manual && <p className={h.scanHint}>See suggested buyers and a first email before you decide to send.</p>}
+      {!manual && <p className={h.scanHint}>Enter your site to see who to contact and what to say.</p>}
       {manual ? (
         <textarea ref={input} id="autopilot-request" maxLength={1200} rows={2} value={text}
           placeholder="I built a tool for interview notes. Find recruiting agencies in Dallas…"
@@ -59,6 +60,11 @@ export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: st
         setManual(!manual);
         requestAnimationFrame(() => document.getElementById("autopilot-request")?.focus());
       }}><Icon name={manual ? "link" : "pen"} size="xs" />{manual ? "Use a website instead" : "No website? Write a short brief"}</button>
+      {!manual && <ol className={h.flow} aria-label="How Autopilot works">
+        <li><Users size={16} />Choose buyers</li>
+        <li><Mail size={16} />Approve emails</li>
+        <li><Reply size={16} />Review replies</li>
+      </ol>}
       <div className={h.briefFooter}>
         <div id="brief-status" aria-live="polite">
           {valid && !domain && <strong>{goals[book]} · {markets.find((m) => m.id === market)?.label}{book === "raise" ? " · " + stage : ""}</strong>}

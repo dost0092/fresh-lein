@@ -86,7 +86,7 @@ export default function LeadsPage() {
           {error ? <div style={{ padding: 16 }}><InlineError title="Couldn’t load leads">{error}</InlineError></div>
             : loading ? <div style={{ display: "grid", gap: 8, padding: "16px 20px" }}><Skeleton h={40} /><Skeleton h={40} /><Skeleton h={40} /></div>
             : !data?.length ? (
-              <Blank icon="leads" title="No hot leads yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
+              <Blank icon="leads" photo="sales" title="No hot leads yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
                 Everyone who replies with interest or a real question lands here, with their email ready to copy.
               </Blank>
             ) : !shown.length ? (

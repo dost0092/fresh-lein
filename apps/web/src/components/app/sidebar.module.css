@@ -127,3 +127,12 @@
   .menu { width: 100%; }
 }
 @media print { .side, .scrim, .mobileBar { display: none !important; } }
+
+.side .link, .side .newBtn, .side .search { border-radius:8px; }
+.side .link { gap:10px; }
+.side .linkOn { box-shadow:inset 0 0 0 1px var(--signal-line); }
+.side .linkOn > :global(.icon) { color:var(--signal); }
+@media(min-width:901px) and (min-height:820px) {
+  .side .link { height:34px; }
+  .side .newBtn { height:36px; }
+}

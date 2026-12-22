@@ -74,7 +74,7 @@
 .pageHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .pageTitle { font-family: var(--font-sans); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
 .pageTitle em { font-style: normal; font-weight: inherit; color: var(--muted); }
-.pageSub { color: var(--muted); margin: 2px 0 0; font-size: 14px; line-height: 20px; max-width: 680px; }
+.pageSub { color: var(--muted); margin: 8px 0 0; font-size: 14px; line-height: 20px; max-width: 680px; }
 .demoBanner { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: var(--r-sm); margin-bottom: 20px; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 13px; }
 .demoBanner > span:nth-child(2) { flex: 1; min-width: 0; }
 @media (max-width: 640px) { .demoBanner { flex-wrap: wrap; } .demoBanner > a { margin-left: 36px; } }

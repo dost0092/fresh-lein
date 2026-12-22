@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTitle } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -184,7 +185,7 @@ export default function InboxPage() {
     <div className={s.page} data-narrow={empty || undefined}>
       <header className={sheet.head}>
         <div>
-          <h1 className={sheet.title}>Inbox</h1>
+          <PageTitle icon="inbox">Inbox</PageTitle>
           <p className={sheet.sub}>Autopilot drafts replies. You review and send them.{all.length >= 40 && " Showing recent conversations."}</p>
         </div>
         {!empty && <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>}
@@ -195,7 +196,7 @@ export default function InboxPage() {
         <div className={sheet.body}>
           <Section>
             <Panel>
-              <Blank icon="inbox" title="Your campaign inbox"
+              <Blank icon="inbox" photo="focus" title="Your campaign inbox"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
                 FreshLien sorts replies by intent and drafts answers for you to review and send.
               </Blank>

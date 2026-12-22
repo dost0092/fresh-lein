@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTitle } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -24,8 +25,8 @@ function Interview({ template, setTemplate, company, setCompany, tagline, setTag
     <div className={s.interview}>
       <div className={s.intHead}>
         <p className={s.step}>Step 1 of 2</p>
-        <h1>Tell us the facts. We&rsquo;ll build the deck.</h1>
-        <p>Answer in your own words, as you would on a client call. Short is fine. We never invent numbers: anything you skip comes back as a note to fill in.</p>
+        <PageTitle icon="slides">Deck builder</PageTitle>
+        <p>Choose a format and answer one question per slide. You can fill in missing details when you review your draft.</p>
       </div>
 
       <div className={s.templates} role="radiogroup" aria-label="Deck type">

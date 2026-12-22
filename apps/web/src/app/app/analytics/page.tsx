@@ -98,7 +98,7 @@ function Performance() {
       <>
         <Section>
           <Panel>
-            <Blank icon="pitch-lab" title="Track campaign performance"
+            <Blank icon="pitch-lab" photo="fundraising" title="Track campaign performance"
               actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
               Your autopilot logs every email, reply and opt-out. This page turns them into what to change next.
             </Blank>

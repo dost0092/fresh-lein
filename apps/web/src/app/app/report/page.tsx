@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTitle } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -40,7 +41,7 @@ export default function Report() {
         <header className={sheet.head}>
           <div>
             <p className={sheet.eyebrow}><Link href="/app/analytics" className={r.back}><Icon name="arrow-left" size="xs" />Analytics</Link></p>
-            <h1 className={sheet.title}>PDF report</h1>
+            <PageTitle icon="report">PDF report</PageTitle>
             <p className={sheet.sub}>Preview campaign results and warm leads. Choose Save as PDF in the print dialog to download your report.</p>
           </div>
           <div className={sheet.headActions}>
