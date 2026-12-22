@@ -38,9 +38,9 @@ const STEPS = [
 type State = {
   issue?: keyof typeof notices;
   site?: SiteFacts; analysis?: Analysis;
-  companies?: { list: Company[]; total: number | null; live: boolean; segment: number };
+  companies?: { list: Company[]; total: number | null; live: boolean; segment: number; open?: boolean };
   people?: { list: Person[]; live: boolean };
-  email?: Email; done?: boolean; error?: string;
+  email?: Email; done?: boolean; error?: string; ask?: boolean;
 };
 
 export function Scan() {
@@ -107,6 +107,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
   const [st, setSt] = useState<State>({});
   const [picked, setPicked] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [about, setAbout] = useState("");
   const me = useSignedIn();
   const router = useRouter();
 
@@ -121,7 +122,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
       try {
         const res = await fetch("/api/scan", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ site: domain }), signal: ctl.signal,
+          body: JSON.stringify({ site: domain, about: about || undefined }), signal: ctl.signal,
         });
         const reader = res.body?.getReader();
         if (!reader) throw new Error("No scan data");
@@ -138,12 +139,12 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
             const e = JSON.parse(raw) as ScanEvent;
             if (e.step === "research") setSt(x => ({ ...x, site: e.site }));
             else if (e.step === "segments") setSt(x => ({ ...x, analysis: e.analysis }));
-            else if (e.step === "companies") setSt(x => ({ ...x, issue: e.issue, companies: { list: e.companies, total: e.total, live: e.live, segment: e.segment } }));
+            else if (e.step === "companies") setSt(x => ({ ...x, issue: e.issue, companies: { list: e.companies, total: e.total, live: e.live, segment: e.segment, open: e.open } }));
             else if (e.step === "people") setSt(x => ({ ...x, issue: e.issue ?? x.issue, people: { list: e.people, live: e.live } }));
             else if (e.step === "email") setSt(x => ({ ...x, email: e.email }));
             else if (e.step === "done" || e.step === "error") {
               if (e.step === "done") setSt(x => ({ ...x, done: true }));
-              else setSt(x => ({ ...x, error: e.message }));
+              else setSt(x => ({ ...x, error: e.message, ask: e.ask }));
               return;
             }
           }
@@ -158,7 +159,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
     // Avoid making a chargeable request on a discarded strict-mode mount.
     const start = window.setTimeout(run, 0);
     return () => { ctl.abort(); clearTimeout(start); clearTimeout(timeout); };
-  }, [domain, attempt]);
+  }, [domain, attempt, about]);
 
   const at = st.email ? 6 : st.people ? 5 : st.companies ? 4 : st.analysis ? 3 : st.site ? 1 : 0;
   const finished = Boolean(st.done && !st.error);
@@ -166,7 +167,8 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
   const missing = STEPS.filter((_, i) => unavailable(i)).length;
   const running = !st.error && !finished;
   const combined = missing === 2;
-  const status = st.error ? "Stopped" : !finished ? "Running" : missing ? "Preview ready" : "Complete";
+  const say = (line: string) => { setSt({}); setPicked(null); setAbout(line); if (line === about) setAttempt(n => n + 1); };
+  const status = st.ask ? "Needs a detail" : st.error ? "Stopped" : !finished ? "Running" : missing && !st.companies?.open ? "Preview ready" : "Complete";
   const jump = (key: string) => {
     const el = document.getElementById("scan-" + ((combined || changedAudience) && key === "people" ? "companies" : key));
     el?.focus({ preventScroll: true });
@@ -225,28 +227,29 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
               })}
             </ol>
             <div className={s.activity} role="status">
-              {st.error ? "Scan stopped" : finished ? missing ? "Matching unavailable · No email sent." : "Scan complete · No email sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
+              {st.ask ? "Waiting for one line from you" : st.error ? "Scan stopped" : finished ? missing && !st.companies?.open ? "Matching unavailable · No email sent." : "Scan complete · No email sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
             </div>
           </aside>
           <div className={s.results}>
             {running && <Progress key={attempt} at={at} />}
-            {finished && st.issue && !combined && <div className={s.notice} role="status">
+            {finished && st.issue && !combined && !st.companies?.open && <div className={s.notice} role="status">
               <CircleAlert size={16} /><span>{notices[st.issue]}</span>
               {["busy", "unavailable"].includes(st.issue) && <button className={s.secondary} onClick={() => { setPicked(null); setSt({}); setAttempt(n => n + 1); }}>Retry scan</button>}
             </div>}
             {st.error && (
               <div className={s.errorCard} role="alert">
-                <h2><CircleAlert size={16} /> Scan interrupted</h2>
+                <h2><CircleAlert size={16} /> {st.ask ? "One quick question" : "Scan interrupted"}</h2>
                 <p>{st.error}</p>
+                {st.ask && <AboutForm about={about} submit={say} />}
                 <div className={s.ctaRow}>
-                  <button type="button" className={s.primary} onClick={() => { setSt({}); setAttempt(n => n + 1); }}>Try again</button>
+                  <button type="button" className={st.ask ? s.secondary : s.primary} onClick={() => { setSt({}); setAttempt(n => n + 1); }}>Try again</button>
                   {inApp ? <button className={s.secondary} onClick={onChange}>Back to the brief</button>
                     : <button className={s.secondary} onClick={book}>Book a demo</button>}
                 </div>
               </div>
             )}
             {st.site && <Research site={st.site} />}
-            {st.analysis && <Product a={st.analysis} />}
+            {st.analysis && <Product a={st.analysis} about={about} submit={finished ? say : undefined} />}
             {st.analysis && <Segments a={st.analysis} best={st.companies?.segment ?? 0} pick={pick} onPick={finished ? setPicked : undefined} />}
             {changedAudience && <div role="status" className={s.context}>Draft updated for {chosen?.name}. <button className={s.secondary} onClick={() => jump("email")}>View email <ArrowRight size={14} /></button></div>}
             {changedAudience && !combined && <article className={s.card} tabIndex={-1} id="scan-companies">
@@ -260,7 +263,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
               {finished && (st.issue === "busy" || st.issue === "unavailable") && <button className={s.secondary} onClick={() => { setPicked(null); setSt({}); setAttempt(n => n + 1); }}>Retry scan</button>}</div>
             </article>}
             {!changedAudience && !combined && st.companies && <Companies c={st.companies} segment={st.analysis?.segments[st.companies.segment]?.name ?? ""} inApp={inApp} />}
-            {!changedAudience && !combined && st.people && <People p={st.people} inApp={inApp} />}
+            {!changedAudience && !combined && st.people && <People p={st.people} inApp={inApp} ask={st.companies?.open ? chosen?.titles : undefined} />}
             {preview && <EmailCard email={preview} index={pick} />}
 
             {finished && inApp && chosen && (
@@ -324,7 +327,7 @@ function Research({ site }: { site: SiteFacts }) {
   const facts = [site.industry, site.location, site.size && `${site.size} employees`, site.funding].filter(Boolean) as string[];
   return (
     <article className={s.card} tabIndex={-1} id="scan-research">
-      <Head n={1} title="Website" note={site.rendered ? "Homepage" : site.reachable ? "Website" : "Public sources"} />
+      <Head n={1} title="Website" note={site.said && !site.reachable ? "Your answer" : site.rendered ? "Homepage" : site.reachable ? "Website" : "Public sources"} />
       <div className={s.company}>
         <span className={s.logo}>{site.logo ? <img src={site.logo} alt="" referrerPolicy="no-referrer" onError={e => { e.currentTarget.style.display = "none"; }} /> : null}<b>{site.name.charAt(0)}</b></span>
         <div><strong>{site.name}</strong><a href={`https://${site.domain}`} target="_blank" rel="noopener noreferrer nofollow">{site.domain} <ArrowUpRight size={12} /></a></div>
@@ -337,7 +340,7 @@ function Research({ site }: { site: SiteFacts }) {
   );
 }
 
-function Product({ a }: { a: Analysis }) {
+function Product({ a, about, submit }: { a: Analysis; about: string; submit?: (line: string) => void }) {
   return (
     <article className={s.card} tabIndex={-1} id="scan-product">
       <Head n={2} title="What you sell" note={a.source === "basic" ? "Suggested · review before use" : undefined} />
@@ -347,7 +350,24 @@ function Product({ a }: { a: Analysis }) {
         <small className={s.label}><Search size={13} /> How buyers look for this</small>
         <ul className={s.chips}>{a.buyerSearches.map(q => <li key={q}>“{q}”</li>)}</ul>
       </>}
+      {submit && <details className={s.quote}><summary><ChevronDown size={14} />Not right? Tell us what you sell</summary><AboutForm about={about} submit={submit} /></details>}
     </article>
+  );
+}
+
+function AboutForm({ about, submit }: { about: string; submit: (line: string) => void }) {
+  return (
+    <form className={s.form} onSubmit={e => {
+      e.preventDefault();
+      const line = (new FormData(e.currentTarget).get("about") as string).trim();
+      if (line.length >= 8) submit(line);
+    }}>
+      <label htmlFor="scan-about">What do you sell, and to whom?</label>
+      <div>
+        <input id="scan-about" name="about" defaultValue={about} minLength={8} maxLength={300} required placeholder="We bake cakes for offices and events in Leeds" />
+        <button type="submit" className={s.primary}>Continue <ArrowRight size={16} /></button>
+      </div>
+    </form>
   );
 }
 
@@ -379,27 +399,28 @@ function Locked({ text }: { text: string }) {
   return <div className={s.locked}><Lock size={16} /> {text}</div>;
 }
 
-function Companies({ c, segment, inApp }: { c: { list: Company[]; total: number | null; live: boolean }; segment: string; inApp: boolean }) {
+function Companies({ c, segment, inApp }: { c: { list: Company[]; total: number | null; live: boolean; open?: boolean }; segment: string; inApp: boolean }) {
   return (
     <article className={s.card} tabIndex={-1} id="scan-companies">
-      <Head n={4} title="Companies that match" note={c.total ? `${c.total.toLocaleString()} found for ${segment} · showing ${c.list.length}` : segment} />
+      <Head n={4} title="Companies that match" note={c.total ? `${c.total.toLocaleString()} found for ${segment} · showing ${c.list.length}` : c.open ? `Examples · ${segment}` : segment} />
       {c.list.length ? (
         <ul className={s.rows}>
           {c.list.map(x => (
             <li key={x.domain}>
               <span className={s.avatar}>{x.name.charAt(0)}</span>
-              <div><strong>{x.name}</strong><small>{x.domain}</small>{x.description && <p>{x.description}</p>}</div>
+              <div><strong>{x.name}</strong><a href={`https://${x.domain}`} target="_blank" rel="noopener noreferrer nofollow">{x.domain}</a>{x.description && <p>{x.description}</p>}</div>
               <div className={s.meta}>{[x.industry, x.location, x.size && `${x.size} people`].filter(Boolean).map(m => <span key={m}>{m}</span>)}</div>
             </li>
           ))}
         </ul>
       ) : <Locked text={inApp && c.live ? "The full company search runs when you build the campaign, with this segment already set up."
         : c.live ? "No close matches in a quick search. On your demo we widen the search together." : "Company search is unavailable here. We can review matches on your demo."} />}
+      {c.open && <small className={s.credit}>Real businesses, listed as examples. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL).</small>}
     </article>
   );
 }
 
-function People({ p, inApp }: { p: { list: Person[]; live: boolean }; inApp: boolean }) {
+function People({ p, inApp, ask }: { p: { list: Person[]; live: boolean }; inApp: boolean; /** Roles to ask for when names aren’t part of the free scan. */ ask?: string[] }) {
   return (
     <article className={s.card} tabIndex={-1} id="scan-people">
       <Head n={5} title="Decision makers" note={p.list.length ? "Contact details unlock when you launch" : undefined} />
@@ -413,7 +434,8 @@ function People({ p, inApp }: { p: { list: Person[]; live: boolean }; inApp: boo
             </li>
           ))}
         </ul>
-      ) : <Locked text={inApp && p.live ? "Sample decision makers come up on the next screen, when you build the campaign."
+      ) : ask?.length ? <Locked text={`Ask for the ${ask.join(" or ")}. Names and emails aren’t part of the free scan.`} />
+        : <Locked text={inApp && p.live ? "Sample decision makers come up on the next screen, when you build the campaign."
         : p.live ? "We'll pick the right people with you on the demo." : "Contact search is unavailable here. We can review potential buyers on your demo."} />}
     </article>
   );

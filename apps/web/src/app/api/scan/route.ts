@@ -35,7 +35,9 @@ export async function POST(req: Request) {
   if (!domain) return reply({ step: "error", message: "Enter a public website like yourcompany.com." }, 400);
   if (isClosedDomain(domain)) return reply({ step: "error", message: "This website can't be scanned." }, 403);
 
-  const hit = cache.get(domain);
+  // One line from the visitor, for a website nobody can read. Plain text only, never cached.
+  const about = typeof body?.about === "string" ? body.about.replace(/[<>\s]+/g, " ").trim().slice(0, 300).replace(/^\p{Ll}/u, (c: string) => c.toUpperCase()) : "";
+  const hit = about ? undefined : cache.get(domain);
   const fresh = hit && Date.now() - hit.at < CACHE_MS ? hit.events : null;
   if (!fresh && !allowed(clientIp(req.headers) || "unknown")) {
     return reply({ step: "error", message: "That's a lot of scans in a few minutes. Try again shortly, or book a demo and we'll run it with you." }, 429);
@@ -51,9 +53,9 @@ export async function POST(req: Request) {
           for (const e of fresh) send(e);
         } else {
           const events: ScanEvent[] = [];
-          for await (const e of scan(domain)) { events.push(e); send(e); }
+          for await (const e of scan(domain, about)) { events.push(e); send(e); }
           const incomplete = events.some(e => (e.step === "companies" || e.step === "people") && !e.live);
-          if (!incomplete && events.at(-1)?.step === "done") {
+          if (!about && !incomplete && events.at(-1)?.step === "done") {
             cache.set(domain, { at: Date.now(), events });
             if (cache.size > 500) cache.delete(cache.keys().next().value as string);
           }
