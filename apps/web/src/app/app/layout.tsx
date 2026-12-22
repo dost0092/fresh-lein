@@ -26,9 +26,11 @@ async function firstAccount(): Promise<AccountSummary | null> {
 // Name, admin link, emails left and the sidebar's state come with the page, so nothing moves after it loads.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [account, samples, jar] = await Promise.all([firstAccount().catch(() => null), isOperator().catch(() => false), cookies()]);
-  const work = jar.get(WORK_COOKIE)?.value;
+  const seen = jar.get(WORK_COOKIE)?.value;
+  // The sample is for admins only, whatever an old cookie says.
+  const shape = seen === "1" ? "own" : samples && seen !== "0" ? "sample" : "new";
   return (
-    <InitialAccount value={account} work={work ? work === "1" : samples}>
+    <InitialAccount value={account} shape={shape}>
     <UpgradeProvider>
       <ToastProvider>
         <span hidden data-fresh-console="" />

@@ -10,7 +10,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, timeAgo, useSourced } from "@/components/app/ui";
 import { Blank, Lead, Notice, Panel, Row, Section, Sheet, sheet } from "@/components/app/Sheet";
-import { refreshAccount, useAccount, useExpectWork } from "@/components/app/useAccount";
+import { refreshAccount, useAccount, useHomeShape } from "@/components/app/useAccount";
 import { useJourney, type JourneyStep } from "@/components/app/useJourney";
 import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
@@ -161,19 +161,20 @@ function Home() {
     { label: "Replies", value: show(totals.replies), hint: totals.sent && !missing ? `${(100 * totals.replies / totals.sent).toFixed(1)}% reply rate` : "View inbox", icon: "reply", tone: "violet", href: "/app/inbox" },
     { label: "Interested", value: show(totals.hot), hint: "See who", tone: "green", icon: "leads", href: "/app/leads" },
   ] as const;
-  const expectWork = useExpectWork();
+  const shape = useHomeShape();
+  const expectWork = shape !== "new";
   const hasWork = (checking && expectWork) || list.length > 0 || recent.length > 0 || campaigns.error || replies.error;
 
   const firstName = account.name?.trim().split(/\s+/)[0];
-  const demo = campaigns.demo || replies.demo;
+  const demo = checking ? shape === "sample" : campaigns.demo || replies.demo;
   const named = firstName && !firstName.includes("@") ? firstName : "";
-  const fresh = !list.length && !campaigns.error;
+  const fresh = checking ? !expectWork : !list.length && !campaigns.error;
 
   return (
     <Sheet
       width="wide"
-      title={checking ? (named ? `Hi, ${named}.` : "Hi there.") : fresh ? <>{named ? `Hi, ${named}. ` : "You built it. "}<span>Let’s find your customers.</span></> : named ? `Welcome back, ${named}.` : "Welcome back."}
-      sub={checking ? "\u00a0" : fresh ? (account.ready.sending ? "Drop in your website. We’ll find who to email and write to them." : `Drop in your website. We find who to email, write to them and have it set up ${SETUP_PROMISE}.`) : automatic ? `${automatic} ${automatic === 1 ? "campaign is" : "campaigns are"} running on Autopilot.`
+      title={fresh ? <>{named ? `Hi, ${named}. ` : "You built it. "}<span>Let’s find your customers.</span></> : named ? `Welcome back, ${named}.` : "Welcome back."}
+      sub={checking && !fresh ? "\u00a0" : fresh ? (account.ready.sending ? "Drop in your website. We’ll find who to email and write to them." : `Drop in your website. We find who to email, write to them and have it set up ${SETUP_PROMISE}.`) : automatic ? `${automatic} ${automatic === 1 ? "campaign is" : "campaigns are"} running on Autopilot.`
         : project ? project.name : "Here’s what’s new."}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>

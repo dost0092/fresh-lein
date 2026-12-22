@@ -178,6 +178,8 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
 .seg button { white-space: nowrap; }
 @media (max-width: 760px) {
   .sectionHead, .sectionHead h2 { flex-wrap: wrap; align-items: center; gap: 8px; }
+  /* Beside a link there is no room for a note that arrives late: it would push the page down. */
+  .sectionHead h2:not(:last-child) small { display: none; }
   .seg button { height: 34px; padding-inline: 9px; }
   .toolbar .seg { width: 100%; }
   .toolbar .seg button { flex: 1 0 auto; justify-content: center; }
