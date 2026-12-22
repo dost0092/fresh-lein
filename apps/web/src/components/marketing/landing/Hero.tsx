@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Mail, Reply, Search, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Check, CreditCard, Mail, Reply, Search, ShieldCheck } from "lucide-react";
 import { FREE_EMAILS } from "@/lib/plans";
 import { WebsiteStart } from "./WebsiteStart";
 import s from "./hero.module.css";
@@ -50,15 +50,15 @@ export function Hero() {
         <div className={s.copy}>
           <a className={s.kicker} href="#autopilot">Autopilot for founders <ArrowUpRight size={15} /></a>
           <h1>You built a product. <span>Let’s find your customers.</span></h1>
-          <p className={s.intro}>Paste in your website and we’ll look for people who could use what you’ve built. We write to each one, you give the OK, and we nudge anyone who goes quiet.</p>
+          <p className={s.intro}>You did the hard part. We’ll find who to email, write to them and chase the replies.</p>
           <WebsiteStart />
         </div>
         <CampaignStory />
       </div>
       <div className={`container ${s.assurances}`}>
-        <span><Check size={17} />Your first {FREE_EMAILS} emails are on us</span>
-        <span><ShieldCheck size={17} />Nothing goes out until you say yes</span>
-        <span><Reply size={17} />Once they reply, we stop chasing</span>
+        <span><Check size={17} />{FREE_EMAILS} emails free</span>
+        <span><CreditCard size={17} />No card needed</span>
+        <span><ShieldCheck size={17} />Nothing sends without your OK</span>
       </div>
     </section>
   );
