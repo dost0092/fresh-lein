@@ -17,11 +17,13 @@ const CUTOFF = Date.parse(process.env.FRESHLIEN_ACCESS_CUTOFF || "2026-12-14T00:
 const list = (v?: string) => (v ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 const lower = (e?: string | null) => String(e ?? "").trim().toLowerCase();
 
-// The two people who run FreshLien. Only these can open the admin dashboard, and no setting can
-// add a third. This repository is public, so the addresses are kept as SHA-256 digests.
+// The accounts that run FreshLien. Only these can open the admin dashboard, and no setting can
+// add another. This repository is public, so the addresses are kept as SHA-256 digests.
 const ADMINS = new Set([
   "63e40c888b809628172b3e85fb83746525af572e1e017845e7debc8d2d1a99aa",
   "ea25ea45385a238e6245bcbe64ffe4da071e0a2ad4e5d8a509fa3bf9f79a672f",
+  "615310ac125352b464c3b7562791371bebb99e198882e45248d618f7e1b39ce9",
+  "695056ad0d4f831b042892a154cfd21a40754abcb997e6ba7c912c7085dc053d",
 ]);
 
 /** Admins run FreshLien itself; they always have access. */
