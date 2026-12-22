@@ -13,11 +13,13 @@ import { handOffBrief } from "@/lib/brief";
 import { useWorkspace } from "@/lib/workspace";
 import { isSampleId } from "@/lib/sample";
 import { workspaceFetch } from "@/lib/sampleClient";
-import type { Campaign } from "@/lib/types";
+import type { Campaign, Reply } from "@/lib/types";
+import { Overview } from "@/components/app/Overview";
+import { CampaignActivity } from "@/components/app/CampaignActivity";
 import s from "@/components/app/canvas.module.css";
 
 
-type NodeId = "brief" | "audience" | "emails" | "sending" | "replies";
+type NodeId = "activity" | "brief" | "audience" | "emails" | "sending" | "replies";
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
 type SendLine = { state: string; tone: "ok" | "wait" | "stop"; text: string; sendingNow: boolean };
@@ -40,7 +42,8 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   const { account, project } = useAccount();
   const { openUpgrade } = useUpgrade();
   const remote = useSourced<Campaign[]>("/api/campaigns");
-  const [open, setOpen] = useState<NodeId>("audience");
+  const inbox = useSourced<Reply[]>("/api/inbox");
+  const [open, setOpen] = useState<NodeId>("activity");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [confirmArchive, setConfirmArchive] = useState(false);
@@ -116,12 +119,14 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
 
   const unlock = () => openUpgrade(`${locked} people in “${c!.name}” are found and waiting. Add emails to reach them too.`);
 
-  const nodes: { id: NodeId; name: string; icon: React.ReactNode; value: string; hint: string }[] = [
-    { id: "brief", name: "Brief", icon: <Icon name="target" size="sm" />, value: target, hint: "What you asked for" },
-    { id: "audience", name: "Audience", icon: <Icon name="people" size="sm" />, value: volume?.toLocaleString() ?? "—", hint: locked ? `${locked} locked` : "people found" },
-    { id: "emails", name: "Emails", icon: <Icon name="mail" size="sm" />, value: p ? String(p.emailPlan.length) : "View", hint: p ? "sequence steps" : "campaign copy" },
-    { id: "sending", name: "Sending", icon: <Icon name="send" size="sm" />, value: sent, hint: c.status === "paused" ? "paused" : "emails sent" },
-    { id: "replies", name: "Replies", icon: <Icon name="reply" size="sm" />, value: c.metricsUnavailable ? "—" : String(c.replies), hint: c.metricsUnavailable ? "unavailable" : `${pct(c.replies, c.contacted)} reply rate` },
+  const rate = c.contacted ? `${pct(c.replies, c.contacted)} reply rate` : "None yet";
+  const nodes: { id: NodeId; name: string; hint: string }[] = [
+    { id: "activity", name: "Activity", hint: "Who answered, and the email they got" },
+    { id: "brief", name: "Brief", hint: "What you asked for" },
+    { id: "audience", name: "Audience", hint: locked ? `${locked} locked` : "People found" },
+    { id: "emails", name: "Emails", hint: "The sequence and its wording" },
+    { id: "sending", name: "Sending", hint: "Pace and budget" },
+    { id: "replies", name: "Results", hint: "Replies by email" },
   ];
 
   return (
@@ -131,7 +136,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           <div>
             <Link href="/app/campaigns" className={s.back} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Icon name="arrow-left" size="xs" /> Campaigns</Link>
             <h1 className={s.title}>{c.name}</h1>
-            <p className={s.sub}>{p?.audienceSummary ?? "Replies land in your inbox."}</p>
+            {p?.audienceSummary && <p className={s.sub}>{p.audienceSummary}</p>}
             {!isSampleId(id) && <button type="button" className={s.campaignId} aria-label="Copy campaign ID" title={id} onClick={async () => {
               try { await navigator.clipboard.writeText(id); setNote("Campaign ID copied."); }
               catch { setNote("Unable to copy. Select the campaign ID manually."); }
@@ -154,21 +159,6 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             </button>
           </div>
         </div>
-        {server?.approvedAt && (
-          <section className={s.record} aria-label="Campaign record">
-            <div><small>Approved</small>{new Date(server.approvedAt).toLocaleString()}</div>
-            <div><small>Current mode</small>{server.autopilot ? "Autopilot" : "Manual review"}</div>
-            <div><small>Daily pace</small>{server.dailyPace ? server.dailyPace + " emails" : "Unset"}</div>
-            <div><small>Last sync</small>{server.syncedAt ? new Date(server.syncedAt).toLocaleString() : "Pending"}</div>
-            {server.brief && project?.id === server.projectId && account.email && (
-              <button className="btn btn-ghost btn-sm" onClick={() => {
-                handOffBrief(server.brief!, account.email, project?.id ?? "");
-                router.push("/app/new?from=reuse");
-              }}>Reuse brief</button>
-            )}
-            {server.brief && <details><summary>Original brief</summary>{server.brief}</details>}
-          </section>
-        )}
         <DemoBanner show={Boolean(local?.demo) || isSampleId(id)} spaced />
         {c.metricsUnavailable && <p className={s.note} role="alert">Performance data couldn’t load. <button className="btn btn-ghost btn-xs" onClick={remote.reload}>Try again</button></p>}
         {c.status === "review" && (
@@ -187,16 +177,22 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
 
       </section>
       <div className={s.inspector}>
+        {c.status !== "review" && <Overview label="Campaign results" items={[
+          { label: "Found", icon: "people", value: volume ?? "—", hint: target, select: () => setOpen("audience"), selected: open === "audience" },
+          { label: "Sent", icon: "send", value: c.metricsUnavailable ? "—" : c.contacted, hint: c.dailyPace ? `Up to ${c.dailyPace} a day` : c.status === "paused" ? "Paused" : "All time", select: () => setOpen("sending"), selected: open === "sending" },
+          { label: "Replies", icon: "reply", value: c.metricsUnavailable ? "—" : c.replies, hint: c.metricsUnavailable ? "Unavailable" : rate, select: () => setOpen("replies"), selected: open === "replies" },
+          { label: "Interested", icon: "leads", value: c.metricsUnavailable ? "—" : c.interested, hint: "See who", select: () => setOpen("activity"), selected: open === "activity" },
+        ]} />}
         <nav className={s.flow} aria-label="Campaign details">
           {nodes.map((n) => (
-            <button type="button" key={n.id} className={s.node} title={n.hint} aria-pressed={open === n.id} aria-controls="node-panel" onClick={() => setOpen(n.id)}>
-              <span className={s.nodeIcon}>{n.icon}</span>
-              <span>{n.name}</span>
-              {n.value !== "View" && <strong>{n.value}</strong>}
-            </button>
+            <button type="button" key={n.id} className={s.node} title={n.hint} aria-pressed={open === n.id} aria-controls="node-panel" onClick={() => setOpen(n.id)}>{n.name}</button>
           ))}
         </nav>
-        <section id="node-panel" aria-label="Selected campaign details" className={s.panel}>
+        <section id="node-panel" aria-label="Selected campaign details" className={open === "activity" ? s.open : s.panel}>
+        {open === "activity" && (
+          <CampaignActivity loading={inbox.loading && !inbox.data} error={inbox.error} replies={(inbox.data ?? []).filter((r) => r.campaignId === id)} status={c.status} />
+        )}
+
         {open === "brief" && (
           <>
             <div><h2 className={s.panelTitle}>Target audience</h2></div>
@@ -210,6 +206,20 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                 <div className={s.kvRow}><span>Budget</span><span>{c.dailyBudgetUsd != null ? `$${c.dailyBudgetUsd}/day` : "—"}</span></div>
               </div>
             ) : !server?.brief && <p className={s.note}>No original brief was saved with this campaign.</p>}
+            {server?.approvedAt && (
+              <section className={s.record} aria-label="Campaign record">
+                <div><small>Approved</small>{new Date(server.approvedAt).toLocaleString()}</div>
+                <div><small>Current mode</small>{server.autopilot ? "Autopilot" : "Manual review"}</div>
+                <div><small>Daily pace</small>{server.dailyPace ? server.dailyPace + " emails" : "Unset"}</div>
+                <div><small>Last sync</small>{server.syncedAt ? new Date(server.syncedAt).toLocaleString() : "Pending"}</div>
+                {server.brief && project?.id === server.projectId && account.email && (
+                  <button className="btn btn-ghost btn-sm" onClick={() => {
+                    handOffBrief(server.brief!, account.email, project?.id ?? "");
+                    router.push("/app/new?from=reuse");
+                  }}>Reuse brief</button>
+                )}
+              </section>
+            )}
           </>
         )}
 

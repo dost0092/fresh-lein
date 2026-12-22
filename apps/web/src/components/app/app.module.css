@@ -76,6 +76,7 @@
 .pageTitle em { font-style: normal; font-weight: inherit; color: var(--muted); }
 .pageSub { color: var(--muted); margin: 8px 0 0; font-size: 14px; line-height: 20px; max-width: 680px; }
 .demoBanner { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: var(--r-sm); margin: 0; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 13px; }
+@media (min-width: 901px) { .demoBanner:not([data-always]) { display: none; } }
 .demoBanner[data-spaced] { margin-bottom: 16px; }
 .demoBanner > span:nth-child(2) { flex: 1; min-width: 0; }
 @media (max-width: 640px) { .demoBanner { flex-wrap: wrap; } .demoBanner > span:nth-child(2) { flex-basis: 70%; } }
@@ -188,9 +189,9 @@
    Indigo is for the one action that matters on a screen; the orange dot marks a person. */
 .shell { --font-display: var(--font-serif); }
 
-/* Keep workspace headings distinct from report and deck typography. */
+/* Page titles share the serif the product tour uses. */
 .main h1 {
-  font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.04em; overflow-wrap: anywhere;
+  font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere;
   font-optical-sizing: auto; font-variant-numeric: lining-nums;
 }
 .main h1 em { font-style: italic; color: var(--muted); }
@@ -223,3 +224,9 @@
   }
   .campaignList td[data-metric="People"] { grid-column: 1 / -1; }
 }
+
+/* ── Motion ── A page settles in, and its rows follow one after another. */
+.main > :not(header) { animation: pageIn .45s var(--ease-out) backwards; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .main > :not(header) { animation: none; } }
+@media print { .main > :not(header) { animation: none; } }

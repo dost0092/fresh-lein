@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceFetch } from "@/lib/sampleClient";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, Suspense, useEffect, useRef, useState } from "react";
@@ -385,7 +386,7 @@ function NewCampaign() {
         createdProject.current = projectId;
         pickProject(projectId);
       }
-      const r = await fetch("/api/campaigns", {
+      const r = await workspaceFetch("/api/campaigns", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ proposal: { ...plan.proposal, brief: brief || plan.oneLiner }, approved: true, projectId: projectId || undefined, autopilot, pace }),
       });
