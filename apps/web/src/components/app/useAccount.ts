@@ -2,6 +2,7 @@
 
 import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { FREE_EMAILS, FREE_REPLIES, PLANS } from "@/lib/plans";
+import type { HomeShape } from "@/lib/sidebar";
 import type { AccountSummary, Project } from "@/lib/types";
 
 // The account as the server sees it: plan, emails left, projects. One request shared by every
@@ -16,13 +17,13 @@ const empty: AccountSummary = {
 };
 
 const Initial = createContext<AccountSummary | null>(null);
-const Work = createContext(false);
-/** What the server already knew for this page: the account, and whether it likely has campaigns. */
-export function InitialAccount({ value, work, children }: { value: AccountSummary | null; work: boolean; children: ReactNode }) {
-  return createElement(Initial.Provider, { value }, createElement(Work.Provider, { value: work }, children));
+const Shape = createContext<HomeShape>("new");
+/** What the server already knew for this page: the account, and what Home will most likely show. */
+export function InitialAccount({ value, shape, children }: { value: AccountSummary | null; shape: HomeShape; children: ReactNode }) {
+  return createElement(Initial.Provider, { value }, createElement(Shape.Provider, { value: shape }, children));
 }
-/** True when Home should hold space for figures while the campaigns load. */
-export const useExpectWork = () => useContext(Work);
+/** The shape Home takes while its campaigns load. */
+export const useHomeShape = () => useContext(Shape);
 
 let cache: AccountSummary | null = null;
 let inflight: Promise<AccountSummary> | null = null;

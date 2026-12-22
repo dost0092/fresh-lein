@@ -57,7 +57,7 @@ export function useSourced<T>(url: string, { sample = true }: { sample?: boolean
       const hasOwn = Array.isArray(src.data) ? src.data.length > 0 : Number((src.data as { contacted?: number } | null)?.contacted) > 0;
       const example = sample && !hasOwn && !sampleHidden() ? sampleFor(url) : undefined;
       const shown = example !== undefined && await accountIsEmpty();
-      if (isCampaigns) rememberCookie(WORK_COOKIE, hasOwn || shown);
+      if (isCampaigns) rememberCookie(WORK_COOKIE, hasOwn ? 1 : shown ? 2 : 0);
       if (shown) { setData(example as T); setDemo(true); }
       else { setData(src.data); setDemo(src.demo); }
     } catch (e) {
