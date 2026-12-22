@@ -1,6 +1,5 @@
 "use client";
 
-import { PageTitle } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, Suspense, useEffect, useRef, useState } from "react";
@@ -10,7 +9,7 @@ import type { IconName } from "@/components/icons";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { refreshJourney } from "@/components/app/useJourney";
 import { useProfile } from "@/components/app/useProfile";
-import { Field, Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
+import { PageTitle, Field, Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
 import { productDomain } from "@/lib/productDomain";
 import { Flag, Person as PersonMark } from "@/components/ui/Identity";
 import { downloadFile } from "@/components/app/ui";

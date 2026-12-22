@@ -158,7 +158,7 @@
 .flow li { display:flex; gap:7px; align-items:center; font-size:13px; color:var(--fg-2); }
 .flow svg { color:var(--signal); }
 .queue .clear:has(.firstPhoto) { width:100%; padding:0 0 18px; align-self:stretch; margin:0; }
-.firstPhoto { width:100%; height:132px; object-fit:cover; object-position:50% 35%; margin-bottom:10px; }
+.firstPhoto { width:100%; height:132px; object-fit:cover; object-position:50% 10%; margin-bottom:10px; }
 .clear b, .clear small { padding-inline:12px; }
 @media(max-width:620px) {
   .flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }

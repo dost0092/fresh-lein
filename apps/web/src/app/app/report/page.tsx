@@ -1,6 +1,5 @@
 "use client";
 
-import { PageTitle } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -9,7 +8,7 @@ import { pct, useSourced } from "@/components/app/ui";
 import { useWorkspace } from "@/lib/workspace";
 import type { Analytics, Campaign, Lead } from "@/lib/types";
 import r from "@/components/app/report.module.css";
-import { sheet } from "@/components/app/Sheet";
+import { PageTitle, sheet } from "@/components/app/Sheet";
 
 export default function Report() {
   const ws = useWorkspace();

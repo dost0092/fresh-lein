@@ -1,6 +1,5 @@
 "use client";
 
-import { PageTitle } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -12,7 +11,7 @@ import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } fro
 import { Person, workDomain } from "@/components/ui/Identity";
 import { useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/inbox.module.css";
-import { Blank, Panel, Section, Tiles, sheet } from "@/components/app/Sheet";
+import { PageTitle, Blank, Panel, Section, Tiles, sheet } from "@/components/app/Sheet";
 
 type Filter = "all" | "waiting" | Reply["sentiment"];
 const FILTERS: { key: Filter; label: string }[] = [
