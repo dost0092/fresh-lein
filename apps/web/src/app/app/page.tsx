@@ -1,5 +1,6 @@
 "use client";
 
+import { Inbox, RefreshCw } from "lucide-react";
 import { Overview, companyCount } from "@/components/app/Overview";
 
 import { WatchButton } from "@/components/Walkthrough";
@@ -179,7 +180,7 @@ function Home() {
       <div className={h.workspace}>
         <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
         <section className={h.queue} aria-label="Review queue">
-          <header><h2>Review queue</h2>
+          <header><h2><Inbox size={16} aria-hidden />Review queue</h2>
             {!checking && !replies.loading && !campaigns.error && !replies.error && <span>{tasks.length}</span>}
             <div className={h.pager}>
               {lastPage > 0 && <>
@@ -187,7 +188,7 @@ function Home() {
                 <button type="button" disabled={!currentPage} aria-label="Previous review items" onClick={() => setPage(currentPage - 1)}><Icon name="arrow-left" size="xs" /></button>
                 <button type="button" disabled={currentPage === lastPage} aria-label="Next review items" onClick={() => setPage(currentPage + 1)}><Icon name="arrow-right" size="xs" /></button>
               </>}
-              <button type="button" disabled={checking || replies.loading} onClick={() => { setPage(0); campaigns.reload(); replies.reload(); }}>Refresh</button>
+              <button type="button" className={h.refresh} aria-label="Refresh review queue" title="Refresh review queue" disabled={checking || replies.loading} onClick={() => { setPage(0); campaigns.reload(); replies.reload(); }}><RefreshCw size={14} aria-hidden className={checking || replies.loading ? "spin" : undefined} /></button>
             </div>
           </header>
           {checking || replies.loading ? <div className={h.pad}><Skeleton h={36} /><Skeleton h={36} /></div> : <>

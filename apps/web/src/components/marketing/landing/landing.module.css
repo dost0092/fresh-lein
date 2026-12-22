@@ -94,6 +94,7 @@
   background: var(--bg-2);
 }
 .tryGrid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: center; }
+.demoPhoto { width:100%; height:auto; object-fit:cover; border-radius:20px; }
 .tryCopy { display: grid; gap: 18px; justify-items: start; }
 .tryCopy h2 { color: var(--fg); }
 .tryCopy > p { margin: 0; max-width: 480px; font-size: 17px; line-height: 1.65; color: var(--muted); text-wrap: pretty; }

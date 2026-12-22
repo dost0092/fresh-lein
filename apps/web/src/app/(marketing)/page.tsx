@@ -1,4 +1,3 @@
-import { Coverage } from "@/components/marketing/landing/Coverage";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/ArrowIcon";
@@ -22,13 +21,12 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Coverage />
       <Autopilot />
       <Showcase />
       <DealRoomIntro />
-      <TryIt />
       <Frustrations />
       <HowItWorks />
+      <TryIt />
       <Network />
       <Events />
       <Testimonials />

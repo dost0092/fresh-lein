@@ -13,8 +13,8 @@ export function HowItWorks() {
         <SectionHead
           center
           eyebrow="How it works"
-          title="Watch a second example"
-          sub="In this 28-second demo, a virtual receptionist startup reaches out to dental practices. All videos use sample data."
+          title="See a campaign in 28 seconds"
+          sub="Follow a virtual receptionist startup as it reaches out to dental practices. The demo uses sample data."
         />
         <div className={s.howPlayer} data-reveal>
           <WalkthroughPlayer />
