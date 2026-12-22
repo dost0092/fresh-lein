@@ -60,65 +60,65 @@ type Seller = [words: RegExp, category: string, task: string, buyers: BuyerKind[
 
 const SELLERS: Seller[] = [
   // Software and online tools
-  [/recruit(ing|ment)|applicant tracking|candidates?\b|hiring|interview notes|job board/gi, "Hiring", "hiring and candidate screening", ["recruiting", "software", "consulting", "clinic"]],
+  [/recruit(ing|ment)|\bhire\b|talent acquisition|applicant tracking|candidates?\b|hiring|interview notes|job board/gi, "Hiring", "hiring and candidate screening", ["recruiting", "software", "consulting", "clinic"]],
   [/payroll|\bhr\b|human resources|employee (engagement|benefits|onboarding)|workforce|people ops/gi, "HR and people", "payroll and staff admin", ["company", "software", "restaurant", "clinic"]],
-  [/payments?\b|checkout|billing|invoic\w+|point of sale|\bpos\b|merchant/gi, "Payments and billing", "taking payments and sending invoices", ["software", "restaurant", "fashion", "travel"]],
+  [/payments?\b|get(?:ting)? paid|sell anywhere|checkout|billing|invoic\w+|point of sale|\bpos\b|merchant/gi, "Payments and billing", "taking payments and sending invoices", ["software", "restaurant", "fashion", "travel"]],
   [/accounting|bookkeep\w*|expense|tax (filing|returns?)|financial report\w*|month.end/gi, "Accounting", "month-end bookkeeping", ["accounting", "agency", "restaurant", "builder"]],
-  [/\bcrm\b|sales (team|pipeline|reps?)|lead gen\w*|prospect\w*|outbound/gi, "Sales tools", "finding and following up with leads", ["agency", "software", "estate", "insurance"]],
+  [/\bcrm\b|sales (team|pipeline|reps?)|lead gen\w*|prospect\w*|outbound|\bgtm\b|go.to.market|sales (?:platform|software|engagement|automation)|close deals|revenue (?:teams?|system|platform|intelligence)/gi, "Sales tools", "finding and following up with leads", ["agency", "software", "estate", "insurance"]],
   [/\bseo\b|social media|content (creation|marketing)|ad campaigns?|marketing|branding|newsletters?|email campaigns?/gi, "Marketing", "bringing in new customers", ["agency", "dental", "estate", "gym"]],
-  [/customer (support|service)|help ?desk|chat ?bots?|live chat|tickets|contact center/gi, "Customer support", "answering customer questions", ["hotel", "travel", "software", "electronics"]],
-  [/project management|task management|collaborat\w+|workspace|docs?, projects|knowledge base|wikis?|productivity|meeting notes|whiteboard/gi, "Team productivity", "keeping projects and notes in one place", ["agency", "software", "consulting", "architect"]],
-  [/cyber ?security|vulnerabilit\w+|compliance|soc ?2|penetration|threats?\b|identity|zero trust/gi, "Security and compliance", "keeping client data secure", ["finance", "law", "software", "clinic"]],
-  [/\bapis?\b|developers?|devops|deploy\w*|databases?|open.source|cloud (platform|infrastructure)|hosting|observability|\bsdk\b|codebase/gi, "Developer tools", "building and running software", ["software", "agency", "finance", "consulting"]],
+  [/customer (support|service)|support (?:platform|software|teams?|tools?|agents?)|shared inbox|help ?desk|chat ?bots?|live chat|support tickets|ticketing|contact center/gi, "Customer support", "answering customer questions", ["hotel", "travel", "software", "electronics"]],
+  [/cloud storage|file (?:sharing|storage|sync\w*)|project management|task management|work management|manag\w+ (?:any |your |all |every )?(?:projects?|tasks|work)|projects? and tasks|to.?do lists?|shared brain|company.s knowledge|second brain|collaborat\w+|workspace|docs?, projects|knowledge base|wikis?|productivity|meeting notes|whiteboard/gi, "Team productivity", "keeping projects and notes in one place", ["agency", "software", "consulting", "architect"]],
+  [/cyber ?security|passwords?|password manager|secrets management|access management|vulnerabilit\w+|compliance|soc ?2|penetration|threats?\b|identity|zero trust/gi, "Security and compliance", "keeping client data secure", ["finance", "law", "software", "clinic"]],
+  [/\bapis?\b|developers?|devops|deploy\w*|databases?|full.stack|(?:ci|continuous integration)\b|cloud (platform|infrastructure|hosting|computing)|(?:native|developer|private|public) cloud|software engineering|(?:run|deploy|host)\w* (?:your )?apps?|hosting|observability|\bsdk\b|codebase|pull requests?|code reviews?|software (?:teams|delivery)|(?:build|ship|review)\w* software|(?:cloud|developer|agentic|serverless) infrastructure|issue tracking/gi, "Developer tools", "building and running software", ["software", "agency", "finance", "consulting"]],
   [/analytics|dashboards?|business intelligence|data (platform|warehouse|pipeline)|reporting/gi, "Data and analytics", "pulling reports together", ["software", "agency", "finance", "logistics"]],
   [/\bai\b|artificial intelligence|machine learning|\bllms?\b|agents?\b|automat\w+|workflows?/gi, "AI and automation", "repetitive admin work", ["software", "agency", "consulting", "law"]],
   [/software reviews?|marketplace for software|compare software|review platform/gi, "Software reviews", "getting found by software buyers", ["software", "agency", "consulting", "finance"]],
   [/scheduling|appointments?|bookings?|reservations?|calendar/gi, "Scheduling", "bookings and no-shows", ["dental", "beauty", "clinic", "gym"]],
-  [/e.?signature|contracts?|agreements?|document (management|automation)|paperwork/gi, "Documents and contracts", "contracts and paperwork", ["law", "estate", "property", "recruiting"]],
-  [/e.?commerce|online stores?|shopify|storefront|dropship\w*|fulfil?ment|inventory|online shopping|shop online|retailer|low prices/gi, "Online retail", "stock and online orders", ["fashion", "home", "gift", "grocery"]],
-  [/video (editing|platform|production)|design tool|graphic design|templates|illustration|photo ?editing|animation/gi, "Creative tools", "producing visuals for clients", ["agency", "estate", "architect", "venue"]],
-  [/surveys?|user research|feedback|usability|product (teams?|managers?)/gi, "Customer research", "collecting customer feedback", ["software", "agency", "consulting", "hotel"]],
+  [/e.?signatures?|electronic signatures?|documents? signed|contracts?|agreements?|document (management|automation)|paperwork/gi, "Documents and contracts", "contracts and paperwork", ["law", "estate", "property", "recruiting"]],
+  [/e.?commerce|(?<!-)commerce (?:platform|built|solution)|online stores?|shopify|storefront|dropship\w*|fulfil?ment|inventory|online shopping|shop online|retailer|low prices/gi, "Online retail", "stock and online orders", ["fashion", "home", "gift", "grocery"]],
+  [/(?:video|audio)(?: & | and )?(?:audio|video)?.{0,14}(?:edit\w*|platform|production)|design tools?|design (?:platform|canvas|software)|canvas for design|canvas where design|prototyp\w+|transcrib\w+|(?:make|create|generate|edit)\w* (?:\w+ ){0,2}videos?|graphic design|templates|illustration|photo ?editing|animation/gi, "Creative tools", "producing visuals for clients", ["agency", "estate", "architect", "venue"]],
+  [/surveys?|user research|form builder|online forms?|(?:build|create)\w* forms?|quizzes|feedback|usability/gi, "Customer research", "collecting customer feedback", ["software", "agency", "consulting", "hotel"]],
   // Services
-  [/law firms?|attorneys?|solicitors?|lawyers?|legal (advice|services|counsel|technology|tech|software|ai|teams?)|litigation|immigration/gi, "Legal services", "contracts and disputes", ["estate", "builder", "software", "restaurant"]],
+  [/law firms?|legal practice|attorneys?|solicitors?|lawyers?|legal (advice|services|counsel|technology|tech|software|ai|teams?)|litigation|immigration/gi, "Legal services", "contracts and disputes", ["estate", "builder", "software", "restaurant"]],
   [/consult(ing|ancy|ants?)|advisory|strategy|transformation|coaching|leadership/gi, "Consulting", "planning a change without extra staff", ["software", "maker", "nonprofit", "finance"]],
-  [/web ?(design|development)|app development|software development|digital agency|creative agency|design studio/gi, "Web and design services", "keeping the website up to date", ["law", "dental", "restaurant", "builder"]],
-  [/insurance|coverage|underwrit\w+|policyholders?/gi, "Insurance", "reviewing business cover", ["builder", "restaurant", "logistics", "property"]],
-  [/loans?\b|lending|mortgages?|business (funding|finance|credit)|wealth|invest(ing|ments?|ors?)\b|\bbank(ing)?\b|crypto|trading/gi, "Finance", "funding and cash flow", ["estate", "builder", "accounting", "dealer"]],
-  [/clean(ing|ers?)\b|janitorial|housekeeping|laundry|waste|pest control/gi, "Cleaning and upkeep", "keeping the premises clean", ["property", "clinic", "gym", "school"]],
+  [/web ?(design|development)|(?:build|design|make|create)\w* (?:\w+ )?websites?|(?:website|web ?site|site) builder|app development|software development|digital agency|creative agency|design studio/gi, "Web and design services", "keeping the website up to date", ["law", "dental", "restaurant", "builder"]],
+  [/insurance|insurers?|insured|underwrit\w+|policyholders?/gi, "Insurance", "reviewing business cover", ["builder", "restaurant", "logistics", "property"]],
+  [/loans?\b|lending|(?:transfer|send|move)\w* money|money transfers?|(?:business|current|savings|international) accounts?|mortgages?|business (funding|finance|credit)|wealth|invest(ing|ments?)\b|\bbank(ing)?\b|crypto|trading/gi, "Finance", "funding and cash flow", ["estate", "builder", "accounting", "dealer"]],
+  [/clean(ing|ers?)\b|\bclean (?:offices?|homes?|houses?|carpets?|windows?|buildings?)|janitorial|housekeeping|laundry|waste|pest control|disaster restoration|maid service|home services/gi, "Cleaning and upkeep", "keeping the premises clean", ["property", "clinic", "gym", "school"]],
   [/security guards?|cctv|surveillance|alarm systems?|access control/gi, "Premises security", "security at the premises", ["property", "hotel", "dealer", "school"]],
   [/printing|signage|packag\w+|labels?|promotional products|merch(andise)?/gi, "Print and packaging", "packaging and signage orders", ["bakery", "fashion", "gift", "maker"]],
   [/translation|locali[sz]ation|interpreters?|language services/gi, "Languages", "working across languages", ["law", "travel", "school", "software"]],
-  [/courses?\b|e.?learning|training|certificat\w+|bootcamps?|tutor\w*|students?|curriculum|\blms\b|learn (a )?(new )?languages?|language learning/gi, "Training and education", "training new staff", ["school", "consulting", "clinic", "nonprofit"]],
+  [/courses?\b|education(?:al)?\b|lessons?\b|e.?learning|training|certificat\w+|bootcamps?|tutor\w*|students?|curriculum|\blms\b|learn (a )?(new )?languages?|language learning/gi, "Training and education", "training new staff", ["school", "consulting", "clinic", "nonprofit"]],
   [/virtual assistants?|outsourc\w+|\bbpo\b|call cent(er|re)|answering service/gi, "Outsourced support", "covering calls and admin", ["dental", "law", "estate", "trades"]],
   // Property, building, transport
-  [/real estate|property (search|listings?|investment)|homes? for (sale|rent)|apartments?|villas?|off.plan|realtors?|rentals?/gi, "Real estate", "finding buyers and tenants", ["estate", "property", "finance", "law"]],
+  [/real estate|property (search|listings?|investment)|homes? for (sale|rent)|apartments?|villas?|off.plan|realtors?|(?:holiday|home|property|apartment|residential) rentals?|rental (?:homes?|propert\w+|listings?)/gi, "Real estate", "finding buyers and tenants", ["estate", "property", "finance", "law"]],
   [/property management|tenants?|landlords?|facilit(y|ies) management/gi, "Property management", "tenant requests across buildings", ["property", "estate", "coworking", "hotel"]],
-  [/construction|contractors?|renovat\w+|remodel\w*|roofing|builders?|landscap\w+|flooring|concrete/gi, "Construction", "finding a reliable contractor", ["property", "architect", "hotel", "restaurant"]],
-  [/plumb\w+|\bhvac\b|heating|air condition\w+|electricians?|boilers?/gi, "Building services", "repairs and maintenance", ["property", "restaurant", "hotel", "school"]],
-  [/solar|renewable|energy (efficien\w+|storage|management)|\bev charg\w+|carbon|sustainab\w+/gi, "Energy", "energy bills", ["maker", "hotel", "grocery", "property"]],
+  [/construction|contractors?|job ?sites?|renovat\w+|remodel\w*|roofing|(?:home|house|master|local|custom|general) ?builders?|builders? (?:in|near)|building (?:company|contractor|firm)|landscap\w+|flooring|concrete/gi, "Construction", "finding a reliable contractor", ["property", "architect", "hotel", "restaurant"]],
+  [/plumb\w+|\bhvac\b|heating|air condition\w+|electricians?|boilers?|field service|(?:home|commercial|service) (?:& commercial )?service (?:software|business(?:es)?)|service business(?:es)?|tradespeople/gi, "Building services", "repairs and maintenance", ["property", "restaurant", "hotel", "school"]],
+  [/solar|renewable|energy (efficien\w+|storage|management)|\bev charg\w+|carbon/gi, "Energy", "energy bills", ["maker", "hotel", "grocery", "property"]],
   [/architect(s|ure|ural)?\b|interior design\w*|floor ?plans?/gi, "Architecture and interiors", "planning a fit-out", ["builder", "hotel", "restaurant", "coworking"]],
-  [/logistics|freight|shipping|couriers?|warehous\w+|supply chain|fleet|last.mile|trucking|deliver(y|ies)/gi, "Logistics", "deliveries and freight", ["maker", "home", "grocery", "logistics"]],
-  [/car (repair|rental|wash)|auto(motive)?\b|vehicles?|tyres?|tires?|mechanics?|motorcycles?/gi, "Automotive", "keeping vehicles on the road", ["garage", "dealer", "logistics", "trades"]],
+  [/logistics|freight|(?<!free |fast |& )shipping|couriers?|warehous\w+|supply chain|fleet|last.mile|trucking|parcels?|(?<!free )(?:food|same.day|next.day|package|local|route|home) deliver(y|ies)|delivery (?:service|company|drivers?|routes?)/gi, "Logistics", "deliveries and freight", ["maker", "home", "grocery", "logistics"]],
+  [/car (repair|rental|wash)|rental cars?|auto(motive)?\b|vehicles?|tyres?|tires?|mechanics?|motorcycles?/gi, "Automotive", "keeping vehicles on the road", ["garage", "dealer", "logistics", "trades"]],
   // Health, food, retail, leisure
-  [/dent(al|ists?)|orthodont\w*|zahnarzt|dentiste|dentista/gi, "Dental care", "staff dental benefits", ["company", "school", "software", "hotel"]],
+  [/(?:tele)?dent(al|ists?|istry)|orthodont\w*|zahnarzt|dentiste|dentista/gi, "Dental care", "staff dental benefits", ["company", "school", "software", "hotel"]],
   [/medical devices?|clinical|patients?|telehealth|\behr\b|healthcare|hospitals?|physicians?|biotech|pharma\w*/gi, "Healthcare", "patient admin", ["clinic", "dental", "pharmacy", "insurance"]],
   [/wellness|therap(y|ist|ists)|mental health|physio\w*|massage|supplements?|nutrition|skincare|vitamins?/gi, "Health and wellness", "staff and member wellbeing", ["gym", "beauty", "pharmacy", "hotel"]],
   [/fitness|gyms?\b|yoga|pilates|personal train\w*|workouts?|sportswear/gi, "Fitness", "staff or guest fitness perks", ["company", "hotel", "coworking", "school"]],
   [/salons?\b|haircuts?|barbers?|nails?\b|cosmetics?|makeup|beauty|perfumes?/gi, "Beauty", "beauty products and guest perks", ["beauty", "hotel", "pharmacy", "gift"]],
   [/baker(y|ies)|cakes?\b|pastr(y|ies)|bread|cookies? (delivered|gift|box)|desserts?|chocolates?|bäckerei|boulangerie|panader[ií]a/gi, "Baked goods", "pastries for guests and meetings", ["cafe", "hotel", "venue", "company"]],
   [/coffee|roaster\w*|espresso|\bteas?\b/gi, "Coffee and tea", "coffee supply", ["cafe", "company", "hotel", "coworking"]],
-  [/cater\w*|meal prep|food service|chef|private dining/gi, "Catering", "catering for meetings and events", ["venue", "company", "coworking", "school"]],
+  [/cater\w*|meal (?:prep|kits?|delivery)|food service|chef|private dining/gi, "Catering", "catering for meetings and events", ["venue", "company", "coworking", "school"]],
   [/restaurants?|\bmenus?\b|pizza|burgers?|sushi|dine|takeaway|cuisine|ristorante|restaurante|sandwich(es)?|breakfast|lunch|fast food/gi, "Restaurant", "team lunches and group bookings", ["company", "hotel", "venue", "travel"]],
   [/snacks?|beverages?|wines?\b|beers?\b|brewery|organic food|sauces?|juice|gourmet|spirits\b/gi, "Food and drink", "finding new products to stock", ["grocery", "restaurant", "hotel", "cafe"]],
-  [/furniture|sofas?|mattress\w*|home decor|lighting|rugs?\b|kitchens?\b/gi, "Furniture and home", "furnishing rooms", ["hotel", "architect", "home", "coworking"]],
-  [/clothing|apparel|fashion|shoes|sneakers|dresses|t.?shirts?|jewel(le)?ry|handbags?|leather|bags\b|backpacks?|accessories|watch(es)?\b|clothes/gi, "Fashion", "finding new brands to stock", ["fashion", "gift", "hotel", "gym"]],
+  [/furniture|sofas?|mattress\w*|home (?:decor|accessories|furnishings)|lighting|rugs?\b|kitchens?\b/gi, "Furniture and home", "furnishing rooms", ["hotel", "architect", "home", "coworking"]],
+  [/clothing|apparel|fashion|shoes|sneakers|dresses|t.?shirts?|jewel(le)?ry|handbags?|leather|bags\b|backpacks?|(?<!home |phone |car |pet )accessories|watch(es)?\b|clothes|eyewear|(?:sun)?glasses\b/gi, "Fashion", "finding new brands to stock", ["fashion", "gift", "hotel", "gym"]],
   [/uniforms?|workwear|\bppe\b|safety (equipment|gear)/gi, "Workwear", "staff uniforms and safety gear", ["builder", "maker", "hotel", "clinic"]],
   [/toys?\b|gifts?\b|flowers?\b|florist|candles?|handmade|stationery|books?\b(?! a)/gi, "Gifts", "client and guest gifts", ["gift", "hotel", "venue", "estate"]],
   [/electronics|smartphones?|laptops?|headphones|gadgets|cameras?|sensors?|hardware/gi, "Electronics", "buying equipment", ["electronics", "company", "school", "hotel"]],
   [/\bpets?\b|pet (items|food|supplies)|\bdogs?\b|\bcats?\b|veterinar\w*|animals?/gi, "Pets", "pet products and services", ["pet", "hotel", "property", "gift"]],
   [/hotels?\b|resorts?|vacation|holiday (homes?|rentals?)|guest ?house|places to stay|bed and breakfast/gi, "Accommodation", "rooms for visiting staff and guests", ["travel", "company", "venue", "consulting"]],
-  [/travel|tours?\b|flights?|trips?\b|itinerar\w+|visa services|safari/gi, "Travel", "planning group trips", ["travel", "hotel", "school", "company"]],
-  [/weddings?|events? (planning|management|platform)|\bvenues?\b|conferences?|photograph\w+|\bdjs?\b|exhibitions?/gi, "Events", "planning events", ["venue", "hotel", "company", "nonprofit"]],
+  [/travel|(?:train|rail|bus|coach|flight|plane) (?:tickets?|travel)|railways|railway (?:company|operator|line)|(?<!product |a |the |our |quick |guided product )tours?\b|flights?|trips?\b|itinerar\w+|visa services|safari/gi, "Travel", "planning group trips", ["travel", "hotel", "school", "company"]],
+  [/weddings?|(?:local|live|upcoming|private|corporate) events?|event tickets|events? (planning|management|platform)|\bvenues?\b|conferences?|photograph\w+|\bdjs?\b|exhibitions?/gi, "Events", "planning events", ["venue", "hotel", "company", "nonprofit"]],
   [/child ?care|nursery|daycare|kindergarten|preschool|kids\b/gi, "Childcare and kids", "childcare for staff", ["childcare", "company", "school", "clinic"]],
   [/donat\w+|non.?profit|charit(y|ies)|fundrais\w+|volunteers?|\bngo\b/gi, "Nonprofit", "finding partners and sponsors", ["company", "nonprofit", "school", "finance"]],
   [/manufactur\w+|machin(e|es|ery|ing)|industrial|factory|\bcnc\b|steel|metal|plastics?|components|robotics?|3d print\w*/gi, "Manufacturing", "sourcing parts and equipment", ["maker", "builder", "garage", "trades"]],
@@ -152,24 +152,40 @@ const GENERAL: Seller = [/$^/, "Business offer", "new suppliers", ["company", "a
 // Whole words only, in any alphabet: "hospitality" is not "hospital".
 const FIRST_TRADE = SELLERS.findIndex(x => x[1] === "Legal services");
 const RULES = SELLERS.map((x, i) => ({ x, re: new RegExp(`(?<!\\p{L})(?:${x[0].source})(?!\\p{L})`, "giu"),
-  // Every product says "AI" or "platform" now, so those words count for less than a real trade.
-  weight: x[1] === "AI and automation" ? 0.5 : i >= FIRST_TRADE ? 1.4 : 1 }));
+  trade: i >= FIRST_TRADE, weight: i >= FIRST_TRADE ? 1.4 : 1 }));
+
+/** How a business names itself: "the easiest project management platform", "a family-run cleaning company". */
+const NOUN = "platform|software|app|tool|system|suite|service|services|solution|solutions|marketplace|company|agency|firm|studio|shop|store|provider|manager|builder|bank|charity|organi[sz]ation";
+const SELF = new RegExp(`(?:[\\p{L}\\p{N}&'’/-]+ ){1,5}(?:${NOUN})(?!\\p{L})`, "giu");
+/** The words right before that noun say the most: "open-source ecommerce platform" is ecommerce. */
+const CORE = new RegExp(`(?:[\\p{L}\\p{N}&'’/-]+ ){1,2}(?:${NOUN})(?!\\p{L})`, "giu");
 
 export type Match = { category: string; task: string; buyers: BuyerKind[]; sure: boolean };
 
-/** Scores every seller type. The title and description count most; body text only breaks ties. */
+/** Scores every seller type. The title and description count most, then how the site names itself; body text mostly breaks ties. */
 export function matchSeller(primary: string, headings: string, text: string): Match {
-  const hits = (re: RegExp, s: string) => new Set([...s.matchAll(re)].map(m => m[0].toLowerCase())).size;
+  const all = (re: RegExp, s: string) => [...s.matchAll(re)].map(m => m[0].toLowerCase());
+  const hits = (re: RegExp, s: string) => new Set(all(re, s)).size;
   // A description names the main thing first: "clothing and perfumes" is a fashion store.
   const lead = (re: RegExp) => { const at = primary.search(re); return at < 0 ? 0 : 4 * (1 - Math.min(at, 240) / 240); };
-  const ranked = RULES.map(({ x, re, weight }, i) => {
-    const main = weight * (hits(re, primary) * 5 + Math.min(6, hits(re, headings) * 2) + lead(re));
-    return { x, i, main, score: main + weight * Math.min(4, hits(re, text)) };
-  })
-    .filter(r => r.score > 0).sort((a, b) => b.score - a.score || a.i - b.i);
-  const best = ranked[0];
-  const [, category, task, buyers] = best && (best.main > 0 || best.score >= 2) ? best.x : GENERAL;
-  const own = TOOL.test(primary) ? VERTICAL[category] : undefined;
+  const self = [...new Set([...`${headings}. ${text}`.matchAll(SELF)].map(m => m[0].toLowerCase()))].slice(0, 40).join(". ");
+  const core = [...primary.matchAll(CORE)].map(m => m[0]).join(". ");
+  const ranked = RULES.map(({ x, re, weight, trade }, i) => {
+    const said = hits(re, primary), named = all(re, self).length, times = all(re, text).length;
+    const head = Math.min(6, hits(re, headings) * 2);
+    // One passing mention ("Streamlining a warehouse" in a list of examples) is not a business.
+    if (!said && trade && head + named + times < 5) return { x, i, said, main: 0, score: 0 };
+    const main = weight * (said * 5 + Math.min(1, hits(re, core)) * 4 + head + lead(re) + (said || times > 1 ? Math.min(6, named * 2) : 0));
+    return { x, i, said, main, score: main + weight * Math.min(6, 1.5 * Math.log2(1 + times)) };
+  }).filter(r => r.score > 0).sort((a, b) => b.score - a.score || a.i - b.i);
+  const solid = (r?: { main: number; score: number }) => Boolean(r && (r.main > 2 || r.score >= 4));
+  // Every product says "AI" and "agents" now, so that is the answer only when nothing else is.
+  const other = ranked.find(r => r.x[1] !== "AI and automation");
+  const ai = ranked[0]?.x[1] === "AI and automation";
+  // A workflow tool that only mentions other work further down the page is still a workflow tool.
+  const best = ai && solid(other) && (other!.said || other!.main * 2 > ranked[0].main) ? other : solid(ranked[0]) ? ranked[0] : undefined;
+  const [, category, task, buyers] = best?.x ?? GENERAL;
+  const own = best?.said && TOOL.test(primary) ? VERTICAL[category] : undefined;
   if (own) return { category: category + " software", task: own[1], buyers: [own[0], ...(COUSINS[own[0]] ?? [])], sure: true };
   return { category, task, buyers, sure: Boolean(best && best.main > 0) };
 }
