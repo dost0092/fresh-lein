@@ -8,6 +8,7 @@ import { CompanyLogo, Person, domainOf } from "@/components/ui/Identity";
 import { useTheme } from "@/components/ThemeToggle";
 import { useProfile, type Profile } from "@/components/app/useProfile";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
+import { useSetup } from "@/components/app/useSetup";
 import { Section, Sheet, type TocItem } from "@/components/app/Sheet";
 import { clearLocalAccount } from "@/lib/accountSync";
 import { hasSupabase } from "@/lib/supabase/config";
@@ -110,12 +111,14 @@ export default function SettingsPage() {
   const toast = useToast();
   const { theme, set: setTheme } = useTheme();
   const { account, loaded, project, plan } = useAccount();
-  const sending = account.ready.sending;
+  const setup = useSetup();
+  const [nameError, setNameError] = useState(false);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!dirty) return;
-    save(form);
+    if (!form.name.trim()) { setNameError(true); document.getElementById("profile-name")?.focus(); return; }
+    save({ ...form, name: form.name.trim() });
     setDraft({});
     toast({ tone: "ok", title: "Settings saved" });
   }
@@ -135,8 +138,11 @@ export default function SettingsPage() {
                 {loaded && <Tag tone={account.plan !== "free" ? "ok" : "neutral"}>{plan.name} plan</Tag>}
               </div>
               <Row field="profile-name" label="Your name" help="The default name on outgoing emails.">
+                <span style={{ display: "grid", gap: 6, width: "100%", minWidth: 0 }}>
                 <input id="profile-name" aria-describedby="profile-name-help" className="input" maxLength={120} value={form.name}
-                  onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Jane Doe" autoComplete="name" />
+                  aria-invalid={nameError || undefined} onChange={(e) => { setNameError(false); setDraft({ ...draft, name: e.target.value }); }} placeholder="Jane Doe" autoComplete="name" />
+                {nameError && <small className="field-error" role="alert">Add your name. Every email is signed with it.</small>}
+                </span>
               </Row>
               <Row field="signature" label="Email signature" help="Appears under replies sent from the inbox.">
                 <textarea id="signature" aria-describedby="signature-help" className="textarea" maxLength={600} value={form.signature}
@@ -182,10 +188,10 @@ export default function SettingsPage() {
         </Section>
         <Section id="sending" title="Sending">
           <div className={s.card}>
-            <Row label="Outbound email" help={!loaded ? "Checking connection…" : sending ? "Campaigns send from your connected mailboxes." : "Campaigns can’t send until your mailboxes are connected."}>
-              {!loaded ? <Skeleton w={84} h={20} r={4} /> : <Tag tone={sending ? "ok" : "warn"}>{sending ? "Connected" : "Not connected"}</Tag>}
+            <Row label="Mailboxes" help={setup.text}>
+              {setup.loading ? <Skeleton w={84} h={20} r={4} /> : <Tag tone={setup.tone}>{setup.tag}</Tag>}
             </Row>
-            <Row label="Mailboxes" help="Manage senders and blocked contacts.">
+            <Row label="Do-not-contact" help="People and companies no campaign ever emails.">
               <Link href="/app/sending" className="btn btn-ghost btn-sm">Open sending<Icon name="arrow-right" size="sm" /></Link>
             </Row>
             <Row label="Alerts and booking" help="Set a calendar link and Slack alerts.">

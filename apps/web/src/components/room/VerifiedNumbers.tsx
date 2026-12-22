@@ -42,9 +42,11 @@ export function VerifiedNumbers() {
   useEffect(() => {
     if (!ws.ready) return;
     setCompany((c) => c || latest?.company || profile.company || "");
-    setOneLiner((o) => o || latest?.oneLiner || "");
+    // A placeholder from an unread document is not a description: leave the field empty instead.
+    const read = latest?.oneLiner && !/^sample|connect the agent/i.test(latest.oneLiner) ? latest.oneLiner : "";
+    setOneLiner((o) => o || read || profile.offer.split(/(?<=[.!?])\s/)[0]?.slice(0, 160) || "");
     setClaims((c) => c || (latest?.claims ?? []).join("\n"));
-  }, [ws.ready, latest, profile.company]);
+  }, [ws.ready, latest, profile.company, profile.offer]);
 
   async function seal(e: React.FormEvent) {
     e.preventDefault();

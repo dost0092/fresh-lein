@@ -7,8 +7,11 @@ import { DemoBanner, fullDate, timeAgo, useSourced } from "@/components/app/ui";
 import { profileText, useProfile } from "@/components/app/useProfile";
 import { useTyped } from "@/components/app/motion";
 import { LeadTools } from "@/components/app/LeadTools";
+import { isSampleId } from "@/lib/sample";
 import { workspaceFetch } from "@/lib/sampleClient";
-import type { Reply, ReplyMessage } from "@/lib/types";
+import { kindOf } from "@/lib/stages";
+import { takeForReply } from "@/lib/replyInsert";
+import type { Campaign, Reply, ReplyMessage } from "@/lib/types";
 import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
 import { useAccount } from "@/components/app/useAccount";
@@ -131,7 +134,8 @@ export default function InboxPage() {
   const reader = useRef<HTMLElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
 
-  const { account } = useAccount();
+  const { account, project } = useAccount();
+  const camps = useSourced<Campaign[]>("/api/campaigns");
   const me = { name: profile.name || "You", email: profile.email, avatar: account.avatar };
   function updateReply(id: string, patch: Partial<Reply>) {
     setData(prev => prev?.map(r => r.id === id ? { ...r, ...patch } : r) ?? null);
@@ -206,7 +210,7 @@ export default function InboxPage() {
           <Section title="How replies are sorted">
             <Tiles items={[
               { icon: "calendar", tone: "ok", tag: "Top of the list", title: "Wants a call", text: "Asked for a time. Your booking link is already in the draft." },
-              { icon: "success", tone: "signal", tag: "Hot lead", title: "Interested", text: "Positive and wants more: the deck, the numbers or a brochure." },
+              { icon: "success", tone: "signal", tag: "Answer first", title: "Interested", text: "Positive and wants more: the deck, the numbers or a brochure." },
               { icon: "info", title: "Questions", tag: "Answer drafted", text: "Needs an answer before deciding. The draft answers from your offer." },
               { icon: "pause", tone: "quiet", title: "Not now", tag: "Follow-ups stop", text: "A polite no, or later. Nobody gets chased after saying so." },
             ]} />
@@ -287,7 +291,7 @@ export default function InboxPage() {
                 </div>
                 <div className={s.labels}>
                   <span className={s.campaign}><Icon name="campaign" size="xs" />{current.campaignName}</span>
-                  <LeadTools key={current.id} reply={current} onChange={patch => updateReply(current.id, patch)} />
+                  <LeadTools key={current.id} reply={current} kind={kindOf(camps.data?.find((c) => c.id === current.campaignId)?.goal, project?.vertical)} onChange={patch => updateReply(current.id, patch)} />
                 </div>
               </div>
 
@@ -328,6 +332,7 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
   const { profile } = useProfile();
   const sending = useRef(false);
   const requested = useRef(false);
+  const insert = useRef("");
   const [draft, setDraft] = useState(() => drafts.get(current.id) ?? "");
   const [agentDrafted, setAgentDrafted] = useState(false);
   const [useSig, setUseSig] = useState(true);
@@ -339,6 +344,13 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
   const signature = profile.signature || [profile.name, profile.company].filter(Boolean).join("\n");
 
   useEffect(() => {
+    const extra = takeForReply(current.id);
+    if (extra) insert.current = extra;
+    if (extra && (sent || drafts.has(current.id))) {
+      const text = [drafts.get(current.id)?.trim(), extra].filter(Boolean).join("\n\n");
+      drafts.set(current.id, text); setDraft(text); setState("idle"); onDelivery();
+      return;
+    }
     if (sent || requested.current || drafts.has(current.id)) return;
     requested.current = true;
     void makeDraft();
@@ -354,10 +366,13 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
       const res = await workspaceFetch("/api/inbox/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reply: current, profile: profileText(profile) }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't draft.");
-      setDraft(json.draft);
+      const text = insert.current ? `${json.draft.trim()}\n\n${insert.current}` : json.draft;
+      if (insert.current) drafts.set(current.id, text);
+      setDraft(text);
       setAgentDrafted(true);
       setRun((n) => n + 1);
     } catch (e) {
+      if (insert.current) setDraft((d) => d || insert.current);
       setNote((e as Error).message);
     } finally {
       setState("idle");
@@ -365,7 +380,7 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
   }
 
   async function send() {
-    if (!draft.trim() || typed.typing || state !== "idle" || sending.current) return;
+    if (!draft.trim() || state !== "idle" || sending.current) return;
     sending.current = true;
     drafts.set(current.id, draft);
     onDelivery("sending");
@@ -399,7 +414,7 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
           <Skeleton w="72%" h={12} /><Skeleton w="94%" h={12} /><Skeleton w="60%" h={12} />
         </div>
       ) : (
-        <textarea ref={editor} className={s.editor} rows={Math.min(12, Math.max(5, draft.split("\n").length + 2))} value={typed.text} readOnly={typed.typing} aria-busy={typed.typing} placeholder={`Write to ${current.name.split(" ")[0]}…`} aria-label={`Reply to ${current.name}`}
+        <textarea ref={editor} className={s.editor} rows={Math.min(18, Math.max(8, draft.split("\n").length + 2))} value={typed.text} readOnly={typed.typing} aria-busy={typed.typing} placeholder={`Write to ${current.name.split(" ")[0]}…`} aria-label={`Reply to ${current.name}`}
           disabled={state === "sending"} onChange={(e) => { sending.current = false; drafts.set(current.id, e.target.value); setDraft(e.target.value); setAgentDrafted(false); if (state === "sent") { onDelivery(); setState("idle"); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } }} />
       )}
@@ -415,9 +430,9 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
         </div>
         <div className={s.composeRight}>
           <span className={s.keys}><kbd className="kbd">⌘</kbd><kbd className="kbd">↵</kbd></span>
-          <button className="btn btn-primary btn-sm" onClick={send} disabled={!draft.trim() || typed.typing || state === "sending" || state === "sent" || state === "drafting"}>
+          <button className="btn btn-primary btn-sm" onClick={send} title={isSampleId(current.campaignId) ? "Sample: nothing is really sent" : undefined} disabled={!draft.trim() || state === "sending" || state === "sent" || state === "drafting"}>
             {state === "sending" ? <Icon name="loader" size="sm" className="spin" /> : state === "sent" ? <Icon name="check" size="sm" /> : <Icon name="send" size="sm" />}
-            {state === "sent" ? "Sent" : state === "sending" ? "Sending…" : "Send"}
+            {state === "sent" ? "Sent" : state === "sending" ? "Sending…" : isSampleId(current.campaignId) ? "Send (sample)" : "Send"}
           </button>
         </div>
       </div>

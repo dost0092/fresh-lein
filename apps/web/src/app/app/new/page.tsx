@@ -16,7 +16,10 @@ import { PageTitle, Notice, Panel, Section, Sheet, sheet } from "@/components/ap
 import { productDomain } from "@/lib/productDomain";
 import { Flag, Person as PersonMark } from "@/components/ui/Identity";
 import { downloadFile } from "@/components/app/ui";
-import { markets as MARKETS, defaultMarket, suggestBrief, takeBrief } from "@/lib/brief";
+import { BriefReview } from "@/components/app/BriefReview";
+import { clearDraft, loadDraft, saveDraft, type BriefDraft } from "@/lib/briefDraft";
+import { SETUP_PROMISE } from "@/lib/setup";
+import { splitBrief, markets as MARKETS, defaultMarket, suggestBrief, takeBrief } from "@/lib/brief";
 import { PLANS, PRICE_PER_EMAIL } from "@/lib/plans";
 import type { Person, Proposal } from "@/lib/types";
 import { FIELD_LABEL, sequence, tokens } from "@/lib/messages";
@@ -131,7 +134,7 @@ function NewCampaign() {
   const router = useRouter();
   const { account, loaded, project, pickProject } = useAccount();
   const { profile } = useProfile();
-  const [step, setStep] = useState<"brief" | "plan">("brief");
+  const [step, setStep] = useState<"brief" | "review" | "plan">("brief");
   const [intent, setIntent] = useState<OutreachGoal>("customers");
   const book = playbookFor(intent);
   const b2b = intent === "b2b";
@@ -151,6 +154,8 @@ function NewCampaign() {
   const [sender, setSender] = useState("");
   const [editSender, setEditSender] = useState(false);
   const [plan, setPlan] = useState<Plan | null>(null);
+  const [draft, setDraft] = useState<BriefDraft | null>(null);
+  const [unfinished, setUnfinished] = useState<BriefDraft | null>(null);
   const [pace, setPace] = useState(30);
   const [autopilot, setAutopilot] = useState(true);
   const [busy, setBusy] = useState<"" | "plan" | "launch">("");
@@ -194,7 +199,10 @@ function NewCampaign() {
     setMarket(choice.market);
     marketChosen.current = Boolean(request && !submittedDomain);
     setStage(choice.stage);
-    const copy = submittedDomain ? "" : request || source?.summary || source?.offer || "";
+    let asked = "";
+    try { asked = request ? "" : sessionStorage.getItem("fl:prompt") ?? ""; sessionStorage.removeItem("fl:prompt"); } catch { /* storage unavailable */ }
+    if (!request && !site) setUnfinished(loadDraft(account.email));
+    const copy = submittedDomain ? "" : request || asked || source?.summary || source?.offer || "";
     setWebsite(source?.website ?? site);
     setDescription(copy);
     setDetails(Boolean(copy) || initialGoal !== "customers");
@@ -210,6 +218,9 @@ function NewCampaign() {
     // Only a one-use submission from Home or the signed-in landing page starts a search, for any goal.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoBuild]);
+
+  // Every change to the brief is kept at once: no save button to forget.
+  useEffect(() => { if (draft && step === "review") saveDraft(account.email, draft); }, [draft, step, account.email]);
 
   function startFresh() {
     createdProject.current = "";
@@ -269,7 +280,27 @@ function NewCampaign() {
   const willScan = intent === "customers" && !!dom && !deckText && !description.trim();
 
   const audience = b2b ? [titles.join(", "), companies.trim()].filter(Boolean).join(" · ") : intent === "customers" && selectedGroup?.brief === brief && selectedGroup.site === dom ? selectedGroup.name : "";
-  const saveBrief = loaded && !account.ready.sending && !willScan && brief.length >= 12;
+  // Without live matching here, the team finds the people: the next step is reviewing the brief.
+  const byTeam = loaded && !account.ready.sending && !willScan;
+
+  function reviewBrief(from: Partial<BriefDraft> = {}) {
+    const company = (usingProject?.name || companyName || (dom ? dom.split(".")[0].replace(/^./, (c) => c.toUpperCase()) : "")).trim();
+    const split = splitBrief(brief);
+    const offer = from.offer ?? split.offer;
+    const who: Record<Playbook, string> = {
+      raise: `Angels, seed funds and family offices that invest at ${stage}`, re_buyers: "Investors, family offices and wealth managers who buy property like this",
+      re_partners: "Brokerages whose clients buy in this market", partners: "", customers: "",
+    };
+    const emails = sequence(book, { stage, company, sector: "", sender, market: MARKETS.find((m) => m.id === market)?.label ?? "", oneLiner: offer });
+    const next: BriefDraft = {
+      goal: intent, website: dom, market, stage, company, problem: "", sender, titles: b2b ? titles : [], query: "", text: brief, pace, autopilot,
+      audience: b2b ? [titles.join(", "), companies.trim()].filter(Boolean).join(" at ") : split.audience || who[book],
+      subject: emails[0].subject, body: emails[0].body, followUps: emails.slice(1).map((m) => ({ day: m.day, body: m.body })),
+      ...from, offer,
+    };
+    setDraft(next); setStep("review"); setError(null);
+    window.scrollTo(0, 0);
+  }
 
   function clearScan(next: string) {
     if (!selectedGroup || selectedGroup.site === productDomain(next)) return;
@@ -289,7 +320,7 @@ function NewCampaign() {
       const fd = new FormData(); fd.append("file", f);
       const r = await fetch("/api/intake", { method: "POST", body: fd });
       const j = await r.json();
-      if (r.status === 401) { router.replace("/demo"); return; }
+      if (r.status === 401) { router.replace("/login?next=/app/new"); return; }
       if (!r.ok) throw new Error(j.error ?? "Couldn't read that file.");
       const a = j.asset as { company?: string; oneLiner?: string; claims?: string[] };
       const read = [a.company && a.oneLiner ? `${a.company}: ${a.oneLiner}` : a.oneLiner, ...(a.claims ?? []).slice(0, 4)].filter(Boolean).join(". ").replace(/\.\./g, ".");
@@ -304,7 +335,7 @@ function NewCampaign() {
 
   async function build(e?: React.FormEvent) {
     e?.preventDefault();
-    if (busy || reading || (!account.ready.sending && !willScan)) return;
+    if (busy || reading) return;
     setError(null);
     if (brief.length > 1200 || invalidRoles) return;
     if (!ready) { setError({ text: "Add your website or a deck, or describe what you offer in a sentence." }); text.current?.focus(); return; }
@@ -313,6 +344,7 @@ function NewCampaign() {
       window.scrollTo({ top: 0 });
       return;
     }
+    if (byTeam) { reviewBrief(); return; }
     setBusy("plan");
     try {
       const r = await fetch("/api/plan", {
@@ -320,7 +352,7 @@ function NewCampaign() {
         body: JSON.stringify({ playbook: book, b2b: b2b ? { companies, titles } : undefined, companyName: usingProject?.name || companyName, summary: usingProject?.summary, website: dom, description: brief, segment: selectedGroup && selectedGroup.brief === brief && selectedGroup.site === dom && intent === "customers" ? selectedGroup : undefined, market, stage: book === "raise" ? stage : "" }),
       });
       const j = await r.json();
-      if (r.status === 401) { router.replace("/demo"); return; }
+      if (r.status === 401) { router.replace("/login?next=/app/new"); return; }
       if (!r.ok && j.needsBrief) {
         setDetails(true);
         requestAnimationFrame(() => text.current?.focus());
@@ -340,7 +372,7 @@ function NewCampaign() {
   }
 
   /** The scan's chosen segment becomes the brief, then the usual plan is built from it. */
-  function applySegment(a: Analysis, seg: Segment) {
+  function applySegment(a: Analysis, seg: Segment, edited?: { subject: string; body: string }) {
     const text = [
       `${seg.name}: ${seg.pitch}`,
       `Their problem: ${seg.pain}`,
@@ -350,10 +382,10 @@ function NewCampaign() {
     setIntent("customers");
     // Never reuse a named recipient or a personal observation for every lead.
     const example = draftFor(a, seg);
-    scanSample.current = seg.angle ? {
-      subject: example.subject,
-      body: example.body.replace("Hi there,", "Hi {first},").replace("{Your name}", sender.trim().split(/\s+/)[0] || a.product),
-    } : null;
+    const mail = edited ?? example;
+    // An edited email keeps every word; only a sample recipient's name becomes each person's own.
+    const own = { subject: mail.subject, body: mail.body.replace(/^Hi [^,\n]{1,40},/, "Hi {first},").replace("{Your name}", sender.trim() || a.product) };
+    scanSample.current = edited || seg.angle ? own : null;
     setSelectedGroup({ name: seg.name, product: a.product.slice(0, 80), brief: text, site: dom, query: seg.search || seg.name, titles: seg.titles, summary: a.oneLiner });
     setDescription(text);
     setDetails(true);
@@ -362,7 +394,58 @@ function NewCampaign() {
     setSuggested(true);
     setScanSite("");
     window.scrollTo(0, 0);
-    setAutoBuild(account.ready.sending);
+    if (account.ready.sending) { setAutoBuild(true); return; }
+    reviewBrief({
+      goal: "customers", company: usingProject?.name || companyName.trim() || a.product.slice(0, 80), offer: a.oneLiner, problem: seg.pain.endsWith("?") ? "" : seg.pain,
+      audience: `${seg.titles.slice(0, 4).join(", ")} at ${seg.name.charAt(0).toLowerCase()}${seg.name.slice(1)}`, titles: seg.titles, query: seg.search || seg.name, text, ...own,
+      ...(marketChosen.current ? {} : { market: suggestBrief(`customers in ${seg.geography}`).market }),
+    });
+  }
+
+  /** The approved campaign goes to the team. The project it belongs to is created on the way. */
+  async function submit(input: { proposal: Proposal; company: string; summary: string; website: string; sender: string; problem?: string; market: string; kind: string; text: string; autopilot: boolean; pace: number }) {
+    let projectId = usingProject?.id || createdProject.current;
+    if (!projectId && account.signedIn) {
+      const r = await fetch("/api/projects", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: input.company, website: input.website, summary: input.summary, offer: input.proposal.offer, goal: goal.goal, vertical: goal.vertical, senderName: input.sender }),
+      });
+      const j = await r.json();
+      if (!r.ok) { setError({ text: j.error ?? "Couldn't save the project.", upgrade: j.upgrade }); return; }
+      projectId = j.project.id;
+      createdProject.current = projectId;
+      refreshAccount();
+      pickProject(projectId);
+    }
+    const r = await workspaceFetch("/api/campaigns", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ proposal: input.proposal, approved: true, projectId: projectId || undefined, autopilot: input.autopilot, pace: input.pace,
+        details: { text: input.text, website: input.website, market: input.market, kind: input.kind, problem: input.problem, sender: input.sender } }),
+    });
+    const j = await r.json();
+    if (!r.ok) { setError({ text: j.error ?? "Couldn't send the campaign.", upgrade: j.upgrade }); return; }
+    clearDraft(); refreshAccount(); refreshJourney();
+    router.push(j.id ? `/app/campaigns/${j.id}?sent=1` : "/app?launched=1");
+  }
+
+  async function sendDraft() {
+    if (!draft || busy) return;
+    setError(null); setBusy("launch");
+    try {
+      const place = MARKETS.find((m) => m.id === draft.market)?.label ?? "";
+      const kind = goals[draft.goal as OutreachGoal]?.label ?? goal.title;
+      await submit({
+        company: draft.company.trim(), summary: draft.offer, website: draft.website, sender: draft.sender.trim(), problem: draft.problem, market: place, text: draft.text, autopilot: draft.autopilot, pace: draft.pace,
+        kind: playbookFor(draft.goal as OutreachGoal) === "raise" ? `${kind} (${draft.stage})` : kind,
+        proposal: {
+          brief: draft.text || draft.offer, name: `${draft.company.trim()} · ${draft.audience.trim().slice(0, 60)}`, goal: goal.goal as Proposal["goal"], audienceSummary: draft.audience.trim(),
+          targetTitles: draft.titles, targetIndustries: [], locations: place ? [place] : [], searchQuery: draft.query || draft.audience.trim(), offer: draft.offer.trim(),
+          emailPlan: draft.followUps.map((f) => ({ day: f.day, angle: f.body })), sampleFirstEmail: { subject: draft.subject.trim(), body: draft.body.trim() }, dailyBudgetUsd: 0,
+        },
+      });
+    } catch {
+      setError({ text: "Couldn’t reach the server. Your brief is saved here: try again." });
+    } finally { setBusy(""); }
   }
 
   async function launch() {
@@ -374,26 +457,10 @@ function NewCampaign() {
     setError(null);
     setBusy("launch");
     try {
-      let projectId = usingProject?.id || createdProject.current;
-      if (!projectId && account.signedIn) {
-        const r = await fetch("/api/projects", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: plan.company, website: dom, summary: plan.oneLiner || brief, offer: plan.proposal.offer, goal: goal.goal, vertical: goal.vertical, senderName: sender }),
-        });
-        const j = await r.json();
-        if (!r.ok) { setError({ text: j.error ?? "Couldn't save the project.", upgrade: j.upgrade }); return; }
-        projectId = j.project.id;
-        createdProject.current = projectId;
-        pickProject(projectId);
-      }
-      const r = await workspaceFetch("/api/campaigns", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ proposal: { ...plan.proposal, brief: brief || plan.oneLiner }, approved: true, projectId: projectId || undefined, autopilot, pace }),
+      await submit({
+        proposal: { ...plan.proposal, brief: brief || plan.oneLiner }, company: plan.company, summary: plan.oneLiner || brief, website: dom, sender, market: marketLabel,
+        kind: book === "raise" ? `${goal.title} (${stage})` : goal.title, text: brief, autopilot, pace,
       });
-      const j = await r.json();
-      if (!r.ok) { setError({ text: j.error ?? "Couldn't start the campaign.", upgrade: j.upgrade }); return; }
-      refreshAccount(); refreshJourney();
-      router.push(`/app?launched=${!autopilot ? "review" : j.started === false ? "queued" : "1"}`);
     } catch (err) {
       setError({ text: (err as Error).message });
     } finally {
@@ -410,10 +477,13 @@ function NewCampaign() {
     requestAnimationFrame(() => text.current?.focus({ preventScroll: true }));
   }
 
-  if (scanSite) return <ScanRun key={scanSite} domain={scanSite} canSearch={account.ready.sending} onUse={applySegment} onChange={() => {
+  if (scanSite) return <ScanRun key={scanSite} domain={scanSite} canSearch={account.ready.sending} sender={sender} onUse={applySegment} onChange={() => {
     setScanSite("");
     requestAnimationFrame(() => document.getElementById("campaign-website")?.focus());
   }} />;
+
+  if (step === "review" && draft) return <BriefReview draft={draft} onChange={setDraft} onSubmit={sendDraft} busy={busy === "launch"} error={error}
+    balance={account.balance} market={MARKETS.find((m) => m.id === draft.market)?.label ?? ""} onBack={editBrief} />;
 
   if (step === "plan" && plan) {
     const summary = [goal.title, marketLabel, book === "raise" && stage, pace + " emails/day", autopilot ? "Autopilot" : "Manual review"].filter(Boolean).join(" · ");
@@ -473,9 +543,9 @@ function NewCampaign() {
             {error && <Notice tone="warn" icon="alert">{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</Notice>}
             {account.signedIn && account.balance <= 0 && <Notice tone="warn" icon="billing" action={<Link href="/app/billing#emails" className="btn btn-signal btn-xs">Add emails</Link>}>You&apos;re out of emails on the {PLANS[account.plan].name} plan.</Notice>}
             <button type="button" className={s.execute} onClick={launch} disabled={plan.company === "Your company" || !plan.total || busy === "launch" || (account.signedIn && account.balance <= 0)}>
-              {busy === "launch" ? <><Icon name="loader" size="sm" className="spin" />Starting…</> : autopilot ? "Approve and start" : "Find people first"}
+              {busy === "launch" ? <><Icon name="loader" size="sm" className="spin" />Sending…</> : "Approve and send for setup"}
             </button>
-            <p role="status">{busy === "launch" ? "Setting up your sending and starting the search. The first launch can take up to two minutes." : autopilot ? `Approving starts outreach at up to ${pace} emails a day. Extra emails cost $${PRICE_PER_EMAIL.toFixed(2)} each.` : "You’ll review the people before any email goes out."}</p>
+            <p role="status">{busy === "launch" ? "Sending your campaign to our team." : autopilot ? `Approving sends it to our team. We set it up ${SETUP_PROMISE}, then it runs at up to ${pace} emails a day. Extra emails cost $${PRICE_PER_EMAIL.toFixed(2)} each.` : `We set it up ${SETUP_PROMISE} and check the people with you before any email goes out.`}</p>
           </aside>
         </div>
       </div>
@@ -483,11 +553,14 @@ function NewCampaign() {
   }
 
   return (
-    <Sheet title="New campaign" sub="Pick who to reach and add your website. You approve the plan before anything sends."
+    <Sheet title="New campaign" sub="Pick who to reach and add your website. You approve everything, then our team sets it up within 1 day."
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />Tutorial · {WALKTHROUGH.length}</WatchButton>
         {usingProject && <Link className="btn btn-ghost btn-sm" href="/app/new?project=new" onClick={startFresh}><Icon name="plus" size="sm" />New project</Link>}
       </>}>
+      {unfinished && <Notice icon="draft" onClose={() => { setUnfinished(null); clearDraft(); }} action={<button type="button" className="btn btn-signal btn-xs" onClick={() => {
+        setIntent(unfinished.goal as OutreachGoal); setDraft(unfinished); setUnfinished(null); setStep("review"); window.scrollTo(0, 0);
+      }}>Continue</button>}>You have an unfinished brief for <b>{unfinished.company || unfinished.website || "your company"}</b>.</Notice>}
       <form className={s.stage} onSubmit={build}>
         <fieldset className={s.audience} disabled={!!busy || reading}>
           <legend>Who do you want to reach?</legend>
@@ -571,14 +644,10 @@ function NewCampaign() {
                 options={MARKETS.map((m) => ({ id: m.id, label: m.label, icon: <Flag market={m.id} size={15} /> }))} />
               {book === "raise" && <Picker label="Your round" value={stage} onChange={setStage} icon={<Icon name="raise" size="xs" />} options={STAGES.map((x) => ({ id: x, label: x }))} />}
             </div>
-            {saveBrief ? (
-              <button type="button" className={s.go} disabled={!ready} onClick={() =>
-                downloadFile("freshlien-brief.txt", [goal.title, dom, marketLabel, audience, brief].filter(Boolean).join("\n\n"), "text/plain;charset=utf-8")
-              }><Icon name="file" size="sm" />Download brief</button>
-            ) : <button className={s.go} disabled={!!busy || reading || (!account.ready.sending && !willScan) || !ready} title={brief.length > 1200 ? "Shorten your brief or deck text" : willScan ? "Scan website" : ready ? "Build the plan" : "Add your website, a deck or a sentence first"}>
+            <button className={s.go} disabled={!!busy || reading || !ready} title={brief.length > 1200 ? "Shorten your brief or deck text" : willScan ? "Scan website" : ready ? byTeam ? "Review your brief" : "Build the plan" : "Add your website, a deck or a sentence first"}>
               {busy === "plan" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="arrow-right" size="sm" />}
-              <span>{busy === "plan" ? "Building…" : willScan || (!website && !details && !deckName && book === "customers") ? "Scan website" : "Build plan"}</span>
-            </button>}
+              <span>{busy === "plan" ? "Building…" : willScan || (!website && !details && !deckName && book === "customers") ? "Scan website" : byTeam ? "Review your brief" : "Build plan"}</span>
+            </button>
           </div>
         </div>
 
@@ -591,7 +660,7 @@ function NewCampaign() {
           </span>
           {!loaded ? null : account.ready.sending
             ? <span><Icon name="shield" size="xs" />Nothing sends until you approve the plan.</span>
-            : <span data-tone="warn"><Icon name="info" size="xs" />Matching is pending. <Link href="/book" className="link" target="_blank" rel="noopener">Get setup help</Link></span>}
+            : <span><Icon name="shield" size="xs" />Next you review the brief. Our team finds the people and sets it up {SETUP_PROMISE}.</span>}
         </div>
 
         {intent === "customers" && <details className={s.more}>

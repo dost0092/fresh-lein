@@ -31,7 +31,7 @@ export function Preview() {
           <span className="eyebrow-brand">Free preview</span>
           <h1 className="h-display">Preview your outreach.</h1>
           <p className="lead">Share your website or describe your offer to see potential matches and a sample email. Nothing will be sent.</p>
-          <Link href="/demo" className="btn btn-primary">Book a demo <ArrowIcon size={11} /></Link>
+          <Link href="/signup" className="btn btn-primary">Start free <ArrowIcon size={11} /></Link>
         </div>
       </div>
     );
@@ -97,11 +97,11 @@ export function Preview() {
       <section className={s.cta}>
         <div>
           <h2 className="h-section">Launch it with us.</h2>
-          <p>FreshLien is invite-only. On a 30-minute call we check this list and the emails with you, then switch it on. Your first 100 emails are free.</p>
+          <p>Create an account to send this campaign to our team, or check the list and emails with us on a 30-minute call. Your first 100 emails are free.</p>
         </div>
         <div className={s.ctaActions}>
           <Link href="/book" onClick={() => prefillBooking({ note: summary(board) })} className="btn btn-primary">Book a call to launch this <ArrowIcon size={11} /></Link>
-          <Link href="/demo" className="btn btn-ghost"><Icon name="retry" size="sm" />Try another</Link>
+          <Link href="/signup" className="btn btn-ghost">Create an account</Link>
         </div>
       </section>
     </div>

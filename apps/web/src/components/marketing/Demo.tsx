@@ -12,7 +12,7 @@ import s from "./demo.module.css";
 
 const INTERESTS = ["Autopilot outreach", "MCP & API", "Data Room", "Deck builder", "Something else"];
 
-/** "Book a demo": the only way into FreshLien for someone without an account. */
+/** "Book a demo": for people who would rather talk before they create an account. */
 export function Demo() {
   const [f, setF] = useState<DemoRequest>({ firstName: "", lastName: "", email: "", company: "", website: "", interests: [], note: "" });
   const [trap, setTrap] = useState("");
@@ -56,7 +56,7 @@ export function Demo() {
       <div className={`${s.card} ${s.done}`} role="status">
         <span className={s.doneIcon}><Icon name="check" size="md" /></span>
         <h2>Thanks, {f.firstName.trim() || "we’ve got it"}.</h2>
-        <p>We’ll write to <b>{f.email.trim() || "you"}</b> within a day to set up your account. Want to pick a time now instead of waiting?</p>
+        <p>We’ll write to <b>{f.email.trim() || "you"}</b> within a day. Want to pick a time now instead of waiting?</p>
         <Link href="#schedule" onClick={pickTime} className="btn btn-primary">Pick a time for the call <ArrowIcon size={11} /></Link>
       </div>
     );

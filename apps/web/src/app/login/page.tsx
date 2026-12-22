@@ -13,8 +13,8 @@ import { hasSupabase } from "@/lib/supabase/config";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "@/components/auth/auth.module.css";
 
-// Log in only: Google, or a 6-digit code sent by email. No passwords, and no self-serve
-// sign-up: new people book a demo and are given an account after the call.
+// Log in: Google, or a 6-digit code sent by email. No passwords. New people create an account at
+// /signup (Google does both).
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -35,6 +35,7 @@ export default function LoginPage() {
       cancelled: "Google sign-in was cancelled. You can try again or use your email.",
       provider: "Google couldn't sign you in just now. Try again, or use your email.",
       blocked: BLOCKED_MESSAGE,
+      revoked: "This account no longer has access. Write to hello@freshlien.com if that looks wrong.",
     };
     const e = q.get("error");
     if (e) setError(why[e] ?? why.link);
@@ -49,8 +50,7 @@ export default function LoginPage() {
     setBusy(true);
     const err = await sendCode(email.trim(), { create: false });
     setBusy(false);
-    if (err === NO_ACCOUNT) { router.replace("/demo"); return; }
-    if (err) { setError(err); return; }
+    if (err) { setError(err === NO_ACCOUNT ? "No account with that email yet. Create one below, it takes a minute." : err); return; }
     setSentTo(email.trim());
   }
 
@@ -60,12 +60,7 @@ export default function LoginPage() {
         <CodeStep
           email={sentTo}
           onBack={() => setSentTo("")}
-          resend={async () => {
-            const err = await sendCode(sentTo, { create: false });
-            if (err !== NO_ACCOUNT) return err;
-            router.replace("/demo");
-            return "";
-          }}
+          resend={() => sendCode(sentTo, { create: false })}
           onDone={() => { router.push(next); router.refresh(); }}
         />
       </AuthShell>
@@ -78,7 +73,7 @@ export default function LoginPage() {
         <div>
           <p className={s.eyebrow}>Log in</p>
           <h1 className={s.title}>Welcome <em>back.</em></h1>
-          <p className={s.sub}>{hasSupabase ? "Sign in to your workspace. New here? Continue with Google to choose a demo time." : "Your replies, drafts and campaigns are where you left them."}</p>
+          <p className={s.sub}>{hasSupabase ? "Sign in to your workspace." : "Your replies, drafts and campaigns are where you left them."}</p>
         </div>
         <GoogleButton next={next} />
         <label className="field">
@@ -96,7 +91,7 @@ export default function LoginPage() {
         </button>
         {!hasSupabase && <p className="field-help" style={{ margin: 0 }}><Icon name="info" size="sm" />Accounts aren&apos;t connected on this server yet.</p>}
         <div className={s.or}>Don’t have an account?</div>
-        <Link href="/demo" className="btn btn-outline btn-lg">Book a demo</Link>
+        <Link href={`/signup?${new URLSearchParams({ next })}`} className="btn btn-outline btn-lg">Create an account</Link>
       </form>
     </AuthShell>
   );

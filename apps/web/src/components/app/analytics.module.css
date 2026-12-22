@@ -1,6 +1,7 @@
 .delta { font-size: 12px; color: var(--danger); font-variant-numeric: tabular-nums; }
 .delta[data-up] { color: var(--ok); }
-.chartBar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px 0; flex-wrap: wrap; }
+.chartBar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px 0; min-height: 46px; }
+.chartBar > :last-child { flex: none; margin-left: auto; }
 .chart { padding: 8px 20px 16px; }
 .none { margin: 24px 0; text-align: center; font-size: 13px; color: var(--muted); }
 .bar { width: 160px; height: 5px; border-radius: 99px; background: var(--bg-4); overflow: hidden; }

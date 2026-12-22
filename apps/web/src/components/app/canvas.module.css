@@ -76,10 +76,13 @@
 .sort:hover, th[aria-sort] .sort { color: var(--fg); }
 .selectRow { position: relative; z-index: 1; margin: 0 8px 0 0; width: 14px; height: 14px; vertical-align: middle; accent-color: var(--signal); cursor: pointer; }
 
-@media (min-width:761px) {
+@media (min-width:1181px) {
   select.mobileSort { display: none; }
 }
-@media (max-width:760px) {
+@media (max-width:1180px) {
   th .sort, th .selectRow { display: none; }
+  .mobileSort { width: auto; }
+}
+@media (max-width:760px) {
   .mobileSort { width: 100%; }
 }

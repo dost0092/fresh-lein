@@ -78,7 +78,7 @@ export function RoomView({ p, seal }: { p: RoomPayload; seal: Seal }) {
     <div className={s.room}>
       <div className={s.wrap}>
         <header className={s.head}>
-          <span className="eyebrow-brand">Deal room</span>
+          <span className="eyebrow-brand">Data room</span>
           {seal === "valid" && (
             <span className={`${s.seal} ${ageDays > 30 ? s.sealWarn : s.sealOk}`}>
               {ageDays > 30 ? <Icon name="alert" size="sm" /> : <Icon name="shield" size="sm" />}
@@ -151,7 +151,7 @@ export function RoomView({ p, seal }: { p: RoomPayload; seal: Seal }) {
 
         <footer className={s.foot}>
           <p>Numbers above were read directly from {[st && "Stripe", gh && "GitHub"].filter(Boolean).join(" and ") || "the source"} with read-only access, then sealed with a signature. Changing any part of this link breaks the seal. Statements under “Stated by the founder” were not checked.</p>
-          <span className="label-mono">FreshLien Deal Room</span>
+          <span className="label-mono">FreshLien Data Room</span>
         </footer>
       </div>
     </div>
@@ -162,10 +162,10 @@ export function BrokenRoom({ reason }: { reason: "tampered" | "malformed" | "dis
   return (
     <div className={s.room}>
       <div className={s.wrap}>
-        <header className={s.head}><span className="label-mono">Deal room</span></header>
+        <header className={s.head}><span className="label-mono">Data room</span></header>
         <div className={s.broken}>
           <Icon name="alert" size="lg" />
-          <h1>{reason === "tampered" ? "This room's seal is broken" : reason === "disabled" ? "Deal rooms aren't enabled here" : "This link is incomplete"}</h1>
+          <h1>{reason === "tampered" ? "This room's seal is broken" : reason === "disabled" ? "Data rooms aren't enabled here" : "This link is incomplete"}</h1>
           <p>{reason === "tampered"
             ? "The numbers in this link were changed after they were read from the source. Don't rely on them — ask the sender for a fresh link."
             : reason === "disabled"

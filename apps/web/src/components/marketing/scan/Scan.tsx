@@ -61,7 +61,9 @@ type RunProps = {
   domain: string;
   /** In the workspace: follows the app theme and ends with building the campaign, not a demo. */
   canSearch?: boolean;
-  onUse?: (analysis: Analysis, segment: Segment) => void;
+  onUse?: (analysis: Analysis, segment: Segment, email?: { subject: string; body: string }) => void;
+  /** Signs the sample email. */
+  sender?: string;
   onChange?: () => void;
 };
 
@@ -95,14 +97,14 @@ function Start({ initial }: { initial: string }) {
             <small id="site-help" role={error ? "alert" : undefined}>{error ? "Enter a public website like yourcompany.com." : "Third-party providers help us read your public homepage. We remove paths and tracking details."}</small>
           </form>
         </div>
-        <p>No website yet? <Link href="/demo">Book a demo</Link> and describe what you sell.</p>
+        <p>No website yet? <Link href="/signup?next=%2Fapp%2Fnew%3Fproject%3Dnew%26book%3Dcustomers">Create a free account</Link> and describe what you sell.</p>
       </div>
     </section>
   );
 }
 
-export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps) {
-  const action = canSearch ? "Build this campaign" : "Prepare brief";
+export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: RunProps) {
+  const action = "Use this audience";
   const inApp = Boolean(onUse);
   const [st, setSt] = useState<State>({});
   const [picked, setPicked] = useState<number | null>(null);
@@ -110,6 +112,8 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
   const [about, setAbout] = useState("");
   const me = useSignedIn();
   const router = useRouter();
+  // What they changed in the sample email, per audience. It goes with them to the next step.
+  const [edits, setEdits] = useState<Record<number, string>>({});
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -177,11 +181,15 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
   const pick = picked ?? st.companies?.segment ?? 0;
   const chosen = st.analysis?.segments[pick];
   const changedAudience = pick !== (st.companies?.segment ?? 0);
-  const preview = changedAudience && st.analysis && chosen ? draftFor(st.analysis, chosen) : st.email;
-  const use = () => { if (st.analysis && chosen) onUse?.(st.analysis, chosen); };
-  const book = () => {
-    try { sessionStorage.setItem("fl:demoSite", domain); } catch { /* the demo page still works */ }
-    router.push("/demo?from=website");
+  const drafted = changedAudience && st.analysis && chosen ? draftFor(st.analysis, chosen) : st.email;
+  const signed = sender?.trim() || me?.name;
+  const preview = drafted && { ...drafted, body: edits[pick] ?? (signed ? drafted.body.replace("{Your name}", signed) : drafted.body) };
+  const use = () => { if (st.analysis && chosen) onUse?.(st.analysis, chosen, preview && edits[pick] !== undefined ? { subject: preview.subject, body: preview.body } : undefined); };
+  // The scan carries on in the app: the new campaign opens on this website.
+  const start = () => {
+    const to = "/app/new?project=new&book=customers&from=website&site=" + encodeURIComponent(domain);
+    try { sessionStorage.setItem("fl:website", domain); } catch { /* the website is still filled in */ }
+    router.push(me ? to : "/signup?next=" + encodeURIComponent(to));
   };
 
   return (
@@ -200,7 +208,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
           </div>
           {finished && (inApp
             ? <button className={s.primary} onClick={use} disabled={!chosen}>{action} <ArrowRight size={16} /></button>
-            : <button className={s.primary} onClick={book}>Book a demo <ArrowRight size={16} /></button>)}
+            : <button className={s.primary} onClick={start}>Start this campaign free <ArrowRight size={16} /></button>)}
         </header>
         <div className={s.layout}>
           <aside className={s.rail}>
@@ -227,7 +235,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
               })}
             </ol>
             <div className={s.activity} role="status">
-              {st.ask ? "Waiting for one line from you" : st.error ? "Scan stopped" : finished ? missing && !st.companies?.open ? "Matching unavailable · No email sent." : "Scan complete · No email sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
+              {st.ask ? "Waiting for one line from you" : st.error ? "Scan stopped" : finished ? missing && !st.companies?.open ? "Audience and first email ready · No email sent." : "Scan complete · No email sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
             </div>
           </aside>
           <div className={s.results}>
@@ -244,7 +252,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
                 <div className={s.ctaRow}>
                   <button type="button" className={st.ask ? s.secondary : s.primary} onClick={() => { setSt({}); setAttempt(n => n + 1); }}>Try again</button>
                   {inApp ? <button className={s.secondary} onClick={onChange}>Back to the brief</button>
-                    : <button className={s.secondary} onClick={book}>Book a demo</button>}
+                    : <Link className={s.secondary} href="/demo">Book a demo</Link>}
                 </div>
               </div>
             )}
@@ -254,7 +262,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
             {changedAudience && <div role="status" className={s.context}>Draft updated for {chosen?.name}. <button className={s.secondary} onClick={() => jump("email")}>View email <ArrowRight size={14} /></button></div>}
             {changedAudience && !combined && <article className={s.card} tabIndex={-1} id="scan-companies">
               <Head n={4} title="Companies & contacts" note="Not searched" />
-              <p className={s.lead}>{inApp ? canSearch ? "Build this campaign to search for " : "Prepare a brief for " : "Book a demo to explore matches for "}{chosen?.name}.</p>
+              <p className={s.lead}>{inApp ? "Use this audience and we find companies for " : "Start a campaign and we find companies for "}{chosen?.name}.</p>
               <button className={s.secondary} onClick={() => setPicked(null)}>Return to the original audience</button>
             </article>}
             {combined && <article className={s.card} id="scan-companies" tabIndex={-1}>
@@ -264,12 +272,12 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
             </article>}
             {!changedAudience && !combined && st.companies && <Companies c={st.companies} segment={st.analysis?.segments[st.companies.segment]?.name ?? ""} inApp={inApp} />}
             {!changedAudience && !combined && st.people && <People p={st.people} inApp={inApp} ask={st.companies?.open ? chosen?.titles : undefined} />}
-            {preview && <EmailCard email={preview} index={pick} />}
+            {preview && <EmailCard email={preview} index={pick} edited={edits[pick] !== undefined} onEdit={(body) => setEdits({ ...edits, [pick]: body })} />}
 
             {finished && inApp && chosen && (
               <div className={`${s.card} ${s.final}`}>
                 <h2>Build a campaign for {chosen.name}</h2>
-                <p>{canSearch ? "We’ll find contacts for this group and prepare a sequence. Review the list and emails before you approve sending." : "Keep this audience and your offer in a downloadable brief while matching is being set up."}</p>
+                <p>{canSearch ? "We’ll find contacts for this group and prepare a sequence. Review the list and emails before you approve sending." : "Next, check the audience, the offer and the first email. Send it to our team and we find the people and set it up within 1 day."}</p>
                 <div className={s.ctaRow}>
                   <button className={s.primary} onClick={use}>{action} <ArrowRight size={16} /></button>
                   <button type="button" className={s.secondary} onClick={onChange}>Change website</button>
@@ -278,11 +286,11 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true }: RunProps)
             )}
             {finished && !inApp && (
               <div className={`${s.card} ${s.final}`}>
-                <h2>Review your audience with us</h2>
-                <p>In a 30-minute demo, we’ll choose who to contact and draft your first email together. Your first {FREE_EMAILS} emails are free.</p>
+                <h2>Send this to {chosen?.name ?? "your buyers"}</h2>
+                <p>Create an account, check the audience and email, and our team sets the campaign up within 1 day. Your first {FREE_EMAILS} emails are free, no card.</p>
                 <div className={s.ctaRow}>
-                  <button className={s.primary} onClick={book}>Book a demo <ArrowRight size={16} /></button>
-                  {me && <Link className={s.secondary} href={"/app/new?project=new&book=customers&from=website&site=" + encodeURIComponent(domain)}>Build in my workspace</Link>}
+                  <button className={s.primary} onClick={start}>Start this campaign free <ArrowRight size={16} /></button>
+                  <Link className={s.secondary} href="/demo">Book a demo</Link>
                   <Link className={s.secondary} href="/scan">Scan another website</Link>
                 </div>
               </div>
@@ -441,18 +449,17 @@ function People({ p, inApp, ask }: { p: { list: Person[]; live: boolean }; inApp
   );
 }
 
-function EmailCard({ email, index }: { email: Email; index: number }) {
+function EmailCard({ email, index, edited, onEdit }: { email: Email; index: number; edited: boolean; onEdit: (body: string) => void }) {
   const [copyState, setCopyState] = useState("");
-  const [edits, setEdits] = useState<Record<number, string>>({});
-  const body = edits[index] ?? email.body;
+  const body = email.body;
   useEffect(() => setCopyState(""), [index]);
   return (
     <article className={s.card} tabIndex={-1} id="scan-email">
-      <Head n={6} title="Your first email" note="Draft · Copy to save edits" />
+      <Head n={6} title="Your first email" note={edited ? "Your edits are kept for the next step" : "Draft · Edit it right here"} />
       <div className={s.mail}>
         <div><span>To</span>{email.to}</div>
         <div><span>Subject</span><b>{email.subject}</b></div>
-        <textarea aria-label="Email text" value={body} onChange={e => { setEdits({ ...edits, [index]: e.target.value }); setCopyState(""); }} rows={Math.min(14, body.split("\n").length + 3)} />
+        <textarea aria-label="Email text" value={body} onChange={e => { onEdit(e.target.value); setCopyState(""); }} rows={Math.min(14, body.split("\n").length + 3)} />
       </div>
       <div className={s.ctaRow}>
         <button className={s.secondary} type="button" onClick={async () => {

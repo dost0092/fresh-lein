@@ -52,3 +52,18 @@ export function takeBrief(owner: string, project: string) {
   pending = null;
   return value?.owner === owner && value.project === project ? value.text : "";
 }
+
+const ASK = /^(?:please\s+)?(?:(?:i|we)(?:['’]re| are| am|['’]m)?\s+(?:want|need|would like|looking|trying|hoping)\s+(?:to\s+)?(?:for\s+)?)?(?:find|reach|reach out to|email|contact|target|meet|connect with|get in front of|talk to)\s+(?:me\s+|us\s+)?/i;
+
+/** "Find clinic owners in Texas. We text patients back." → who to reach, and what is offered. */
+export function splitBrief(text: string): { audience: string; offer: string } {
+  const lines = text.trim().split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter(Boolean);
+  const i = lines.findIndex((x) => ASK.test(x));
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  if (i < 0) {
+    const m = text.match(/\bwant (?:to (?:reach|meet|email|partner with|work with)|referrals from) ([^.!?\n]{3,120})/i);
+    return { audience: m ? cap(m[1].trim()) : "", offer: text.trim() };
+  }
+  const who = lines[i].replace(ASK, "").replace(/[.!?]+$/, "").trim();
+  return { audience: cap(who), offer: lines.filter((_, n) => n !== i).join(" ") };
+}

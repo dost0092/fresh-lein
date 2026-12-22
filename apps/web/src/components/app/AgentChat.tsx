@@ -357,7 +357,7 @@ export function AgentChat() {
         body: JSON.stringify({ messages, profile: profileText(profile), scope: { market: market?.id, industry: industry?.id } }),
         signal: ctl.signal,
       });
-      if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? "The agent is unavailable.");
+      if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? "Autopilot is unavailable.");
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -466,7 +466,7 @@ export function AgentChat() {
         {items.length === 0 ? (
           <div className={s.hello}>
             <div className={s.helloInner}>
-              <span className="eyebrow-brand fade-up">{ws.campaigns.length === 0 ? "Outreach agent" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} in your workspace`}</span>
+              <span className="eyebrow-brand fade-up">{ws.campaigns.length === 0 ? "Autopilot" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} in your workspace`}</span>
               <h1 className={`${s.helloTitle} fade-up`}>{first ? `${first}, who do you want to reach?` : "Who do you want to reach?"}</h1>
               <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Describe your audience or choose a starting point. Review the matches and emails before you launch.</p>
               <div className={s.suggestions}>
@@ -535,10 +535,10 @@ export function AgentChat() {
             ref={box}
             rows={1}
             value={input}
-            placeholder={items.length ? "Reply to the agent…" : "Find venue managers in London for my wedding directory…"}
+            placeholder={items.length ? "Reply to Autopilot…" : "Find venue managers in London for my wedding directory…"}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
-            aria-label="Message the agent"
+            aria-label="Message Autopilot"
           />
           <div className={s.composerBar}>
             <ScopePicker icon="research" placeholder="Any market" anyLabel="Worldwide" groups={MARKET_GROUPS} value={market} onChange={setMarket} search="Search 240+ countries and regions" />
@@ -552,7 +552,7 @@ export function AgentChat() {
             </Tooltip>
           )}
           {busy ? (
-            <button className={s.send} type="button" onClick={() => abort.current?.abort()} aria-label="Stop the agent">
+            <button className={s.send} type="button" onClick={() => abort.current?.abort()} aria-label="Stop Autopilot">
               <Icon name="stop" size="sm" />
             </button>
           ) : (

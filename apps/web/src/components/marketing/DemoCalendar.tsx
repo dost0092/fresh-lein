@@ -39,7 +39,7 @@ export function DemoCalendar() {
           <summary>Can’t find a time? Request a demo by email</summary>
           <Demo />
         </details>
-        <p className={s.login}>FreshLien is invite-only. Already a client? <Link href="/login" className="link">Log in</Link></p>
+        <p className={s.login}>Rather start on your own? <Link href="/signup" className="link">Create a free account</Link> or <Link href="/login" className="link">log in</Link>.</p>
       </div>
     </section>
   );

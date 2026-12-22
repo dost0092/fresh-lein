@@ -77,14 +77,14 @@ export function PitchLab() {
                     <td>{ang}</td>
                     {lab.segments.map((_, sg) => {
                       const top = lab.replies[a][sg] === Math.max(...lab.replies.map((r) => r[sg]));
-                      return <td key={sg} className={`num ${top ? s.top : ""}`} title={`${lab.sent[a][sg]} sent`}>{pct(lab.replies[a][sg])}</td>;
+                      return <td key={sg} className={`num ${top ? s.top : ""}`} >{pct(lab.replies[a][sg])}<small>of {lab.sent[a][sg]}</small></td>;
                     })}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className={s.note}>Best per segment in bold. Hover a cell for the sample size.</p>
+          <p className={s.note}>Best per segment in bold. The small number is how many emails were sent.</p>
         </div>
 
         <div className={s.panel}>
@@ -103,7 +103,7 @@ export function PitchLab() {
       </div>
 
       <p className={s.foot}>
-        This turns live once your deck is opened by readers and replies come in per angle. Slide titles are {deck ? "read from your deck" : "placeholders until you add a deck in the Data Room"}.
+        This turns live once your deck is opened by readers and replies come in per angle. These numbers are made up. {deck ? "Only the slide titles come from your deck." : "Slide titles are examples."}
       </p>
     </section>
   );

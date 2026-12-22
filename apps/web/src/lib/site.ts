@@ -105,19 +105,19 @@ export const integrations: Integration[] = [
   { name: "CSV & Sheets", category: "Built in", body: "Export lists, replies and leads to any spreadsheet.", status: "live", href: "/app/leads" },
   { name: "PDF reports", category: "Built in", body: "A clean campaign report, ready to send to a client or board.", status: "live", href: "/app/report" },
   { name: "Slack", category: "Messaging", body: "A message in your channel the moment someone replies or says yes.", status: "live", connect: "slack" },
-  { name: "Webhooks", category: "Developers", body: "A JSON POST to your server on every reply and hot lead.", status: "live", connect: "webhook" },
+  { name: "Webhooks", category: "Developers", body: "A JSON POST to your server on every reply and every interested person.", status: "live", connect: "webhook" },
   { name: "Calendly & Cal.com", category: "Calendar", body: "Your booking link goes into every drafted reply.", status: "live", connect: "booking" },
   { name: "HubSpot", category: "CRM", body: "Push interested replies as contacts and deals.", status: "soon" },
   { name: "Salesforce", category: "CRM", body: "Sync leads and activity to your org.", status: "soon" },
   { name: "Pipedrive", category: "CRM", body: "Create deals from warm replies automatically.", status: "soon" },
   { name: "Google Sheets", category: "Data", body: "Live-sync campaigns and leads to a sheet.", status: "soon" },
-  { name: "Notion", category: "Data", body: "Log every hot lead to a database.", status: "soon" },
+  { name: "Notion", category: "Data", body: "Log every interested person to a database.", status: "soon" },
   { name: "Gmail & Outlook", category: "Messaging", body: "Reply to leads from your own inbox.", status: "soon" },
   { name: "Zapier", category: "Developers", body: "Connect FreshLien to 6,000+ apps.", status: "soon" },
 ];
 
 export const faqs = [
-  { q: "Can I start with just a website?", a: "Yes. We start with your domain and look for a company profile. If your site is too new to match, tell us what you sell in one sentence. New clients begin with a setup call. Existing clients can build a plan in Autopilot." },
+  { q: "Can I start with just a website?", a: "Yes. We start with your domain and look for a company profile. If your site is too new to match, tell us what you sell in one sentence. Create an account, approve your plan and our team sets the campaign up within 1 day." },
   { q: "Who is FreshLien for?", a: "Startups selling products or services to businesses in any industry. A software team can reach recruiters, a food supplier can find restaurant buyers, and a design studio can meet new clients. Start with your website or a short description." },
   { q: "Can I target another industry?", a: "Yes. Describe the businesses, job titles and market you want in a custom campaign. Check your audience and local outreach permissions before approving." },
   {
@@ -126,7 +126,7 @@ export const faqs = [
   },
   {
     q: "Does anything send without my approval?",
-    a: "Never. The agent researches and plans on its own, but a campaign only starts when you approve it once. After that it runs on autopilot, and it stops on its own when your emails run out.",
+    a: "Never. Autopilot researches and plans on its own, but a campaign only starts when you approve it once. After that it runs on autopilot, and it stops on its own when your emails run out.",
   },
   {
     q: "Can I choose how many emails go out?",
@@ -134,7 +134,7 @@ export const faqs = [
   },
   {
     q: "Who writes the emails?",
-    a: "The agent writes short, specific emails from your brief and changes the angle on each follow-up. You can edit the plan before you approve it.",
+    a: "Autopilot writes short, specific emails from your brief and changes the angle on each follow-up. You can edit the plan before you approve it.",
   },
   {
     q: "Can I use it from my own tools?",

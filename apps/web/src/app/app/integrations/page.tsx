@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { integrations, type Integration } from "@/lib/site";
 import { Brand, brandColor, brandFor } from "@/components/ui/Brand";
+import { useAccount } from "@/components/app/useAccount";
 import { useToast } from "@/components/ui/kit";
 import a from "@/components/app/app.module.css";
 import { CompanyLogo } from "@/components/ui/Identity";
@@ -53,6 +54,7 @@ function Mark({ name, size = 40 }: { name: string; size?: number }) {
 
 export default function Integrations() {
   const toast = useToast();
+  const operator = Boolean(useAccount().account.operator);
   const [origin, setOrigin] = useState("https://your-domain.com");
   const [copied, setCopied] = useState(false);
   const [notify, setNotify] = useState<string[]>([]);
@@ -184,12 +186,17 @@ export default function Integrations() {
           <div className={s.mcpText}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Mark name="MCP" size={36} /><span className={s.cat}>Developers</span></div>
             <h2>MCP server</h2>
-            <p>Ask Claude, Cursor or any MCP client about your campaigns, replies and hot leads. It can read; it can&apos;t send or spend.</p>
-            <ol>
-              <li>Set <code>FRESHLIEN_MCP_TOKEN</code> in your deployment&apos;s environment.</li>
+            <p>Ask Claude, Cursor or any MCP client about your campaigns, replies and interested people. It can read; it can&apos;t send or spend.</p>
+            {operator ? <ol>
+              <li>Set <code>FRESHLIEN_MCP_TOKEN</code> in the deployment&apos;s environment.</li>
               <li>Paste this config into your MCP client, using that token.</li>
-              <li>Ask: &ldquo;Which leads replied this week?&rdquo;</li>
-            </ol>
+              <li>Ask: &ldquo;Who replied this week?&rdquo;</li>
+            </ol> : <ol>
+              <li>Ask us for access. We turn it on for your account and send you a private token.</li>
+              <li>Paste this config into your MCP client, using that token.</li>
+              <li>Ask: &ldquo;Who replied this week?&rdquo;</li>
+            </ol>}
+            {!operator && <a className="btn btn-outline btn-sm" style={{ justifySelf: "start" }} href="mailto:hello@freshlien.com?subject=MCP%20access%20for%20my%20FreshLien%20account"><Icon name="mail" size="sm" />Request access</a>}
             <div className={s.tools}>{mcpTools.map((t) => <code key={t}>{t}</code>)}</div>
           </div>
           <pre className={s.code}>
@@ -219,7 +226,9 @@ export default function Integrations() {
           );
         })}
       </div>
-      {!live.length && !soon.length && <p className="muted" style={{ marginTop: 24 }}>Nothing matches. Try another search or category.</p>}
+      {!live.length && !soon.length && (cat === "Connected" && !q
+        ? <div className="muted" style={{ marginTop: 24, display: "grid", gap: 12, justifyItems: "start" }}><b style={{ color: "var(--fg)" }}>No apps connected yet</b><span>Connect Slack, a webhook or your booking link and it shows up here.</span><button type="button" className="btn btn-signal btn-sm" onClick={() => setCat("All")}>See all apps</button></div>
+        : <p className="muted" style={{ marginTop: 24 }}>Nothing matches. Try another search or category.</p>)}
 
       {open && open.connect && (
         <div className={s.backdrop} onMouseDown={() => setOpen(null)}>

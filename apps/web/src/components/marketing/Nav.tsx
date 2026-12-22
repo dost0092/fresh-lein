@@ -51,15 +51,15 @@ const MENUS: MenuDef[] = [
     id: "resources", label: "Resources",
     feature: {
       image: "/photos/agencies.webp", label: "Meet the team", title: "Plan your first campaign with us.",
-      action: "Book a setup call", href: "/demo",
+      action: "Book a demo", href: "/demo",
     },
     items: [
-      { href: "/product#tutorials", title: "Product videos", sub: "Analytics, hot leads and deck builder.", icon: "play" },
+      { href: "/product#how-it-works", title: "Product video", sub: "A whole campaign in 28 seconds.", icon: "play" },
       { href: "/integrations", workspace: "/app/integrations", title: "Integrations & MCP", sub: "Slack, Calendly, Claude and more.", icon: "integrations" },
       { href: "/#compare", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
     ],
-    foot: { href: "/demo", label: "Plan your first campaign" },
+    foot: { href: "/demo", label: "Book a demo" },
   },
 ];
 const LINKS = [{ href: "/product#how-it-works", label: "How it works" }, { href: "/pricing", label: "Pricing" }];
@@ -107,7 +107,6 @@ export function useSignedIn() {
 
 export function Nav() {
   const path = usePathname();
-  const demoHref = path === "/demo" || path === "/book" ? "#schedule" : "/demo";
   const [scrolled, setScrolled] = useState(false);
   const me = useSignedIn();
   const [open, setOpen] = useState<string | null>(null);
@@ -336,7 +335,7 @@ export function Nav() {
               ) : (
                 <>
                   <Link href="/login" className={s.navLink}>Log in</Link>
-                  <Link href={demoHref} className={s.pillCta}>Book a demo <ArrowIcon size={10} /></Link>
+                  <Link href="/signup" className={s.pillCta}>Start free <ArrowIcon size={10} /></Link>
                 </>
               )}
             </nav>
@@ -385,7 +384,7 @@ export function Nav() {
         <div className={s.sheetFoot}>
           {me
             ? <Link href="/app" className="btn btn-primary btn-lg" onClick={close}>Open app <ArrowIcon size={12} /></Link>
-            : <Link href={demoHref} className="btn btn-primary btn-lg" onClick={close}>Book a demo <ArrowIcon size={12} /></Link>}
+            : <Link href="/signup" className="btn btn-primary btn-lg" onClick={close}>Start free <ArrowIcon size={12} /></Link>}
         </div>
       </div>
     </>

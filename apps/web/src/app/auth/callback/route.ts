@@ -44,9 +44,9 @@ export async function GET(req: Request) {
   }
   // getUser returns the current account record, including legacy creation dates.
   const access = statusOf(data.user);
-  if (inviteOnly() && access !== "approved") {
+  if (access === "revoked" || (inviteOnly() && access !== "approved")) {
     await db.auth.signOut({ scope: "local" });
-    return NextResponse.redirect(new URL("/demo", url.origin));
+    return access === "revoked" ? fail("revoked") : NextResponse.redirect(new URL("/demo", url.origin));
   }
   return NextResponse.redirect(new URL(safeNext, url.origin));
 }

@@ -18,7 +18,7 @@ export function Coverage({ goal, onChange }: { goal: OutreachGoal; onChange?: (g
         <div>
           <div className={s.label}>Campaign preview</div>
           <h2 id="promise-heading">See who you could reach.</h2>
-          <p>Explore a fictional campaign, from the first match to the reply. On a 30-minute call, we’ll build yours together.</p>
+          <p>Explore a fictional campaign, from the first match to the reply. Then create yours for free.</p>
           <GoalPicker value={selected} onChange={onChange ?? setLocalGoal} />
           <ul>
             <li><Check />Choose a group to approach first.</li>

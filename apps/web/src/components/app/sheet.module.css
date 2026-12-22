@@ -214,3 +214,6 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
   .tocLink { height:38px; }
   .headActions { max-width:100%; }
 }
+
+/* The box shows the focus; the field inside it must not draw a second ring. */
+.find input:focus-visible { outline: none; }

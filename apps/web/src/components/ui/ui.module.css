@@ -102,8 +102,7 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .emptyIcon { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; border: 1px solid var(--line-2); background: var(--bg-3); color: var(--fg-2); margin-bottom: 4px; }
 
 /* ── Toasts ──────────────────────────────────────────────── */
-.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 80; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); }
-@media (max-width: 900px) { .toasts { bottom: 78px; } }
+.toasts { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 80; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); }
 .toast {
   display: grid; grid-template-columns: 16px 1fr auto auto; align-items: start; gap: 10px; padding: 12px 12px 12px 14px;
   background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: var(--shadow-lg); font-size: 13.5px;

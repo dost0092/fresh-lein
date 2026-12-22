@@ -19,7 +19,7 @@ export default function Page() {
         <li><b>Account details:</b> your name, email address and company.</li>
         <li><b>What you give us to work from:</b> decks, documents, websites and briefs you upload or describe.</li>
         <li><b>Campaign data:</b> the people you approve, the emails sent, the replies and your notes.</li>
-        <li><b>Deal Room sources:</b> a read-only Stripe key and a public GitHub repository, used once to read your numbers. The key is never stored.</li>
+        <li><b>Data Room sources:</b> a read-only Stripe key and a public GitHub repository, used once to read your numbers. The key is never stored.</li>
         <li><b>Bookings and newsletter:</b> the name and email you leave when you book a call or subscribe.</li>
         <li><b>Billing:</b> handled by our payment processor. We never see or store full card numbers.</li>
       </ul>

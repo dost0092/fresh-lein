@@ -4,16 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/ui/kit";
 import { workspaceFetch } from "@/lib/sampleClient";
+import { STAGES, STATUS_OF, stageLabel, stageOf, type Kind, type Stage } from "@/lib/stages";
 import type { Reply } from "@/lib/types";
 import s from "./leadTools.module.css";
 
-// Same pipeline stages the sending provider uses; Hot, Call booked and Won also reach a
-// connected CRM.
-const STAGES = ["Hot", "Call booked", "Demo", "Won", "Lost", "Unqualified"] as const;
-
 /** Work a lead from the thread: pipeline stage, a private note, and "answered elsewhere". */
-export function LeadTools({ reply, onChange }: { reply: Reply; onChange: (patch: Partial<Reply>) => void }) {
-  const [stage, setStage] = useState<string>(reply.leadStatus ?? "");
+export function LeadTools({ reply, kind, onChange }: { reply: Reply; kind: Kind; onChange: (patch: Partial<Reply>) => void }) {
+  const [stage, setStage] = useState<Stage>(stageOf(reply));
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState("");
   const [openNote, setOpenNote] = useState(false);
@@ -45,13 +42,13 @@ export function LeadTools({ reply, onChange }: { reply: Reply; onChange: (patch:
     } finally { setBusy(""); }
   }
 
-  async function pickStage(next: string) {
+  async function pickStage(next: Stage) {
     const prev = stage;
     setStage(next);
-    const r = await post({ status: next || null }, "stage");
-    if (r) onChange({ leadStatus: next || null });
+    const r = await post({ status: STATUS_OF[next] }, "stage");
+    if (r) onChange({ leadStatus: STATUS_OF[next] });
     if (!r) setStage(prev);
-    else if (next) toast({ tone: "ok", title: `${reply.name}: ${next}`, body: r.demo ? "Sample: this isn’t saved." : /Hot|Call booked|Won|Demo/.test(next) ? "Also sent to your CRM if one is connected." : undefined });
+    else toast({ tone: "ok", title: `${reply.name}: ${stageLabel(next, kind)}`, body: r.demo ? "Sample: this isn’t saved." : undefined });
   }
 
   async function saveNote() {
@@ -71,9 +68,8 @@ export function LeadTools({ reply, onChange }: { reply: Reply; onChange: (patch:
       <div className={s.bar}>
         <label className={s.stage}>
           <Icon name="tag" size="sm" />
-          <select value={stage} onChange={(e) => pickStage(e.target.value)} disabled={busy === "stage"} aria-label="Pipeline stage">
-            <option value="">Set stage…</option>
-            {STAGES.map((x) => <option key={x} value={x}>{x}</option>)}
+          <select value={stage} onChange={(e) => pickStage(e.target.value as Stage)} disabled={busy === "stage"} aria-label="Pipeline stage">
+            {STAGES.map((x) => <option key={x} value={x}>{stageLabel(x, kind)}</option>)}
           </select>
         </label>
         <button type="button" className="btn btn-quiet btn-sm" onClick={() => setOpenNote((v) => !v)} aria-expanded={openNote}>

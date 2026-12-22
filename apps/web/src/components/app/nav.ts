@@ -5,6 +5,10 @@ export type NavItem = { href: string; label: string; icon: IconName; keywords?: 
 /** The sidebar, in the order work happens: reach people, talk to them, prove the deal, run the account. */
 export const navGroups: { label: string; items: NavItem[] }[] = [
   {
+    label: "FreshLien team",
+    items: [{ href: "/app/admin", label: "Admin", icon: "shield", keywords: "clients users campaigns queue setup explee access accounts", adminOnly: true }],
+  },
+  {
     label: "Outreach",
     items: [
       { href: "/app", label: "Overview", icon: "home", keywords: "autopilot home overview dashboard start today next" },
@@ -16,7 +20,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/app/inbox", label: "Inbox", icon: "inbox", keywords: "replies messages answer draft" },
       { href: "/app/pipeline", label: "Pipeline", icon: "kanban", keywords: "stages deal flow interested call diligence committed offer viewing crm board" },
-      { href: "/app/leads", label: "Hot leads", icon: "leads", keywords: "interested contacts csv export" },
+      { href: "/app/leads", label: "Interested", icon: "leads", keywords: "hot leads people contacts csv export" },
     ],
   },
   {
@@ -33,7 +37,6 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/app/integrations", label: "Integrations", icon: "integrations", keywords: "mcp crm hubspot slack sheets webhook api zapier" },
       { href: "/app/sending", label: "Sending", icon: "send", keywords: "balance mailboxes sender name do not contact block suppress live events webhook deliverability", operator: true },
-      { href: "/app/clients", label: "Clients", icon: "people", keywords: "access approve invite waiting list accounts who can use", adminOnly: true },
     ],
   },
 ];
@@ -47,7 +50,7 @@ export const accountItems: NavItem[] = [
 
 export const allNav: NavItem[] = [...primaryNav, ...accountItems];
 
-const EXTRA: Record<string, string> = { canvas: "Canvas", agent: "Agent", new: "New campaign", welcome: "Welcome" };
+const EXTRA: Record<string, string> = { canvas: "Canvas", agent: "Autopilot chat", new: "New campaign", welcome: "Welcome" };
 
 /** Breadcrumbs for a path: the nav item it sits under, then any deeper segment. */
 export function crumbsFor(path: string): { label: string; href?: string }[] {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { checkout } from "@/components/app/Upgrade";
+import { checkout, usePlanRequest } from "@/components/app/Upgrade";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { Field, Lead, Notice, Panel, Section, Sheet, sheet, type TocItem } from "@/components/app/Sheet";
 import { Skeleton, Tag } from "@/components/ui/kit";
@@ -22,6 +22,8 @@ export default function Billing() {
   const [returned, setReturned] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [sent, setSent] = useState(false);
+  const req = usePlanRequest();
 
   useEffect(() => {
     if (note) document.getElementById("checkout-error")?.focus();
@@ -36,7 +38,13 @@ export default function Billing() {
   }, []);
 
   async function pay(body: { plan?: PlanId; topup?: TopupId }, key: string) {
-    setBusy(key); setNote("");
+    setBusy(key); setNote(""); setSent(false);
+    if (req.on) {
+      const problem = await req.ask(body.plan ? "plan" : "topup", (body.plan ?? body.topup)!);
+      setBusy(null);
+      if (problem) setNote(problem); else setSent(true);
+      return;
+    }
     const error = await checkout(body);
     if (!error) return; // A Stripe redirect is in progress.
     setNote(error);
@@ -48,7 +56,7 @@ export default function Billing() {
   // Rollovers and packs make the plan allowance an unreliable denominator.
   // Show the two measured quantities, including credits brought into this month.
   const total = account.sentThisMonth + account.balance;
-  const off = !loaded || !account.signedIn || !account.ready.accounts || !account.ready.billing;
+  const off = !loaded || !account.signedIn || !account.ready.accounts;
 
   return (
     <Sheet title="Plan & billing" toc={TOC}
@@ -56,7 +64,10 @@ export default function Billing() {
 
       {returned && <Notice onClose={() => setReturned(false)}>Your balance updates when Stripe confirms payment. If it hasn’t changed, check your receipt before paying again.</Notice>}
       {note && <div role="alert" tabIndex={-1} id="checkout-error"><Notice tone="warn" icon="alert" onClose={() => setNote("")}>{note}</Notice></div>}
-      {loaded && off && <Notice tone="warn" icon="alert">Checkout is unavailable. <Link className={b.contact} href="/book">Contact the team</Link> for help with billing.</Notice>}
+      {sent && <Notice tone="ok" icon="success" onClose={() => setSent(false)}><b>Request sent.</b> We’ll email {account.email} to arrange payment, then add the emails to your account.</Notice>}
+      {!sent && req.asked && req.on && <Notice icon="info">We have your request and will email {account.email} to arrange payment. Changed your mind? Pick another one below.</Notice>}
+      {req.on && !req.asked && !sent && <Notice>Pick a plan or an email pack and we’ll email you to arrange payment. You aren’t charged here.</Notice>}
+      {loaded && off && <Notice tone="warn" icon="alert">Sign in to change your plan. <Link className={b.contact} href="/book">Contact the team</Link> for help with billing.</Notice>}
 
       <Section id="plan" title="Your plan">
         {!loaded ? <div role="status" aria-label="Loading your plan"><Skeleton h={238} r={8} /></div> : <Panel>
@@ -96,8 +107,8 @@ export default function Billing() {
           {TOPUPS.map((t) => (
             <Field key={t.id} label={`${t.emails.toLocaleString()} emails`} help={`${usd(PRICE_PER_EMAIL)} each · about ${Math.round(t.emails / 30)} a day for a month`}>
               <span className={sheet.value}>${t.price}</span>
-              <button aria-label={`Buy ${t.emails.toLocaleString()} emails for $${t.price}`} className="btn btn-ghost btn-sm" onClick={() => pay({ topup: t.id }, t.id)} disabled={busy !== null || off}>
-                {busy === t.id ? <Icon name="loader" size="sm" className="spin" /> : null}Buy
+              <button aria-label={`${req.on ? "Request" : "Buy"} ${t.emails.toLocaleString()} emails for $${t.price}`} className="btn btn-ghost btn-sm" onClick={() => pay({ topup: t.id }, t.id)} disabled={busy !== null || off || req.isAsked("topup", t.id)}>
+                {busy === t.id ? <Icon name="loader" size="sm" className="spin" /> : null}{req.isAsked("topup", t.id) ? "Requested" : req.on ? "Request" : "Buy"}
               </button>
             </Field>
           ))}
@@ -121,10 +132,10 @@ export default function Billing() {
                   <span className={b.price}><b>${p.price}</b> / month</span>
                   {current
                     ? <span className={b.currentNote}>Your plan</span>
-                    : !free
+                    : !free && !req.on
                       ? <a className="btn btn-ghost btn-sm" href={`mailto:hello@freshlien.com?subject=Change%20my%20FreshLien%20plan%20to%20${p.name}`}>Request {p.name}</a>
-                      : <button className={`btn btn-sm ${p.highlight ? "btn-signal" : "btn-ghost"}`} onClick={() => pay({ plan: id }, id)} disabled={busy !== null || off}>
-                        {busy === id ? <Icon name="loader" size="sm" className="spin" /> : null}Choose {p.name}
+                      : <button className={`btn btn-sm ${p.highlight ? "btn-signal" : "btn-ghost"}`} onClick={() => pay({ plan: id }, id)} disabled={busy !== null || off || req.isAsked("plan", id)}>
+                        {busy === id ? <Icon name="loader" size="sm" className="spin" /> : null}{req.isAsked("plan", id) ? "Requested" : req.on ? "Request this plan" : `Choose ${p.name}`}
                       </button>}
                 </div>
               </div>

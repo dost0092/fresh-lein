@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
-import { tutorials } from "@/components/tutorials";
+import { useJourney } from "./useJourney";
 import { WALKTHROUGH, openWalkthrough } from "@/components/Walkthrough";
 import s from "./guide.module.css";
 
@@ -62,9 +62,18 @@ function useSteps(replies: number, open: boolean): Step[] {
   const p = useProgress(open) ?? { campaigns: 0, rooms: 0, links: 0, booking: false, alerts: false };
   const started = p.campaigns > 0;
 
+  const journey = useJourney();
   const raw: Omit<Step, "status">[] = [
     {
-      id: "brief", icon: "launch", title: "Start a campaign",
+      id: "profile", icon: "user", title: "Your profile",
+      line: "Who the emails come from.",
+      give: "Your name, company and what you offer.",
+      does: ["Signs every email with your name", "Fills in your next campaign for you"],
+      get: "Emails that sound like you wrote them.",
+      href: "/app/settings", cta: "Edit profile",
+    },
+    {
+      id: "audience", icon: "launch", title: "Who to reach",
       line: "Start with your website. Add a short description if we can’t identify your business.",
       give: "Your website or a sentence about your offer and the businesses you want to reach.",
       does: ["Reads your site and pulls out what you do, your market and stage", "Finds people who fit and checks every email address", "Writes a three-email sequence you can read before anything goes out"],
@@ -90,25 +99,25 @@ function useSteps(replies: number, open: boolean): Step[] {
       href: "/app/integrations?connect=booking", cta: p.booking ? "Change booking link" : "Add booking link",
     },
     {
-      id: "launch", icon: "send", title: "Let autopilot run",
-      line: "It sends, follows up and stops when someone answers.",
+      id: "launch", icon: "send", title: "Launch campaign",
+      line: "Approve it once. We set it up within 1 day, then it runs on its own.",
       give: "A pace: how many emails a day. Start around 30.",
       does: ["Sends from warmed inboxes, spread through the day", "Follows up twice, a few days apart, with something new to say", "Stops for anyone who replies or opts out, and when your emails run out"],
       get: "A steady flow of replies, without you touching it.",
       href: "/app/campaigns", cta: "See your campaigns",
     },
     {
-      id: "replies", icon: "reply", title: "Answer the replies",
+      id: "replies", icon: "reply", title: "First replies",
       line: "The part that matters. You stay in the conversation.",
       give: "A few minutes a day.",
-      does: ["Sorts every answer: interested, a question, or not now", "Drafts your reply with your booking link and data room in it", "Moves interested people to Hot leads so you call them first"],
+      does: ["Sorts every answer: interested, a question, or not now", "Drafts your reply with your booking link and data room in it", "Lists interested people together so you call them first"],
       get: "Meetings with people who already want to talk.",
       href: "/app/inbox", cta: replies ? `Answer ${replies} ${replies === 1 ? "reply" : "replies"}` : "Open the inbox",
       note: replies ? `${replies} waiting for you` : undefined,
     },
     {
       id: "alerts", icon: "notify", title: "Get alerts where you work",
-      line: "Hear about a hot reply or a room visit within the minute.",
+      line: "Hear about a reply or a room visit within the minute.",
       give: "A Slack incoming-webhook link.",
       does: ["Posts every interested reply to your channel", "Tells you when someone opens your data room"],
       get: "No reply waits overnight.",
@@ -124,14 +133,19 @@ function useSteps(replies: number, open: boolean): Step[] {
     },
   ];
 
-  const done: Record<string, boolean> = { brief: started, room: p.links > 0, booking: p.booking, launch: started, replies: false, alerts: p.alerts, learn: false };
+  // The four setup steps are the ones on Overview and in the top bar. Everything else is optional.
+  const four = journey.steps.map((x) => x.key);
+  const isDone = (id: string) => journey.steps.find((x) => x.key === id)?.done ?? { room: p.links > 0, booking: p.booking, alerts: p.alerts }[id] ?? false;
+  const order = [...four, ...raw.map((x) => x.id).filter((id) => !four.includes(id))];
   let current = false;
-  return raw.map((st) => {
+  return order.flatMap((id) => {
+    const st = raw.find((x) => x.id === id);
+    if (!st) return [];
     let status: Status = "next";
-    if (done[st.id]) status = "done";
-    else if (st.id === "alerts") status = "optional";
-    else if (st.id === "replies" && started && !replies) status = "waiting";
-    else if (!current && st.id !== "learn") { status = "now"; current = true; }
+    if (isDone(id)) status = "done";
+    else if (!four.includes(id)) status = "optional";
+    else if (id === "replies" && started && !replies) status = "waiting";
+    else if (!current) { status = "now"; current = true; }
     return { ...st, status };
   });
 }
@@ -197,7 +211,7 @@ export function GuidePanel({ replies }: { replies: number }) {
   const panel = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
 
-  const required = steps.filter((x) => x.status !== "optional" && x.id !== "learn");
+  const required = steps.slice(0, 4);
   const done = required.filter((x) => x.status === "done").length;
   const now = steps.find((x) => x.status === "now");
 
@@ -241,14 +255,6 @@ export function GuidePanel({ replies }: { replies: number }) {
           <span className={s.videoText}><b>Watch how it works</b><small>The whole flow in the real app, from brief to booked call · {WALKTHROUGH.length}</small></span>
           <Icon name="arrow-right" size="sm" />
         </button>
-
-        <div className={s.lessons} role="group" aria-label="Feature tutorials">
-          {tutorials.map((video) => (
-            <button type="button" key={video.path} onClick={() => { close(); openWalkthrough(0, video); }} aria-haspopup="dialog">
-              <Icon name="play" size="xs" />{video.title}<small>{video.length}</small>
-            </button>
-          ))}
-        </div>
 
         <div className={s.progress}>
           <div className={s.progressText}><b className="tnum">{done} of {required.length}</b> steps done{now ? <> · up next: <span>{now.title}</span></> : null}</div>

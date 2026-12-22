@@ -145,7 +145,7 @@ export function sampleRoom(): RoomPayload {
   return {
     v: 1,
     company: "Sample Co",
-    oneLiner: "This is a sample Deal Room. Real rooms read Stripe and GitHub directly.",
+    oneLiner: "This is a sample Data Room. Real rooms read Stripe and GitHub directly.",
     claims: ["Growing 18% month over month", "112 paying customers"],
     issuedAt: new Date().toISOString(),
     metrics: {

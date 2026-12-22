@@ -20,6 +20,8 @@ export function DemoBanner({ show, spaced, always }: { show: boolean; /** For pa
 }
 
 const STATUS: Record<CampaignStatus, [TagTone, string]> = {
+  queued: ["warn", "In our queue"],
+  setup: ["warn", "Setting up"],
   active: ["ok", "Live"],
   launching: ["neutral", "Finding leads"],
   review: ["warn", "Needs your approval"],

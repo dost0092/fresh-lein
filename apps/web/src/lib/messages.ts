@@ -54,7 +54,7 @@ export function sequence(p: Playbook, f: Fill): Email[] {
       const subject = example?.subject ?? "A question for {their_company}";
       const offer = f.oneLiner.replace(f.company + ": ", "").trim().split(/(?<=[.!?])\s/)[0];
       const intro = example ? example.opening + "\n\n" + example.ask
-        : /^(?:we|i) (?:build|built|offer|help|run|make|provide|design|create|sell)\b/i.test(offer)
+        : /^(?:we|i) (?!(?:want|need|would|am|are|have|hope|look)\b)[a-z]+\b.{6,}/i.test(offer)
         ? `${offer.replace(/[.]$/, "")}. Would a short example for {their_company} be useful?`
         : "Would you be the right person at {their_company} to review a short overview of what we offer?";
       return [

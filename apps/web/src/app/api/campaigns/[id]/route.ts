@@ -2,7 +2,8 @@ import { denied, owner, owns, recordStatus } from "@/lib/account";
 import { balanceOf } from "@/lib/billing";
 import { approveCampaign, campaignReview, setCampaignState } from "@/lib/data";
 import { explee, hasExplee } from "@/lib/explee";
-import { supabaseAdmin } from "@/lib/supabase/server";
+import { clientAsk, managedCampaign } from "@/lib/queue";
+import { currentUser, supabaseAdmin } from "@/lib/supabase/server";
 
 /** The lead list and first-email previews for a campaign. */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -17,15 +18,24 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   }
 }
 
-type Action = "pause" | "resume" | "approve" | "archive" | "autopilot-on" | "autopilot-off";
+type Action = "pause" | "resume" | "approve" | "archive" | "stop" | "autopilot-on" | "autopilot-off";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { action } = (await req.json()) as { action: Action };
-  if (!["pause", "resume", "approve", "archive", "autopilot-on", "autopilot-off"].includes(action)) return Response.json({ error: "Unknown action." }, { status: 400 });
+  const { action } = (await req.json().catch(() => ({}))) as { action: Action };
+  if (!["pause", "resume", "approve", "archive", "stop", "autopilot-on", "autopilot-off"].includes(action)) return Response.json({ error: "Unknown action." }, { status: 400 });
   const o = await owner();
   if (o === "signed-out") return denied(o);
-  if (!owns(o, id)) return denied("not-yours");
+  if (o && !owns(o, id)) {
+    // Not on the sending account: one of theirs that the team sets up and runs.
+    const row = await managedCampaign(o.userId, id);
+    if (!row) return denied("not-yours");
+    if (action !== "pause" && action !== "resume" && action !== "stop" && action !== "archive") return Response.json({ error: "Our team manages this for you. Ask us to change it." }, { status: 409 });
+    const { user } = await currentUser();
+    const r = await clientAsk(row, action, user?.email ?? "");
+    return "error" in r ? Response.json({ error: r.error }, { status: r.status }) : Response.json(r);
+  }
+  if (action === "stop") return Response.json({ error: "Unknown action." }, { status: 400 });
   const ownerId = o?.userId;
   try {
     if (action === "autopilot-on" || action === "autopilot-off") {

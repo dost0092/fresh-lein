@@ -1,5 +1,6 @@
 "use client";
 
+import { DRAFT_KEY } from "./briefDraft";
 import { hasSupabase } from "./supabase/config";
 
 // Keeps the browser copy of the workspace and profile in step with the signed-in account.
@@ -73,5 +74,5 @@ export const pushProfile = (profile: unknown) => debounced("profile", profile);
 
 /** Forget this browser's copy on sign-out, so the next person starts clean. */
 export function clearLocalAccount() {
-  del(WS_KEY); del(PROFILE_KEY); del(OWNER_KEY);
+  del(WS_KEY); del(PROFILE_KEY); del(OWNER_KEY); del(DRAFT_KEY);
 }

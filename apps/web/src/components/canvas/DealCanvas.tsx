@@ -167,7 +167,7 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
             d.dossier?.signal.found
               ? { label: "Claim cited", state: "pass", detail: d.dossier.signal.source }
               : { label: "Claim cited", state: "pending", detail: "no public source" },
-            ws.room ? { label: "Deal Room linked", state: "pass", detail: ws.room.sources.join(" + ") } : { label: "Deal Room linked", state: "pending", detail: "not verified yet" },
+            ws.room ? { label: "Data Room linked", state: "pass", detail: ws.room.sources.join(" + ") } : { label: "Data Room linked", state: "pending", detail: "not verified yet" },
             json.demo ? { label: "Handed to sender", state: "pending", detail: "demo — not sent" } : { label: "Handed to sender", state: "pass", detail: `campaign ${json.campaignId}` },
             { label: "Bounce check", state: "pending", detail: "reported 24–48h after send" },
           ],

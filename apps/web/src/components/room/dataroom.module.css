@@ -182,3 +182,7 @@
   .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; border: 0; }
   .tab { justify-content: center; }
 }
+
+.made { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--signal-line); border-radius: 8px; background: var(--signal-soft); }
+.made code { flex: 1; min-width: 0; font-size: 12.5px; overflow-wrap: anywhere; }
+.rename { display: flex; align-items: center; gap: 6px; }

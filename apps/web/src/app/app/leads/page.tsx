@@ -57,11 +57,11 @@ export default function LeadsPage() {
   const word = (l: Lead) => (l.status === "meeting" ? "Meeting" : l.status === "interested" ? "Interested" : "Replied");
 
   return (
-    <Sheet title="Hot leads" sub="Start with people who showed interest or asked a question. Open a conversation to follow up."
-      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export visible leads" disabled={!shown.length}><Icon name="export" size="sm" />Export CSV</button>}>
+    <Sheet title="Interested" sub="Start with people who showed interest or asked a question. Open a conversation to follow up."
+      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export visible people" disabled={!shown.length}><Icon name="export" size="sm" />Export CSV</button>}>
       <DemoBanner show={demo} />
-      {!loading && !error && !!data?.length && <Overview label="Lead coverage" items={[
-        { label: "Hot leads", icon: "people", value: data.length.toLocaleString() },
+      {!loading && !error && !!data?.length && <Overview label="Coverage" items={[
+        { label: "People", icon: "people", value: data.length.toLocaleString() },
         { label: "Companies", tone: "violet", icon: "company", value: companies.size.toLocaleString() },
         { label: "Campaigns", tone: "green", icon: "campaign", value: campaigns.size.toLocaleString() },
       ]} />}

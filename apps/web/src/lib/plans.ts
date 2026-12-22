@@ -59,7 +59,7 @@ export const PLANS: Record<PlanId, PlanDef> = {
       "500 emails a month",
       "Every reply unlocked",
       "Drafted answers to every reply",
-      "Deal Room with verified numbers",
+      "Data Room with verified numbers",
     ],
   },
   growth: {

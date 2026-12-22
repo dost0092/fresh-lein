@@ -1,4 +1,4 @@
-import type { Analytics, Campaign, Lead, Person, Reply, ReplyMessage } from "./types";
+import type { Analytics, Campaign, Lead, Person, Proposal, Reply, ReplyMessage } from "./types";
 
 // A fictional workspace for accounts that have no campaigns yet. It lives only in the browser:
 // every person and company is invented, every address uses the reserved .example domain, and
@@ -82,8 +82,27 @@ function replies(): Reply[] {
 // Totals are counted from the conversations above, so every screen agrees.
 function campaign(key: Key, extra: Partial<Campaign> & Pick<Campaign, "status" | "contacted">): Campaign {
   const mine = ROWS.filter((r) => r.c === key);
-  return { id: CAMPAIGNS[key], name: NAMES[key], replies: mine.length, interested: mine.filter((r) => r.sentiment === "interested").length, ...extra };
+  return { id: CAMPAIGNS[key], name: NAMES[key], brief: proposal(key).brief, proposal: proposal(key), replies: mine.length, interested: mine.filter((r) => r.sentiment === "interested").length, ...extra };
 }
+const PLANS_BY: Record<Key, { audience: string; titles: string[]; industries: string[]; where: string; offer: string }> = {
+  clinics: { audience: "Owners and operations leads at independent dental clinics", titles: ["Practice Owner", "Operations Director", "Office Manager"], industries: ["Dental clinics"], where: "United States", offer: "Texts patients after a missed visit and offers the next open slot." },
+  freight: { audience: "Finance leads at freight and logistics companies", titles: ["VP of Finance", "Head of Accounts Payable", "Controller"], industries: ["Freight", "Logistics"], where: "United States", offer: "Checks carrier invoices against rate sheets before they are paid." },
+  seed: { audience: "Angels and seed funds that back health software", titles: ["Partner", "Angel Investor"], industries: ["Venture capital"], where: "Europe and United States", offer: "Software that helps independent clinics fill missed appointments." },
+  referrals: { audience: "Studios and agencies with dental clients", titles: ["Founder"], industries: ["Design agencies"], where: "United States", offer: "Introduce us to clients who ask about bookings. We do the same for you." },
+  agencies: { audience: "Owners of recruiting agencies", titles: ["Owner", "Managing Director", "Head of Delivery"], industries: ["Recruiting"], where: "United Kingdom", offer: "Turns interview notes into one summary for each candidate." },
+};
+function proposal(key: Key): Proposal {
+  const x = PLANS_BY[key];
+  const mail = key === "agencies" ? REVIEW.emails[0] : ROWS.find((r) => r.c === key);
+  const first = mail && ("sent" in mail ? { subject: mail.subject, body: mail.sent } : { subject: mail.subject, body: mail.body });
+  return {
+    brief: `Reach ${x.audience.charAt(0).toLowerCase()}${x.audience.slice(1)}.`, name: NAMES[key], goal: key === "seed" ? "investors" : key === "referrals" ? "partners" : "customers",
+    audienceSummary: x.audience, targetTitles: x.titles, targetIndustries: x.industries, locations: [x.where], searchQuery: x.audience, offer: x.offer,
+    emailPlan: [{ day: 1, angle: "Ask one question about how they do it today." }, { day: 4, angle: "Offer an example they can look at in two minutes." }, { day: 9, angle: "Ask whether someone else looks after this." }],
+    sampleFirstEmail: first ?? { subject: "", body: "" }, dailyBudgetUsd: 0,
+  };
+}
+
 function campaigns(): Campaign[] {
   return [
     campaign("clinics", { goal: "customers", status: "active", autopilot: true, contacted: 148, peopleFound: 412, dailyPace: 30, createdAt: ago(16) }),
@@ -97,7 +116,7 @@ function campaigns(): Campaign[] {
 function analytics(): Analytics {
   const list = campaigns();
   const contacted = list.reduce((n, c) => n + c.contacted, 0);
-  const shape = [6, 9, 11, 12, 10, 3, 2, 12, 15, 17, 16, 14, 4, 3, 16, 19, 21, 20, 18, 5, 4, 18, 22, 23, 20];
+  const shape = [0, 0, 0, 0, 0, 6, 9, 11, 12, 10, 3, 2, 12, 15, 17, 16, 14, 4, 3, 16, 19, 21, 20, 18, 5, 4, 18, 22, 23, 20];
   const total = shape.reduce((a, b) => a + b, 0);
   const daily = shape.map((n, i) => ({ date: ago(shape.length - 1 - i).slice(0, 10), sent: n, replies: ROWS.filter((r) => r.days === shape.length - 1 - i).length }));
   // Keep the daily bars and the total equal.

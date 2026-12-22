@@ -49,7 +49,7 @@ export function Footer() {
         <div className={styles.footerBrand}>
           <Logo />
           <p>Find customers for your product, website or service. Autopilot handles the emails and follow-ups you approve.</p>
-          <div><Link href="/demo#schedule" className="btn btn-primary">Book a demo</Link></div>
+          <div><Link href="/signup" className="btn btn-primary">Start free</Link></div>
           <nav aria-label="Follow FreshLien" className={styles.socialLinks}>
             <a
               href="https://www.linkedin.com/company/freshlien/"

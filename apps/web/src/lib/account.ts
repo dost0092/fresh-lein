@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isAdminEmail } from "./access";
 import { currentUser, supabaseAdmin } from "./supabase/server";
 import type { CampaignStatus, Proposal } from "./types";
 
@@ -51,14 +52,13 @@ export async function recordCampaign(ownerId: string, p: Proposal, launched: { c
 }
 
 /**
- * The operator runs the sending account (balance, mailboxes, sender name). Without accounts
- * connected that's whoever runs this deployment; with them, emails in FRESHLIEN_ADMIN_EMAILS.
+ * The operator runs FreshLien: the admin dashboard and the sending account. Without accounts
+ * connected (a developer's own machine) that's whoever runs it; otherwise the two admins in access.ts.
  */
 export async function isOperator(): Promise<boolean> {
   const { db, user } = await currentUser();
-  if (!db) return true;
-  const admins = (process.env.FRESHLIEN_ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-  return Boolean(user?.email && admins.includes(user.email.toLowerCase()));
+  if (!db) return process.env.NODE_ENV !== "production";
+  return isAdminEmail(user?.email);
 }
 
 export async function recordStatus(campaignId: string, status: CampaignStatus | "archived", ownerId?: string) {

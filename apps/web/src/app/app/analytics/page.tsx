@@ -53,8 +53,12 @@ function Performance() {
   const [mode, setMode] = useState<"chart" | "table">("chart");
 
   const calc = useMemo(() => {
-    const daily = data?.daily ?? [];
-    const r = Math.min(Number(range), daily.length);
+    const known = data?.daily ?? [];
+    const r = Number(range);
+    // Days before the first email count as zero, so "30 days" always shows 30.
+    const first = known[0]?.date;
+    const daily = !first || known.length >= r ? known : [
+      ...Array.from({ length: r - known.length }, (_, i) => ({ date: new Date(Date.parse(`${first}T12:00:00Z`) - (r - known.length - i) * 86_400_000).toISOString().slice(0, 10), sent: 0, replies: 0 })), ...known];
     const cur = daily.slice(-r);
     const prevRaw = daily.length >= r * 2 ? daily.slice(-r * 2, -r) : null;
     const tot = (rows: typeof daily) => ({ sent: sum(rows.map((d) => d.sent)), replies: sum(rows.map((d) => d.replies)) });
@@ -100,17 +104,17 @@ function Performance() {
           <Panel>
             <Blank icon="pitch-lab" photo="fundraising" title="Track campaign performance"
               actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
-              Your autopilot logs every email, reply and opt-out. This page turns them into what to change next.
+              Once a campaign is live, this page shows emails sent, replies and who is interested.
             </Blank>
           </Panel>
         </Section>
         <Section title="What you'll see here">
           <Tiles min={240} items={[
-            { icon: "volume", title: "Replies per day", text: "Sent and answered, day by day, against the period before." },
-            { icon: "target", title: "Where people drop off", text: "From emailed to delivered, opened, replied and interested." },
+            { icon: "volume", title: "Replies", text: "How many people you reached and how many answered." },
+            { icon: "target", title: "Where people drop off", text: "From emailed to replied to interested." },
             { icon: "campaign", title: "Best campaigns", text: "Ranked by reply rate, so you know which pitch to keep." },
             { icon: "budget", title: "What a reply costs", text: "Spend divided by replies, and by people who want to talk." },
-            { icon: "pitch-lab", tone: "signal", tag: "Test", title: "Pitch lab", text: "Two versions of your first line, tested against each other.", href: "/app/analytics?view=lab", foot: <>Open pitch lab<Icon name="arrow-right" size="xs" /></> },
+            { icon: "pitch-lab", tone: "signal", tag: "Sample", title: "Pitch lab", text: "See a sample of how angles are compared, and which slides lose readers.", href: "/app/analytics?view=lab", foot: <>Open pitch lab<Icon name="arrow-right" size="xs" /></> },
             { icon: "report", title: "PDF report", text: "One page for your board, partners or clients.", href: "/app/report", foot: <>Open report<Icon name="arrow-right" size="xs" /></> },
           ]} />
         </Section>
