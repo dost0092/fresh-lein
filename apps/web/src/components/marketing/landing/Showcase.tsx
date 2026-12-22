@@ -48,8 +48,8 @@ export function Showcase() {
     <section id="use-cases" className={`${s.section} ${s.useCases}`}>
       <div className="container">
         <SectionHead
-          title={partners.length ? "Built with our partners" : "Who do you want to reach?"}
-          sub={partners.length ? undefined : "The same steps work for customers, companies, investors and property. Pick one to read its first email."}
+          title={partners.length ? "Built with our partners" : "Who do you need to meet?"}
+          sub={partners.length ? undefined : "Pick one. Read the email."}
         />
         <div className={s.caseTabs} role="tablist" aria-label={partners.length ? "Partners" : "Use cases"}>
           {cases.map((x, n) => (

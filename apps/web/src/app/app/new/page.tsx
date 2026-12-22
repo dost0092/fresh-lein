@@ -119,7 +119,7 @@ function EmailPreview({ book, plan, sender, market, stage }: { stage: string; bo
         <p className={s.mailBody}>
           {tokens(e.body).map((x, i) => x.kind === "text" ? <Fragment key={i}>{x.t}</Fragment>
             : x.kind === "field" ? <mark key={i} className={s.field} title="Filled in for each person">{FIELD_LABEL[x.t] ?? x.t.slice(1, -1)}</mark>
-            : <mark key={i} className={s.note} title="Your autopilot fills this from your website and notes">{x.t.slice(1, -1)}</mark>)}
+            : <mark key={i} className={s.note} title="We fill this in from your website and notes">{x.t.slice(1, -1)}</mark>)}
         </p>
       </div>
       <div className={sheet.cardFoot}>
@@ -338,7 +338,7 @@ function NewCampaign() {
     if (busy || reading) return;
     setError(null);
     if (brief.length > 1200 || invalidRoles) return;
-    if (!ready) { setError({ text: "Add your website or a deck, or describe what you offer in a sentence." }); text.current?.focus(); return; }
+    if (!ready) { setError({ text: "Add your website, a deck or one sentence about what you sell." }); text.current?.focus(); return; }
     if (willScan) {
       setScanSite(dom);
       window.scrollTo({ top: 0 });
@@ -444,14 +444,14 @@ function NewCampaign() {
         },
       });
     } catch {
-      setError({ text: "Couldn’t reach the server. Your brief is saved here: try again." });
+      setError({ text: "Couldn’t connect. Your brief is saved here, so try again." });
     } finally { setBusy(""); }
   }
 
   async function launch() {
     if (!plan || busy || !plan.total) return;
     if (origin && !usingProject) {
-      setError({ text: "Your project changed. Switch back or start a new plan before launching." });
+      setError({ text: "You switched projects. Switch back or start a new plan." });
       return;
     }
     setError(null);
@@ -507,8 +507,8 @@ function NewCampaign() {
         </header>
         <div className={s.review}>
           <div className={s.reviewMain}>
-          {!plan.total && <Notice tone="warn">No matches yet. Change your brief or market before launching.</Notice>}
-          {plan.company === "Your company" && <Notice tone="warn">Go back to the brief and add your company name before starting.</Notice>}
+          {!plan.total && <Notice tone="warn">Nobody matches yet. Try another brief or market.</Notice>}
+          {plan.company === "Your company" && <Notice tone="warn">Go back and add your company name first.</Notice>}
           <Section id="contacts" title="Sample contacts" note={marketLabel}>
             <Panel>
               {plan.proposal.audienceSummary && <div className={s.audience}>{plan.proposal.audienceSummary}</div>}
@@ -519,7 +519,7 @@ function NewCampaign() {
                   {p.location && <small className={s.where}>{p.location}</small>}
                 </div>
               ))}
-              {!plan.people.length && <p className={s.audience}>No sample came back. Try another market, or add a line about who buys from you.</p>}
+              {!plan.people.length && <p className={s.audience}>No sample came back. Try another market, or say who buys from you.</p>}
               {plan.total > 6 && <div className={sheet.cardFoot}><span>A sample of {plan.total.toLocaleString()}. Each one is checked against your do-not-contact list.</span></div>}
             </Panel>
           </Section>
@@ -537,7 +537,7 @@ function NewCampaign() {
             </div>
             <div className={s.control}>
               <label>Autopilot<span className={s.toggle}><input type="checkbox" aria-label="Autopilot" disabled={!!busy} checked={autopilot} onChange={(e) => setAutopilot(e.target.checked)} /><span aria-hidden="true" /></span></label>
-              <small>{autopilot ? "Finds, writes, sends and follows up. Pause any time." : "Finds people first, then waits for you to approve the list."}</small>
+              <small>{autopilot ? "Finds, writes, sends, follows up. Pause any time." : "Finds people, then waits for your OK."}</small>
             </div>
             {book === "raise" && <small className={s.legal}>First emails never mention round terms. Raising under Rule 506(b)? Check with your lawyer before writing to investors you don&apos;t know.</small>}
             {error && <Notice tone="warn" icon="alert">{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</Notice>}
@@ -553,7 +553,7 @@ function NewCampaign() {
   }
 
   return (
-    <Sheet title="New campaign" sub="Pick who to reach and add your website. You approve everything, then our team sets it up within 1 day."
+    <Sheet title="New campaign" sub="Your website is enough to start. We set it up within 1 day of your OK."
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />Tutorial · {WALKTHROUGH.length}</WatchButton>
         {usingProject && <Link className="btn btn-ghost btn-sm" href="/app/new?project=new" onClick={startFresh}><Icon name="plus" size="sm" />New project</Link>}
@@ -607,7 +607,7 @@ function NewCampaign() {
             <label>Buyer job titles
               <input value={roles} maxLength={324} onChange={e => setRoles(e.target.value)} placeholder="CFO, VP of Finance" aria-invalid={invalidRoles} />
             </label>
-            <small role="status">{invalidRoles ? "Enter up to four titles, each 80 characters or fewer." : "Separate titles with commas. Leave either field blank for suggestions."}</small>
+            <small role="status">{invalidRoles ? "Enter up to four titles, each 80 characters or fewer." : "Commas between titles. Leave it blank and we’ll suggest some."}</small>
           </div>}
           {details && !usingProject && <label className={s.companyRow}>
             <Icon name="company" size="sm" />
@@ -659,13 +659,13 @@ function NewCampaign() {
               : <button type="button" onClick={() => setEditSender(true)} title="Change who the emails are from"><PersonMark name={sender || "You"} photo={account.avatar} size={18} />{sender || "you"}</button>}
           </span>
           {!loaded ? null : account.ready.sending
-            ? <span><Icon name="shield" size="xs" />Nothing sends until you approve the plan.</span>
-            : <span><Icon name="shield" size="xs" />Next you review the brief. Our team finds the people and sets it up {SETUP_PROMISE}.</span>}
+            ? <span><Icon name="shield" size="xs" />Nothing sends without your OK.</span>
+            : <span><Icon name="shield" size="xs" />You check the brief next. Then we set it up {SETUP_PROMISE}.</span>}
         </div>
 
         {intent === "customers" && <details className={s.more}>
           <summary>Customer brief templates <Icon name="chevron-down" size="sm" /></summary>
-          <p className={s.templateNote}>An example replaces your description and market.</p>
+          <p className={s.templateNote}>Picking one replaces your description and market.</p>
           <div className={s.goals}>{audiences.slice(0, 4).map(a => templateButton(a))}
             <button type="button" className={s.goal} onClick={() => {
               setIntent("customers");
@@ -678,7 +678,7 @@ function NewCampaign() {
         </details>}
         </fieldset>
 
-        {busy === "plan" && <p role="status" className={s.pending}><Icon name="loader" size="sm" className="spin" />Finding matches and preparing a draft…</p>}
+        {busy === "plan" && <p role="status" className={s.pending}><Icon name="loader" size="sm" className="spin" />Finding people and drafting the email…</p>}
 
         {error && <p className={s.error} role="alert"><Icon name="alert" size="sm" />{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</p>}
 

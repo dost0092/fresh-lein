@@ -130,7 +130,7 @@ export function UpgradeProvider({ children }: { children: React.ReactNode }) {
             <button className={`btn btn-quiet btn-sm btn-icon ${s.close}`} onClick={() => setOpen(false)} aria-label="Close"><Icon name="x" size="md" /></button>
             <div className={s.lockMark}><Icon name="lock" size="lg" /></div>
             <h2 className={s.title}>Keep it <em>going.</em></h2>
-            <p className="muted" style={{ margin: "0 0 22px" }}>{reason || "Any plan or email pack opens every reply and keeps your campaigns sending."}</p>
+            <p className="muted" style={{ margin: "0 0 22px" }}>{reason || "Any plan or email pack opens every reply and keeps you sending."}</p>
             <PlanPicker />
             <p className={s.or}>Or add emails, no subscription</p>
             <TopupPicker />

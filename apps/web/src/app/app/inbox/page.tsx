@@ -191,7 +191,7 @@ export default function InboxPage() {
       <header className={sheet.head}>
         <div>
           <PageTitle>Inbox</PageTitle>
-          <p className={sheet.sub}>Autopilot drafts replies. You review and send them.{all.length >= 40 && " Showing recent conversations."}</p>
+          <p className={sheet.sub}>We draft the answer. You hit send.{all.length >= 40 && " Showing recent conversations."}</p>
         </div>
         {!empty && <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>}
       </header>
@@ -201,18 +201,18 @@ export default function InboxPage() {
         <div className={sheet.body}>
           <Section>
             <Panel>
-              <Blank icon="inbox" photo="focus" title="Your campaign inbox"
+              <Blank icon="inbox" photo="focus" title="No replies yet"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
-                FreshLien sorts replies by intent and drafts answers for you to review and send.
+                When someone writes back, it lands here with an answer drafted.
               </Blank>
             </Panel>
           </Section>
           <Section title="How replies are sorted">
             <Tiles items={[
-              { icon: "calendar", tone: "ok", tag: "Top of the list", title: "Wants a call", text: "Asked for a time. Your booking link is already in the draft." },
-              { icon: "success", tone: "signal", tag: "Answer first", title: "Interested", text: "Positive and wants more: the deck, the numbers or a brochure." },
-              { icon: "info", title: "Questions", tag: "Answer drafted", text: "Needs an answer before deciding. The draft answers from your offer." },
-              { icon: "pause", tone: "quiet", title: "Not now", tag: "Follow-ups stop", text: "A polite no, or later. Nobody gets chased after saying so." },
+              { icon: "calendar", tone: "ok", tag: "Top of the list", title: "Wants a call", text: "Asked for a time. Your booking link is in the draft." },
+              { icon: "success", tone: "signal", tag: "Answer first", title: "Interested", text: "Wants more: the deck, the numbers or a brochure." },
+              { icon: "info", title: "Questions", tag: "Answer drafted", text: "Has a question first. We drafted the answer." },
+              { icon: "pause", tone: "quiet", title: "Not now", tag: "Follow-ups stop", text: "A no, or a later. We leave them alone." },
             ]} />
           </Section>
         </div>
@@ -239,7 +239,7 @@ export default function InboxPage() {
           : list.length === 0 ? (
             <Empty icon="inbox" title={query ? "No matches" : filter === "all" ? "No replies yet" : "Nothing in this folder"}
               action={filter === "all" && !query ? <Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link> : <button className="btn btn-ghost btn-sm" onClick={() => { setFilter("all"); setQuery(""); }}>Show everything</button>}>
-              {filter === "all" && !query ? "New replies will appear here with a suggested answer." : "Try another search or folder."}
+              {filter === "all" && !query ? "New replies land here with an answer drafted." : "Try another search or folder."}
             </Empty>
           ) : list.map((r) => {
             const [tone, label] = SENTIMENT[r.sentiment];
@@ -273,7 +273,7 @@ export default function InboxPage() {
                 <ul className={s.lockFacts}>{current.card.facts.map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}</ul>
               ) : <p className={s.lockWhat}><b>{current.teaser}</b></p>}
               {current.card?.meta && <p className={s.lockMeta}>{current.card.meta}</p>}
-              <p>Their name, firm and message open with any plan or email pack, together with every reply after this one and a drafted answer ready to send.</p>
+              <p>Any plan or email pack opens this reply and every one after it, with an answer drafted.</p>
               <div className={s.lockActions}>
                 <Link href="/app/billing#emails" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Add emails</Link>
                 <Link href="/app/billing#plans" className="btn btn-ghost btn-sm">See plans</Link>

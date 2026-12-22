@@ -67,68 +67,68 @@ function useSteps(replies: number, open: boolean): Step[] {
     {
       id: "profile", icon: "user", title: "Your profile",
       line: "Who the emails come from.",
-      give: "Your name, company and what you offer.",
+      give: "Your name, company and what you sell.",
       does: ["Signs every email with your name", "Fills in your next campaign for you"],
-      get: "Emails that sound like you wrote them.",
+      get: "Emails that sound like you.",
       href: "/app/settings", cta: "Edit profile",
     },
     {
       id: "audience", icon: "launch", title: "Who to reach",
-      line: "Start with your website. Add a short description if we can’t identify your business.",
-      give: "Your website or a sentence about your offer and the businesses you want to reach.",
-      does: ["Reads your site and pulls out what you do, your market and stage", "Finds people who fit and checks every email address", "Writes a three-email sequence you can read before anything goes out"],
-      get: "A plan: how many people fit, a sample of who they are, and the exact emails.",
+      line: "Your website is enough to start.",
+      give: "Your website, or one sentence about what you sell.",
+      does: ["Reads your site and works out what you sell", "Finds people who fit and checks every email address", "Writes three emails you read before anything goes out"],
+      get: "A plan: how many people fit, who they are and the emails.",
       href: "/app/new", cta: started ? "Start another campaign" : "Start your first campaign",
       note: started ? `${p.campaigns} campaign${p.campaigns === 1 ? "" : "s"} so far` : "Your first 100 emails are free.",
     },
     {
       id: "room", icon: "deal-room", title: "Get your data room ready",
-      line: "When someone says “send me more”, you send one link.",
-      give: "Your deck, or ten minutes answering questions so we build one. Add financials, floor plans or anything else they'll ask for.",
-      does: ["Builds a clean deck from your answers, and never invents a number", "Keeps every file in folders, with what each viewer can see", "Gives each prospect their own tracked link"],
-      get: "A private room, and later: who opened it, which files, and which slides they read longest.",
+      line: "They say “send me more”. You send one link.",
+      give: "Your deck, or ten minutes of answers so we can build one. Add anything else they’ll ask for.",
+      does: ["Builds a clean deck from your answers, and never invents a number", "Keeps your files in folders, and you pick what people see", "Gives each prospect their own tracked link"],
+      get: "A private room, and who read what for how long.",
       href: "/app/room", cta: p.rooms ? "Open your data room" : "Create your data room",
       note: p.links ? `${p.links} link${p.links === 1 ? "" : "s"} shared` : undefined,
     },
     {
       id: "booking", icon: "calendar", title: "Add your booking link",
-      line: "The fastest way from a reply to a call.",
+      line: "So a reply turns into a call.",
       give: "Your Calendly or Cal.com link.",
       does: ["Puts it in every drafted reply to someone interested", "Lets people pick a time without back-and-forth"],
-      get: "Calls on your calendar instead of email threads.",
+      get: "Calls on your calendar, not more email.",
       href: "/app/integrations?connect=booking", cta: p.booking ? "Change booking link" : "Add booking link",
     },
     {
       id: "launch", icon: "send", title: "Launch campaign",
-      line: "Approve it once. We set it up within 1 day, then it runs on its own.",
+      line: "Say yes once. We set it up within 1 day, then it runs.",
       give: "A pace: how many emails a day. Start around 30.",
       does: ["Sends from warmed inboxes, spread through the day", "Follows up twice, a few days apart, with something new to say", "Stops for anyone who replies or opts out, and when your emails run out"],
-      get: "A steady flow of replies, without you touching it.",
+      get: "Replies, without the daily grind.",
       href: "/app/campaigns", cta: "See your campaigns",
     },
     {
       id: "replies", icon: "reply", title: "First replies",
-      line: "The part that matters. You stay in the conversation.",
+      line: "The good part.",
       give: "A few minutes a day.",
-      does: ["Sorts every answer: interested, a question, or not now", "Drafts your reply with your booking link and data room in it", "Lists interested people together so you call them first"],
-      get: "Meetings with people who already want to talk.",
+      does: ["Sorts every answer: interested, a question, or not now", "Drafts your reply with your booking link and data room in it", "Puts the interested people first"],
+      get: "Calls with people who want to talk.",
       href: "/app/inbox", cta: replies ? `Answer ${replies} ${replies === 1 ? "reply" : "replies"}` : "Open the inbox",
       note: replies ? `${replies} waiting for you` : undefined,
     },
     {
       id: "alerts", icon: "notify", title: "Get alerts where you work",
-      line: "Hear about a reply or a room visit within the minute.",
+      line: "Know when someone replies or opens your room.",
       give: "A Slack incoming-webhook link.",
       does: ["Posts every interested reply to your channel", "Tells you when someone opens your data room"],
-      get: "No reply waits overnight.",
+      get: "No reply gets missed.",
       href: "/app/integrations?connect=slack", cta: p.alerts ? "Manage alerts" : "Connect Slack",
     },
     {
       id: "learn", icon: "pitch-lab", title: "See what works",
-      line: "Keep the angle that gets answers.",
+      line: "Keep what gets answers.",
       give: "A look once a week.",
       does: ["Reply and interest rates per campaign", "Which slides prospects read longest in your room", "A one-page PDF report you can share"],
-      get: "A pitch that gets better every week.",
+      get: "A pitch that keeps getting better.",
       href: "/app/analytics", cta: "Open analytics",
     },
   ];
@@ -244,8 +244,8 @@ export function GuidePanel({ replies }: { replies: number }) {
         <header className={s.panelHead}>
           <div>
             <p className={s.eyebrow}>Guide</p>
-            <h2 id="guide-title" className={s.title}>From your website to your first calls.</h2>
-            <p className={s.sub}>What you give, what FreshLien does, and what you get back at each step. Most people are set up in fifteen minutes.</p>
+            <h2 id="guide-title" className={s.title}>From your website to your first call.</h2>
+            <p className={s.sub}>What you give, what we do, what you get.</p>
           </div>
           <button type="button" className={s.close} onClick={close} aria-label="Close guide"><Icon name="x" size="sm" /></button>
         </header>
@@ -270,7 +270,7 @@ export function GuidePanel({ replies }: { replies: number }) {
 
         <footer className={s.panelFoot}>
           <Icon name="shield" size="sm" />
-          <p>You can read every email before launch and pause any campaign in one click. Stuck? <Link href="/book" onClick={() => setOpen(false)}>Book 30 minutes with us</Link>.</p>
+          <p>You read the emails before launch and can pause any time. Stuck? <Link href="/book" onClick={() => setOpen(false)}>Book 30 minutes with us</Link>.</p>
         </footer>
       </div>
     </>

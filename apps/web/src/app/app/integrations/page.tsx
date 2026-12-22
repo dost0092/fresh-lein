@@ -29,7 +29,7 @@ const HELP: Record<Row["kind"], { label: string; placeholder: string; steps: str
   },
   booking: {
     label: "Your booking link", placeholder: "https://calendly.com/you/intro", test: false,
-    steps: ["Copy your Calendly, Cal.com or Google Calendar booking link.", "Paste it here.", "Every drafted reply offers it instead of suggesting days."],
+    steps: ["Copy your Calendly, Cal.com or Google Calendar booking link.", "Paste it here.", "It goes into every drafted reply."],
   },
 };
 
@@ -135,7 +135,7 @@ export default function Integrations() {
       <div className={a.pageHead}>
         <div>
           <PageTitle>Integrations</PageTitle>
-          <p className={a.pageSub}>Send replies where your team already works. Connect in under a minute.</p>
+          <p className={a.pageSub}>Get replies where you already work.</p>
         </div>
       </div>
 
@@ -186,7 +186,7 @@ export default function Integrations() {
           <div className={s.mcpText}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Mark name="MCP" size={36} /><span className={s.cat}>Developers</span></div>
             <h2>MCP server</h2>
-            <p>Ask Claude, Cursor or any MCP client about your campaigns, replies and interested people. It can read; it can&apos;t send or spend.</p>
+            <p>Ask Claude, Cursor or any MCP client about your campaigns. It can read. It can&apos;t send or spend.</p>
             {operator ? <ol>
               <li>Set <code>FRESHLIEN_MCP_TOKEN</code> in the deployment&apos;s environment.</li>
               <li>Paste this config into your MCP client, using that token.</li>
@@ -227,7 +227,7 @@ export default function Integrations() {
         })}
       </div>
       {!live.length && !soon.length && (cat === "Connected" && !q
-        ? <div className="muted" style={{ marginTop: 24, display: "grid", gap: 12, justifyItems: "start" }}><b style={{ color: "var(--fg)" }}>No apps connected yet</b><span>Connect Slack, a webhook or your booking link and it shows up here.</span><button type="button" className="btn btn-signal btn-sm" onClick={() => setCat("All")}>See all apps</button></div>
+        ? <div className="muted" style={{ marginTop: 24, display: "grid", gap: 12, justifyItems: "start" }}><b style={{ color: "var(--fg)" }}>No apps connected yet</b><span>Connect Slack, a webhook or your booking link.</span><button type="button" className="btn btn-signal btn-sm" onClick={() => setCat("All")}>See all apps</button></div>
         : <p className="muted" style={{ marginTop: 24 }}>Nothing matches. Try another search or category.</p>)}
 
       {open && open.connect && (

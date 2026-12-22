@@ -101,7 +101,7 @@ export default function PipelinePage() {
 
   return (
     <Sheet width="wide" eyebrow={project ? project.name : "All projects"} title="Pipeline"
-      sub={scoped.length ? `${scoped.length.toLocaleString()} recent conversations from ${companyCount(scoped).toLocaleString()} ${companyCount(scoped) === 1 ? "company" : "companies"}, sorted by how close they are to a yes.` : "Autopilot sorts your latest replies by stage."}
+      sub={scoped.length ? `${scoped.length.toLocaleString()} recent conversations from ${companyCount(scoped).toLocaleString()} ${companyCount(scoped) === 1 ? "company" : "companies"}, sorted by how close they are to a yes.` : "Who’s close to a yes."}
       actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export filtered people" disabled={!exportable.length}><Icon name="export" size="sm" />Export</button>}>
 
       <DemoBanner show={replies.demo || campaigns.demo} />
@@ -111,27 +111,27 @@ export default function PipelinePage() {
         <>
           <Section>
             <Panel>
-              <Blank icon="kanban" photo="handshake" title="Track conversations by stage"
+              <Blank icon="kanban" photo="handshake" title="No conversations yet"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
-                Everyone who answers lands here, sorted by how close they are to a yes. Move them along as the conversation goes.
+                Everyone who answers lands here, closest to a yes first.
               </Blank>
             </Panel>
           </Section>
           <Section title="The stages">
             <Tiles min={240} items={([
-              { st: "replied", icon: "reply", d: "Answered, but hasn't said yes yet. Your autopilot drafts the follow-up." },
+              { st: "replied", icon: "reply", d: "Answered, but no yes yet. The follow-up is drafted." },
               { st: "interested", icon: "success", tone: "signal", d: "Wants more. Offer a time while it's warm." },
               { st: "call", icon: "calendar", tone: "ok", d: "A call is on the calendar." },
               { st: "diligence", icon: "deal-room", d: kinds[0] === "property" ? "Coming to see it. Share the brochure and floor plans." : "Looking closer. Share the data room." },
               { st: "won", icon: "check", tone: "ok", d: kinds[0] === "property" ? "An offer is on the table." : kinds[0] === "raise" ? "They're in." : "They signed." },
-              { st: "passed", icon: "pause", tone: "quiet", d: "Not now, or not a fit. Follow-ups stop on their own." },
+              { st: "passed", icon: "pause", tone: "quiet", d: "Not now, or not a fit. Follow-ups stop." },
             ] as { st: Stage; icon: IconName; tone?: "signal" | "ok" | "quiet"; d: string }[]).map((x, i) => ({ icon: x.icon, tone: x.tone, tag: `Stage ${i + 1}`, title: L[x.st], text: x.d }))} />
           </Section>
         </>
       ) : (<>
       {due > 0 && (
         <Notice icon="reply" tone="warn" action={<Link href={`/app/inbox?id=${encodeURIComponent(waiting[0].id)}`} className="btn btn-signal btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
-          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> Review the conversation and send a reply when you’re ready.
+          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> Have a look and write back.
         </Notice>
       )}
 
@@ -152,10 +152,10 @@ export default function PipelinePage() {
         {loading ? (
           <div className={s.pad}><Skeleton h={44} /><Skeleton h={44} /><Skeleton h={44} /></div>
         ) : !groups.length ? (
-          <Blank icon="kanban" title={scoped.length ? "Nobody matches" : "Track conversations by stage"}
+          <Blank icon="kanban" title={scoped.length ? "Nobody matches" : "No conversations yet"}
             actions={scoped.length ? <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); setOnly(null); }}>Clear filters</button>
               : <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>}>
-            {scoped.length ? "Try another name, or clear the stage filter." : "Start a campaign and your autopilot writes to the right people. Each one who answers lands here, sorted by how close they are to a yes."}
+            {scoped.length ? "Try another name, or clear the stage filter." : "Start a campaign. Everyone who answers lands here, closest to a yes first."}
           </Blank>
         ) : groups.map((g) => {
           const isClosed = closed.has(g.st) && !only && !q;

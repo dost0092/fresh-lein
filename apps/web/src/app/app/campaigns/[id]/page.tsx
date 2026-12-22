@@ -69,7 +69,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
       <div className={s.missing}>
         <span className="icon-tile icon-tile-lg"><Icon name="campaign" size="lg" /></span>
         <h1 style={{ margin: 0, fontSize: 22 }}>Campaign not found</h1>
-        <p className="muted" style={{ margin: 0 }}>Check the campaign link and the account you’re signed in to.</p>
+        <p className="muted" style={{ margin: 0 }}>Check the link, and that you’re in the right account.</p>
         <Link href="/app/campaigns" className="btn btn-ghost btn-sm"><Icon name="arrow-left" size="sm" /> All campaigns</Link>
       </div>
     );
@@ -106,7 +106,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
       const res = await workspaceFetch(`/api/campaigns/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: on ? "autopilot-on" : "autopilot-off" }) });
       if (!res.ok) throw new Error((await res.json()).error ?? "Couldn't update.");
       remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, autopilot: on } : x)) ?? null);
-      setNote(on ? "Autopilot on: new leads are approved and emailed without waiting for you." : "Autopilot off: new leads wait for your review before they're emailed.");
+      setNote(on ? "Autopilot on. New people get emailed without waiting for you." : "Autopilot off. New people wait for your OK.");
     } catch (e) { setNote((e as Error).message); } finally { setBusy(false); }
   }
 
@@ -131,7 +131,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
 
   const rate = c.contacted ? `${pct(c.replies, c.contacted)} reply rate` : "None yet";
   const nodes: { id: NodeId; name: string; hint: string }[] = [
-    { id: "activity", name: "Activity", hint: "Who answered, and the email they got" },
+    { id: "activity", name: "Activity", hint: "Who wrote back" },
     { id: "brief", name: "Brief", hint: "What you asked for" },
     { id: "audience", name: "Audience", hint: locked ? `${locked} locked` : "People found" },
     { id: "emails", name: "Emails", hint: "The sequence and its wording" },
@@ -155,7 +155,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           </div>
           <div className={s.actions}>
             <StatusBadge automatic={c.autopilot} status={c.status} />
-            <label className="btn btn-ghost btn-sm" style={{ gap: 8 }} title="Autopilot approves new leads and keeps sending at your daily pace">
+            <label className="btn btn-ghost btn-sm" style={{ gap: 8 }} title="Autopilot approves new people and keeps sending at your daily pace">
               <input type="checkbox" checked={c.autopilot === true} disabled={busy} onChange={(e) => setAutopilot(e.target.checked)} /> Autopilot
             </label>
             {(c.status === "active" || c.status === "paused" || c.status === "launching") && (
@@ -260,7 +260,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                   </div>
                 ))}
               </div>
-            </>) : <p className={s.note}>{c.status === "review" ? "See the review section above for matches and first emails." : <>People appear here as they answer. <button type="button" className="link" onClick={() => setOpen("activity")}>Open Activity</button></>}</p>}
+            </>) : <p className={s.note}>{c.status === "review" ? "The people and first emails are above." : <>People show up here as they answer. <button type="button" className="link" onClick={() => setOpen("activity")}>Open Activity</button></>}</p>}
             {locked > 0 && (
               <div className={`${s.list} ${s.lockedList}`}>
                 {Array.from({ length: 5 }, (_, i) => (
@@ -272,7 +272,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                 <div className={s.lockedOverlay}>
                   <Icon name="lock" size="lg" />
                   <strong>{locked} more people, waiting</strong>
-                  <p>They match your brief. Upgrade and your autopilot emails them on the same sequence.</p>
+                  <p>They fit your brief. Upgrade and they get the same emails.</p>
                   <button className="btn btn-signal btn-sm" onClick={unlock}>Unlock {locked}</button>
                 </div>
               </div>
@@ -287,9 +287,9 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
               <>
                 <div className={s.seq}>{p.emailPlan.map((e, i) => <div key={i} className={s.seqRow}><span className={s.seqDay}>Day {e.day}</span><span>{e.angle}</span></div>)}</div>
                 {p.sampleFirstEmail && <div className={s.mail}><div className={s.mailHead}>{p.sampleFirstEmail.subject}</div><div className={s.mailBody}>{p.sampleFirstEmail.body}</div></div>}
-                <p className={s.note}>Each email is personalised per person. Follow-ups stop the moment someone replies.</p>
+                <p className={s.note}>Changed for each person. A reply stops the follow-ups.</p>
               </>
-            ) : <p className={s.note}>Every email is written for the person it goes to. Follow-ups stop the moment someone replies.</p>}
+            ) : <p className={s.note}>Each one is written for one person. A reply stops the follow-ups.</p>}
             <CopyEditor id={id} />
           </>
         )}
@@ -302,7 +302,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
               <div className={s.kvRow}><span>Daily limit</span><span>{c.dailyPace ? `Up to ${c.dailyPace} emails` : c.dailyBudgetUsd != null ? `$${c.dailyBudgetUsd}` : "Not set"}</span></div>
               <div className={s.kvRow}><span>Status</span><StatusBadge automatic={c.autopilot} status={c.status} /></div>
             </div>
-            <p className={s.note}>Emails go out gradually during working hours in each person’s time zone, a few at a time, the way a person would send them.</p>
+            <p className={s.note}>A few at a time, in work hours, in each person’s time zone.</p>
             {locked > 0 && <button className="btn btn-signal" onClick={unlock}><Icon name="lock" size="sm" /> Send to the other {locked}</button>}
           </>
         )}
@@ -311,7 +311,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           <>
             <div><h2 className={s.panelTitle}>{c.metricsUnavailable ? "Replies unavailable" : `${c.replies} replies · ${c.interested} interested`}</h2></div>
             <StepPerformanceTable id={id} />
-            <p className={s.note}>{c.metricsUnavailable ? "Refresh campaign metrics to check for new replies." : c.replies ? "Replies are sorted by intent in your inbox. Autopilot drafts an answer for you to review." : "You’ll see responses here as soon as they arrive."}</p>
+            <p className={s.note}>{c.metricsUnavailable ? "Refresh to check for new replies." : c.replies ? "They’re sorted in your inbox, with answers drafted." : "Replies land here."}</p>
             <Link href="/app/inbox" className="btn btn-primary btn-sm" style={{ justifySelf: "start" }}><Icon name="reply" size="sm" /> Open inbox</Link>
           </>
         )}

@@ -13,7 +13,7 @@ export function DemoBanner({ show, spaced, always }: { show: boolean; /** For pa
   return (
     <div className={s.demoBanner} data-spaced={spaced || undefined} data-always={always || undefined} role="note">
       <span className={s.demoTag}>Sample</span>
-      <span>Fictional people and results. Nothing here sends. Your own data replaces it when you start a campaign.</span>
+      <span>Made-up people and results. Nothing here sends. Start a campaign and yours takes over.</span>
       <button type="button" className="btn btn-ghost btn-xs" onClick={() => setSampleHidden(true)}>Hide sample</button>
     </div>
   );

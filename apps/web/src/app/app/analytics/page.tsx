@@ -35,7 +35,7 @@ function AnalyticsPage() {
   const setView = (v: string) => router.replace(v === "lab" ? "/app/analytics?view=lab" : "/app/analytics", { scroll: false });
 
   return (
-    <Sheet title="Analytics" sub="How your outreach is performing, and what to change in the pitch next."
+    <Sheet title="Analytics" sub="What’s working, and what to change."
       actions={<>
         <Seg label="View" value={view} onChange={setView} options={[{ id: "perf", label: "Performance" }, { id: "lab", label: "Pitch lab" }]} />
         <Link href="/app/report" className="btn btn-ghost btn-sm"><Icon name="file" size="sm" />PDF report</Link>
@@ -102,20 +102,20 @@ function Performance() {
       <>
         <Section>
           <Panel>
-            <Blank icon="pitch-lab" photo="fundraising" title="Track campaign performance"
+            <Blank icon="pitch-lab" photo="fundraising" title="Nothing to count yet"
               actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
-              Once a campaign is live, this page shows emails sent, replies and who is interested.
+              Start a campaign and the numbers show up here.
             </Blank>
           </Panel>
         </Section>
         <Section title="What you'll see here">
           <Tiles min={240} items={[
-            { icon: "volume", title: "Replies", text: "How many people you reached and how many answered." },
-            { icon: "target", title: "Where people drop off", text: "From emailed to replied to interested." },
-            { icon: "campaign", title: "Best campaigns", text: "Ranked by reply rate, so you know which pitch to keep." },
-            { icon: "budget", title: "What a reply costs", text: "Spend divided by replies, and by people who want to talk." },
-            { icon: "pitch-lab", tone: "signal", tag: "Sample", title: "Pitch lab", text: "See a sample of how angles are compared, and which slides lose readers.", href: "/app/analytics?view=lab", foot: <>Open pitch lab<Icon name="arrow-right" size="xs" /></> },
-            { icon: "report", title: "PDF report", text: "One page for your board, partners or clients.", href: "/app/report", foot: <>Open report<Icon name="arrow-right" size="xs" /></> },
+            { icon: "volume", title: "Replies", text: "How many you wrote to, how many wrote back." },
+            { icon: "target", title: "Where people drop off", text: "Emailed, replied, interested." },
+            { icon: "campaign", title: "Best campaigns", text: "Best reply rate first, so you know what to keep." },
+            { icon: "budget", title: "What a reply costs", text: "What you spent for each one." },
+            { icon: "pitch-lab", tone: "signal", tag: "Sample", title: "Pitch lab", text: "Which pitch wins, and where readers drop off. Sample data.", href: "/app/analytics?view=lab", foot: <>Open pitch lab<Icon name="arrow-right" size="xs" /></> },
+            { icon: "report", title: "PDF report", text: "One page to share.", href: "/app/report", foot: <>Open report<Icon name="arrow-right" size="xs" /></> },
           ]} />
         </Section>
       </>
@@ -207,7 +207,7 @@ function Performance() {
         <Panel>
           <Field label="Total spend" help="Reported campaign spend across all time."><span className={sheet.value}>${data.spendUsd.toLocaleString()}</span></Field>
           <Field label="Cost per reply"><span className={sheet.value}>{data.replied ? `$${(data.spendUsd / data.replied).toFixed(2)}` : "–"}</span></Field>
-          <Field label="Cost per interested person" help="What one real conversation cost you."><span className={sheet.value}>{data.interested ? `$${(data.spendUsd / data.interested).toFixed(2)}` : "–"}</span></Field>
+          <Field label="Cost per interested person" help="What one real conversation cost."><span className={sheet.value}>{data.interested ? `$${(data.spendUsd / data.interested).toFixed(2)}` : "–"}</span></Field>
         </Panel>
       </Section>
     </>

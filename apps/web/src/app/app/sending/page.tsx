@@ -100,7 +100,7 @@ export default function SendingPage() {
       </form>
       {blockErr && <p className="field-error" role="alert" style={{ margin: "0 16px 12px" }}><Icon name="alert" size="sm" />{blockErr}</p>}
       {listError ? <div role="alert" style={{ padding: 16 }}>Couldn’t load blocked contacts. <button className="btn btn-ghost btn-xs" onClick={() => void load()}>Retry</button></div> : blocked === null ? <div style={{ padding: 16 }}><Skeleton h={60} /></div> : blocked.length === 0 ? (
-        <Blank icon="block" title="Nobody blocked yet">Add competitors, current clients or anyone who asked not to hear from you. Use a domain to block everyone at a company.</Blank>
+        <Blank icon="block" title="Nobody blocked yet">Competitors, current clients, anyone who said no. Add a domain to block a whole company.</Blank>
       ) : (
         <ul className={s.blockList}>
           {blocked.map((b) => (
@@ -116,7 +116,7 @@ export default function SendingPage() {
   );
 
   return (
-    <Sheet title="Sending" sub={operator ? "Balance, mailboxes and the rules every campaign follows." : "How your emails go out, and the people and companies they never reach."}>
+    <Sheet title="Sending" sub={operator ? "Your balance, your mailboxes and who we never email." : "How your emails go out, and who we never email."}>
       <DemoBanner show={Boolean(o?.demo)} />
 
       {operator && (o?.error ? <InlineError title="Couldn’t load sending" onRetry={load}>{o.error}</InlineError> : (
@@ -132,7 +132,7 @@ export default function SendingPage() {
               <div className={sheet.cardFoot} style={{ display: "block", background: "var(--bg-2)", padding: "16px 20px" }}>
                 {!d ? <Skeleton h={200} /> : chart.some((c) => c.emails > 0)
                   ? <AreaChart data={chart} series={[{ key: "emails", label: "Emails", color: "var(--series-1)", area: true }]} height={200} ariaLabel="Emails sent per day, last 30 days" />
-                  : <Blank icon="send" title="Nothing sent yet">Your first campaign’s emails show up here day by day.</Blank>}
+                  : <Blank icon="send" title="Nothing sent yet">Your first emails show up here.</Blank>}
               </div>
             </Panel>
           </Section>
@@ -140,7 +140,7 @@ export default function SendingPage() {
           <Section title="Mailboxes" note={d?.warmup ? `new ones warm up for ${d.warmup.days} days` : undefined}>
             <Panel>
               {!d ? <div style={{ padding: 16 }}><Skeleton h={120} /></div> : d.mailboxes.length === 0 ? (
-                <Blank icon="mail" title="No mailboxes yet">They’re set up and warmed automatically with your first campaign.</Blank>
+                <Blank icon="mail" title="No mailboxes yet">We set them up with your first campaign.</Blank>
               ) : (
                 <div className="table-wrap">
                   <table className={sheet.table}>
@@ -165,13 +165,13 @@ export default function SendingPage() {
 
           <Section title="Sender">
             <Panel>
-              <Field label="Sender name" help="How your name appears in the recipient’s inbox.">
+              <Field label="Sender name" help="What people see in their inbox.">
                 <form onSubmit={saveSender} style={{ display: "flex", gap: 8, width: "100%", maxWidth: 320 }}>
                   <input className="input" value={sender} onChange={(e) => setSender(e.target.value)} placeholder="Jane from Acme" maxLength={60} aria-label="Sender name" style={{ flex: 1, minWidth: 0 }} />
                   <button className="btn btn-signal btn-sm" type="submit" disabled={savingSender || sender.trim().length < 2}>{savingSender ? <Icon name="loader" size="sm" className="spin" /> : "Save"}</button>
                 </form>
               </Field>
-              <Field label="Live events" help={d?.live ? "Every reply is saved as it lands. People who ask to be forgotten are erased automatically." : "Replies and booked calls arrive the moment they happen, instead of on refresh."}>
+              <Field label="Live events" help={d?.live ? "Replies are saved as they land. Anyone who asks to be forgotten is erased." : "See replies and booked calls right away, no refresh."}>
                 {d?.live ? <Tag tone="ok" live>Connected</Tag> : (
                   <button className="btn btn-ghost btn-sm" onClick={connect} disabled={connecting || !d}>{connecting ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="webhook" size="sm" />}Connect</button>
                 )}
@@ -187,10 +187,10 @@ export default function SendingPage() {
 
       <Section title="How your emails go out">
         <Tiles min={230} items={[
-          { icon: "mail-check", tone: "ok", tag: "Deliverability", title: "Warmed-up mailboxes", text: "Sent from dedicated addresses that warm up before full volume, so your own inbox stays clean." },
-          { icon: "budget", title: "A daily cap", text: "A few at a time, inside the budget you set. It stops on its own when your emails run out." },
-          { icon: "followup", title: "Two follow-ups, then quiet", text: "A reply or an opt-out ends that person’s sequence at once." },
-          { icon: "shield", tone: "signal", title: "Opt-outs honoured", text: "Anyone who unsubscribes is added to the list below automatically, for every campaign." },
+          { icon: "mail-check", tone: "ok", tag: "Deliverability", title: "Warmed-up mailboxes", text: "We send from separate addresses, warmed up first. Your own inbox stays out of it." },
+          { icon: "budget", title: "A daily cap", text: "A few at a time, up to your limit. Stops when your emails run out." },
+          { icon: "followup", title: "Two follow-ups, then quiet", text: "A reply or an opt-out ends it." },
+          { icon: "shield", tone: "signal", title: "Opt-outs honoured", text: "Unsubscribe once and no campaign of yours writes to them again." },
         ]} />
       </Section>
 

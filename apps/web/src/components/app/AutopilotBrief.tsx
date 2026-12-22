@@ -70,10 +70,10 @@ export function AutopilotBrief({ owner, project, ready, canSearch, preview }: { 
       </div>
       <p id="brief-status" aria-live="polite" className={h.status}>
         {!manual && website && !domain ? "Enter a public website like example.com."
-          : manual && brief && !valid ? "Add a few more words about who you want to reach."
+          : manual && brief && !valid ? "Say a bit more about who you want to reach."
           : scan ? "Next: suggested buyers for " + domain
           : valid && !domain ? `${goals[goal].label} in ${markets.find((m) => m.id === market)?.label}${book === "raise" ? " · " + stage : ""}`
-          : goals[goal].hint + " Nothing sends without your approval."}
+          : goals[goal].hint + " Nothing sends without your OK."}
       </p>
     </form>
     {preview && <CampaignExample goal={goal} />}

@@ -4,14 +4,14 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import s from "./auth.module.css";
 
-const POINTS = ["Review every campaign before it sends", "Follow-ups stop on reply"];
+const POINTS = ["Nothing sends without your OK", "A reply stops the follow-ups"];
 
 /** The product itself, on the same indigo stage as the landing page. Shows what they typed, live. */
 function Stage({ goal }: { goal: string }) {
   return (
     <div className={s.panel}>
       <p className={s.kicker}>Customer outreach</p>
-      <h2 className={s.panelTitle}>Find customers for what you built.</h2>
+      <h2 className={s.panelTitle}>You built it. We’ll find the customers.</h2>
       <figure className={s.shot}>
         <div className={s.browser}>
           <div className={s.browserBar} aria-hidden="true">

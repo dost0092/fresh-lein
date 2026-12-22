@@ -5,12 +5,12 @@ import { SectionHead } from "./SectionHead";
 import s from "./story.module.css";
 
 const tools = [
-  { id: "slack", marks: ["slack"], title: "Slack", body: "Get a channel notification when a prospect replies.", setup: "Create an incoming webhook for your channel. Paste its URL in FreshLien and send a test message." },
-  { id: "booking", marks: ["calendly", "cal"], title: "Calendly & Cal.com", body: "Include your booking page in suggested replies.", setup: "Copy your public event link into Integrations. Review the draft in your inbox before you send it." },
-  { id: "mcp", marks: ["mcp", "claude", "cursor"], title: "Claude & Cursor", body: "Ask your assistant about replies, campaigns and interested people over MCP.", setup: "Use the MCP server address and credentials from Integrations in your client. Your assistant can read results. Sending and launching stay in FreshLien." },
-  { id: "sheets", marks: ["sheets"], title: "Google Sheets", body: "Export leads as CSV for your team’s spreadsheet.", setup: "Filter Interested by company or campaign, export the CSV, then import it in Sheets. Export again when you need an updated list." },
-  { id: "report", marks: ["pdf"], title: "PDF reports", body: "Share campaign results without sharing your inbox.", setup: "Choose Client summary to hide contact details, campaign names and spend. Use Save as PDF in the print window." },
-  { id: "webhook", marks: ["webhook"], title: "Webhooks", body: "Send reply and interest events to your own system.", setup: "Connect a receiving URL in Integrations. Check that your system receives the test event before using it for team alerts." },
+  { id: "slack", marks: ["slack"], title: "Slack", body: "A ping when someone replies.", setup: "Create an incoming webhook for your channel. Paste its URL in FreshLien and send a test message." },
+  { id: "booking", marks: ["calendly", "cal"], title: "Calendly & Cal.com", body: "Your booking link, already in the reply.", setup: "Copy your public event link into Integrations. Review the draft in your inbox before you send it." },
+  { id: "mcp", marks: ["mcp", "claude", "cursor"], title: "Claude & Cursor", body: "Ask it who replied this week.", setup: "Use the MCP server address and credentials from Integrations in your client. Your assistant can read results. Sending and launching stay in FreshLien." },
+  { id: "sheets", marks: ["sheets"], title: "Google Sheets", body: "Your leads as a CSV.", setup: "Filter Interested by company or campaign, export the CSV, then import it in Sheets. Export again when you need an updated list." },
+  { id: "report", marks: ["pdf"], title: "PDF reports", body: "Share the results, not your inbox.", setup: "Choose Client summary to hide contact details, campaign names and spend. Use Save as PDF in the print window." },
+  { id: "webhook", marks: ["webhook"], title: "Webhooks", body: "Send replies to your own system.", setup: "Connect a receiving URL in Integrations. Check that your system receives the test event before using it for team alerts." },
 ];
 
 function Mark({ id }: { id: string }) {
@@ -35,9 +35,9 @@ export function Network({ guide = false, approved = false }: { guide?: boolean; 
       <div className="container">
         {guide ? <header className={s.intro}>
           <p>Integrations &amp; MCP</p>
-          <h1>Where your replies go next</h1>
-          <span>Connect your calendar, alert your team or take campaign results into a meeting.</span>
-        </header> : <SectionHead title="Keep your tools connected." sub="Get replies in Slack, share a calendar link and bring campaign results into your team’s reports.">
+          <h1>Works with what you use</h1>
+          <span>Get replies where you already work.</span>
+        </header> : <SectionHead title="Works with what you use" sub="Replies in Slack. Your booking link in every draft.">
           <Link href="/integrations" className="btn btn-ghost">Explore integrations <ArrowRight size={15} /></Link>
         </SectionHead>}
         <div className={s.tools}>

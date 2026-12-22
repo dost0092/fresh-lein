@@ -226,7 +226,7 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
       ) : (
         <div className={s.emailNote}>
           <Icon name="draft" size="sm" />
-          <span>Each first email is written for the person from their role and company. You'll read them, with the full lead list, before anything sends.</span>
+          <span>Each first email is written for one person. You read them, with the full list, before anything sends.</span>
         </div>
       )}
 
@@ -422,7 +422,7 @@ export function AgentChat() {
       update({
         state: "launched",
         campaignId: json.campaignId,
-        note: "Autopilot is on. We're finding the people now; first emails go out within a few hours and replies land in your inbox.",
+        note: "Autopilot is on. We’re finding people now. First emails go out within a few hours.",
       });
     } catch (e) {
       update({ state: "error", note: (e as Error).message });
@@ -468,7 +468,7 @@ export function AgentChat() {
             <div className={s.helloInner}>
               <span className="eyebrow-brand fade-up">{ws.campaigns.length === 0 ? "Autopilot" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} in your workspace`}</span>
               <h1 className={`${s.helloTitle} fade-up`}>{first ? `${first}, who do you want to reach?` : "Who do you want to reach?"}</h1>
-              <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Describe your audience or choose a starting point. Review the matches and emails before you launch.</p>
+              <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Say it in your own words. Nothing sends until you approve.</p>
               <div className={s.suggestions}>
                 {suggestions.map(({ icon, title, text }) => (
                   <button key={title} className={s.suggestion} onClick={() => send(text)}>
@@ -513,7 +513,7 @@ export function AgentChat() {
                 case "result": return <ResultCard key={i} r={it.result} />;
                 case "proposal": return <ProposalCard key={i} item={it} onLaunch={(bud, v) => launch(i, bud, v)} />;
                 case "error": return <div key={i} className={`${s.error} fade-up`}>{it.text}</div>;
-                case "stopped": return <div key={i} className={`${s.stopped} fade-up`}><Icon name="stop" size="xs" />Stopped. Send a message to pick up where it left off.</div>;
+                case "stopped": return <div key={i} className={`${s.stopped} fade-up`}><Icon name="stop" size="xs" />Stopped. Send a message to carry on.</div>;
                 default: return null;
               }
             })}

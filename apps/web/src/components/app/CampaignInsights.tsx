@@ -32,7 +32,7 @@ export function StepPerformanceTable({ id }: { id: string }) {
   const { data, demo, error } = useInsights(id);
   if (error) return <p className={s.muted}>{error}</p>;
   if (!data) return <Skeleton h={120} />;
-  if (!data.steps.length) return <p className={s.muted}>Numbers per email appear once the first emails go out.</p>;
+  if (!data.steps.length) return <p className={s.muted}>Numbers show up once the first emails go out.</p>;
   const best = Math.max(...data.steps.map((x) => x.reply_rate_pct ?? (x.emails_sent ? (x.replies / x.emails_sent) * 100 : 0)), 0.0001);
   return (
     <div className={s.steps}>
@@ -75,7 +75,7 @@ export function CopyEditor({ id }: { id: string }) {
     setSaving(false);
     if (!r.ok) { toast({ tone: "danger", title: "Couldn’t save", body: j.error }); return; }
     setWarnings(j.data?.warnings ?? []);
-    toast({ tone: "ok", title: j.demo ? "Saved (demo)" : "First email updated", body: mode === "my_copy" ? "New emails use your copy, filled in per person." : "Your autopilot writes each new email from your guidance." });
+    toast({ tone: "ok", title: j.demo ? "Saved (demo)" : "First email updated", body: mode === "my_copy" ? "New emails use your words, filled in for each person." : "Autopilot follows your notes from here." });
   }
 
   if (error) return <p className={s.muted}>{error}</p>;
@@ -92,11 +92,11 @@ export function CopyEditor({ id }: { id: string }) {
       <textarea
         className="input" rows={mode === "my_copy" ? 8 : 5} value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000}
         aria-label={mode === "my_copy" ? "Email body" : "Guidance for Autopilot"}
-        placeholder={mode === "my_copy" ? "Hi {{first_name}}, …" : "What to stress, what to avoid, the one ask. Your autopilot writes each email from this and the person’s role and company."}
+        placeholder={mode === "my_copy" ? "Hi {{first_name}}, …" : "What to say, what to skip, the one thing to ask for."}
       />
       {warnings.length > 0 && <ul className={s.warn}>{warnings.map((w) => <li key={w}><Icon name="alert" size="xs" />{w}</li>)}</ul>}
       <div className={s.copyFoot}>
-        <span className={s.muted}>{mode === "my_copy" ? "Personal details are filled in for each person." : "Applies to emails not yet written."}</span>
+        <span className={s.muted}>{mode === "my_copy" ? "We fill in the details for each person." : "Only changes emails not written yet."}</span>
         <button className="btn btn-signal btn-sm" type="submit" disabled={saving || !body.trim() || (mode === "my_copy" && !subject.trim())}>
           {saving ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="check" size="sm" />}Save
         </button>

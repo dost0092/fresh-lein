@@ -12,13 +12,13 @@ import s from "./tour.module.css";
 
 type ChapterId = "brief" | "autopilot" | "replies" | "pipeline";
 const CHAPTERS: { id: ChapterId; label: string; title: string; nav: string; crumb: [string, string]; toast: { icon: IconName; title: string; sub: string } }[] = [
-  { id: "brief", label: "Website", title: "Start with your product website.", nav: "new", crumb: ["Outreach", "New campaign"],
-    toast: { icon: "check", title: "Plan ready", sub: "Review the matches and email" } },
-  { id: "autopilot", label: "Autopilot", title: "Review your matches, then approve outreach.", nav: "Campaigns", crumb: ["Outreach", "Recruiting agencies"],
+  { id: "brief", label: "Website", title: "Type in your site.", nav: "new", crumb: ["Outreach", "New campaign"],
+    toast: { icon: "check", title: "Plan ready", sub: "Check the people and the email" } },
+  { id: "autopilot", label: "Autopilot", title: "Check the list. Say go.", nav: "Campaigns", crumb: ["Outreach", "Recruiting agencies"],
     toast: { icon: "pen", title: "Written for one person", sub: "Ask about interview notes" } },
-  { id: "replies", label: "Replies", title: "Replies arrive sorted, with an answer drafted.", nav: "Inbox", crumb: ["Conversations", "Inbox"],
+  { id: "replies", label: "Replies", title: "Sorted, with an answer drafted.", nav: "Inbox", crumb: ["Conversations", "Inbox"],
     toast: { icon: "reply", title: "Daniel Okafor replied", sub: "Wants a call next week" } },
-  { id: "pipeline", label: "Pipeline", title: "See who needs an answer and who booked a call.", nav: "Pipeline", crumb: ["Conversations", "Pipeline"],
+  { id: "pipeline", label: "Pipeline", title: "Who’s waiting. Who’s booked.", nav: "Pipeline", crumb: ["Conversations", "Pipeline"],
     toast: { icon: "calendar", title: "Call booked", sub: "Daniel Okafor · Tue 10:00 ET" } },
 ];
 const NAV: { group: string; items: { label: string; icon: IconName }[] }[] = [

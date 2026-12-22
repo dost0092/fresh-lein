@@ -12,11 +12,11 @@ import s from "./walkthrough.module.css";
 import { WALKTHROUGH } from "./film";
 export { WALKTHROUGH };
 export const WALKTHROUGH_CHAPTERS = [
-  { at: 0, title: "Choose a niche", line: "Start with dental practices." },
-  { at: 4, title: "Review contacts", line: "Check the business and role." },
-  { at: 7, title: "Offer a demo", line: "Review the sample email." },
-  { at: 9.5, title: "Set the pace", line: "Check your daily limit." },
-  { at: 19, title: "Review a reply", line: "Follow up with the practice manager." },
+  { at: 0, title: "Choose a niche", line: "Dentists." },
+  { at: 4, title: "Review contacts", line: "Right place, right person." },
+  { at: 7, title: "Offer a demo", line: "Read the email." },
+  { at: 9.5, title: "Set the pace", line: "How many a day." },
+  { at: 19, title: "Review a reply", line: "A practice manager writes back." },
 ];
 const overview: Tutorial = {
   ...WALKTHROUGH,

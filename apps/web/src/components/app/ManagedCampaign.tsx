@@ -70,20 +70,20 @@ export function ManagedCampaign({ c, reload }: { c: Campaign; reload: () => void
           {(running || c.status === "paused") && i.ask !== "stop" && <button type="button" className="btn btn-quiet btn-sm" disabled={!!busy} onClick={() => act("stop")}>{sure ? "Click again to stop" : "Stop"}</button>}
         </>}
       </>}>
-      {sent && <Notice tone="ok" icon="success" onClose={() => setSent(false)}><b>Your campaign is with our team.</b> We set it up {SETUP_PROMISE}. Check back here any time to see where it stands.</Notice>}
+      {sent && <Notice tone="ok" icon="success" onClose={() => setSent(false)}><b>We’ve got your campaign.</b> We set it up {SETUP_PROMISE}. Check back here any time to see where it stands.</Notice>}
       {i.ask && ASKED[i.ask] && <Notice icon="info">{ASKED[i.ask]}</Notice>}
       {i.note && <Notice icon="note"><b>From our team:</b> {i.note}</Notice>}
       {c.stopReason === "out_of_emails" && <Notice tone="warn" icon="billing" action={<Link href="/app/billing#emails" className="btn btn-signal btn-xs">Add emails</Link>}>Paused because your emails ran out.</Notice>}
       {c.status === "failed" && <Notice tone="warn" icon="alert">We hit a problem with this campaign. Write to <a className="link" href="mailto:hello@freshlien.com">hello@freshlien.com</a> and we’ll sort it out.</Notice>}
 
-      {waiting && <Section title={late ? "Taking a little longer than planned" : `Ready by ${dueWord(i.dueAt)}`}>
+      {waiting && <Section title={late ? "Running late. We’re on it." : `Ready by ${dueWord(i.dueAt)}`}>
         <Panel>
           <ol className={s.track}>
             {steps.map((x, n) => <li key={x.t} data-state={n < at || (n === 0) ? "done" : n === Math.max(1, at) ? "now" : "later"}>
               <span className={s.mark}>{n === 0 ? <Icon name="check" size="xs" /> : n + 1}</span><b>{x.t}</b><small>{x.d}</small>
             </li>)}
           </ol>
-          <p className={s.foot}>{late ? <>We’re still working on it. Questions? Write to <a className="link" href="mailto:hello@freshlien.com">hello@freshlien.com</a>.</> : "Nothing has been sent to anyone yet. You can close this page, the status here updates as we go."}</p>
+          <p className={s.foot}>{late ? <>We’re still working on it. Questions? Write to <a className="link" href="mailto:hello@freshlien.com">hello@freshlien.com</a>.</> : "Nothing has gone out yet. Close this page if you like, we’ll keep it updated."}</p>
         </Panel>
       </Section>}
 
@@ -109,15 +109,15 @@ export function ManagedCampaign({ c, reload }: { c: Campaign; reload: () => void
 
       <Section title="Emails" note="Adapted for each person">
         <Panel>
-          {p?.sampleFirstEmail ? <div className={s.mail}><b>{p.sampleFirstEmail.subject}</b><p>{p.sampleFirstEmail.body}</p></div> : <p className={s.foot}>Our team writes the first email from your brief.</p>}
+          {p?.sampleFirstEmail ? <div className={s.mail}><b>{p.sampleFirstEmail.subject}</b><p>{p.sampleFirstEmail.body}</p></div> : <p className={s.foot}>We write the first email from your brief.</p>}
           {p?.emailPlan?.map((e, n) => <div key={n} className={s.follow}><b>Day {e.day}</b><p>{e.angle}</p></div>)}
         </Panel>
       </Section>
 
       <Section title="Sending">
         <Panel>
-          <Field label="Emails a day" help="A few at a time, in working hours."><span className={sheet.value}>{c.dailyPace ?? "—"}</span></Field>
-          <Field label="Autopilot" help={c.autopilot ? "Once it’s set up we send and follow up without asking again." : "We check the list of people with you before the first email."}><span className={sheet.value}>{c.autopilot ? "On" : "Off"}</span></Field>
+          <Field label="Emails a day" help="A few at a time, in work hours."><span className={sheet.value}>{c.dailyPace ?? "—"}</span></Field>
+          <Field label="Autopilot" help={c.autopilot ? "Once it’s set up, we send and follow up without asking again." : "You see the people before the first email goes out."}><span className={sheet.value}>{c.autopilot ? "On" : "Off"}</span></Field>
         </Panel>
       </Section>
     </Sheet>

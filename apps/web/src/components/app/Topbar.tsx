@@ -55,8 +55,8 @@ function Setup() {
         <div className={s.popHead}>
           <div className={s.bigRing}><Ring value={done / steps.length} /><b className="num">{Math.round((done / steps.length) * 100)}%</b></div>
           <div>
-            <p className={s.popTitle}>{all ? "You're fully set up" : "Your path to the first reply"}</p>
-            <p className={s.popSub}>{all ? "Campaigns run on their own and replies reach you sorted." : "Review each step and approve your campaign when you’re ready."}</p>
+            <p className={s.popTitle}>{all ? "You're fully set up" : "On the way to your first reply"}</p>
+            <p className={s.popSub}>{all ? "Campaigns run by themselves. Replies come in sorted." : "A few steps, then you say go."}</p>
           </div>
         </div>
         <ol className={s.steps}>
@@ -82,7 +82,7 @@ function Status() {
     window.addEventListener(CAMPAIGNS_EVENT, reload);
     return () => window.removeEventListener(CAMPAIGNS_EVENT, reload);
   }, [reload]);
-  if (demo) return <span className={s.status} data-tone="sample" title="Fictional people and results. Nothing here sends.">Sample data</span>;
+  if (demo) return <span className={s.status} data-tone="sample" title="Made-up people and results. Nothing here sends.">Sample data</span>;
   const running = error ? [] : (data ?? []).filter((c) => c.status === "active");
   if (!running.length) return null;
   const auto = running.filter((c) => c.autopilot).length;

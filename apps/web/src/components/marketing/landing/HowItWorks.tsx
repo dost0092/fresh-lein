@@ -10,7 +10,7 @@ export function HowItWorks() {
       <div className="container">
         <SectionHead
           title="See a campaign in 28 seconds"
-          sub="Follow a virtual receptionist startup as it reaches out to dental practices. The demo uses sample data."
+          sub="An AI receptionist startup emails dentists. Sample data."
         />
         <div className={s.howPlayer} data-reveal>
           <WalkthroughPlayer />
