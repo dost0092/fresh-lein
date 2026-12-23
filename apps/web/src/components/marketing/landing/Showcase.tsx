@@ -9,8 +9,6 @@ import { SampleEmail } from "../SampleEmail";
 import { SectionHead } from "./SectionHead";
 import s from "./landing.module.css";
 
-const casePhotos = ["sales", "focus", "fundraising", "real-estate"];
-
 type Case = {
   tab: string;
   slug: string;
@@ -27,6 +25,9 @@ const cases: Case[] = partners.length
       tab: x.name, slug: x.slug, short: x.short, href: `/solutions/${x.slug}`,
       brief: x.examplePrompt, email: x.email,
     }));
+
+// Same order as featuredSolutions.
+const PHOTOS = ["customers", "sales", "fundraising", "real-estate"];
 
 export function Showcase() {
   const [i, setI] = useState(0);
@@ -56,15 +57,14 @@ export function Showcase() {
             <button key={x.tab} type="button" role="tab" id={`case-tab-${n}`} aria-label={x.tab}
               aria-controls="case-panel" aria-selected={n === i} tabIndex={n === i ? 0 : -1}
               onClick={() => setI(n)} onKeyDown={(e) => onKey(e, n)}>
-              <strong>{x.tab}</strong>
-
+              {x.tab}
             </button>
           ))}
         </div>
         <div className={s.casePanel} id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${i}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={i} className={s.casePhoto} src={`/photos/case-${PHOTOS[i % PHOTOS.length]}.webp`} alt="" width={1600} height={1067} loading="lazy" />
           <div className={s.caseBrief}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/photos/tiles/${casePhotos[i % casePhotos.length]}.webp`} width={700} height={525} alt="" loading="lazy" />
             <span>{current.email ? "Sample brief" : current.tab}</span>
             <p>{current.brief}</p>
             <Link href={current.href}>

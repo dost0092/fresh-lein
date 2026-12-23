@@ -76,9 +76,9 @@ One email sent = one credit. Our cost is $0.04 an email; customers pay **$0.08**
 
 Slack (incoming webhook), a generic JSON webhook, and a booking link (Calendly / Cal.com) connect per account on `/app/integrations`, stored in the `integrations` table. Reply alerts fire from the provider webhook; free accounts past their open replies get alerts without names. The booking link goes into every drafted reply.
 
-## Design ("Ledger")
+## Design
 
-Quiet and dense: off-white surfaces, 1px hairlines, Geist for text and numbers. Brand indigo for primary actions, orange for replies, green for good numbers. Tokens live in `apps/web/src/app/globals.css`. The app has a grouped sidebar, a top bar with breadcrumbs, search (⌘K), a setup checklist and Help.
+Rules in `apps/web/DESIGN.md`. One typeface (Mona Sans), ink for main actions, FreshLien blue as the second colour, photographs of the people customers write to, and yellow only for what waits for the user's approval. Tokens live in `apps/web/src/app/globals.css`; the app's sizes are in `console.css`. The app has a grouped sidebar, a top bar with breadcrumbs, search (⌘K), a setup checklist and Help.
 
 ## Safety rules (do not remove)
 

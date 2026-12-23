@@ -9,8 +9,8 @@
 .inputRow input::placeholder { color: var(--muted); }
 .inputRow input { border-radius: 4px; padding: 4px; }
 .list { max-height: min(58dvh, 456px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 6px 6px; scroll-padding: 28px 0 6px; }
-.group { padding: 8px 8px 4px; font-weight: 500; font-size: 11px; line-height: 16px; color: var(--muted); }
-.item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--muted); }
+.group { padding: 8px 8px 4px; font-weight: 500; font-size: 12px; line-height: 16px; color: var(--muted); }
+.item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--menu-item); padding: 4px 8px; border-radius: var(--menu-item-r); cursor: pointer; font-size: 13px; color: var(--muted); }
 .itemOn { background: var(--bg-3); color: var(--fg-2); }
 .icon { display: flex; flex: none; }
 .label { display: grid; min-width: 0; }

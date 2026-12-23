@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { ViewSelect, RecordGuide } from "@/components/app/RecordTools";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -136,7 +137,7 @@ export default function PipelinePage() {
         </>
       ) : (<>
       {due > 0 && (
-        <Notice icon="reply" tone="warn" action={<Link href={`/app/inbox?id=${encodeURIComponent(waiting[0].id)}`} className="btn btn-signal btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
+        <Notice icon="reply" tone="warn" action={<Link href={`/app/inbox?id=${encodeURIComponent(waiting[0].id)}`} className="btn btn-ask btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
           <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> Open the first conversation to respond.
         </Notice>
       )}
@@ -148,7 +149,6 @@ export default function PipelinePage() {
           <button type="button" aria-pressed={!only} onClick={() => setOnly(null)}>All <span>{rows.length.toLocaleString()}</span></button>
           {stages.map(st => (
             <button key={st} type="button" title={`${L[st]} · ${counts.get(st) ?? 0} of ${rows.length}`} aria-pressed={only === st} onClick={() => setOnly(only === st ? null : st)}>
-              <i className={s.volume} aria-hidden style={{width: `${rows.length ? 100 * (counts.get(st) ?? 0) / rows.length : 0}%`}} />
               {L[st]} <span>{(counts.get(st) ?? 0).toLocaleString()}</span>
             </button>
           ))}
@@ -199,11 +199,9 @@ export default function PipelinePage() {
                         : <span className={s.next} data-tone="calm"><Icon name={nx.icon} size="xs" />{nx.text}</span>}
                     </span>
                     <span className={s.pick}>
-                      <span className={s.pill} data-stage={st}><i /></span>
-                      <select value={st} disabled={r.locked || saving.has(r.id)} onChange={(e) => void move(r, e.target.value as Stage)} aria-label={`Stage for ${r.locked ? "locked reply" : r.name}`}>
-                        {ORDER.map((o) => <option key={o} value={o}>{stageLabel(o, kindFor(r))}</option>)}
-                      </select>
-                      <Icon name="chevron-down" size="xs" className={s.pickChev} />
+                      <Select plain label={`Stage for ${r.locked ? "locked reply" : r.name}`} value={st} disabled={r.locked || saving.has(r.id)}
+                        icon={<span className={s.dot} data-stage={st} />} onChange={(v) => void move(r, v as Stage)}
+                        options={ORDER.map((o) => [o, stageLabel(o, kindFor(r))] as const)} />
                     </span>
                   </div>
                 );

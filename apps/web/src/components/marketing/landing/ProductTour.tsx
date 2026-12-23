@@ -213,7 +213,7 @@ export function ProductTour() {
       <div className={s.chapters} role="group" aria-label="Tour chapters">
         {CHAPTERS.map((c, n) => (
           <button type="button" key={c.id} aria-pressed={n === i} className={s.chapter} onClick={() => { setManual(true); setI(n); }}>
-            <b><span className={s.num}>0{n + 1}</span>{c.label}</b>
+            <b>{c.label}</b>
             <small>{c.title}</small>
             <span className={s.track}><span className={s.fill} data-state={n < i ? "done" : n === i ? (playing ? "play" : "hold") : "next"} style={{ animationDuration: `${LENGTH}ms` }} key={`${c.id}-${i}`} /></span>
           </button>
@@ -226,9 +226,7 @@ export function ProductTour() {
         <span id="replies" className={s.anchor} /><span id="pipeline" className={s.anchor} />
         <div className={s.window} aria-label={`Product tour: ${ch.title}`} role="region">
           <div className={s.bar}>
-            <span className={s.lights}><i /><i /><i /></span>
-            <span className={s.url}><Icon name="lock" size="xs" />freshlien.com/app</span>
-            <span className={s.sample}>Sample data</span>
+            <b>FreshLien</b><span className={s.sample}>Sample data</span>
           </div>
           <div className={s.app}>
             <aside className={s.side}>

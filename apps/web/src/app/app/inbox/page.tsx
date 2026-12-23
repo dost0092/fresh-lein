@@ -448,7 +448,7 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
         </div>
         <div className={s.composeRight}>
           <span className={s.keys}><kbd className="kbd">⌘</kbd><kbd className="kbd">↵</kbd></span>
-          <button className="btn btn-primary btn-sm" onClick={send} title={isSampleId(current.campaignId) ? "Sample: nothing is really sent" : undefined} disabled={!draft.trim() || state === "sending" || state === "sent" || state === "drafting"}>
+          <button className="btn btn-ask btn-sm" onClick={send} title={isSampleId(current.campaignId) ? "Sample: nothing is really sent" : undefined} disabled={!draft.trim() || state === "sending" || state === "sent" || state === "drafting"}>
             {state === "sending" ? <Icon name="loader" size="sm" className="spin" /> : state === "sent" ? <Icon name="check" size="sm" /> : <Icon name="send" size="sm" />}
             {state === "sent" ? "Sent" : state === "sending" ? "Sending…" : isSampleId(current.campaignId) ? "Send (sample)" : "Send"}
           </button>

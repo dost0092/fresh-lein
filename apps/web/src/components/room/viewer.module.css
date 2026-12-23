@@ -8,7 +8,7 @@
 .center p { margin: 0 0 8px; }
 .mark { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; background: var(--fg); color: var(--bg); font-size: 20px; font-weight: 650; flex: none; }
 
-.gate { display: grid; gap: 14px; max-width: 400px; margin: 4vh auto 0; padding: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); box-shadow: 0 24px 48px -32px rgba(20, 26, 51, .3); }
+.gate { display: grid; gap: 14px; max-width: 400px; margin: 4vh auto 0; padding: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); box-shadow: 0 24px 48px -32px rgba(19, 26, 22, .3); }
 .kicker { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--orange-ink); }
 .gate h1 { margin: -8px 0 0; font-size: 24px; font-weight: 650; letter-spacing: -0.03em; }
 .sub { margin: -6px 0 4px; font-size: 14px; color: var(--muted); line-height: 1.5; }
@@ -36,7 +36,7 @@
 .name b { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .name small { font-size: 12px; color: var(--muted); }
 
-.viewer { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: #0d1124; }
+.viewer { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: #131a16; }
 .viewerBar { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 12px 0 20px; color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .1); font-size: 13px; }
 .viewerBar b { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viewerBar span { color: rgba(255, 255, 255, .6); }
@@ -57,10 +57,10 @@
 .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .25); cursor: pointer; }
 .dots i[data-on] { background: #fff; }
 
-.shell { background: radial-gradient(ellipse 80% 480px at 50% 0, var(--signal-soft), transparent), var(--bg); }
+.shell { background: var(--bg-side); }
 .gate, .folder ul { background: var(--bg-2); }
 .gate { max-width: 450px; gap: 18px; padding: 36px; }
-.kicker { color: var(--signal); letter-spacing: .02em; }
+.kicker { color: var(--signal);  }
 .fine { line-height: 1.55; text-wrap: pretty; }
 .roomHead { padding-bottom: 24px; }
 .roomHead h1, .gate h1 { font-size: 28px; letter-spacing: -.04em; overflow-wrap: anywhere; }

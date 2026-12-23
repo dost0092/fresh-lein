@@ -65,7 +65,7 @@ export function CampaignActivity({ replies, status, loading, error }: { replies:
           <div className={s.answer}>
             <p className={s.mailHead}><Icon name="reply" size="xs" /><b>{now.name.split(" ")[0]}</b> answered<time dateTime={now.receivedAt} title={fullDate(now.receivedAt)}>{timeAgo(now.receivedAt)} ago</time></p>
             <p className={s.said}>{now.body}</p>
-            <Link className="btn btn-signal btn-sm" href={`/app/inbox?id=${encodeURIComponent(now.id)}`}><Icon name="reply" size="sm" />{now.needsReply ? "Open and reply" : "Open conversation"}</Link>
+            <Link className="btn btn-ask btn-sm" href={`/app/inbox?id=${encodeURIComponent(now.id)}`}><Icon name="reply" size="sm" />{now.needsReply ? "Open and reply" : "Open conversation"}</Link>
           </div>
         </>}
       </article>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowIcon } from "@/components/ArrowIcon";
 import { Hero } from "@/components/marketing/landing/Hero";
+import { WebsiteStart } from "@/components/marketing/landing/WebsiteStart";
 import { Autopilot } from "@/components/marketing/landing/Autopilot";
 import { HowItWorks } from "@/components/marketing/landing/HowItWorks";
 import { Showcase } from "@/components/marketing/landing/Showcase";
@@ -32,19 +31,19 @@ export default function Home() {
       <Events />
       <Testimonials />
 
-      <section className={`${s.section} ${s.band}`}>
+      <section className={s.section}>
         <div className="container"><Faq /></div>
       </section>
 
       <section className={s.final}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={s.finalPhoto} src="/photos/owner.webp" alt="" width={1600} height={1067} loading="lazy" />
         <div className="container">
-          <div className={s.finalCard} data-reveal>
-            <div className={s.finalCopy}>
-              <h2 className="h-section">Start your first campaign</h2>
-              <p>Your first {FREE_EMAILS} emails are free. Review the buyer list and email drafts before you launch.</p>
-            </div>
-            <div className={s.finalActions}>
-              <Link href="/signup" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
+          <div className={s.finalGrid} data-reveal>
+            <h2>See who needs what you sell.</h2>
+            <div>
+              <p>Your first {FREE_EMAILS} emails are free. You check the buyer list and every draft before anything sends.</p>
+              <WebsiteStart />
             </div>
           </div>
         </div>

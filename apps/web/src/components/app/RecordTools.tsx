@@ -1,5 +1,6 @@
+import { Select } from "@/components/ui/Select";
 import Link from "next/link";
-import { ArrowUpDown, ChevronDown, ListFilter } from "lucide-react";
+import { ArrowUpDown, ListFilter } from "lucide-react";
 import { Icon } from "@/components/Icon";
 import type { Tile } from "./Sheet";
 import css from "./records.module.css";
@@ -10,13 +11,7 @@ export function ViewSelect({label, value, onChange, options, sort = false}: {
 }) {
   const Mark = sort ? ArrowUpDown : ListFilter;
   return (
-    <label className={css.choice}>
-      <Mark size={14} aria-hidden />
-      <select aria-label={label} value={value} onChange={e => onChange(e.target.value)}>
-        {options.map(([id, text]) => <option value={id} key={id}>{text}</option>)}
-      </select>
-      <ChevronDown size={13} aria-hidden />
-    </label>
+    <Select className={css.choice} label={label} value={value} onChange={onChange} options={options} icon={<Mark size={14} aria-hidden />} />
   );
 }
 

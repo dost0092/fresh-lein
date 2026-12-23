@@ -9,11 +9,10 @@ export function GoalPicker({ value, onChange, compact = false }: {
 }) {
   return (
     <div className={compact ? s.tabs : s.cards} role="group" aria-label="Who do you want to reach?">
-      {goalIds.map(id => (
+      {goalIds.map((id, n) => (
         <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}>
           {compact ? <Icon name={goals[id].icon} size="sm" /> : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/photos/thumbs/${goals[id].photo}.webp`} width={60} height={60} alt="" />
+            <i style={{ background: `var(--k${(n % 5) + 1})` }}><Icon name={goals[id].icon} /></i>
           )}
           <span><b>{goals[id].label}</b>{!compact && <small>{goals[id].hint}</small>}</span>
         </button>

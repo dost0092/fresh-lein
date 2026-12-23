@@ -259,7 +259,7 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
         {item.state === "launched" && item.campaignId ? (
           <Link href={`/app/campaigns/${item.campaignId}`} className="btn btn-primary btn-sm">Open campaign <Icon name="arrow-right" size="sm" /></Link>
         ) : (
-          <button className="btn btn-signal" disabled={done} onClick={() => onLaunch(budget, volume)}>
+          <button className="btn btn-ask" disabled={done} onClick={() => onLaunch(budget, volume)}>
             {item.state === "launching" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="launch" size="sm" />} Approve plan
           </button>
         )}

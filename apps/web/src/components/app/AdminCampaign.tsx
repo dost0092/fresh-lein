@@ -74,8 +74,8 @@ export function AdminCampaignCard({ c, act, sending }: { c: AdminCampaign; act: 
           <div className={a.buttons}>
             {c.status === "proposed" && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => status("approved")}>I’m setting it up</button>}
             {sending && waiting && !c.provider_campaign_id && (confirm
-              ? <button className="btn btn-signal btn-sm" disabled={busy} onClick={async () => { setBusy(true); await act({ action: "launch", id: c.id }); setBusy(false); setConfirm(false); }}>{busy ? "Starting, up to 2 minutes…" : "Yes, start sending in Explee"}</button>
-              : <button className="btn btn-signal btn-sm" disabled={busy} onClick={() => setConfirm(true)}>Launch in Explee</button>)}
+              ? <button className="btn btn-ask btn-sm" disabled={busy} onClick={async () => { setBusy(true); await act({ action: "launch", id: c.id }); setBusy(false); setConfirm(false); }}>{busy ? "Starting, up to 2 minutes…" : "Yes, start sending in Explee"}</button>
+              : <button className="btn btn-ask btn-sm" disabled={busy} onClick={() => setConfirm(true)}>Launch in Explee</button>)}
             <a className="btn btn-ghost btn-sm" href={EXPLEE} target="_blank" rel="noreferrer">Open Explee<Icon name="link" size="xs" /></a>
           </div>
           <form className={a.line} onSubmit={(e) => { e.preventDefault(); void save({ providerId: f.providerId }); }}>

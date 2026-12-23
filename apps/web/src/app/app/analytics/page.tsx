@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { Overview } from "@/components/app/Overview";
 
 import Link from "next/link";
@@ -238,11 +239,9 @@ function Comparison({ campaigns }: { campaigns: Campaign[] }) {
 
   return <>
     <div className={a.controls}>
-      <label>Rank by
-        <select value={sort} onChange={e => setSort(e.target.value as keyof typeof metrics)}>
-          {Object.entries(metrics).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
-        </select>
-      </label>
+      <span className={a.rankBy}>Rank by
+        <Select label="Rank by" value={sort} onChange={v => setSort(v as keyof typeof metrics)} options={Object.entries(metrics)} />
+      </span>
       <Seg label="Campaign comparison" value={display} onChange={setDisplay} options={[{ id:"chart", label:"Chart" }, { id:"table", label:"Table" }]} />
     </div>
     {display === "chart" ? <div className={a.rank}>

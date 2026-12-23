@@ -89,7 +89,6 @@ export function WalkthroughPlayer({ tutorial = overview, autoPlay = false, start
         {tutorial.chapters.map((c, i) => (
           <li key={c.at}>
             <button type="button" className={s.chapter} data-on={(started && i === current) || undefined} onClick={() => play(c.at)}>
-              <span className={s.chNum}>{String(i + 1).padStart(2, "0")}</span>
               <span className={s.chText}><b>{c.title}</b><small>{c.line}</small></span>
               <span className={s.chTime}>{clock(c.at)}</span>
             </button>
