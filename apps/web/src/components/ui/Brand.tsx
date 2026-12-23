@@ -30,6 +30,16 @@ export function brandColor(id: string): string | null {
 }
 
 export function Brand({ id, size = 16, title }: { id: BrandId | string; size?: number; title?: string }) {
+  if (id === "slack") return (
+    <svg width={size} height={size} viewBox="0 0 124 124" aria-hidden={!title} aria-label={title} role={title ? "img" : undefined}>
+      {["#36C5F0", "#2EB67D", "#ECB22E", "#E01E5A"].map((fill,i) => (
+        <g key={fill} fill={fill} transform={`rotate(${90*i} 62 62)`}>
+          <rect x="1" y="33" width="58" height="26" rx="13" />
+          <path d="M59 27H46a13 13 0 1 1 13-13Z" />
+        </g>
+      ))}
+    </svg>
+  );
   const logo = LOGOS[id as keyof typeof LOGOS];
   if (logo) {
     return (

@@ -42,7 +42,7 @@ const ago = (iso: string) => {
 };
 
 // Brands Simple Icons can't carry: their real logo from their own site.
-const SITE: Record<string, string> = { slack: "slack.com", outlook: "outlook.com", salesforce: "salesforce.com", pipedrive: "pipedrive.com" };
+const SITE: Record<string, string> = { outlook: "outlook.com", salesforce: "salesforce.com", pipedrive: "pipedrive.com" };
 
 function Mark({ name, size = 40 }: { name: string; size?: number }) {
   const id = brandFor(name);

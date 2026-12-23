@@ -14,16 +14,6 @@ const tools = [
 ];
 
 function Mark({ id }: { id: string }) {
-  if (id === "slack") return (
-    <svg width="26" height="26" viewBox="0 0 124 124" aria-hidden="true">
-      {["#36C5F0", "#2EB67D", "#ECB22E", "#E01E5A"].map((fill,i) => (
-        <g key={fill} fill={fill} transform={`rotate(${90*i} 62 62)`}>
-          <rect x="1" y="33" width="58" height="26" rx="13" />
-          <path d="M59 27H46a13 13 0 1 1 13-13Z" />
-        </g>
-      ))}
-    </svg>
-  );
   if (id === "pdf") return <FileText color="#c13a31" />;
   if (id === "webhook") return <Webhook />;
   return <Brand id={id} size={25} title="" />;

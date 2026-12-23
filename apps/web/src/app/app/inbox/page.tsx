@@ -183,7 +183,7 @@ export default function InboxPage() {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (/input|textarea|select/i.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey || !list.length) return;
+      if (e.defaultPrevented || el.isContentEditable || document.querySelector('[aria-modal="true"]:not([inert]),dialog[open]') || /input|textarea|select/i.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey || !list.length) return;
       if (e.key === "j" || e.key === "ArrowDown") { e.preventDefault(); pick(list[Math.min(list.length - 1, index + 1)].id, false); }
       if (e.key === "k" || e.key === "ArrowUp") { e.preventDefault(); pick(list[Math.max(0, index - 1)].id, false); }
       if (e.key === "r") { e.preventDefault(); editor.current?.focus(); }
@@ -381,7 +381,9 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
     try {
       const res = await workspaceFetch("/api/inbox/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reply: current, profile: profileText(profile) }) });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Couldn't draft.");
+      if (!res.ok || typeof json?.draft !== "string" || !json.draft.trim()) {
+        throw new Error(json?.error || "No draft available. Write a reply or try again.");
+      }
       const text = insert.current ? `${json.draft.trim()}\n\n${insert.current}` : json.draft;
       if (insert.current) drafts.set(current.id, text);
       setDraft(text);

@@ -369,3 +369,18 @@ a.fact:hover { border-color: var(--faint); }
 .ok { color: var(--ok); border-color: var(--ok-line); background: var(--ok-soft); }
 .bad { color: var(--danger); border-color: var(--danger-line); background: var(--danger-soft); }
 .rcFoot { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--faint); }
+
+/* Constrain intrinsic widths at each nested grid, including the autofocus input. */
+.dropPage, .dropZone, .dropInner { grid-template-columns:minmax(0,1fr); }
+.drop, .dropInner, .urlRow, .askBox, .mode { min-width:0; }
+.modes { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media (max-width:520px) {
+  .dropPage { padding:24px 12px 64px; align-content:start; }
+  .dropZone { padding:24px 12px; min-height:0; }
+  .mode { gap:4px; font-size:13px; height:40px; padding:0 3px; }
+  .urlRow { height:auto; display:grid; grid-template-columns:minmax(0,1fr); padding:6px; gap:6px; }
+  .urlInput { height:42px; padding-inline:8px; font-size:16px; }
+  .urlRow :global(.btn) { width:100%; }
+  .dropTitle { font-size:25px; }
+}
+@media (max-width:355px) { .mode svg { display:none; } }
