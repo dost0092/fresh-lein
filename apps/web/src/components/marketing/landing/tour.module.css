@@ -21,7 +21,7 @@
 .ws { display: flex; align-items: center; gap: 9px; padding: 4px 4px 10px; }
 .ws > span:nth-child(2) { flex: 1; display: grid; line-height: 1.2; }
 .ws b { font-size: 12.5px; font-weight: 600; color: var(--fg); }
-.ws small { font-size: 10.5px; color: var(--muted); }
+.ws small { font-size: 11px; color: var(--muted); }
 .ws > :global(.icon) { color: var(--muted); }
 .wsMark { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--bg-3); }
 .newBtn {
@@ -31,17 +31,17 @@
 .plus { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 16%, transparent); }
 .newBtn kbd { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 5px; background: color-mix(in srgb, currentColor 16%, transparent); font: 500 11px var(--font-sans); }
 .navGroup { display: grid; gap: 1px; margin-bottom: 8px; }
-.navGroup p { margin: 0; padding: 4px 8px 3px; font-size: 10.5px; color: var(--faint); }
+.navGroup p { margin: 0; padding: 4px 8px 3px; font-size: 11px; color: var(--faint); }
 .nav { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 8px; border-radius: 7px; font-size: 12px; color: var(--fg-2); transition: background-color .35s var(--ease-out), color .35s var(--ease-out); }
 .nav :global(.icon) { color: var(--muted); }
 .nav[data-on] { background: var(--bg-4); color: var(--fg); font-weight: 500; }
 .nav[data-on] :global(.icon) { color: var(--fg); }
 .badge { margin-left: auto; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center; background: var(--signal); color: var(--signal-ink); font: 600 10px var(--font-sans, inherit); font-style: normal; }
 .meter { margin-top: auto; display: grid; gap: 5px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
-.meter p { margin: 0; display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); }
+.meter p { margin: 0; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
 .meter p b { font-weight: 500; color: var(--signal); }
 .meter strong { font-size: 15px; font-weight: 600; color: var(--fg); }
-.meter strong small { font-size: 10.5px; font-weight: 400; color: var(--muted); }
+.meter strong small { font-size: 11px; font-weight: 400; color: var(--muted); }
 .meterBar { height: 4px; border-radius: 99px; background: var(--bg-4); overflow: hidden; }
 .meterBar i { display: block; height: 100%; width: 79%; border-radius: inherit; background: var(--fg); }
 
@@ -125,10 +125,10 @@
 .folders { justify-self: start; display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--bg-3); }
 .folders span { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .folders span[data-on] { background: var(--bg-2); color: var(--fg); font-weight: 500; box-shadow: 0 1px 2px rgba(19, 26, 22,.08); }
-.folders i { font-style: normal; font-size: 10.5px; color: var(--faint); }
+.folders i { font-style: normal; font-size: 11px; color: var(--faint); }
 .inbox .rows li { animation: none; }
 .inbox .rows .new { animation: tourDrop .6s var(--ease-out) .3s both; }
-.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 500; padding: 2px 7px; border-radius: 6px; background: var(--ok-soft); color: var(--ok); white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 6px; background: var(--ok-soft); color: var(--ok); white-space: nowrap; }
 .tag[data-tone="q"] { background: var(--warn-soft); color: var(--warn); }
 .tag[data-tone="n"] { background: var(--bg-3); color: var(--muted); }
 .reader { display: grid; gap: 12px; align-content: start; }

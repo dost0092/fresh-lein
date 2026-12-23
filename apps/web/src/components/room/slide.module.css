@@ -13,7 +13,7 @@
 .lines { list-style: none; margin: 3cqw 0 0; padding: 0; display: grid; gap: 1.3cqw; max-width: 82%; }
 .lines li { position: relative; padding-left: 2.4cqw; font-size: 2.1cqw; line-height: 1.4; color: #38423d; }
 .lines li::before { content: ""; position: absolute; left: 0; top: .75em; width: .9cqw; height: .9cqw; border-radius: 2px; background: #131a16; }
-.lines .empty { color: #75807a; }
+.lines .empty { color: #68736d; }
 .lines .empty::before { background: #d5dbd7; }
 .foot { position: absolute; left: 7cqw; right: 7cqw; bottom: 3.4cqw; display: flex; justify-content: space-between; font-size: 1.3cqw; color: #5f6a64; }
 .foot b { font-weight: 600; }

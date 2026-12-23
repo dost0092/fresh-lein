@@ -185,7 +185,7 @@
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .promptCard:hover, .promptCard:focus-visible { border-color: var(--line-3); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
-.promptKind { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10.5px;  color: var(--muted); }
+.promptKind { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px;  color: var(--muted); }
 .promptText { font-size: 15px; line-height: 1.4; letter-spacing: -0.01em; font-weight: 500; text-wrap: pretty; }
 .promptTry { margin-top: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--faint); transition: color var(--dur-fast) var(--ease-out); }
 .promptCard:hover .promptTry, .promptCard:focus-visible .promptTry { color: var(--fg); }
@@ -221,7 +221,7 @@
 .forCard:hover, .forCard:focus-visible { transform: translateY(-3px); border-color: var(--line-3); box-shadow: var(--shadow-hover); }
 .forTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .forIcon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--fg); }
-.forTag { font-family: var(--font-mono); font-size: 10.5px;  color: var(--muted); }
+.forTag { font-family: var(--font-mono); font-size: 11px;  color: var(--muted); }
 .forWho { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
 .forLine { font-size: 13.5px; line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
 .forMore { margin-top: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--faint); transition: color .3s ease; }

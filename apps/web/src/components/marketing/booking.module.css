@@ -36,7 +36,7 @@
 .navBtn:disabled { color: var(--faint); cursor: default; }
 
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.wd { font-family: var(--font-mono); font-size: 10.5px;  color: var(--muted); text-align: center; padding-bottom: 8px; }
+.wd { font-family: var(--font-mono); font-size: 11px;  color: var(--muted); text-align: center; padding-bottom: 8px; }
 .day {
   position: relative; aspect-ratio: 1; max-height: 52px; border-radius: var(--r-sm); border: 0;
   font: inherit; font-size: 14px; color: var(--faint); background: transparent; cursor: default;
