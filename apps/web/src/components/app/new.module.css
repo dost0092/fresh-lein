@@ -254,3 +254,40 @@
 .follow p { margin: 0; white-space: pre-line; line-height: 1.55; color: var(--fg-2); }
 .nextSteps { display: grid; gap: 12px; margin: 0; padding: 14px 0 14px 18px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--muted); }
 .nextSteps b { display: block; color: var(--fg); font-weight: 550; }
+
+/* The current step and the decision column stay in the same positions across paths. */
+.route { display:flex; align-items:center; padding:0; margin:0 0 20px; list-style:none; gap:10px; }
+.stage .route { margin:0; }
+.route li { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); white-space:nowrap; }
+.route li:not(:last-child) { flex:1; }
+.route li:not(:last-child)::after { content:""; height:1px; flex:1; background:var(--line); }
+.route span { display:grid; place-items:center; width:22px; height:22px; border:1px solid var(--line-2); border-radius:50%; font-size:12px; }
+.route [aria-current] { color:var(--fg); font-weight:600; }
+.route [aria-current] span { color:var(--signal-ink); background:var(--signal); border-color:transparent; }
+.route [data-complete] span { color:var(--ok); background:var(--ok-soft); border-color:var(--ok-line); }
+.stage { container-type:inline-size; gap:20px; }
+.stage .audience > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.stage .audience button { border-radius:var(--r-sm); padding:8px; min-height:40px; line-height:1.3; }
+.stage .audience button[aria-pressed=true] { color:var(--signal); background:var(--signal-soft); border-color:var(--signal-line); }
+.outline { padding:16px; background:var(--bg-2); border:1px solid var(--line); border-radius:var(--r-lg); min-width:0; }
+.outline h2 { font-size:14px; font-weight:600; line-height:20px; margin:0 0 12px; }
+.outline dl { margin:0; font-size:13px; }
+.outline dl div { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; padding-block:9px; border-top:1px solid var(--line); }
+.outline dt, .outline button { display:flex; align-items:center; gap:6px; }
+.outline dt { color:var(--muted); align-self:start; }
+.outline dd { overflow-wrap:anywhere; margin:0; text-align:right; }
+.outline button { justify-content:flex-end; width:100%; cursor:pointer; color:var(--signal); font:inherit; text-align:right; border:0; background:none; padding:0; }
+.outline button:hover { text-decoration:underline; }
+.outline svg { flex:none; }
+.outline [role=status] { border-top:1px solid var(--line); margin-top:6px; padding-top:14px; font-size:13px; }
+.outline [role=status] svg { margin-right:6px; vertical-align:middle; color:var(--signal); }
+.outline p { line-height:1.55; color:var(--muted); margin:5px 0 0; }
+.checklist { display:grid; gap:8px; font-size:13px; }
+.checklist progress { width:100%; height:6px; accent-color:var(--signal); }
+.checklist button { display:flex; gap:6px; align-items:baseline; padding:2px 0; border:0; background:none; color:var(--signal); font:inherit; text-align:left; cursor:pointer; }
+.checklist button:hover { text-decoration:underline; }
+.reviewField :is(input,textarea) { scroll-margin-top:136px; }
+@container (min-width:510px) { .stage .audience > div { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@container (min-width:790px) { .grid { grid-template-columns:minmax(0,1fr) minmax(260px,31%); gap:20px; } }
+@container (min-width:918px) { .stage .audience > div { grid-template-columns:repeat(6,minmax(0,1fr)); } .stage .audience button { justify-content:center; } }
+@media(max-width:480px) { .route, .route li { gap:5px; font-size:12px; } .route span { width:18px; height:18px; } }

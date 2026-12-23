@@ -11,7 +11,7 @@ export type BriefDraft = {
 export const DRAFT_KEY = "fl:brief-draft";
 
 export function saveDraft(owner: string, draft: BriefDraft) {
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ owner, draft })); } catch { /* storage unavailable */ }
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ owner, draft }));   return true; } catch { return false; }
 }
 export function clearDraft() {
   try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage unavailable */ }

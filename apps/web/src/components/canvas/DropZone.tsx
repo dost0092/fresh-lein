@@ -131,14 +131,13 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
         onDrop={(e) => { e.preventDefault(); setOver(false); if (!working) file(e.dataTransfer.files?.[0]); }}
       >
         {!working && (
-          <div className={s.modes} role="tablist" aria-label="How to start" style={{ "--i": MODES.findIndex((m) => m.id === mode) } as React.CSSProperties}>
+          <div className={s.modes} role="group" aria-label="How to start" style={{ "--i": MODES.findIndex((m) => m.id === mode) } as React.CSSProperties}>
             <span className={s.modeThumb} aria-hidden="true" />
             {MODES.map((m) => (
               <button
                 key={m.id}
                 type="button"
-                role="tab"
-                aria-selected={mode === m.id}
+                aria-pressed={mode === m.id}
                 className={s.mode}
                 data-on={mode === m.id}
                 onClick={() => { setMode(m.id); setErr(""); }}
@@ -186,7 +185,7 @@ export function DropZone({ onReady, landing = false, hero = false }: { onReady?:
               <p className={s.dropSub}>Review the people to contact and the first email before you send.</p>
               <form className={s.urlRow} onSubmit={(e) => { e.preventDefault(); if (url.trim()) reviewWebsite(); }}>
                 <span className={s.urlPrefix}>https://</span>
-                <input className={s.urlInput} value={url} onChange={(e) => setUrl(e.target.value.replace(/^https?:\/\//i, ""))} placeholder="yourcompany.com" aria-label="Your website" inputMode="url" autoComplete="url" autoFocus />
+                <input className={s.urlInput} value={url} onChange={(e) => setUrl(e.target.value.replace(/^https?:\/\//i, ""))} placeholder="yourcompany.com" aria-label="Your website" inputMode="url" autoComplete="url" />
                 <button className="btn btn-signal" type="submit" disabled={!url.trim()}>Review brief <Icon name="arrow-right" size="xs" /></button>
               </form>
               <p className={s.hint}>We use the domain only. If we can’t match it, add one sentence about your business.</p>

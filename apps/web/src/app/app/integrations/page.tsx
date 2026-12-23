@@ -1,5 +1,8 @@
 "use client";
 
+import { Bookmark } from "lucide-react";
+import { TabStrip } from "@/components/ui/TabStrip";
+
 import { PageTitle } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -39,7 +42,7 @@ const ago = (iso: string) => {
 };
 
 // Brands Simple Icons can't carry: their real logo from their own site.
-const SITE: Record<string, string> = { slack: "slack.com", outlook: "outlook.com", salesforce: "salesforce.com", pipedrive: "pipedrive.com" };
+const SITE: Record<string, string> = { outlook: "outlook.com", salesforce: "salesforce.com", pipedrive: "pipedrive.com" };
 
 function Mark({ name, size = 40 }: { name: string; size?: number }) {
   const id = brandFor(name);
@@ -94,9 +97,10 @@ export default function Integrations() {
 
   function toggleNotify(name: string) {
     const next = notify.includes(name) ? notify.filter((n) => n !== name) : [...notify, name];
+    try { localStorage.setItem(NOTIFY, JSON.stringify(next)); }
+    catch { toast({ tone: "info", title: "Couldn’t save on this device" }); return; }
     setNotify(next);
-    try { localStorage.setItem(NOTIFY, JSON.stringify(next)); } catch { /* ignore */ }
-    if (!notify.includes(name)) toast({ tone: "ok", title: `We'll tell you when ${name} is ready` });
+    if (!notify.includes(name)) toast({ tone: "ok", title: `${name} saved on this device` });
   }
 
   function openSheet(i: Integration) {
@@ -107,10 +111,11 @@ export default function Integrations() {
   async function save(test: boolean) {
     if (!open?.connect) return;
     setBusy(test ? "test" : "save"); setErr("");
-    const r = await fetch("/api/integrations", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: open.connect, url, test }) });
-    const j = await r.json().catch(() => ({}));
+    const r = await fetch("/api/integrations", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: open.connect, url, test }) }).catch(() => null);
+    const j = await r?.json().catch(() => ({}));
     setBusy("");
-    if (!r.ok) { setErr(j.error ?? "Couldn't connect."); return; }
+    if (!r?.ok || !Array.isArray(j?.data)) { setErr(j?.error ?? "Couldn’t confirm that change. Check the connection and try again."); return; }
+
     setRows(j.data ?? []);
     const row = (j.data as Row[]).find((x) => x.kind === open.connect);
     if (test && row?.last_error) { setErr(`Saved, but the test failed: ${row.last_error}`); return; }
@@ -120,10 +125,11 @@ export default function Integrations() {
 
   async function remove() {
     if (!open?.connect) return;
-    setBusy("remove");
-    const r = await fetch(`/api/integrations?kind=${open.connect}`, { method: "DELETE" });
-    const j = await r.json().catch(() => ({}));
+    setBusy("remove"); setErr("");
+    const r = await fetch(`/api/integrations?kind=${open.connect}`, { method: "DELETE" }).catch(() => null);
+    const j = await r?.json().catch(() => ({}));
     setBusy("");
+    if (!r?.ok || !Array.isArray(j?.data)) { setErr(j?.error ?? "Couldn’t confirm that change. Check the connection and try again."); return; }
     setRows(j.data ?? []);
     toast({ tone: "ok", title: `${open.name} disconnected` });
     setOpen(null);
@@ -139,13 +145,13 @@ export default function Integrations() {
       </div>
 
       <div className={s.toolbar}>
-        <div className={s.tabs} role="tablist" aria-label="Category">
+        <TabStrip className={s.tabs} label="Category">
           {CATS.map((c) => (
-            <button key={c} role="tab" aria-selected={cat === c} className={s.tab} onClick={() => setCat(c)}>
+            <button key={c} role="tab" tabIndex={cat === c ? 0 : -1} aria-selected={cat === c} className={s.tab} onClick={() => setCat(c)}>
               {c}{c === "Connected" && rows.length ? <span className={s.count}>{rows.length}</span> : null}
             </button>
           ))}
-        </div>
+        </TabStrip>
         <label className={s.search}>
           <Icon name="search" size="sm" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search integrations" aria-label="Search integrations" />
@@ -190,8 +196,8 @@ export default function Integrations() {
               <h3>{i.name}</h3>
               <p>{i.body}</p>
               <div className={s.foot}>
-                <button className={`btn btn-sm ${on ? "btn-ghost" : "btn-quiet"}`} onClick={() => toggleNotify(i.name)}>
-                  {on ? <><Icon name="check" size="sm" />We&apos;ll tell you</> : <><Icon name="notify" size="sm" />Notify me</>}
+                <button className={`btn btn-sm ${on ? "btn-ghost" : "btn-quiet"}`} aria-pressed={on} onClick={() => toggleNotify(i.name)}>
+                  {on ? <><Icon name="check" size="sm" />Saved</> : <><Bookmark size={14} aria-hidden />Save for later</>}
                 </button>
               </div>
             </article>

@@ -220,3 +220,23 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
 
 /* The box shows the focus; the field inside it must not draw a second ring. */
 .find input:focus-visible { outline: none; }
+
+.page { padding-top:var(--page-spacing,24px); }
+.head { margin-bottom:var(--page-spacing,24px); }
+.title { font-size:clamp(23px,2vw,28px); letter-spacing:-.033em; line-height:1.22; }
+.head > div { min-width:0; }
+.body { gap:var(--page-spacing,20px); }
+.card { box-shadow:none; }
+.lead { border-radius:var(--r-sm); }
+.figures dd { font-size:clamp(21px,2vw,26px); }
+.figures [role="button"]:focus-visible { outline-offset:-3px; }
+@media(min-width:901px) {
+  .field,.row { padding-block:var(--list-padding); min-height:var(--list-height); }
+  .figures > div { padding:calc(var(--list-padding) + 4px) var(--space-4); }
+}
+@media(min-width:1190px) {
+  .layout { grid-template-columns:178px minmax(0,1fr); align-items:start; gap:28px; }
+  .toc { top:76px; flex-direction:column; padding:0; background:transparent; border:none; border-radius:0; gap:3px; }
+  .layout .body [id] { scroll-margin-top:80px; }
+}
+@media(max-width:900px) { .toc { top:52px; } .layout .body [id] { scroll-margin-top:118px; } }

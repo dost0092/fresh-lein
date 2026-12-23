@@ -16,6 +16,7 @@ import { PageTitle, Notice, Panel, Section, Sheet, sheet } from "@/components/ap
 import { productDomain } from "@/lib/productDomain";
 import { Flag, Person as PersonMark } from "@/components/ui/Identity";
 import { downloadFile } from "@/components/app/ui";
+import { CampaignOutline, CampaignPath } from "@/components/app/CampaignOutline";
 import { BriefReview } from "@/components/app/BriefReview";
 import { clearDraft, loadDraft, saveDraft, type BriefDraft } from "@/lib/briefDraft";
 import { SETUP_PROMISE } from "@/lib/setup";
@@ -220,7 +221,10 @@ function NewCampaign() {
   }, [autoBuild]);
 
   // Every change to the brief is kept at once: no save button to forget.
-  useEffect(() => { if (draft && step === "review") saveDraft(account.email, draft); }, [draft, step, account.email]);
+  const [savedDraft, setSavedDraft] = useState<BriefDraft | null>(null);
+  useEffect(() => {
+    if (draft && step === "review") setSavedDraft(saveDraft(account.email, draft) ? draft : null);
+  }, [draft, step, account.email]);
 
   function startFresh() {
     createdProject.current = "";
@@ -482,7 +486,7 @@ function NewCampaign() {
     requestAnimationFrame(() => document.getElementById("campaign-website")?.focus());
   }} />;
 
-  if (step === "review" && draft) return <BriefReview draft={draft} onChange={setDraft} onSubmit={sendDraft} busy={busy === "launch"} error={error}
+  if (step === "review" && draft) return <BriefReview saved={savedDraft === draft} draft={draft} onChange={setDraft} onSubmit={sendDraft} busy={busy === "launch"} error={error}
     balance={account.balance} market={MARKETS.find((m) => m.id === draft.market)?.label ?? ""} onBack={editBrief} />;
 
   if (step === "plan" && plan) {
@@ -500,11 +504,12 @@ function NewCampaign() {
         <header className={sheet.head}>
           <div>
             <p className={sheet.eyebrow}><button type="button" className={s.back} disabled={!!busy} onClick={editBrief}><Icon name="arrow-left" size="xs" />Back to brief</button></p>
-            <PageTitle>Ready when you are</PageTitle>
+            <PageTitle>Review campaign</PageTitle>
             <p className={sheet.sub}>{plan.company} · {goal.title} · {marketLabel}</p>
           </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => exportPlan(plan)}><Icon name="export" size="sm" />Download plan</button>
         </header>
+        <CampaignPath review managed={false} />
         <div className={s.review}>
           <div className={s.reviewMain}>
           {!plan.total && <Notice tone="warn">Nobody matches yet. Try another brief or market.</Notice>}
@@ -553,7 +558,7 @@ function NewCampaign() {
   }
 
   return (
-    <Sheet title="New campaign" sub="Your website is enough to start. We set it up within 1 day of your OK."
+    <Sheet title="New campaign" sub="Choose who to reach, then add your website or describe your offer."
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />Tutorial · {WALKTHROUGH.length}</WatchButton>
         {usingProject && <Link className="btn btn-ghost btn-sm" href="/app/new?project=new" onClick={startFresh}><Icon name="plus" size="sm" />New project</Link>}
@@ -562,9 +567,10 @@ function NewCampaign() {
         setIntent(unfinished.goal as OutreachGoal); setDraft(unfinished); setUnfinished(null); setStep("review"); window.scrollTo(0, 0);
       }}>Continue</button>}>You have an unfinished brief for <b>{unfinished.company || unfinished.website || "your company"}</b>.</Notice>}
       <form className={s.stage} onSubmit={build}>
+        <CampaignPath managed={!account.ready.sending} />
         <fieldset className={s.audience} disabled={!!busy || reading}>
           <legend>Who do you want to reach?</legend>
-          <GoalPicker value={intent} onChange={chooseGoal} />
+          <GoalPicker compact value={intent} onChange={chooseGoal} />
         </fieldset>
         <div className={s.grid}>
         <div className={s.entry}>
@@ -659,7 +665,7 @@ function NewCampaign() {
               : <button type="button" onClick={() => setEditSender(true)} title="Change who the emails are from"><PersonMark name={sender || "You"} photo={account.avatar} size={18} />{sender || "you"}</button>}
           </span>
           {!loaded ? null : account.ready.sending
-            ? <span><Icon name="shield" size="xs" />Nothing sends without your OK.</span>
+            ? <span><Icon name="shield" size="xs" />You approve before sending.</span>
             : <span><Icon name="shield" size="xs" />You check the brief next. Then we set it up {SETUP_PROMISE}.</span>}
         </div>
 
@@ -683,6 +689,8 @@ function NewCampaign() {
         {error && <p className={s.error} role="alert"><Icon name="alert" size="sm" />{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</p>}
 
         </div>
+        <CampaignOutline site={dom} invalid={badSite} audience={audience || goals[intent].label} market={marketLabel}
+          sender={sender} brief={brief} ready={ready} managed={!account.ready.sending} scanning={willScan} />
         </div>
       </form>
     </Sheet>

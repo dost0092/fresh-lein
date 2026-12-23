@@ -87,3 +87,18 @@ a.next:hover { border-color: var(--signal); }
   .pick select { font-size: 12px; padding-right: 17px; }
   .stages button { height: 36px; }
 }
+.stages { flex-wrap: wrap; background: none; gap: 4px; padding: 0; }
+.stages button { position: relative; height: 34px; border-radius: 5px; }
+.stages button:hover { background: var(--bg-3); }
+.stages button[aria-pressed="true"] { box-shadow: none; background: var(--signal-soft); color: var(--signal); }
+.volume { position: absolute; inset: auto auto 0 0; height: 2px; background: var(--signal); border-radius: 1px; }
+.who:hover b { color: var(--signal); }
+@media (max-width:760px) {
+  .stages button { height: 38px; flex: auto; justify-content: center; }
+  .next { max-width: 100%; height: auto; min-height: 32px; white-space: normal; }
+  .pick select { height: 36px; }
+}
+@media(min-width:1320px) {
+  .stages { width: 100%; }
+  .stages button { flex: 1; justify-content: center; height: auto; min-height: 36px; padding: 6px; }
+}

@@ -1,5 +1,6 @@
 import { Icon, type IconName } from "@/components/Icon";
 import { CheckCircle2 } from "lucide-react";
+import { FREE_EMAILS, PRICE_PER_EMAIL } from "@/lib/plans";
 import { SectionHead } from "./SectionHead";
 import story from "./story.module.css";
 import s from "./landing.module.css";
@@ -9,9 +10,9 @@ const ROWS: { icon: IconName; topic: string; before: string; after: string }[] =
   { icon: "people", topic: "Finding people", before: "Hours of searching and checking", after: "People who fit, emails checked" },
   { icon: "pen", topic: "Writing", before: "The same template, edited again", after: "A personal draft for each person" },
   { icon: "followup", topic: "Following up", before: "Reminders in a spreadsheet", after: "Automatic. Stops when they reply." },
-  { icon: "inbox", topic: "Replies", before: "Digging through your inbox", after: "The yeses on top, answer drafted" },
+  { icon: "inbox", topic: "Replies", before: "Digging through your inbox", after: "Interested replies appear first with a draft answer" },
   { icon: "volume", topic: "Pace", before: "Watching mailbox limits", after: "Pick a daily number. Pause any time." },
-  { icon: "budget", topic: "Cost", before: "A bill for every tool", after: "100 free, then $0.08 an email. Stops at zero." },
+  { icon: "budget", topic: "Cost", before: "A bill for every tool", after: `${FREE_EMAILS} free emails, then $${PRICE_PER_EMAIL} per email. Sending stops at zero credits.` },
 ];
 
 /** Before and after, as a plain comparison table. */
@@ -19,7 +20,7 @@ export function Frustrations() {
   return (
     <section id="compare" className={s.section}>
       <div className="container">
-        <SectionHead title="Stop doing this by hand" sub="Cold email is a full-time job. It doesn’t have to be yours." />
+        <SectionHead title="What changes with Autopilot?" sub="You choose the audience, review the first email and set a daily limit." />
         <div className={story.table} data-reveal>
           <table aria-label="Outreach by hand and with FreshLien">
             <thead>

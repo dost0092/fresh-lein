@@ -65,3 +65,26 @@ body:has([data-fresh-console]) {
 [data-workspace] .btn-run:not(:disabled):hover { background: var(--execute-hover); }
 [data-workspace] :is(.card,.panel,.icon-tile) { border-radius: 8px; box-shadow: none; }
 [data-workspace] .kbd { border-radius: 4px; background: var(--bg-3); box-shadow: none; }
+
+/* The workspace uses one spacing scale across sheets, independent tools and overlays. */
+body:has([data-fresh-console]) {
+  --r-sm:6px; --r-md:8px; --r-lg:10px; --table-radius:10px; --radius:10px;
+  --space-2:calc(var(--unit) * 2); --space-3:calc(var(--unit) * 3); --space-4:calc(var(--unit) * 4);
+  --list-padding:10px; --list-height:56px; --page-spacing:24px;
+}
+[data-workspace] { --nav-height:32px; }
+.workspace-skip { position:fixed; top:-100px; left:12px; padding:10px 16px; z-index:1000; color:var(--signal-ink); background:var(--signal); border-radius:var(--r-sm); }
+.workspace-skip:focus { top:10px; }
+[data-workspace] :where(input,textarea,select,progress) { accent-color:var(--signal); }
+[data-workspace] :where(th,td) { font-variant-numeric:tabular-nums; }
+[data-workspace] :where(h1,h2,h3) { text-wrap:pretty; }
+[data-workspace] :where(button, a) > svg.lucide { flex-shrink:0; }
+[data-workspace] :where(input,select,textarea,[id]) { scroll-margin-top:72px; }
+@media(min-width:901px) {
+  [data-workspace][data-density=compact] { --nav-height:26px; --list-height:40px; --list-padding:6px; --page-spacing:16px; }
+  body:has([data-fresh-console]) [data-density=compact] .table :is(td,th) { height:var(--list-height); padding-block:6px; }
+}
+@media(max-width:760px) {
+  body:has([data-fresh-console]) :is(.input,.textarea,.select) { font-size:16px; }
+  [data-workspace] :where(.btn) { min-height:36px; }
+}

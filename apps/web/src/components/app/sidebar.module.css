@@ -120,3 +120,14 @@
   .side .link { height:32px; }
   .side .newBtn { height:36px; }
 }
+
+.side .link, .side .newBtn { border-radius:var(--r-sm); }
+.side .linkOn, .side .linkOn:hover { background:var(--signal-soft); color:var(--signal); }
+.side .linkOn > :global(.icon) { color:var(--signal); }
+.side .group { font-size:12px; font-weight:500; }
+.side .newBtn { box-shadow:none; }
+@media(min-width:901px) {
+  .side .link { height:var(--nav-height); font-weight:450; }
+  .side .linkOn { font-weight:600; }
+  .nav { scrollbar-gutter:stable; }
+}

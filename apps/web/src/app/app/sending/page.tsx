@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon";
 import { DemoBanner, timeAgo } from "@/components/app/ui";
 import { AreaChart } from "@/components/ui/charts";
 import { InlineError, Skeleton, StatusDot, Tag, useToast, type Tone } from "@/components/ui/kit";
-import { Blank, Field, Figures, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
+import { Blank, Find, Field, Figures, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
 import { useSetup } from "@/components/app/useSetup";
 import type { SendingOverview } from "@/lib/sending";
 import type { Analytics } from "@/lib/types";
@@ -26,6 +26,8 @@ const BOX: Record<string, [Tone, string]> = {
 };
 
 export default function SendingPage() {
+  const [query, setQuery] = useState("");
+
   const [o, setO] = useState<Overview | null>(null);
   const [blocked, setBlocked] = useState<Blocked[] | null>(null);
   const [sender, setSender] = useState("");
@@ -83,7 +85,7 @@ export default function SendingPage() {
       if (!r.ok) { setBlockErr(j.error ?? "Couldn’t add."); return; }
       const added: Blocked[] = [...(j.domains ?? []).map((value: string) => ({ kind: "domain", value, created_at: new Date().toISOString() })), ...(j.emails ?? []).map((value: string) => ({ kind: "email", value, created_at: new Date().toISOString() }))];
       setBlocked((x) => [...added, ...(x ?? []).filter((b) => !added.some((a) => a.value === b.value))]);
-      setBlock("");
+      setBlock(""); setQuery("");
       toast({ tone: "ok", title: `${added.length} added to do-not-contact`, body: j.demo ? "Demo mode: saved here only." : "Never emailed by any campaign." });
     } catch {
       setBlockErr("Couldn’t confirm the change. Reload to check the list.");
@@ -94,7 +96,8 @@ export default function SendingPage() {
 
   async function connect() {
     setConnecting(true);
-    const r = await fetch("/api/sending/live", { method: "POST" });
+    const r = await fetch("/api/sending/live", { method: "POST" }).catch(() => null);
+    if (!r) { setConnecting(false); toast({ tone: "info", title: "Couldn’t reach the server. Try again." }); return; }
     const j = await r.json().catch(() => ({}));
     setConnecting(false);
     if (j.connected) { toast({ tone: "ok", title: "Live events connected", body: "Replies now arrive the moment they happen." }); void load(); }
@@ -105,6 +108,7 @@ export default function SendingPage() {
   const operator = o?.operator !== false;
   const chart = (d?.usage ?? []).map((u) => ({ x: u.date, label: new Date(`${u.date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }), emails: u.emails_sent }));
 
+  const matches = (blocked ?? []).filter(row => row.value.toLowerCase().includes(query.trim().toLowerCase()));
   const blockedPanel = (
     <Panel>
       <form onSubmit={addBlock} className={s.blockForm}>
@@ -115,8 +119,13 @@ export default function SendingPage() {
       {listError ? <div role="alert" style={{ padding: 16 }}>Couldn’t load blocked contacts. <button className="btn btn-ghost btn-xs" onClick={() => void load()}>Retry</button></div> : blocked === null ? <div style={{ padding: 16 }}><Skeleton h={60} /></div> : blocked.length === 0 ? (
         <Blank icon="block" title="Nobody blocked yet">Competitors, current clients, anyone who said no. Add a domain to block a whole company.</Blank>
       ) : (
+        <>
+        <div className={s.blockSearch}>
+          <Find value={query} onChange={setQuery} placeholder="Find email or domain" />
+          <span role="status">{matches.length} of {blocked.length} blocked</span>
+        </div>
         <ul className={s.blockList}>
-          {blocked.map((b) => (
+          {matches.map((b) => (
             <li key={`${b.kind}-${b.value}`}>
               <Icon name={b.kind === "domain" ? "company" : "user"} size="sm" />
               <span className={s.cellMain}>{b.value}</span>
@@ -124,6 +133,7 @@ export default function SendingPage() {
             </li>
           ))}
         </ul>
+        </>
       )}
     </Panel>
   );

@@ -49,22 +49,22 @@ export function Showcase() {
       <div className="container">
         <SectionHead
           title={partners.length ? "Built with our partners" : "Who do you need to meet?"}
-          sub={partners.length ? undefined : "Pick one. Read the email."}
+          sub={partners.length ? undefined : "Select an audience to compare the original brief with the outreach email."}
         />
         <div className={s.caseTabs} role="tablist" aria-label={partners.length ? "Partners" : "Use cases"}>
           {cases.map((x, n) => (
             <button key={x.tab} type="button" role="tab" id={`case-tab-${n}`} aria-label={x.tab}
               aria-controls="case-panel" aria-selected={n === i} tabIndex={n === i ? 0 : -1}
               onClick={() => setI(n)} onKeyDown={(e) => onKey(e, n)}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/photos/tiles/${casePhotos[n % casePhotos.length]}.webp`} width={700} height={525} alt="" loading="lazy" />
               <strong>{x.tab}</strong>
-              <span>{x.short}</span>
+
             </button>
           ))}
         </div>
         <div className={s.casePanel} id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${i}`}>
           <div className={s.caseBrief}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/photos/tiles/${casePhotos[i % casePhotos.length]}.webp`} width={700} height={525} alt="" loading="lazy" />
             <span>{current.email ? "Sample brief" : current.tab}</span>
             <p>{current.brief}</p>
             <Link href={current.href}>

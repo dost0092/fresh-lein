@@ -4,11 +4,11 @@
 .band { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .band + .band { border-top: 0; }
 
-.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; margin-bottom: 48px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; flex-wrap:wrap; margin-bottom:36px; }
 .headCenter { justify-content: center; text-align: center; }
 .headCenter .headText { margin: 0 auto; justify-items: center; }
 .headText { display: grid; gap: 14px; max-width: 680px; }
-.headText h2 { font-size: clamp(31px, 4vw, 52px); line-height: 1.06; letter-spacing: -.045em; text-wrap: balance; }
+.headText h2 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.06; letter-spacing: -.045em; text-wrap: balance; }
 .headText h2 em { color: inherit; font-style: normal; }
 .headSub { margin: 0; font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 580px; text-wrap: pretty; }
 .headAside { display: flex; align-items: center; gap: 8px; }
@@ -92,7 +92,7 @@
   background: var(--bg-2);
 }
 .tryGrid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: center; }
-.demoPhoto { width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:20px; }
+.demoPhoto { width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:10px; }
 .tryCopy { display: grid; gap: 18px; justify-items: start; }
 .tryCopy h2 { color: var(--fg); }
 .tryCopy > p { margin: 0; max-width: 480px; font-size: 17px; line-height: 1.65; color: var(--muted); text-wrap: pretty; }
@@ -124,37 +124,22 @@
 .useCases { background: var(--bg-2); color: var(--fg); }
 .caseBrief a { color: var(--signal); }
 .useCases .headSub { color: var(--fg-2); }
-.caseTabs { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 10px; }
-.caseTabs button {
-  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
-  min-height: 380px; padding: 24px; border: 0; border-radius: 16px; background: #0c1220; color: #fff; font: inherit; text-align: left; cursor: pointer;
-}
-.caseTabs img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out); }
-.caseTabs button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(6 10 20 / .88), rgb(6 10 20 / .5) 38%, rgb(6 10 20 / .08) 72%); }
-.caseTabs button:hover img { transform: scale(1.03); }
-.caseTabs button[aria-selected="true"] { outline: 3px solid var(--signal); outline-offset: 3px; }
-.caseTabs button:focus-visible, .caseBrief a:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
-.caseTabs strong { font-size: clamp(20px, 1.9vw, 27px); font-weight: 600; line-height: 1.12; letter-spacing: -.035em; }
-.caseTabs button:first-child strong { font-size: clamp(24px, 2.9vw, 40px); }
-.caseTabs button span { margin-top: 8px; font-size: 15px; line-height: 1.45; color: rgb(255 255 255 / .86); text-wrap: pretty; }
-@media (prefers-reduced-motion: reduce) { .caseTabs img { transition: none; } .caseTabs button:hover img { transform: none; } }
+.caseTabs { display:flex; align-items:center; flex-wrap:wrap; gap:8px 24px; border-bottom:1px solid var(--line-2); }
+.caseTabs button { margin-bottom:-1px; color:var(--muted); font:inherit; font-size:15px; cursor:pointer; background:none; border:0; border-bottom:2px solid transparent; padding:12px 0; }
+.caseTabs strong { font-weight:550; }
+.caseTabs button[aria-selected=true] { border-color:var(--signal); color:var(--signal); }
+.caseTabs button:hover { color:var(--fg); }
+.caseBrief img { display:block; width:100%; height:clamp(124px,13vw,186px); object-fit:cover; object-position:50% 40%; margin-bottom:22px; border-radius:8px; }
 .casePanel {
   display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); gap: 7%; align-items: center;
-  padding-top: 44px; margin-top: 44px; border-top: 1px solid var(--line-2);
+  padding-top: 36px;
 }
 .caseBrief > span { font-size: 14px; color: var(--muted); }
 .caseBrief p { margin: 14px 0 22px; font-size: clamp(19px, 1.75vw, 23px); line-height: 1.45; letter-spacing: -.015em; text-wrap: pretty; }
 .caseBrief a { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 550; }
 .caseBrief a:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 900px) {
-  .caseTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .caseTabs button { min-height: 250px; padding: 18px; }
-  .casePanel { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 28px; padding-top: 28px; }
-}
-@media (max-width: 540px) {
-  .caseTabs button { min-height: 190px; padding: 14px; border-radius: 13px; }
-  .caseTabs button span { display: none; }
-  .caseTabs button:first-child strong { font-size: 20px; }
+  .casePanel { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 28px; }
 }
 
 /* ── Deal Room ──────────────────────────────────────────── */
@@ -438,4 +423,18 @@
   .references svg { width: 100px; }
   .references p { margin-top: 10px; }
   .references b { display: inline; font-size: 26px; vertical-align: middle; margin-right: 3px; }
+}
+.home { --section-space:clamp(48px,6vw,88px); }
+.home > section:not(:first-child) { padding-block:var(--section-space); border-top:1px solid var(--line); }
+.home > section:nth-child(2) { border:0; }
+.home > .band { border-bottom:none; }
+.home :global(.h-section) { font-size:clamp(28px,3.3vw,40px); font-weight:600; letter-spacing:-.04em; line-height:1.14; margin:0; }
+.home :global(.h-section .serif) { font:inherit; }
+.home .finalCard { grid-template-columns:minmax(0,1fr) auto; text-align:left; align-items:center; justify-items:start; background:transparent; padding:0; border:none; }
+.home .finalCopy { max-width:620px; }
+.home .finalCopy p { font-size:16px; }
+@media(max-width:720px) {
+  .home .finalCard { grid-template-columns:minmax(0,1fr); }
+  .caseTabs { gap:4px 20px; }
+  .caseTabs button { font-size:14px; }
 }

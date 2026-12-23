@@ -3,13 +3,19 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { allowSample } from "@/lib/sampleClient";
 import { SIDEBAR_COOKIE, rememberCookie } from "@/lib/sidebar";
+import { DensityProvider, useDensity } from "./Density";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import s from "./app.module.css";
 
 const preference = "freshlien.sidebar.hidden";
 
-export function WorkspaceFrame({ children, samples, startHidden }: { children: ReactNode; samples: boolean; startHidden: boolean }) {
+type FrameProps = { children: ReactNode; samples: boolean; startHidden: boolean };
+export function WorkspaceFrame(props: FrameProps) {
+  return <DensityProvider><Frame {...props} /></DensityProvider>;
+}
+function Frame({ children, samples, startHidden }: FrameProps) {
+  const { compact } = useDensity();
   // Before any child loads its data. Browser only: on the server this module is shared by everyone.
   if (typeof window !== "undefined") allowSample(samples);
   const [hidden, setHidden] = useState(startHidden);
@@ -37,9 +43,10 @@ export function WorkspaceFrame({ children, samples, startHidden }: { children: R
   }
 
   return (
-    <div className={s.shell} data-workspace>
+    <div className={s.shell} data-workspace data-density={compact ? "compact" : "standard"}>
+      <a className="workspace-skip" href="#workspace-main">Skip to workspace</a>
       <Sidebar collapsed={hidden} />
-      <main id="workspace-main" className={s.main}>
+      <main tabIndex={-1} id="workspace-main" className={s.main}>
         <Topbar collapsed={hidden} toggle={toggle} />
         {children}
       </main>

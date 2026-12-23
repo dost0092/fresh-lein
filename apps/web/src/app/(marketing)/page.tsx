@@ -12,6 +12,7 @@ import { Frustrations } from "@/components/marketing/landing/Frustrations";
 import { Events } from "@/components/marketing/landing/Events";
 import { Testimonials } from "@/components/marketing/landing/Testimonials";
 import { Faq } from "@/components/marketing/Faq";
+import { FREE_EMAILS } from "@/lib/plans";
 import { pageMeta } from "@/lib/seo";
 import s from "@/components/marketing/landing/landing.module.css";
 
@@ -19,15 +20,15 @@ export const metadata: Metadata = pageMeta({ path: "/" });
 
 export default function Home() {
   return (
-    <>
+    <div className={s.home}>
       <Hero />
       <Autopilot />
       <Showcase />
       <DealRoomIntro />
       <Frustrations />
       <HowItWorks />
-      <TryIt />
       <Network />
+      <TryIt />
       <Events />
       <Testimonials />
 
@@ -39,8 +40,8 @@ export default function Home() {
         <div className="container">
           <div className={s.finalCard} data-reveal>
             <div className={s.finalCopy}>
-              <h2 className="h-section">You build. We’ll email.</h2>
-              <p>Your first 100 emails are free. We set your campaign up within 1 day.</p>
+              <h2 className="h-section">Start your first campaign</h2>
+              <p>Your first {FREE_EMAILS} emails are free. Review the buyer list and email drafts before you launch.</p>
             </div>
             <div className={s.finalActions}>
               <Link href="/signup" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Start free <ArrowIcon size={11} /></Link>
@@ -48,6 +49,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

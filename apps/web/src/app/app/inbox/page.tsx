@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewSelect, RecordGuide } from "@/components/app/RecordTools";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -16,7 +17,7 @@ import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } fro
 import { Person, workDomain } from "@/components/ui/Identity";
 import { useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/inbox.module.css";
-import { PageTitle, Blank, Panel, Section, Tiles, sheet } from "@/components/app/Sheet";
+import { PageTitle, Blank, Panel, Section, sheet } from "@/components/app/Sheet";
 
 type Filter = "all" | "waiting" | Reply["sentiment"];
 const FILTERS: { key: Filter; label: string }[] = [
@@ -123,6 +124,7 @@ function Message({ m, r, me, open, onToggle }: {
 export default function InboxPage() {
   const { profile } = useProfile();
   const [filter, setFilter] = useState<Filter>("all");
+  const [order, setOrder] = useState("priority");
   const [query, setQuery] = useState("");
   const [requested] = useState(() => typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("id"));
   const { data, demo, error, loading, reload, setData } = useSourced<Reply[]>(requested ? "/api/inbox?id=" + encodeURIComponent(requested) : "/api/inbox");
@@ -132,6 +134,7 @@ export default function InboxPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const reader = useRef<HTMLElement>(null);
+  const openedRequest = useRef(false);
   const editor = useRef<HTMLTextAreaElement>(null);
 
   const { account, project } = useAccount();
@@ -151,9 +154,13 @@ export default function InboxPage() {
     const q = query.trim().toLowerCase();
     const rank = (r: Reply) => (wantsCall(r) ? 0 : r.sentiment === "interested" ? 1 : r.sentiment === "question" ? 2 : 3);
     return all.filter((r) => (filter === "all" || (filter === "waiting" ? waiting(r) : r.sentiment === filter))
-      && (!q || [r.name, r.company, r.subject, r.body, r.campaignName].some((v) => v?.toLowerCase().includes(q))))
-      .sort((a, b) => rank(a) - rank(b) || b.receivedAt.localeCompare(a.receivedAt));
-  }, [all, filter, query]);
+      && (!q || [r.name, r.email, r.company, r.subject, r.body, r.campaignName].some((v) => v?.toLowerCase().includes(q))))
+      .sort((a, b) => {
+        const recent = Date.parse(b.receivedAt) - Date.parse(a.receivedAt);
+        if (order === "priority") return rank(a) - rank(b) || recent;
+        return order === "recent" ? recent : -recent;
+      });
+  }, [all, filter, query, order]);
   const index = Math.max(0, list.findIndex((r) => r.id === selected));
   const missing = selected && selected === requested && !all.some((r) => r.id === requested);
   const current = missing ? undefined : list[index];
@@ -166,14 +173,17 @@ export default function InboxPage() {
   }
 
   useEffect(() => {
-    if (requested && data?.some((r) => r.id === requested)) setMobileOpen(true);
-  }, [requested, data]);
+    if (!openedRequest.current && requested && selected === requested && data?.some(r => r.id === requested)) {
+      openedRequest.current = true;
+      setMobileOpen(true);
+    }
+  }, [requested, selected, data]);
 
   // j / k move through the list, r jumps to the reply box — like a mail client.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (/input|textarea|select/i.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey || !list.length) return;
+      if (e.defaultPrevented || el.isContentEditable || document.querySelector('[aria-modal="true"]:not([inert]),dialog[open]') || /input|textarea|select/i.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey || !list.length) return;
       if (e.key === "j" || e.key === "ArrowDown") { e.preventDefault(); pick(list[Math.min(list.length - 1, index + 1)].id, false); }
       if (e.key === "k" || e.key === "ArrowUp") { e.preventDefault(); pick(list[Math.max(0, index - 1)].id, false); }
       if (e.key === "r") { e.preventDefault(); editor.current?.focus(); }
@@ -191,7 +201,7 @@ export default function InboxPage() {
       <header className={sheet.head}>
         <div>
           <PageTitle>Inbox</PageTitle>
-          <p className={sheet.sub}>We draft the answer. You hit send.{all.length >= 40 && " Showing recent conversations."}</p>
+          <p className={sheet.sub}>Review replies, update stages and send your response.{all.length >= 40 && " Showing recent conversations."}</p>
         </div>
         {!empty && <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>}
       </header>
@@ -201,14 +211,14 @@ export default function InboxPage() {
         <div className={sheet.body}>
           <Section>
             <Panel>
-              <Blank icon="inbox" photo="focus" title="No replies yet"
+              <Blank icon="inbox" title="No replies yet"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
-                When someone writes back, it lands here with an answer drafted.
+                When a reply arrives, open the thread to review your draft and update the lead’s stage.
               </Blank>
             </Panel>
           </Section>
           <Section title="How replies are sorted">
-            <Tiles items={[
+            <RecordGuide items={[
               { icon: "calendar", tone: "ok", tag: "Top of the list", title: "Wants a call", text: "Asked for a time. Your booking link is in the draft." },
               { icon: "success", tone: "signal", tag: "Answer first", title: "Interested", text: "Wants more: the deck, the numbers or a brochure." },
               { icon: "info", title: "Questions", tag: "Answer drafted", text: "Has a question first. We drafted the answer." },
@@ -222,14 +232,19 @@ export default function InboxPage() {
           <div className={s.listTop}>
             <label className={s.search}>
               <Icon name="search" size="sm" />
-              <input value={query} onChange={(e) => { setSelected(null); setQuery(e.target.value); }} placeholder="Search name, company or text" aria-label="Search conversations" />
+              <input type="search" value={query} onChange={(e) => { setSelected(null); setQuery(e.target.value); }} placeholder="Search name, company or text" aria-label="Search conversations" />
             </label>
-            <div className={s.folders} role="tablist" aria-label="Filter">
+            <div className={s.folders} role="group" aria-label="Filter conversations">
               {FILTERS.map((f) => (
-                <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} className={s.folder} onClick={() => { setFilter(f.key); setSelected(null); }}>
+                <button key={f.key} type="button" aria-pressed={filter === f.key} className={s.folder} onClick={() => { setFilter(f.key); setSelected(null); }}>
                   {f.label}<span className="tnum">{counts[f.key] ?? 0}</span>
                 </button>
               ))}
+            </div>
+            <div className={s.order}>
+              <span role="status">{list.length} {list.length === 1 ? "thread" : "threads"}</span>
+              <ViewSelect sort label="Sort conversations" value={order} onChange={setOrder}
+                options={[["priority", "Priority"], ["recent", "Newest first"], ["old", "Oldest first"]]} />
             </div>
           </div>
 
@@ -266,6 +281,7 @@ export default function InboxPage() {
         <section className={s.reader} ref={reader} aria-label="Conversation">
           {current?.locked ? (
             <div className={s.locked}>
+              <button type="button" className={s.back} onClick={() => setMobileOpen(false)} aria-label="Back to inbox"><Icon name="arrow-left" size="sm" /></button>
               <span className={s.lockMark}><Icon name="lock" size="lg" /></span>
               <p className="ledger-label">{current.campaignName} · {timeAgo(current.receivedAt)} ago</p>
               <h2>{current.card?.who ?? "Someone"} answered.</h2>
@@ -290,7 +306,7 @@ export default function InboxPage() {
                   <button type="button" aria-label="Next conversation" disabled={index >= list.length - 1} onClick={() => pick(list[index + 1].id, false)}><Icon name="chevron-right" size="sm" /></button>
                 </div>
                 <div className={s.labels}>
-                  <span className={s.campaign}><Icon name="campaign" size="xs" />{current.campaignName}</span>
+                  <Link className={s.campaign} href={`/app/campaigns/${encodeURIComponent(current.campaignId)}`}><Icon name="campaign" size="xs" />{current.campaignName}<Icon name="arrow-right" size="xs" /></Link>
                   <LeadTools key={current.id} reply={current} kind={kindOf(camps.data?.find((c) => c.id === current.campaignId)?.goal, project?.vertical)} onChange={patch => updateReply(current.id, patch)} />
                 </div>
               </div>
@@ -365,7 +381,9 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
     try {
       const res = await workspaceFetch("/api/inbox/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reply: current, profile: profileText(profile) }) });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Couldn't draft.");
+      if (!res.ok || typeof json?.draft !== "string" || !json.draft.trim()) {
+        throw new Error(json?.error || "No draft available. Write a reply or try again.");
+      }
       const text = insert.current ? `${json.draft.trim()}\n\n${insert.current}` : json.draft;
       if (insert.current) drafts.set(current.id, text);
       setDraft(text);
