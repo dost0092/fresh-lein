@@ -1,5 +1,7 @@
 # FreshLien console
 
+> **Old audit, kept for history.** Do not take colours, sizes or component rules from this page: several are out of date. Use [DESIGN.md](../apps/web/DESIGN.md).
+
 A founder should be able to enter a website, understand the audience, inspect a draft and decide whether to send. After launch, the same workspace should show replies, campaign state and remaining emails.
 
 ## Screen audit
