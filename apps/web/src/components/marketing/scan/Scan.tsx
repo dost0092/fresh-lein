@@ -157,6 +157,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
             else if (e.step === "people") setSt(x => ({ ...x, issue: e.issue ?? x.issue, people: { list: e.people, total: e.total, live: e.live } }));
             else if (e.step === "email") setSt(x => ({ ...x, email: e.email }));
             else if (e.step === "done" || e.step === "error") {
+              clearTimeout(timeout);
               if (e.step === "done") setSt(x => ({ ...x, done: true }));
               else setSt(x => ({ ...x, error: e.message, ask: e.ask, closed: e.closed }));
               return;
