@@ -20,8 +20,8 @@ export function Hero() {
         {/* eslint-enable @next/next/no-img-element */}
         <div className="container">
           <div className={s.copy}>
-            <h1 className="h-display">Find new customers <span>from your website</span></h1>
-            <p className="lead">FreshLien finds companies that need your product and writes each buyer a personal email. You approve, and Autopilot sends and follows up. Your first {FREE_EMAILS} emails are free, with no card.</p>
+            <h1 className="h-display"><span>Find customers, </span><span>investors and </span><span>property buyers</span></h1>
+            <p className="lead">FreshLien finds the right people, writes each one a personal email, and tracks every reply through to the deal. Nothing sends until you approve. Your first {FREE_EMAILS} emails are free, with no card.</p>
             <WebsiteStart />
           </div>
           <HeroStage />

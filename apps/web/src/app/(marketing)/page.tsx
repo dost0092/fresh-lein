@@ -40,9 +40,9 @@ export default function Home() {
         <img className={s.finalPhoto} src="/photos/owner.webp" alt="" width={1600} height={1067} loading="lazy" />
         <div className="container">
           <div className={s.finalGrid} data-reveal>
-            <h2>See who needs what you sell.</h2>
+            <h2>See who you should meet.</h2>
             <div>
-              <p>Your first {FREE_EMAILS} emails are free. You check the buyer list and every draft before anything sends.</p>
+              <p>Your first {FREE_EMAILS} emails are free. You check the list of people and every draft before anything sends.</p>
               <WebsiteStart />
             </div>
           </div>

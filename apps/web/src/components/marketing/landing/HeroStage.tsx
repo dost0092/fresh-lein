@@ -6,7 +6,7 @@ import { Person } from "@/components/ui/Identity";
 import { letterSets } from "@/lib/letters";
 import s from "./heroStage.module.css";
 
-const SHOWN = ["customers", "sales", "fundraising", "real-estate"].map((id) => letterSets.find((x) => x.id === id)!);
+const SHOWN = ["customers", "fundraising", "real-estate", "sales"].map((id) => letterSets.find((x) => x.id === id)!);
 
 /** The product on the front page: the people it found, and the email to each, approved one at a time. */
 export function HeroStage() {

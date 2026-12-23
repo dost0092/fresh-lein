@@ -37,7 +37,7 @@ export function WebsiteStart() {
             placeholder="yourcompany.com" spellCheck={false} maxLength={4096}
             onChange={() => setError(false)} aria-invalid={error} aria-describedby="website-help" />
         </label>
-        <button type="submit" disabled={pending} aria-busy={pending}><span>{pending ? "Opening scan…" : me ? "Build my plan" : "Find my customers"}</span> <ArrowRight size={18} /></button>
+        <button type="submit" disabled={pending} aria-busy={pending}><span>{pending ? "Opening scan…" : me ? "Build my plan" : "Scan my website"}</span> <ArrowRight size={18} /></button>
       </form>
       <Link href="/demo" className={s.book}>Book a demo</Link>
       </div>

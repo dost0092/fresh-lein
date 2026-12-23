@@ -29,13 +29,13 @@ export const letterSets: LetterSet[] = [
   },
   {
     id: "real-estate", tab: "Property buyers",
-    brief: "Cash buyers and small funds for a 3-bed in Tampa, 30% under ARV",
+    brief: "Buyers for a leased 24,000 sq ft warehouse in Tampa",
     letters: [
-      { name: "Dana Brooks", role: "Owner", org: "Bayline Homes", why: "Bought four single-family homes within six miles this year.", source: "County records, May", draft: "Hi Dana, 3-bed single-family in Tampa, 30% under ARV, closing in 21 days. It's six minutes from your last purchase. Want the numbers?" },
-      { name: "Luis Ferrer", role: "Investor", org: "Gulf Door", why: "Closes in under 30 days, in this price band.", source: "County records, April", draft: "Hi Luis, a 3-bed in Tampa in your usual range, needs a 21-day close. Roof is original, price reflects it. Interested?" },
-      { name: "Renee Walsh", role: "Acquisitions", org: "Tidewater Residential", why: "Buying rentals across the county.", source: "Fund update, June", draft: "Hi Renee, one for the Hillsborough rentals: 3-bed, 30% under ARV, 21-day close. Shall I send comps?" },
-      { name: "Omar Haddad", role: "Loan officer", org: "Keystone Bridge", why: "Funds rehab loans in Florida.", source: "Lender directory", draft: "Hi Omar, I have a Tampa rehab with a 21-day close and need terms this week. Can you quote on a 3-bed?" },
-      { name: "Grace Lin", role: "Investor agent", org: "Harbor & Main", why: "Represents three buyers in this zip code.", source: "Listing history", draft: "Hi Grace, this may suit one of your investor clients: Tampa 3-bed, 30% under ARV. Who should I send it to?" },
+      { name: "Dana Brooks", role: "Owner", org: "Bayline Industrial", why: "Bought two warehouses within six miles this year.", source: "County records, May", draft: "Hi Dana, a 24,000 sq ft warehouse is for sale six miles from the one you bought in May. It's fully leased. Want the rent roll?" },
+      { name: "Luis Ferrer", role: "Investor", org: "Gulf Door Capital", why: "Buys small industrial buildings with tenants in place.", source: "County records, April", draft: "Hi Luis, you buy small industrial with tenants in place. This one is 24,000 sq ft in Tampa, leased for four more years. Interested?" },
+      { name: "Renee Walsh", role: "Head of acquisitions", org: "Tidewater Properties", why: "Raising a fund for Florida logistics space.", source: "Fund update, June", draft: "Hi Renee, your new fund is after Florida logistics space. I have a leased 24,000 sq ft warehouse in Tampa. Shall I send the offering memo?" },
+      { name: "Omar Haddad", role: "Managing director", org: "Keystone Bridge", why: "Lends on industrial buildings in Florida.", source: "Lender directory", draft: "Hi Omar, a buyer for a leased Tampa warehouse will need terms this month. Do you quote on 24,000 sq ft industrial?" },
+      { name: "Grace Lin", role: "Tenant and buyer broker", org: "Harbor & Main", why: "Represents three industrial buyers in the area.", source: "Listing history", draft: "Hi Grace, this may suit one of your industrial buyers: a leased 24,000 sq ft warehouse in Tampa. Who should I send it to?" },
     ],
   },
   {

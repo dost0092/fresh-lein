@@ -27,8 +27,8 @@ export default function OpengraphImage() {
             </svg>
             <span style={{ fontSize: 32, letterSpacing: -1 }}>FreshLien</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 78, lineHeight: 1.02, letterSpacing: -3 }}>
-            <span>Find new</span><span>customers from</span><span>your website</span>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 74, lineHeight: 1.02, letterSpacing: -3 }}>
+            <span>Find customers,</span><span>investors and</span><span>property buyers</span>
           </div>
           <span style={{ fontSize: 26 }}>{`${FREE_EMAILS} free emails. Nothing sends until you approve.`}</span>
         </div>

@@ -18,6 +18,8 @@ They work alone or in small teams, at a laptop, between other jobs (inferred).
 Start from your website. FreshLien finds likely buyers, drafts a personal email for each, follows up after you approve, and brings the replies to one inbox with an answer drafted. Success is a reply from someone interested.
 
 ## Positioning
+One product for three jobs (confirmed by the owner, 2026-12-23): finding customers and emailing them, running commercial property deals, and raising from investors. Each job has its own pipeline stages (`lib/stages.ts`). Lead with all three, never customers alone.
+
 FreshLien does the work up to the send. A person approves the audience, the emails and the daily limit.
 
 ## Operating Context
