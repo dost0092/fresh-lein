@@ -1,38 +1,14 @@
-/* ── First screen ── */
-.hero { position: relative; isolation: isolate; overflow: clip; padding: clamp(44px, 5.4vw, 80px) 0 clamp(40px, 5vw, 72px); background: var(--sky-top); color: #fff; --sky-top: #12318c; --horizon: .2475; --window-top: calc(540px + 13vw); }
-.sky { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: var(--sky-top); }
-/* The horizon sits behind the product window at every width, so the words always have clear sky.
-   The photo's top edge fades into the same blue. */
-.sky img { position: absolute; left: 0; top: calc(var(--window-top) - var(--horizon) * 100vw); width: 100%; height: calc(100% - var(--window-top) + var(--horizon) * 100vw); min-height: 56.25vw; object-fit: cover; object-position: 50% 0; mask-image: linear-gradient(transparent, #000 150px); }
-:root[data-theme="dark"] .sky { filter: brightness(.62); }
-.copy { position: relative; max-width: 980px; margin: 0 auto clamp(36px, 4vw, 56px); text-align: center; }
-.copy h1 { font-size: clamp(40px, 5.2vw, 76px); line-height: 1; }
-.copy h1 span:last-child { display: block; }
-.copy :global(.lead) { max-width: 660px; margin: 24px auto 0; color: #e6edff; text-wrap: balance; }
-.copy .row, .copy .under { max-width: 700px; margin-inline: auto; }
-.copy .under { --muted: #fff; --fg: #fff; --danger: #ffd0d5; }
-/* The field stays white paper on the sky in both themes. */
-.copy .start { --bg: #fff; --bg-2: #fff; --fg: #131a16; --muted: #5f6a64; --faint: #6b7670; border-color: #fff; }
-
-/* Two planes near, two far. They drift; approving an email sends another one off. */
-.planes { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.planes img { position: absolute; height: auto; animation: drift 9s ease-in-out infinite alternate; }
-.planes img:nth-child(1) { width: clamp(190px, 20vw, 340px); left: calc(50% - min(51.5vw, 800px)); top: 34px; }
-.planes img:nth-child(2) { width: clamp(140px, 16.5vw, 270px); left: calc(50% + min(33vw, 490px)); top: 180px; animation-duration: 11s; animation-delay: -4s; }
-.planes img:nth-child(3) { width: 104px; left: calc(50% + min(28vw, 410px)); top: 62px; filter: blur(1.2px); opacity: .92; animation-duration: 13s; animation-delay: -7s; }
-.planes img:nth-child(4) { width: 84px; left: calc(50% - min(38vw, 560px)); top: 350px; filter: blur(1.6px); opacity: .85; animation-duration: 12s; animation-delay: -2s; }
-@keyframes drift { from { transform: translate(-6px, 9px) rotate(-1.6deg); } to { transform: translate(10px, -9px) rotate(1.8deg); } }
-@media (max-width: 1100px) { .planes img:nth-child(1) { top: 14px; left: -70px; } .planes img:nth-child(2) { top: 20px; left: auto; right: -50px; } .planes img:nth-child(n+3) { display: none; } }
-@media (max-width: 1000px) { .hero { --window-top: 420px; } }
-@media (max-width: 760px) {
-  .hero { padding-top: 136px; --window-top: 560px; }
-  .copy h1 { font-size: clamp(34px, 11vw, 64px); }
-  .copy h1 span { display: block; }
-  .copy .under { justify-content: center; }
-  .planes img:nth-child(1) { width: 210px; left: -24px; top: 22px; }
-  .planes img:nth-child(2) { width: 118px; right: 14px; top: 34px; }
-}
-@media (prefers-reduced-motion: reduce) { .planes img { animation: none; } }
+/* ── First screen: one line across the page, the offer and the field under it, then the proof ── */
+.hero { padding: clamp(24px, 2.6vw, 40px) 0 clamp(32px, 4vw, 56px); }
+.hero h1 { margin-left: -.05em; font-size: min(10.4vw, 150px); line-height: .98; letter-spacing: -.055em; white-space: nowrap; }
+.hero h1 em { font-style: normal; color: var(--signal); }
+.offer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 5vw, 80px); align-items: start; margin: clamp(20px, 2.2vw, 32px) 0 clamp(26px, 2.6vw, 38px); }
+.offer > p { margin: 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; color: var(--fg-2); text-wrap: balance; }
+.offer .row { margin-top: 0; }
+.offer .book:hover { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+@media (max-width: 1180px) { .offer { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 32px; } .offer .start button, .offer .book { padding-inline: 14px; } }
+@media (max-width: 1000px) { .offer { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .hero h1 { font-size: 19.5vw; line-height: .92; white-space: normal; } .hero h1 span { display: block; } }
 
 /* ── Logos under the first screen, moving left to right ── */
 .logos { padding: 34px 0 36px; background: var(--bg-2); border-bottom: 1px solid var(--line); }

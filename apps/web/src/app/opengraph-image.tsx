@@ -1,9 +1,8 @@
 import { SITE_TITLE } from "@/lib/seo";
-import { letterSets } from "@/lib/letters";
 import { FREE_EMAILS } from "@/lib/plans";
 import { ImageResponse } from "next/og";
 
-// The share card for every page: the promise beside an email it wrote.
+// The share card for every page: the promise beside an example email and its yes.
 export const alt = SITE_TITLE;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -12,7 +11,6 @@ const INK = "#131a16";
 const GROUND = "#254db5";
 
 export default function OpengraphImage() {
-  const l = letterSets[0].letters[0];
   const paper = { position: "absolute", width: 430, height: 450, borderRadius: 8, background: "#ffffff", display: "flex" } as const;
   return new ImageResponse(
     (
@@ -27,16 +25,19 @@ export default function OpengraphImage() {
             </svg>
             <span style={{ fontSize: 32, letterSpacing: -1 }}>FreshLien</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 74, lineHeight: 1.02, letterSpacing: -3 }}>
-            <span>Find customers,</span><span>investors and</span><span>property buyers</span>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 118, lineHeight: 1.02, letterSpacing: -5 }}>
+            <span>Find your</span><span>next yes.</span>
           </div>
-          <span style={{ fontSize: 26 }}>{`${FREE_EMAILS} free emails. Nothing sends until you approve.`}</span>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 26, lineHeight: 1.4 }}>
+            <span>Customers, investors and property buyers.</span><span>{`${FREE_EMAILS} emails free.`}</span>
+          </div>
         </div>
         <div style={{ ...paper, left: 790, top: 96, transform: "rotate(7deg)", opacity: 0.6 }} />
         <div style={{ ...paper, left: 710, top: 84, transform: "rotate(-2deg)", flexDirection: "column", padding: 34 }}>
-          <span style={{ fontSize: 26 }}>{l.name}</span>
-          <span style={{ fontSize: 20, color: "#5f6a64" }}>{`${l.role}, ${l.org}`}</span>
-          <span style={{ fontSize: 27, lineHeight: 1.4, marginTop: 26 }}>{l.draft}</span>
+          <span style={{ fontSize: 26 }}>Tasha Reed</span>
+          <span style={{ fontSize: 20, color: "#5f6a64" }}>Example email</span>
+          <span style={{ fontSize: 26, lineHeight: 1.35, marginTop: 20 }}>Your site asks clients to call to book. How many calls do you miss?</span>
+          <span style={{ fontSize: 60, lineHeight: 1.05, letterSpacing: -2, marginTop: 34, color: GROUND }}>Yes, too many.</span>
         </div>
       </div>
     ),

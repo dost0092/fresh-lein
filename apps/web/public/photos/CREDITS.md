@@ -10,7 +10,9 @@ Photos from Unsplash (https://unsplash.com/license — free for commercial use, 
 - case-sales.webp — https://unsplash.com/photos/3QvLnIxlJ24 (Redmind Studio)
 - case-fundraising.webp — https://unsplash.com/photos/mpN7xjKQ_Ns (Austin Distel)
 - case-real-estate.webp — https://unsplash.com/photos/NcCMsdDJXIY (Murat Demircan)
-- ../hero/sky.webp — https://unsplash.com/photos/q0qJsB7WXW0 (Walter Mmari), recoloured
+- yes-customers.webp — https://unsplash.com/photos/A5xiXjyxmAU
+- yes-investors.webp — https://unsplash.com/photos/FAWfiEh096E
+- yes-property.webp — https://unsplash.com/photos/WA2uSCbTXkI
 - owner.webp — https://unsplash.com/photos/xqh4jSh5930 (tyler small)
 - signin.webp — https://unsplash.com/photos/39qdb4V84YI (AllGo - An App For Plus Size People)
 

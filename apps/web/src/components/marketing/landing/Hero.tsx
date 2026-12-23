@@ -4,25 +4,16 @@ import { LogoMarquee } from "./LogoMarquee";
 import { WebsiteStart } from "./WebsiteStart";
 import s from "./hero.module.css";
 
-/** The logo is a paper plane, so the first screen is its sky. Each plane is folded from an example email. */
+/** Customers, investors and property buyers are all people you want a yes from. */
 export function Hero() {
   return (
     <>
       <section className={s.hero}>
-        {/* eslint-disable @next/next/no-img-element */}
-        <div className={s.sky}><img src="/hero/sky.webp" alt="" width={2560} height={1440} fetchPriority="high" /></div>
-        <div className={s.planes} aria-hidden="true">
-          <img src="/hero/plane-1.webp" alt="" width={900} height={455} />
-          <img src="/hero/plane-3.webp" alt="" width={640} height={424} />
-          <img src="/hero/plane-2.webp" alt="" width={560} height={228} />
-          <img src="/hero/plane-4.webp" alt="" width={420} height={212} />
-        </div>
-        {/* eslint-enable @next/next/no-img-element */}
         <div className="container">
-          <div className={s.copy}>
-            <h1 className="h-display"><span>Find customers, </span><span>investors and </span><span>property buyers</span></h1>
-            <p className="lead">FreshLien finds the right people, writes each one a personal email, and tracks every reply through to the deal. Nothing sends until you approve. Your first {FREE_EMAILS} emails are free, with no card.</p>
-            <WebsiteStart />
+          <h1 className="h-display">Find your <span>next <em>yes.</em></span></h1>
+          <div className={s.offer}>
+            <p>FreshLien finds the customers, investors and property buyers who fit, writes to each one, and follows up. Nothing sends until you approve. {FREE_EMAILS} emails free, no card.</p>
+            <div><WebsiteStart /></div>
           </div>
           <HeroStage />
         </div>
