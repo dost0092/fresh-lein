@@ -1,0 +1,73 @@
+/* Three jobs, three photographs. One is open; the others wait beside it.
+   The height leaves the whole reply on the first screen of a laptop. */
+.stage { display: flex; gap: 10px; height: clamp(430px, calc(100svh - 470px), 600px); }
+.panel { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 14px; background: #17211c; color: #fff; transition: flex-grow .6s cubic-bezier(.22, 1, .36, 1); }
+.panel[data-open] { flex-grow: 4.4; }
+.panel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.panel:nth-child(1) > img { object-position: 52% 22%; }
+.panel:nth-child(2) > img { object-position: 42% 40%; }
+.panel:nth-child(3) > img { object-position: 46% 60%; }
+/* Open, the photo slides left so the face is clear of the cards. */
+@media (min-width: 901px) {
+  .panel > img { max-width: none; transition: width .6s cubic-bezier(.22, 1, .36, 1), left .6s cubic-bezier(.22, 1, .36, 1); }
+  .panel:nth-child(1)[data-open] > img { left: -46%; width: 146%; object-position: 50% 13%; }
+  .panel:nth-child(2)[data-open] > img { left: -24%; width: 124%; }
+}
+/* Holds the job's name off a bright photo. */
+.panel::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(transparent, rgb(8 14 11 / .78)); pointer-events: none; }
+.panel[data-open]::after { opacity: 0; }
+
+.panel h2 { position: absolute; inset: 0; z-index: 1; margin: 0; }
+.panel button { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; width: 100%; height: 100%; padding: 22px; border: 0; background: none; color: #fff; font: 600 clamp(20px, 1.8vw, 25px)/1.1 var(--font-sans); letter-spacing: -.025em; text-align: left; cursor: pointer; }
+.panel button :global(.icon) { flex: none; transition: transform .3s; }
+.panel button:hover :global(.icon) { transform: rotate(90deg); }
+.panel button:focus-visible { outline: 3px solid #fff; outline-offset: -8px; border-radius: 14px; }
+.panel:not([data-open]):hover > img { filter: brightness(1.08); }
+.panel[data-open] h2 { inset: 22px auto auto 22px; }
+.panel[data-open] button { width: auto; height: auto; padding: 9px 14px; border-radius: 8px; background: #fff; color: #131a16; font-size: 16px; line-height: 1.2; letter-spacing: -.01em; cursor: default; }
+.panel[data-open] button :global(.icon) { display: none; }
+
+.talk { position: absolute; z-index: 2; left: 22px; bottom: 22px; display: grid; gap: 8px; width: min(430px, 52%); }
+.talk[hidden] { display: none; }
+/* The cards sit where the photo is quiet, never on a face. */
+.panel:nth-child(-n+2) .talk { left: auto; right: 22px; }
+.ask, .reply { border-radius: 14px; padding: 18px 20px; animation: arrive .5s .25s cubic-bezier(.22, 1, .36, 1) backwards; }
+.ask { background: #fff; color: #131a16; }
+.ask p { margin: 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.ask .to { display: flex; flex-wrap: wrap; gap: 0 6px; margin-bottom: 8px; font-size: 13.5px; color: #5f6a64; }
+.to b { font-weight: 600; color: #131a16; }
+.to i { font-style: normal; }
+.to span { margin-left: auto; }
+.ask .why { display: grid; grid-template-columns: auto 1fr; gap: 0 7px; margin-top: 12px; padding-top: 11px; border-top: 1px solid #e5e9e6; font-size: 13.5px; }
+.why :global(.icon) { margin-top: 3px; }
+.why b { font-weight: 400; }
+.why span { color: #5f6a64; }
+/* The yes is the point, so it is the largest thing here. */
+.reply { justify-self: end; width: 88%; background: var(--blue); color: #fff; animation-delay: .75s; }
+.reply p { margin: 0; font-size: 18px; line-height: 1.35; }
+.reply strong { display: block; font-size: clamp(30px, 3vw, 42px); font-weight: 650; font-stretch: 108%; line-height: 1.05; letter-spacing: -.035em; margin-bottom: 6px; }
+.reply small { display: block; margin-top: 8px; font-size: 13.5px; color: #dbe5ff; }
+@keyframes arrive { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+
+@media (min-width: 901px) and (max-width: 1180px) {
+  .ask, .reply { padding: 14px 16px; }
+  .ask p:not(.to, .why) { font-size: 15px; line-height: 1.45; }
+  .reply p { font-size: 16px; }
+  .to i { order: 1; flex-basis: 100%; }
+}
+@media (max-width: 900px) {
+  .stage { flex-direction: column; height: auto; }
+  .panel { flex: none; height: 84px; transition: height .5s cubic-bezier(.22, 1, .36, 1); }
+  .panel[data-open] { height: 600px; }
+  .panel button { align-items: center; padding: 0 20px; font-size: 21px; }
+  .panel::after { height: 100%; background: rgb(8 14 11 / .5); }
+  .panel[data-open] h2 { inset: 16px auto auto 16px; }
+  .talk, .panel:nth-child(-n+2) .talk { left: 12px; right: auto; bottom: 12px; width: calc(100% - 24px); max-width: 520px; }
+  .panel:nth-child(1):not([data-open]) > img { object-position: 50% 10%; }
+  .panel:nth-child(2) > img { object-position: 30% 0; }
+  .panel:nth-child(2):not([data-open]) > img { object-position: 50% 25%; }
+  .to i { order: 1; flex-basis: 100%; }
+}
+/* A phone's cards cover most of the photo, so the investor's face moves above them. */
+@media (max-width: 560px) { .panel:nth-child(2)[data-open] > img { height: 60%; object-position: 4% 0; mask-image: linear-gradient(#000 60%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .panel, .panel > img, .panel button :global(.icon) { transition: none; } .ask, .reply { animation: none; } }

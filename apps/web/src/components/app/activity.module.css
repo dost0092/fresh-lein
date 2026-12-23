@@ -25,7 +25,7 @@
 .answer:first-child { border-top: 0; }
 .answer .mailHead { width: 100%; }
 .answer > a { margin: 0 18px 18px; }
-.said { margin: 0; padding: 16px 18px; white-space: pre-wrap; font-family: var(--font-serif); font-size: 17px; line-height: 1.55; color: var(--fg); overflow-wrap: anywhere; }
+.said { margin: 0; padding: 16px 18px; white-space: pre-wrap; font-size: 17px; line-height: 1.55; color: var(--fg); overflow-wrap: anywhere; }
 .lockedMail { display: grid; justify-items: start; gap: 12px; padding: 20px; font-size: 14px; color: var(--fg-2); }
 .lockedMail p { margin: 0; }
 .empty { display: grid; gap: 4px; justify-items: center; margin: 0; padding: 44px 20px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); text-align: center; font-size: 14px; color: var(--muted); }

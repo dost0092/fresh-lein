@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
@@ -158,10 +159,8 @@ export function Booking() {
           <li><Icon name="clock" size="sm" />{BOOKING.minutes} min</li>
           <li><Icon name="video" size="sm" />Video call</li>
           <li>
-            <Icon name="research" size="sm" />
-            <select className={s.zone} disabled={step !== "pick"} value={tz} onChange={(e) => changeZone(e.target.value)} aria-label="Time zone">
-              {zones.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
-            </select>
+            <Select label="Time zone" disabled={step !== "pick"} value={tz} onChange={changeZone} icon={<Icon name="research" size="sm" />}
+              options={zones.map((z) => [z.id, z.label] as const)} />
           </li>
           {slot && step !== "pick" && <li className={s.metaPicked}><Icon name="calendar" size="sm" />{when}</li>}
         </ul>

@@ -16,6 +16,7 @@ export function WebsiteStart() {
   const [error, setError] = useState(false);
   return (
     <>
+      <div className={s.row}>
       <form className={s.start} action="/scan" onSubmit={event => {
         event.preventDefault();
         const domain = productDomain(event.currentTarget.querySelector("input")?.value || "");
@@ -36,8 +37,11 @@ export function WebsiteStart() {
             placeholder="yourcompany.com" spellCheck={false} maxLength={4096}
             onChange={() => setError(false)} aria-invalid={error} aria-describedby="website-help" />
         </label>
-        <button type="submit" disabled={pending} aria-busy={pending}><span>{pending ? "Opening scan…" : me ? "Build my plan" : "Find my customers"}</span> <ArrowRight size={18} /></button>
+        <button type="submit" disabled={pending} aria-busy={pending}><span>{pending ? "Opening scan…" : me ? "Build my plan" : "Scan my website"}</span> <ArrowRight size={18} /></button>
       </form>
+      <Link href="/demo" className={s.book}>Book a demo</Link>
+      </div>
+      <div className={s.under}>
       <div id="website-help" className={s.help} >
         {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
           : me ? "You see everything before it sends." : "Free scan. No sign-up."}
@@ -45,6 +49,7 @@ export function WebsiteStart() {
       <div className={s.actions}>
         <WatchButton className={s.watch}><CirclePlay size={18} />Watch the demo</WatchButton>
         <Link href={me ? "/app/new?project=new&book=customers" : "/signup?next=" + encodeURIComponent("/app/new?project=new&book=customers")}>Start without a website</Link>
+      </div>
       </div>
     </>
   );

@@ -42,7 +42,7 @@ export function DealRoomIntro() {
       <div className="container">
         <div className={s.split} data-reveal>
           <div className={`${s.splitCopy} ${story.copy}`}>
-            <SectionHead title={<>Share a proposal. <em>Control access.</em></>}
+            <SectionHead title="Share a proposal. Control who reads it."
               sub="Keep your demo, pricing and proposal in one private room. Try revoking the example link to see what changes for Jo." />
             <ul className={story.notes}>
               <li><Icon name="folder" /><div><b>No more attachments</b><p>Update a file. The link stays the same.</p></div></li>

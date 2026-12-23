@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { RefreshCw, ListFilter, ChevronRight, Check } from "lucide-react";
 import { Overview, companyCount } from "@/components/app/Overview";
 
@@ -53,7 +54,7 @@ function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
       {c.stopReason === "out_of_emails"
         ? <Link href="/app/billing#emails" className="btn btn-signal btn-xs">Add emails</Link>
         : c.status === "review" && !c.autopilot
-        ? <Link className="btn btn-signal btn-xs" href={`/app/campaigns/${c.id}`}>Review</Link>
+        ? <Link className="btn btn-ask btn-xs" href={`/app/campaigns/${c.id}`}>Review</Link>
         : !live && c.status !== "paused"
         ? <Link className="btn btn-ghost btn-xs" href={`/app/campaigns/${c.id}`}>Details</Link>
         : <button className="btn btn-ghost btn-xs" disabled={busy} onClick={() => act(live ? "pause" : "resume")} aria-label={`${live ? "Pause" : "Resume"} ${c.name}`}>
@@ -113,15 +114,9 @@ function CampaignList({ list, reload }: { list: Campaign[]; reload: () => void }
   return <>
     <div className={h.filters}>
       <span aria-live="polite">{Math.min(filtered.length, 6)} of {filtered.length} shown</span>
-      {counts.size > 1 && <label>
-        <ListFilter size={15} aria-hidden />
-        <select aria-label="Filter campaigns by status" value={active} onChange={event => setStatus(event.target.value)}>
-          <option value="">All statuses ({list.length})</option>
-          {(Object.keys(STATUS_WORD) as Campaign["status"][]).filter(s => counts.has(s)).map(s =>
-            <option key={s} value={s}>{STATUS_WORD[s]} ({counts.get(s)})</option>
-          )}
-        </select>
-      </label>}
+      {counts.size > 1 && <Select label="Filter campaigns by status" value={active} onChange={setStatus} icon={<ListFilter size={14} aria-hidden />}
+        options={[["", `All statuses (${list.length})`], ...(Object.keys(STATUS_WORD) as Campaign["status"][]).filter(s => counts.has(s))
+          .map((s): [string, string] => [s, `${STATUS_WORD[s]} (${counts.get(s)})`])]} />}
     </div>
     <ul className={sheet.rows}>{filtered.slice(0, 6).map(c => <CampaignRow key={c.id} c={c} onChange={reload} />)}</ul>
   </>;
@@ -214,13 +209,6 @@ function Home() {
         <b>{inSetup.length === 1 ? `“${inSetup[0].name}” is being set up.` : `${inSetup.length} campaigns are being set up.`}</b> {inSetup.some((c) => overdue(c.intake?.dueAt)) ? "It’s running late. We’re on it." : `Ready by ${dueWord(inSetup[0].intake?.dueAt)}.`}
       </Notice>}
 
-      {hasWork && <Section title="Outreach overview"
-        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
-        more={{ href: "/app/pipeline", label: "Open pipeline" }}>
-        <Overview label="Outreach overview" items={metrics} />
-      </Section>}
-      {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
-
       <div className={h.workspace}>
         <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
         {!hasWork && onboarding ? onboarding : <section className={h.queue} aria-label="Review queue">
@@ -254,6 +242,13 @@ function Home() {
           </Link>
         </section>}
       </div>
+
+      {hasWork && <Section title="Outreach overview"
+        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
+        more={{ href: "/app/pipeline", label: "Open pipeline" }}>
+        <Overview label="Outreach overview" items={metrics} />
+      </Section>}
+      {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
 
       {hasWork ? (
         <div className={sheet.cols}>

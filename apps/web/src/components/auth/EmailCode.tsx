@@ -76,7 +76,6 @@ export function CodeStep({ email, onBack, onDone, resend }: { email: string; onB
   return (
     <div className={`${s.form} fade-up`}>
       <div>
-        <p className={s.eyebrow}>Check your email</p>
         <h1 className={s.title}>Enter the <em>code.</em></h1>
         <p className={s.sub}>We sent a 6-digit code to <b style={{ color: "var(--fg)" }}>{email}</b>. It works for 10 minutes.</p>
       </div>

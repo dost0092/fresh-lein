@@ -13,13 +13,9 @@ import { Person } from "@/components/ui/Identity";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import s from "./marketing.module.css";
 
-type Item = { href: string; workspace?: string; title: string; sub: string; icon: IconName; image?: string };
-type Feature = { image: string; label: string; title: string; action: string; href: string };
+type Item = { href: string; workspace?: string; title: string; sub: string; icon: IconName };
+type Feature = { label: string; title: string; action: string; href: string };
 type MenuDef = { id: string; label: string; feature: Feature; items: Item[]; foot?: { href: string; label: string } };
-
-const casePhotos: Record<string, string> = {
-  "ai-tools": "agencies", "b2b-sales": "sales", investors: "fundraising", property: "real-estate",
-};
 
 // Dropdowns share one panel: moving between triggers slides and resizes it instead of
 // closing and reopening.
@@ -27,30 +23,30 @@ const MENUS: MenuDef[] = [
   {
     id: "product", label: "Product",
     feature: {
-      image: "/photos/focus.webp", label: "Product tour", title: "From your website to a reply.",
+      label: "Product tour", title: "From your website to a reply.",
       action: "Explore the product", href: "/product",
     },
     items: [
-      { href: "/#autopilot", workspace: "/app/new", title: "Autopilot", sub: "Plan and launch your outreach.", icon: "launch", image: "/product/campaigns.webp" },
-      { href: "/#replies", workspace: "/app/inbox", title: "Inbox", sub: "Replies sorted, answers drafted.", icon: "inbox", image: "/product/inbox.webp" },
-      { href: "/#data-room", workspace: "/app/room", title: "Data Room", sub: "Deck, files, tracked links.", icon: "deal-room", image: "/video/data-room.jpg" },
-      { href: "/#pipeline", workspace: "/app/pipeline", title: "Pipeline", sub: "Track replies and booked calls.", icon: "kanban", image: "/video/hot-leads.jpg" },
+      { href: "/#autopilot", workspace: "/app/new", title: "Autopilot", sub: "Plan and launch your outreach.", icon: "launch" },
+      { href: "/#replies", workspace: "/app/inbox", title: "Inbox", sub: "Replies sorted, answers drafted.", icon: "inbox" },
+      { href: "/#data-room", workspace: "/app/room", title: "Data Room", sub: "Deck, files, tracked links.", icon: "deal-room" },
+      { href: "/#pipeline", workspace: "/app/pipeline", title: "Pipeline", sub: "Track replies and booked calls.", icon: "kanban" },
     ],
     foot: { href: "/integrations", label: "Explore integrations" },
   },
   {
     id: "cases", label: "Use cases",
     feature: {
-      image: "/photos/handshake.webp", label: "Campaign examples", title: "See what your first email could say.",
+      label: "Campaign examples", title: "See what your first email could say.",
       action: "Explore examples", href: "/#use-cases",
     },
-    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: "target", image: `/photos/${casePhotos[x.slug]}.webp`, workspace: "/app/new?book=" + (x.goal ?? "customers") })),
+    items: solutions.map((x) => ({ href: `/solutions/${x.slug}`, title: x.name, sub: x.short, icon: "target", workspace: "/app/new?book=" + (x.goal ?? "customers") })),
     foot: { href: "/demo", label: "Book a demo" },
   },
   {
     id: "resources", label: "Resources",
     feature: {
-      image: "/photos/agencies.webp", label: "Meet the team", title: "Plan your first campaign with us.",
+      label: "Meet the team", title: "Plan your first campaign with us.",
       action: "Book a demo", href: "/demo",
     },
     items: [
@@ -69,8 +65,7 @@ const CLOSE_DELAY = 150;
 
 function FeaturedLink({ feature, close, active }: { feature: Feature; close: () => void; active: boolean }) {
   return (
-    <Link className={s.menuFeature} href={feature.href} onClick={close} tabIndex={active ? 0 : -1}>
-      <img src={active ? feature.image : undefined} width={320} height={420} alt="" decoding="async" />
+    <Link className={s.menuFeature} style={{ "--k": `var(--k${MENUS.findIndex((m) => m.feature === feature) + 1})` } as React.CSSProperties} href={feature.href} onClick={close} tabIndex={active ? 0 : -1}>
       <span className={s.featureLabel}>{feature.label}</span>
       <strong>{feature.title}</strong>
       <span className={s.featureAction}>{feature.action} <Icon name="arrow-right" size="sm" /></span>
@@ -139,7 +134,7 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Allow the wider image panel to shift left on small laptops.
+  // Allow the wider panel to shift left on small laptops.
   const prevOpen = useRef<string | null>(null);
   useLayoutEffect(() => {
     setMorph(!!open && !!prevOpen.current && prevOpen.current !== open);
@@ -300,13 +295,7 @@ export function Nav() {
                             {m.items.map((it) => (
                               <a key={it.href} href={me && it.workspace ? it.workspace : it.href}
                                 className={s.menuItem} onClick={() => hide()} tabIndex={open === m.id ? 0 : -1}>
-                                {it.image ? (
-                                  <span className={s.menuThumb} data-product={m.id === "product"}>
-                                    <img src={open === m.id ? it.image : undefined} alt="" width={232} height={100} decoding="async" />
-                                  </span>
-                                ) : (
-                                  <span className={s.menuIcon}><Icon name={it.icon} size="lg" /></span>
-                                )}
+                                <span className={s.menuIcon}><Icon name={it.icon} size="lg" /></span>
                                 <strong>{it.title} <ArrowIcon size={10} /></strong>
                                 <span className={s.menuSub}>{it.sub}</span>
                               </a>
@@ -335,6 +324,7 @@ export function Nav() {
               ) : (
                 <>
                   <Link href="/login" className={s.navLink}>Log in</Link>
+                  <Link href="/demo" className={s.pillBook}>Book a demo</Link>
                   <Link href="/signup" className={s.pillCta}>Start free <ArrowIcon size={10} /></Link>
                 </>
               )}
@@ -368,9 +358,7 @@ export function Nav() {
               <FeaturedLink feature={m.feature} active={sheet && mobileGroup === m.id} close={close} />
               {m.items.map((it) => (
                 <a key={it.href} href={me && it.workspace ? it.workspace : it.href} className={s.sheetSub} onClick={close}>
-                  {it.image
-                    ? <img src={sheet && mobileGroup === m.id ? it.image : undefined} alt="" width={68} height={44} />
-                    : <span className={s.menuIcon}><Icon name={it.icon} /></span>}
+                  <span className={s.menuIcon}><Icon name={it.icon} /></span>
                   <b>{it.title}</b><small>{it.sub}</small>
                 </a>
               ))}
@@ -382,6 +370,7 @@ export function Nav() {
         <Link href="/pricing" className={s.sheetRow} onClick={close}>Pricing <ArrowIcon size={11} /></Link>
         {!me && <Link href="/login" className={s.sheetRow} onClick={close}>Log in <ArrowIcon size={11} /></Link>}
         <div className={s.sheetFoot}>
+          {!me && <Link href="/demo" className="btn btn-ghost btn-lg" onClick={close}>Book a demo</Link>}
           {me
             ? <Link href="/app" className="btn btn-primary btn-lg" onClick={close}>Open app <ArrowIcon size={12} /></Link>
             : <Link href="/signup" className="btn btn-primary btn-lg" onClick={close}>Start free <ArrowIcon size={12} /></Link>}

@@ -1,23 +1,23 @@
 /* PDF report: the page you see is the page that prints. */
-.wrap { max-width: 1040px; margin: 0 auto; padding: 20px var(--gutter) 96px; }
+.wrap { max-width: var(--page-max); margin: 0 auto; padding: var(--page-spacing) var(--gutter) 96px; }
 .back { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
 .back:hover { color: var(--fg); }
 
 .paper {
-  max-width: 820px; margin: 0 auto; padding: 56px 60px 44px; background: #fff; color: #14161f;
-  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 1px 2px rgba(16,24,64,.05), 0 18px 48px -18px rgba(16,24,64,.22);
-  --p-line: #e6e8ef; --p-muted: #6b7083;
+  max-width: 820px; margin: 0 auto; padding: 56px 60px 44px; background: #fff; color: #131a16;
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 1px 2px rgba(19, 26, 22,.05), 0 18px 48px -18px rgba(19, 26, 22,.22);
+  --p-line: #e5e9e6; --p-muted: #5f6a64;
 }
 .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--p-line); font-size: 12px; color: var(--p-muted); }
-.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #14161f; letter-spacing: -0.01em; font-size: 13px; }
-.date { font-variant-numeric: tabular-nums; }
-.title { margin: 34px 0 6px; font-family: var(--font-sans); font-weight: 500; font-size: 20px; letter-spacing: -0.02em; line-height: 1.05; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #131a16; letter-spacing: -0.01em; font-size: 13px; }
+.date { }
+.title { margin: 34px 0 6px; font-weight: 500; font-size: 20px; letter-spacing: -0.02em; line-height: 1.05; }
 .lede { margin: 0 0 28px; font-size: 14px; color: var(--p-muted); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 34px; border-top: 1px solid var(--p-line); border-bottom: 1px solid var(--p-line); }
 .stats > div { padding: 14px 16px 16px 0; }
 .stats > div + div { padding-left: 16px; border-left: 1px solid var(--p-line); }
 .stats dt { font-size: 11.5px; color: var(--p-muted); }
-.stats dd { margin: 6px 0 0; font-size: 26px; font-weight: 560; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stats dd { margin: 6px 0 0; font-size: 26px; font-weight: 560; letter-spacing: -0.03em; }
 .section { margin: 0 0 30px; break-inside: avoid; }
 .section h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
 .table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -25,7 +25,7 @@
 .table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--p-line); vertical-align: top; }
 .table b { font-weight: 560; }
 .table td span { color: var(--p-muted); }
-.n { text-align: right; font-variant-numeric: tabular-nums; }
+.n { text-align: right; }
 .sub { display: block; font-size: 11.5px; }
 .none { color: var(--p-muted); }
 .foot { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--p-line); font-size: 11px; color: var(--p-muted); }
@@ -57,11 +57,10 @@
 }
 
 .options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 24px; }
-.paper { border-top: 4px solid #4257a6; }
-.paper h2 { font-family: var(--font-sans); font-size: clamp(25px, 4vw, 34px); letter-spacing: -.045em; font-weight: 620; }
+.paper h2 { font-size: clamp(25px, 4vw, 34px); letter-spacing: -.045em; font-weight: 620; }
 .paper h3 { font-size: 15px; letter-spacing: -.02em; }
 .paper tr { break-inside: avoid; }
-.stats dd { color: #1b2350; }
+.stats dd { color: #131a16; }
 .table th.n { text-align: right; }
 @media print {
   .paper { border: 0; }
@@ -74,5 +73,5 @@
 .options button span { color: var(--muted); font-size: 12.5px; }
 @media (max-width:600px) { .options { grid-template-columns: 1fr; } }
 
-.sample { margin: 16px 0 0; padding: 8px 12px; border: 1px dashed #9a4a12; border-radius: 6px; font-size: 12.5px; color: #9a4a12; }
-.sample b { margin-right: 6px; text-transform: uppercase; letter-spacing: .06em; }
+.sample { margin: 16px 0 0; padding: 8px 12px; border-radius: 8px; background: #f0f3f1; font-size: 13px; color: #38423d; }
+.sample b { margin-right: 6px;  }

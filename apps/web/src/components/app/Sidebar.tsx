@@ -1,7 +1,5 @@
 "use client";
 
-import { PanelLeftClose } from "lucide-react";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -10,7 +8,6 @@ import { Logo } from "@/components/Logo";
 import { CompanyLogo, Person } from "@/components/ui/Identity";
 import { useTheme } from "@/components/ThemeToggle";
 import { clearLocalAccount } from "@/lib/accountSync";
-import { hasSupabase } from "@/lib/supabase/config";
 import { openPalette } from "./CommandPalette";
 import { openGuide } from "./Guide";
 import { accountItems, isActive, navGroups, type NavItem } from "./nav";
@@ -163,14 +160,8 @@ function AccountRow({ onNavigate, modifier }: { onNavigate: () => void; modifier
         {!account.paid && account.signedIn && (
           <Link href="/app/billing#plans" role="menuitem" className={`${s.popItem} ${s.upgrade}`} onClick={close}><Icon name="upgrade" size="sm" /><span className={s.popName}>Upgrade plan</span></Link>
         )}
-        {hasSupabase && (
-          <>
-            <div className={s.popSep} />
-            <form id="workspace-signout" action="/auth/signout" method="post" onSubmit={clearLocalAccount}>
-              <button type="submit" role="menuitem" className={s.popItem}><Icon name="logout" size="sm" /><span className={s.popName}>Sign out</span></button>
-            </form>
-          </>
-        )}
+        <div className={s.popSep} />
+        <button type="submit" form="workspace-logout" role="menuitem" className={s.popItem}><Icon name="logout" size="sm" /><span className={s.popName}>Log out</span></button>
       </div>
     </div>
   );
@@ -245,7 +236,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
           <Logo href="/app" size={26} onNavigate={close} />
           <button ref={dismiss} type="button" className={s.menuBtn} onClick={close} aria-label="Close menu"><Icon name="x" size="md" /></button>
         </div>
-        <AccountRow onNavigate={close} modifier={modifier} />
+        <div className={s.brand}><Logo href="/app" size={24} /></div>
         <Link href="/app/new" aria-current={path === "/app/new" ? "page" : undefined} className={s.newBtn} onClick={close} title="New campaign (C)"><span className={s.newPlus}><Icon name="plus" size="sm" /></span><span>New campaign</span><kbd className={s.newKey}>C</kbd></Link>
         <nav className={s.nav} aria-label="Pages">
           {navGroups.map(g => <NavGroup key={g.label} group={g} operator={operator} close={close} replies={replies} />)}
@@ -253,17 +244,12 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         <div className={s.foot}>
           <div className={s.accountLinks}>
             {accountItems.map((n) => <NavLink key={n.href} item={n} onNavigate={close} />)}
+            <form id="workspace-logout" action="/auth/signout" method="post" onSubmit={clearLocalAccount}>
+              <button type="submit" className={s.link}><Icon name="logout" size="md" /><span>Log out</span></button>
+            </form>
           </div>
           <Usage onNavigate={close} />
-          <div className={s.desktopBrand}>
-            <Logo href="/app" size={22} />
-            <button type="button" className={s.tool} onClick={openGuide} aria-label="Open FreshLien guide" title="Help"><Icon name="info" /></button>
-            <button type="button" className={s.tool} aria-label="Collapse sidebar" title="Hide sidebar (Ctrl/⌘ B)" onClick={() => {
-              const toggle = document.getElementById("sidebar-toggle");
-              toggle?.focus();
-              toggle?.click();
-            }}><PanelLeftClose size={16} strokeWidth={1.5} aria-hidden="true" /></button>
-          </div>
+          <AccountRow onNavigate={close} modifier={modifier} />
         </div>
       </aside>
     </>

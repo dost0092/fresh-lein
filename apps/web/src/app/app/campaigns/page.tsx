@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { ViewSelect } from "@/components/app/RecordTools";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { Overview } from "@/components/app/Overview";
@@ -143,18 +144,13 @@ export default function CampaignsPage() {
             ]} />
             <ViewSelect label="Campaign mode" value={mode} onChange={v => { setMode(v); setSelected([]); }}
               options={[["", "All modes"], ["auto", "Autopilot"], ["manual", "Manual review"]]} />
-            <select aria-label="Sort campaigns" className={`input ${controls.mobileSort}`} value={sort ? sort.key + (sort.ascending ? ":up" : ":down") : ""}
-              onChange={({target}) => {
-                const [key, direction] = target.value.split(":");
+            <Select label="Sort campaigns" className={controls.mobileSort} value={sort ? sort.key + (sort.ascending ? ":up" : ":down") : ""}
+              onChange={(v) => {
+                const [key, direction] = v.split(":");
                 setSort(key ? {key: key as Column, ascending: direction === "up"} : undefined);
-              }}>
-              <option value="">Default order</option>
-              {Object.entries({name:"Campaign", status:"Status", ...(hasPeople ? {people:"People"} : {}), contacted:"Sent", rate:"Reply rate", interested:"Interested"}).map(([key, label]) =>
-                <optgroup label={label} key={key}>
-                  <option value={key+":up"}>{label} · ascending</option>
-                  <option value={key+":down"}>{label} · descending</option>
-                </optgroup>)}
-            </select>
+              }}
+              options={[["", "Default order"], ...Object.entries({name:"Campaign", status:"Status", ...(hasPeople ? {people:"People"} : {}), contacted:"Sent", rate:"Reply rate", interested:"Interested"})
+                .flatMap(([key, label]): [string, string][] => [[key + ":up", `${label} · ascending`], [key + ":down", `${label} · descending`]])]} />
             <Find value={q} onChange={(value) => { setQ(value); setSelected([]); }} placeholder="Search campaigns" />
           </div>}
           {!!exportRows.length && <div className={sheet.toolbar}>

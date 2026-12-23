@@ -7,16 +7,15 @@ import { FREE_EMAILS, FREE_REPLIES, PRICE_PER_EMAIL } from "@/lib/plans";
 import { CampaignExample } from "@/components/CampaignExample";
 import { GoalPicker } from "@/components/GoalPicker";
 import type { OutreachGoal } from "@/lib/outreach";
-import s from "./hero.module.css";
+import s from "./coverage.module.css";
 
 export function Coverage({ goal, onChange }: { goal: OutreachGoal; onChange?: (goal: OutreachGoal) => void }) {
   const [localGoal, setLocalGoal] = useState(goal);
   const selected = onChange ? goal : localGoal;
   return (
-    <section className={s.promise} aria-labelledby="promise-heading">
+    <section aria-labelledby="promise-heading">
       <div className={`container ${s.layout}`}>
         <div>
-          <div className={s.label}>Campaign preview</div>
           <h2 id="promise-heading">See who you could reach.</h2>
           <p>Explore a fictional campaign, from the first match to the reply. Then create yours for free.</p>
           <GoalPicker value={selected} onChange={onChange ?? setLocalGoal} />

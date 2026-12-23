@@ -14,10 +14,10 @@
 .host b { font-size: 13.5px; font-weight: 600; }
 .host span { font-size: 12.5px; color: var(--muted); }
 .title { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 0; }
-.blurb { font-family: var(--font-serif); font-size: 15px; line-height: 1.55; color: var(--fg-2); margin: 0; }
+.blurb { font-size: 15px; line-height: 1.55; color: var(--fg-2); margin: 0; }
 .meta { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
-.meta li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--fg-2); }
-.meta li :global(.icon) { color: var(--muted); margin-top: 2px; }
+.meta li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--fg-2); }
+.meta li :global(.icon) { color: var(--muted); }
 .metaPicked { color: var(--fg) !important; }
 .metaPicked :global(.icon) { color: var(--fg) !important; }
 
@@ -36,10 +36,10 @@
 .navBtn:disabled { color: var(--faint); cursor: default; }
 
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.wd { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: center; padding-bottom: 8px; }
+.wd { font-family: var(--font-mono); font-size: 11px;  color: var(--muted); text-align: center; padding-bottom: 8px; }
 .day {
   position: relative; aspect-ratio: 1; max-height: 52px; border-radius: var(--r-sm); border: 0;
-  font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--faint); background: transparent; cursor: default;
+  font: inherit; font-size: 14px; color: var(--faint); background: transparent; cursor: default;
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .day[data-open="true"] { color: var(--fg); font-weight: 600; background: var(--bg-3); cursor: pointer; }
@@ -56,7 +56,7 @@
 .slotList { display: grid; gap: 8px; overflow-y: auto; max-height: 380px; padding: 2px 4px 24px 0; mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); }
 .slot {
   display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px;
-  font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg);
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--fg);
   border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg-2); cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
@@ -78,8 +78,8 @@
 .done { padding: 48px 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 560px; }
 .doneTile { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--signal); color: var(--signal-ink); }
 .done h3 { font-size: 26px; font-weight: 600; letter-spacing: -0.035em; margin: 4px 0 0; }
-.done p { font-family: var(--font-serif); font-size: 16px; line-height: 1.6; color: var(--fg-2); margin: 0; }
-.done p b { font-family: var(--font-sans); font-weight: 600; color: var(--fg); font-size: 15px; }
+.done p { font-size: 16px; line-height: 1.6; color: var(--fg-2); margin: 0; }
+.done p b { font-weight: 600; color: var(--fg); font-size: 15px; }
 .doneActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .restart { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
 .restart:hover { color: var(--fg); }
@@ -97,9 +97,6 @@
   .doneActions { flex-direction: column; align-self: stretch; }
   .doneActions > * { justify-content: center; }
 }
-.zone { appearance: none; border: 0; padding: 0 16px 0 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' fill='none' stroke='%23888' stroke-width='1.5'%3E%3Cpath d='M2 3.75l3 3 3-3'/%3E%3C/svg%3E") no-repeat right center; color: inherit; font: inherit; cursor: pointer; }
-.zone:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
-.zone { max-width: calc(100% - 26px); }
 .card > * { min-width: 0; }
 .formActions { flex-wrap: wrap; }
 @media(max-width: 480px) {

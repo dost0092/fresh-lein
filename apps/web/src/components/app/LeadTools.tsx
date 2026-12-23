@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/ui/kit";
@@ -66,12 +67,8 @@ export function LeadTools({ reply, kind, onChange }: { reply: Reply; kind: Kind;
   return (
     <div className={s.tools}>
       <div className={s.bar}>
-        <label className={s.stage}>
-          <Icon name="tag" size="sm" />
-          <select value={stage} onChange={(e) => pickStage(e.target.value as Stage)} disabled={busy === "stage"} aria-label="Pipeline stage">
-            {STAGES.map((x) => <option key={x} value={x}>{stageLabel(x, kind)}</option>)}
-          </select>
-        </label>
+        <Select label="Pipeline stage" value={stage} onChange={(v) => pickStage(v as Stage)} disabled={busy === "stage"} icon={<Icon name="tag" size="sm" />}
+          options={STAGES.map((x) => [x, stageLabel(x, kind)] as const)} />
         <button type="button" className="btn btn-quiet btn-sm" onClick={() => setOpenNote((v) => !v)} aria-expanded={openNote}>
           <Icon name="note" size="sm" />{saved ? "Note" : "Add note"}
         </button>

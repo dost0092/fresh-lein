@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { TabStrip } from "@/components/ui/TabStrip";
 
 import { PageTitle, Blank, Panel } from "@/components/app/Sheet";
@@ -534,10 +535,8 @@ function DataRoom() {
     <div className={a.page}>
       <div className={s.top}>
         <div className={s.roomPick}>
-          <select className={s.select} value={id} onChange={(e) => e.target.value === "__new" ? setCreating(true) : go({ room: e.target.value })} aria-label="Switch room">
-            {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-            <option value="__new">+ New room…</option>
-          </select>
+          <Select label="Switch room" value={id} onChange={(v) => v === "__new" ? setCreating(true) : go({ room: v })}
+            options={[...rooms.map((r) => [r.id, r.name] as const), ["__new", "+ New room…"]]} />
         </div>
         {room && <span className={s.updated}>{KIND_LABEL[room.kind]} · Updated {date(room.updated_at)}</span>}
       </div>

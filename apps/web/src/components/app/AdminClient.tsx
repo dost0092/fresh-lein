@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Tag } from "@/components/ui/kit";
@@ -48,7 +49,7 @@ export function AdminClientCard({ c, act }: { c: AdminClient; act: (body: Record
           <button className="btn btn-ghost btn-sm" disabled={busy || !Number(emails)}>Add</button>
         </form>
         <form className={a.line} onSubmit={(e) => { e.preventDefault(); void patch({ plan }); }}>
-          <label>Plan<select className="input" value={plan} onChange={(e) => setPlan(e.target.value as PlanId)}>{PLAN_ORDER.map((id) => <option key={id} value={id}>{PLANS[id].name}{id === "free" ? "" : ` · adds ${PLANS[id].emails.toLocaleString()} emails`}</option>)}</select></label>
+          <div>Plan<Select size="md" label="Plan" value={plan} onChange={(v) => setPlan(v as PlanId)} options={PLAN_ORDER.map((id) => [id, `${PLANS[id].name}${id === "free" ? "" : ` · adds ${PLANS[id].emails.toLocaleString()} emails`}`] as const)} /></div>
           <button className="btn btn-ghost btn-sm" disabled={busy || plan === c.plan}>Change plan</button>
         </form>
         <div className={a.buttons}>

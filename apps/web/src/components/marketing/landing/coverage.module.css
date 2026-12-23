@@ -1,0 +1,12 @@
+/* The campaign preview on use-case pages. */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8%; padding-block: clamp(52px, 6vw, 96px); }
+.layout h2 { margin: 0; font-size: clamp(30px, 3.2vw, 46px); font-weight: 640; font-stretch: 112%; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; }
+.layout > div > p { font-size: 17px; line-height: 1.55; color: var(--muted); max-width: 480px; margin: 16px 0 20px; }
+.layout ul { padding: 0; list-style: none; margin: 24px 0; display: grid; gap: 12px; }
+.layout li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.5; }
+.layout li svg { width: 18px; height: 18px; flex: none; color: var(--fg); margin-top: 2px; }
+.layout summary { cursor: pointer; font-size: 14px; color: var(--signal); font-weight: 550; }
+.layout details p { font-size: 14px; line-height: 1.55; color: var(--muted); max-width: 480px; }
+.layout details a { text-decoration: underline; }
+.preview { width: 100%; max-width: 525px; margin: auto; }
+@media (max-width: 800px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 34px; max-width: 565px; } }

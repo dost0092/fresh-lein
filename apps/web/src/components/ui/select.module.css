@@ -1,0 +1,34 @@
+.wrap { position: relative; display: inline-flex; min-width: 0; max-width: 100%; }
+.button {
+  display: inline-flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: var(--c-sm); padding: 0 10px;
+  border: 1px solid var(--line-2); border-radius: var(--c-r); background: var(--bg-2); color: var(--fg);
+  font: 550 13px/1 var(--font-sans); letter-spacing: -.005em; text-align: left; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.button[data-size="md"] { height: var(--c-md); padding: 0 12px; font-size: 14px; }
+.button:hover:enabled { background: var(--bg-3); border-color: var(--line-3); }
+.button[aria-expanded="true"] { border-color: var(--signal); box-shadow: var(--focus-ring); }
+.button:disabled { color: var(--muted); cursor: not-allowed; }
+.button[data-plain] { background: none; border-color: transparent; }
+.button[data-plain]:is(:hover:enabled, [aria-expanded="true"]) { background: var(--bg-2); border-color: var(--line-2); box-shadow: none; }
+.button > svg { flex: none; color: var(--muted); }
+.value { flex: 1; min-width: 0; overflow: hidden; line-height: 1.4; text-overflow: ellipsis; }
+.chevron { transition: transform var(--dur-fast) var(--ease-out); }
+.button[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+/* Same surface as every other menu: see "Menus" in globals.css. */
+.list {
+  position: fixed; inset: auto; margin: 0; padding: var(--menu-pad); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  max-width: min(360px, calc(100vw - 16px)); list-style: none; color: var(--fg);
+  border: 1px solid var(--line-2); border-radius: var(--menu-r); background: var(--bg-2); box-shadow: var(--shadow-lg);
+}
+.list:popover-open { animation: open 140ms var(--ease-out); }
+@keyframes open { from { opacity: 0; transform: translateY(-4px); } }
+.list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--menu-item); padding: 6px 10px;
+  border-radius: var(--menu-item-r); font: 500 14px/1.35 var(--font-sans); cursor: pointer;
+}
+.list li[data-at] { background: var(--hover-tint); }
+.list li[aria-selected="true"] { background: var(--signal-soft); color: var(--signal); }
+.list li svg { flex: none; }
+@media (prefers-reduced-motion: reduce) { .list:popover-open { animation: none; } }

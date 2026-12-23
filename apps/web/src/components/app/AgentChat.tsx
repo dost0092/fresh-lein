@@ -259,7 +259,7 @@ function ProposalCard({ item, onLaunch }: { item: Extract<Item, { kind: "proposa
         {item.state === "launched" && item.campaignId ? (
           <Link href={`/app/campaigns/${item.campaignId}`} className="btn btn-primary btn-sm">Open campaign <Icon name="arrow-right" size="sm" /></Link>
         ) : (
-          <button className="btn btn-signal" disabled={done} onClick={() => onLaunch(budget, volume)}>
+          <button className="btn btn-ask" disabled={done} onClick={() => onLaunch(budget, volume)}>
             {item.state === "launching" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="launch" size="sm" />} Approve plan
           </button>
         )}
@@ -466,7 +466,6 @@ export function AgentChat() {
         {items.length === 0 ? (
           <div className={s.hello}>
             <div className={s.helloInner}>
-              <span className="eyebrow-brand fade-up">{ws.campaigns.length === 0 ? "Autopilot" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} in your workspace`}</span>
               <h1 className={`${s.helloTitle} fade-up`}>{first ? `${first}, who do you want to reach?` : "Who do you want to reach?"}</h1>
               <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Say it in your own words. Nothing sends until you approve.</p>
               <div className={s.suggestions}>

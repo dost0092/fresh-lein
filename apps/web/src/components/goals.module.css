@@ -1,27 +1,26 @@
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; }
 .cards button, .tabs button {
   display: flex; align-items: center; min-width: 0; cursor: pointer; font: inherit; text-align: left;
   color: var(--fg); background: var(--bg-2); border: 1px solid var(--line-2);
   transition: background-color .15s, border-color .15s, box-shadow .15s;
 }
 .cards button { gap: 14px; padding: 8px 14px 8px 8px; border-radius: 14px; }
-.cards img { flex: none; width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+.cards i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; color: var(--k-ink); }
 .cards span { display: grid; gap: 3px; min-width: 0; }
 .cards b { font-size: 14px; font-weight: 600; letter-spacing: -.015em; }
-.cards small { font-size: 12.5px; line-height: 1.4; color: var(--muted); text-wrap: pretty; }
+.cards small { font-size: 13px; line-height: 1.4; color: var(--muted); text-wrap: pretty; }
 .cards button:hover, .tabs button:hover { border-color: var(--line-3); background: var(--surface); }
-.cards button[aria-pressed="true"] { border-color: var(--signal); box-shadow: inset 0 0 0 1px var(--signal); }
+.cards button[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.tabs button { gap: 7px; min-height: 34px; padding: 0 12px; border-radius: 99px; font-size: 13px; color: var(--fg-2); }
+.tabs button { gap: 7px; min-height: var(--c-md); padding: 0 12px; border-radius: var(--c-r); font-size: 14px; color: var(--fg-2); font-weight: 550; }
 .tabs b { font-weight: 500; }
 .tabs svg { color: var(--muted); }
-.tabs button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.tabs button[aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
 .tabs button[aria-pressed="true"] svg { color: inherit; }
-@media (max-width: 1140px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) {
   .cards { gap: 8px; }
   .cards button { gap: 10px; padding: 7px; border-radius: 12px; }
-  .cards img { width: 44px; height: 44px; }
+  .cards i { width: 40px; height: 40px; }
   .cards small { display: none; }
   .tabs button { min-height: 40px; }
 }

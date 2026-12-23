@@ -72,7 +72,6 @@ export default function LoginPage() {
     <AuthShell goal="">
       <form className={`${s.form} fade-up`} onSubmit={submit} noValidate>
         <div>
-          <p className={s.eyebrow}>Log in</p>
           <h1 className={s.title}>Welcome <em>back.</em></h1>
           <p className={s.sub}>{hasSupabase ? "Sign in to your workspace." : "Your replies, drafts and campaigns are where you left them."}</p>
         </div>

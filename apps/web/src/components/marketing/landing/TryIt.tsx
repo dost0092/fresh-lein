@@ -22,15 +22,13 @@ export function TryIt() {
         <div className={s.tryCopy}>
           <h2 className="h-section">Plan a campaign with us</h2>
           <p>Bring your website to a live demo. We’ll work through your buyer list and write the first email together.</p>
+          <Link href="/demo" className={`btn btn-primary ${s.ctaBtn}`}>Book a demo <Icon name="calendar" /></Link>
+        </div>
           <ul className={s.tryFacts}>
             <li><b><Icon name="clock" />30 minutes</b><span>with the founder</span></li>
             <li><b><Icon name="calendar" />Pick a time</b><span>in your time zone</span></li>
             <li><b><Icon name="shield" />Nothing sends</b><span>until you approve</span></li>
           </ul>
-          <Link href="/demo" className={`btn ${s.btnInvert} ${s.ctaBtn}`}>Book a demo <Icon name="calendar" /></Link>
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.demoPhoto} src="/photos/handshake.webp" width={2000} height={900} loading="lazy" alt="Two people shaking hands" />
       </div>
     </section>
   );

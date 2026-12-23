@@ -303,7 +303,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
               <div className={s.kvRow}><span>Status</span><StatusBadge automatic={c.autopilot} status={c.status} /></div>
             </div>
             <p className={s.note}>A few at a time, in work hours, in each person’s time zone.</p>
-            {locked > 0 && <button className="btn btn-signal" onClick={unlock}><Icon name="lock" size="sm" /> Send to the other {locked}</button>}
+            {locked > 0 && <button className="btn btn-ask" onClick={unlock}><Icon name="lock" size="sm" /> Send to the other {locked}</button>}
           </>
         )}
 

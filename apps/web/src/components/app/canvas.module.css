@@ -1,4 +1,4 @@
-.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 24px var(--gutter,24px) 72px; }
+.wrap { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: var(--page-spacing) var(--gutter,24px) 72px; }
 .board { min-width: 0; }
 .back { font-size: 13px; color: var(--muted); align-items: center; }
 .head { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
@@ -8,7 +8,7 @@
 .actions input { accent-color: var(--signal); }
 .inspector { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; margin-top: 16px; }
 .flow { justify-self: start; display: flex; gap: 2px; max-width: 100%; background: var(--bg-3); padding: 3px; border-radius: 9px; overflow-x: auto; scrollbar-width: none; }
-.node { display: inline-flex; align-items: center; flex: none; padding: 0 12px; height: 30px; border-radius: 7px; background: none; color: var(--muted); border: 0; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.node { display: inline-flex; align-items: center; flex: none; padding: 0 12px; height: var(--c-sm); border-radius: var(--c-r); background: none; color: var(--muted); border: 0; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
 .node:hover { color: var(--fg); }
 .node[aria-pressed=true] { color: var(--fg); background: var(--bg-2); font-weight: 500; box-shadow: 0 1px 2px rgb(16 24 64 / .12); }
 .open { min-width: 0; }
@@ -25,7 +25,7 @@
 .campaignId:hover { color: var(--signal); }
 .campaignId span { min-width: 0; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .head > div { min-width: 0; }
-.run { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: none; background: var(--execute); color: var(--execute-ink); font: inherit; font-weight: 500; border-radius: 6px; cursor: pointer; }
+.run { display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); padding: 0 12px; border: none; background: var(--execute); color: var(--execute-ink); font: inherit; font-weight: 550; border-radius: var(--c-r); cursor: pointer; font-size: 13px; }
 .run:hover { background: var(--execute-hover); }
 .run:disabled { color: var(--muted); background: var(--bg-3); cursor: not-allowed; }
 .kv { display: grid; gap: 10px; }
@@ -37,7 +37,7 @@
 .list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .row { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
 .row:last-child { border-bottom: 0; }
-.avatar { width: 28px; height: 28px; border-radius: 8px; background: var(--bg-3); border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 10.5px; font-weight: 600; flex: none; }
+.avatar { width: 28px; height: 28px; border-radius: 8px; background: var(--bg-3); border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
 .rowMeta { min-width: 0; flex: 1; }
 .rowMeta div:last-child { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .skel { height: 9px; border-radius: 4px; background: var(--bg-3); }
@@ -53,7 +53,7 @@
 .mailBody { padding: 14px; white-space: pre-wrap; color: var(--fg-2); line-height: 1.6; }
 .seq { display: grid; gap: 8px; }
 .seqRow { display: flex; gap: 12px; font-size: 14px; }
-.seqDay { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--signal); width: 52px; flex: none; padding-top: 2px; }
+.seqDay { font-size: 12px; color: var(--signal); width: 52px; flex: none; padding-top: 2px; }
 .note { font-size: 13px; color: var(--muted); margin: 0; }
 .missing { width: min(520px, 100% - 32px); margin: 10vh auto; padding: 42px 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); text-align: center; display: grid; gap: 12px; justify-items: center; }
 
@@ -77,7 +77,7 @@
 .selectRow { position: relative; z-index: 1; margin: 0 8px 0 0; width: 14px; height: 14px; vertical-align: middle; accent-color: var(--signal); cursor: pointer; }
 
 @media (min-width:1181px) {
-  select.mobileSort { display: none; }
+  .mobileSort { display: none; }
 }
 @media (max-width:1180px) {
   th .sort, th .selectRow { display: none; }

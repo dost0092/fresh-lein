@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Mona_Sans } from "next/font/google";
 import { ANNOUNCEMENT } from "@/lib/announce";
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 import { WalkthroughDialog } from "@/components/Walkthrough";
 import "./globals.css";
 import "./console.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+// One family. The width axis gives headlines their voice; the interface uses normal width.
+const sans = Mona_Sans({ subsets: ["latin"], variable: "--font-mona", axes: ["wdth"] });
+// Code samples only.
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
-// Used for the opening headline and correspondence inside the workspace.
-const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", style: ["normal", "italic"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -23,17 +23,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "dark light",
+  colorScheme: "light dark",
 };
 
 // Runs before paint: sets the theme (no flash), marks JS as on (enables scroll-in reveals,
 // with a 3s fallback that shows everything if the app never hydrates) and collapses the
 // announcement bar if it was dismissed.
-const headScript = `(function(){var d=document.documentElement;d.classList.add('fl-js');setTimeout(function(){if(!window.__flReveal)d.classList.add('fl-reveal-all')},3000);try{var t=localStorage.getItem('fl-theme');d.dataset.theme=t==='light'?'light':'dark';if(localStorage.getItem(${JSON.stringify(ANNOUNCEMENT.key)}))d.classList.add('fl-announce-off')}catch(e){if(!d.dataset.theme)d.dataset.theme='dark'}})()`;
+const headScript = `(function(){var d=document.documentElement;d.classList.add('fl-js');setTimeout(function(){if(!window.__flReveal)d.classList.add('fl-reveal-all')},3000);try{var t=localStorage.getItem('fl-theme');d.dataset.theme=t==='dark'?'dark':'light';if(localStorage.getItem(${JSON.stringify(ANNOUNCEMENT.key)}))d.classList.add('fl-announce-off')}catch(e){if(!d.dataset.theme)d.dataset.theme='light'}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className={`${sans.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>

@@ -1,49 +1,20 @@
 /* Scoped to the workspace, including portalled controls. The layout marker
    leaves the DOM on client navigation back to the public site. */
 body:has([data-fresh-console]) {
-  --surface: #f6f7fa; --input-line: #838b98;
-  --execute: #087633; --execute-hover: #075e2b; --execute-ink: #fff;
-  --ok: #126331; --ok-soft: #e6f6ec; --ok-line: #aedcbe;
-  --warn: #815000; --warn-soft: #fff9e9; --warn-line: #edbe56;
-  --danger: #ad2434; --danger-soft: #ffedef; --danger-line: #efb6be;
+  --surface: var(--bg-side); --input-line: var(--line-strong);
+  /* Launching, approving and sending are the moments that wait for a person. */
+  --execute: var(--ask); --execute-hover: var(--ask-2); --execute-ink: var(--ask-ink);
   --lav: var(--signal-soft); --lav-ink: var(--signal); --lav-2: var(--signal-line);
-  --hover-tint: var(--bg-3); --ring-soft: var(--signal-soft);
-  --focus-ring: 0 0 0 2px var(--signal);
-  --shadow: 0 1px 3px #17294a08, 0 5px 18px #17294a04;
-  --shadow-hover: 0 4px 14px #17294a10; --tile-shadow: var(--shadow);
-  --shadow-lg: 0 8px 28px rgb(12 21 40 / .13), 0 2px 6px rgb(12 21 40 / .06);
-  --radius: 12px; --r-sm: 8px; --r-md: 10px; --r-lg: 14px;
-  --badge-radius: 4px; --table-radius: 12px;
-  --unit: 4px; --gutter: 24px; --control: 32px; --field-height: 36px;
-  font: 400 14px/20px var(--font-sans);
-  font-variant-numeric: tabular-nums;
+  --shadow: none; --badge-radius: 6px;
+  --unit: 4px; --gutter: 32px; --control: var(--c-sm); --field-height: var(--c-md);
+  font: 400 14.5px/21px var(--font-sans);
   background-color: var(--bg); color: var(--fg);
 }
-[data-theme="dark"] body:has([data-fresh-console]) {
-  --surface: #17171a; --line-3: #74747d; --input-line: #767680;
-  --shadow: 0 1px 2px rgb(0 0 0 / .22);
-  --shadow-hover: 0 4px 16px rgb(0 0 0 / .32);
-  --execute: #11773c; --execute-hover: #096330;
-  --ok: #86deb0; --ok-soft: #163526; --ok-line: #315d44;
-  --warn: #f6cf7c; --warn-soft: #392e1a; --warn-line: #8d6b29;
-  --danger: #ff9ca6; --danger-soft: #401e28; --danger-line: #773441;
-  --shadow-lg: 0 12px 32px rgb(0 0 0 / .36);
-}
-body:has([data-fresh-console]) .btn {
-  height: var(--control); padding: 0 12px; gap: 6px;
-  font-size: 14px; font-weight: 500; border-radius: var(--r-sm); box-shadow: none;
-}
-body:has([data-fresh-console]) .btn-sm { font-size: 13px; padding: 0 10px; }
-body:has([data-fresh-console]) .btn-xs { height: 28px; padding: 0 8px; font-size: 12px; }
-body:has([data-fresh-console]) .btn-icon { width: 32px; padding: 0; }
-body:has([data-fresh-console]) :is(.btn-ghost,.btn-outline):not(:hover) { background: var(--surface); }
-body:has([data-fresh-console]) .btn:is(:disabled,[aria-disabled=true]) {
-  background: var(--bg-3); color: var(--muted); border-color: var(--line); opacity: 1; cursor: not-allowed;
-}
-body:has([data-fresh-console]) :is(.input,.textarea,.select) { background-color: var(--surface); border-color: var(--input-line); }
+body:has([data-fresh-console]) :is(.btn-ghost,.btn-outline):not(:hover) { background: var(--bg-2); }
+body:has([data-fresh-console]) :is(.input,.textarea,.select) { background-color: var(--bg-2); border-color: var(--input-line); }
 body:has([data-fresh-console]) :is(.input,.select) { height: var(--field-height); }
 body:has([data-fresh-console]) :is(.input,.select,.textarea):hover { border-color: var(--muted); }
-body:has([data-fresh-console]) :is(.input,.select,.textarea):focus { background-color: var(--bg-2); box-shadow: none; border-color: var(--signal); }
+body:has([data-fresh-console]) :is(.input,.select,.textarea):focus { background-color: var(--bg-2); box-shadow: var(--focus-ring); border-color: var(--signal); }
 body:has([data-fresh-console]) :is(.input,.select,.textarea)[aria-invalid=true] { border-color: var(--danger); }
 body:has([data-fresh-console]) :is(.input,.select,.textarea):disabled { background: var(--bg-3); color: var(--muted); cursor: not-allowed; }
 body:has([data-fresh-console]) :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
@@ -54,29 +25,27 @@ body:has([data-fresh-console]) .table th { height: 48px; background: var(--surfa
 body:has([data-fresh-console]) .table td { height: 56px; }
 body:has([data-fresh-console]) button[aria-busy=true] { cursor: progress; }
 @media (max-width:760px) {
-  body:has([data-fresh-console]) { --gutter: 16px; --field-height: 40px; --control: 36px; }
-  body:has([data-fresh-console]) .btn-xs { min-height: 32px; }
+  body:has([data-fresh-console]) { --gutter: 16px; }
 }
 body:has([data-fresh-console]) {
   --run: var(--execute); --run-2: var(--execute-hover);
-  --info-ink: var(--signal); --info-bg: var(--signal-soft); --line-strong: var(--input-line);
+  --info-ink: var(--signal); --info-bg: var(--signal-soft);
 }
-[data-workspace] .btn-run { color: white; background: var(--execute); }
+[data-workspace] .btn-run { color: var(--execute-ink); background: var(--execute); }
 [data-workspace] .btn-run:not(:disabled):hover { background: var(--execute-hover); }
-[data-workspace] :is(.card,.panel,.icon-tile) { border-radius: 8px; box-shadow: none; }
+[data-workspace] :is(.card,.panel) { border-radius: 14px; box-shadow: none; }
 [data-workspace] .kbd { border-radius: 4px; background: var(--bg-3); box-shadow: none; }
 
 /* The workspace uses one spacing scale across sheets, independent tools and overlays. */
 body:has([data-fresh-console]) {
-  --r-sm:6px; --r-md:8px; --r-lg:10px; --table-radius:10px; --radius:10px;
+  --r-sm:8px; --r-md:10px; --r-lg:14px; --table-radius:14px; --radius:14px;
   --space-2:calc(var(--unit) * 2); --space-3:calc(var(--unit) * 3); --space-4:calc(var(--unit) * 4);
-  --list-padding:10px; --list-height:56px; --page-spacing:24px;
+  --list-padding:10px; --list-height:60px; --page-spacing:28px; --page-max:1180px;
 }
-[data-workspace] { --nav-height:32px; }
+[data-workspace] { --nav-height:34px; }
 .workspace-skip { position:fixed; top:-100px; left:12px; padding:10px 16px; z-index:1000; color:var(--signal-ink); background:var(--signal); border-radius:var(--r-sm); }
 .workspace-skip:focus { top:10px; }
 [data-workspace] :where(input,textarea,select,progress) { accent-color:var(--signal); }
-[data-workspace] :where(th,td) { font-variant-numeric:tabular-nums; }
 [data-workspace] :where(h1,h2,h3) { text-wrap:pretty; }
 [data-workspace] :where(button, a) > svg.lucide { flex-shrink:0; }
 [data-workspace] :where(input,select,textarea,[id]) { scroll-margin-top:72px; }
@@ -86,5 +55,4 @@ body:has([data-fresh-console]) {
 }
 @media(max-width:760px) {
   body:has([data-fresh-console]) :is(.input,.textarea,.select) { font-size:16px; }
-  [data-workspace] :where(.btn) { min-height:36px; }
 }

@@ -13,7 +13,7 @@ Source review of [main at 3248ce1](https://github.com/dost0092/fresh-lein/tree/3
 | Home page | The badge narrowed the audience to one technology. The headline implied free customers. The plane looped every 15 seconds. | Address startups across industries. Name the offer in emails. Keep the website field still and honor reduced motion. |
 | Website scan | The domain was read only on mount. Timed progress copy included database sizes even if no provider returned records. | A changed URL resets the run. Show actual matches and distinguish an unavailable search from zero matches. Never send during a scan. |
 | Autopilot | A 54 px website field in a gradient panel dominated the review queue. | Keep website entry, manual brief and approvals together. Leave “Build my plan” disabled until input is valid. |
-| New campaign | A 20 px corner radius, tinted summary and translucent action bar made launch look like another navigation step. | Separate planning from sending. Put the audience, email, daily limit and credit impact before the green launch action. |
+| New campaign | A 20 px corner radius, tinted summary and translucent action bar made launch look like another navigation step. | Separate planning from sending. Put the audience, email, daily limit and credit impact before the yellow launch action. |
 | Campaign detail | A 30 px title and 275 px inspector rail took space from the results. | Keep status and pause or resume visible. Give the result panel the full working width. |
 | Plan & billing | The balance denominator used the larger of current balance and allowance. A top-up could look like a new quota. | State spendable emails and plan allowance separately. Show cost before checkout. |
 | Sending | Sender settings, suppression rules and provider data shared one long page. | Keep operator data restricted. Surface block-list errors beside the corresponding field. |
@@ -50,9 +50,9 @@ Source review of [main at 3248ce1](https://github.com/dost0092/fresh-lein/tree/3
 | --- | --- |
 | Canvas and hierarchy | `--bg` canvas, `--bg-2` panel, `--surface` inset or header, `--bg-3` selection. |
 | Reading and boundaries | `--fg` primary, `--fg-2` secondary, `--muted` context, `--line` divider, `--input-line` field edge. |
-| Actions and status | `--signal` FreshLien blue for actions and information, `--execute` for launch, `--ok` success, `--warn` caution, `--danger` failure. Use the corresponding ink on solid actions and soft fills for status labels. |
-| Typography | Inter (`--font-sans`) for 14/20 body, 13/20 navigation, 12/16 metadata and 16/24 sections. Use weight 400 for text, 500 for controls and 600–650 for headings. Use JetBrains Mono (`--font-mono`) for IDs, keyboard hints and code. Use tabular figures for counts. |
-| Rhythm and depth | `--unit` 4, `--gutter` 24 or 16, `--r-sm` 6, `--r-md` 8. Reserve `--shadow-lg` for floating layers. |
+| Actions and status | `--fg` ink for main actions, `--signal` FreshLien blue for selected items, progress, links, focus and charts, `--ask` yellow (also `--execute`) only for approve, launch, send and unanswered counts, `--ok` success, `--warn` caution, `--danger` failure. Use the corresponding ink on solid actions and soft fills for status labels. |
+| Typography | Mona Sans (`--font-sans`) for all text, 14.5/21 body. Use weight 400 for text, 500 for controls and 600 to 650 for headings. Use Geist Mono (`--font-mono`) for code and keyboard hints. Do not use tabular figures: this face slashes the zero. |
+| Rhythm and depth | `--unit` 4, `--gutter` 32 or 16, `--r-sm` 8, `--r-md` 10, `--r-lg` 14. Reserve `--shadow-lg` for floating layers. |
 
 ### Layout rules
 

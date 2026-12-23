@@ -33,7 +33,7 @@
   .head .run { width: 100%; justify-content: center; }
 }
 
-.run { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--execute); color: var(--execute-ink); font: inherit; font-weight: 500; cursor: pointer; }
+.run { display: inline-flex; align-items: center; gap: 6px; min-height: var(--c-sm); padding: 0 12px; border: 0; border-radius: var(--c-r); background: var(--execute); color: var(--execute-ink); font: inherit; font-weight: 550; cursor: pointer; }
 .run:hover { background: var(--execute-hover); }
 .run:disabled { background: var(--bg-3); color: var(--muted); cursor: not-allowed; }
 

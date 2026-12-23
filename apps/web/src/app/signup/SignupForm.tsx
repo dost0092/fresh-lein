@@ -65,9 +65,8 @@ export function SignupForm() {
     <AuthShell goal={goal}>
       <form className={`${s.form} fade-up`} onSubmit={submit} noValidate>
         <div>
-          <p className={s.eyebrow}>100 emails free</p>
           <h1 className={s.title}>Let’s get you <em>replies.</em></h1>
-          <p className={s.sub}>No card needed. We set your first campaign up within 1 day.</p>
+          <p className={s.sub}>Your first 100 emails are free, with no card. We set your first campaign up within 1 day.</p>
         </div>
         <GoogleButton next={after || "/app"} label="Sign up with Google" />
         <label className="field">
