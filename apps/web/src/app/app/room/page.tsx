@@ -1,5 +1,7 @@
 "use client";
 
+import { TabStrip } from "@/components/ui/TabStrip";
+
 import { PageTitle, Blank, Panel } from "@/components/app/Sheet";
 import { Overview } from "@/components/app/Overview";
 
@@ -565,13 +567,13 @@ function DataRoom() {
             </div>
           </div>
 
-          <div className={s.tabs} role="tablist">
+          <TabStrip className={s.tabs} label="Data Room">
             {TABS.map((t) => (
-              <button key={t.k} role="tab" aria-selected={tab === t.k} className={s.tab} onClick={() => go({ tab: t.k })}>
+              <button key={t.k} role="tab" tabIndex={tab === t.k ? 0 : -1} aria-selected={tab === t.k} className={s.tab} onClick={() => go({ tab: t.k })}>
                 {t.label}{t.n ? <em>{t.n}</em> : null}
               </button>
             ))}
-          </div>
+          </TabStrip>
 
           {tab === "room" && <div style={{ marginBottom: 18 }}>
             <Overview label="Room overview" items={[

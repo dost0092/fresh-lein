@@ -198,7 +198,7 @@ export function Find({ value, onChange, placeholder }: { value: string; onChange
   return (
     <label className={s.find}>
       <Icon name="search" size="sm" />
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
+      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
     </label>
   );
 }

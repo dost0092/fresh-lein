@@ -38,6 +38,7 @@ export async function DELETE(req: Request) {
   if (!m) return Response.json({ error: "Sign in first." }, { status: 401 });
   const kind = new URL(req.url).searchParams.get("kind") as IntegrationKind | null;
   if (!kind || !KINDS.includes(kind)) return Response.json({ error: "Unknown integration." }, { status: 400 });
-  await m.db.from("integrations").delete().eq("owner_id", m.user.id).eq("kind", kind);
+  const { error } = await m.db.from("integrations").delete().eq("owner_id", m.user.id).eq("kind", kind);
+  if (error) return Response.json({ error: "Couldn’t disconnect the integration. Try again." }, { status: 500 });
   return Response.json({ data: await listIntegrations(m.user.id) });
 }
