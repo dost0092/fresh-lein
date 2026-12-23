@@ -107,8 +107,8 @@ export default function PipelinePage() {
   const loading = replies.loading || campaigns.loading;
 
   return (
-    <Sheet width="wide" eyebrow={project ? project.name : "All projects"} title="Pipeline"
-      sub="Track conversations by stage and decide who needs a response."
+    <Sheet width="wide" title="Pipeline"
+      sub={`${project ? `${project.name}. ` : ""}Track conversations by stage and decide who needs a response.`}
       actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export filtered people" disabled={!exportable.length}><Icon name="export" size="sm" />Export</button>}>
 
       <DemoBanner show={replies.demo || campaigns.demo} />

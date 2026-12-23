@@ -16,7 +16,7 @@ Direction: ink on white, FreshLien blue as the second colour, real photographs, 
 Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at weight 620 to 640. Geist Mono is for code and keyboard hints. No uppercase labels, no serif, no `tabular-nums` (it slashes the zero in this face).
 
 ## Components
-- `landing/Hero`: the first screen is the logo's sky. A photographed blue sky, paper planes folded from the example emails (`public/hero`), a centred headline, the website field and Book a demo. Approving an email in `landing/HeroStage` sends a plane off. The people are made up; keep the "Example" label. Do not bring back the map of coloured tiles; the owner rejected it.
+- `landing/Hero`: the first screen is the logo's sky. A photographed blue sky, paper planes folded from the example emails (`public/hero`), a centred headline, the website field and Book a demo. The horizon is pinned behind the product window (`--window-top`, `--horizon` in `hero.module.css`), so text always has clear sky: keep its contrast above 4.5. Approving an email in `landing/HeroStage` sends a plane off. The people are made up; keep the "Example" label. Do not bring back the map of coloured tiles; the owner rejected it.
 - `landing/LogoMarquee`: moving logos. It says "Trusted by" only when `lib/proof.ts` lists real customers.
 - `.btn-primary`: main action. `.btn-ask`: approves or sends. One of each per view at most.
 - `components/ui/Identity` and `ui/kit` Avatar: initials on the kind colours.
@@ -34,3 +34,10 @@ Show the people and places FreshLien users write to. Never caption one with a na
 
 ## Motion
 150 to 250ms, ease-out, for state changes. Respect `prefers-reduced-motion`.
+
+## Workspace rules
+
+- Every page uses the same width and top margin (`--page-max`, `--page-spacing` in `console.css`), so the left edge never moves between pages. The deck builder is the one exception.
+- The sidebar has the logo at the top and Plan & billing, Settings, Log out and the account at the bottom. Log out is always visible.
+- Numbers show their real value from the first frame. No counting up.
+- No small label above a page title. On Autopilot, work comes first and totals second.

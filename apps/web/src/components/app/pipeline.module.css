@@ -1,4 +1,4 @@
-.page { max-width: 1180px; margin: 0 auto; padding: 20px var(--gutter) 64px; display: grid; gap: 20px; }
+.page { max-width: var(--page-max); margin: 0 auto; padding: var(--page-spacing) var(--gutter) 64px; display: grid; gap: 20px; }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
 .title { margin: 4px 0 6px; font-weight: 500; font-size: 20px; letter-spacing: -0.02em; line-height: 1.1; }
 .sub { margin: 0; color: var(--muted); font-size: 14px; max-width: 560px; line-height: 1.5; }

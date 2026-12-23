@@ -40,7 +40,7 @@ body:has([data-fresh-console]) {
 body:has([data-fresh-console]) {
   --r-sm:8px; --r-md:10px; --r-lg:14px; --table-radius:14px; --radius:14px;
   --space-2:calc(var(--unit) * 2); --space-3:calc(var(--unit) * 3); --space-4:calc(var(--unit) * 4);
-  --list-padding:10px; --list-height:60px; --page-spacing:28px;
+  --list-padding:10px; --list-height:60px; --page-spacing:28px; --page-max:1180px;
 }
 [data-workspace] { --nav-height:34px; }
 .workspace-skip { position:fixed; top:-100px; left:12px; padding:10px 16px; z-index:1000; color:var(--signal-ink); background:var(--signal); border-radius:var(--r-sm); }

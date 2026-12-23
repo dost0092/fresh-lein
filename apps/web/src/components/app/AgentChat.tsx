@@ -466,7 +466,6 @@ export function AgentChat() {
         {items.length === 0 ? (
           <div className={s.hello}>
             <div className={s.helloInner}>
-              <span className="eyebrow-brand fade-up">{ws.campaigns.length === 0 ? "Autopilot" : `${ws.campaigns.length} campaign${ws.campaigns.length > 1 ? "s" : ""} in your workspace`}</span>
               <h1 className={`${s.helloTitle} fade-up`}>{first ? `${first}, who do you want to reach?` : "Who do you want to reach?"}</h1>
               <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Say it in your own words. Nothing sends until you approve.</p>
               <div className={s.suggestions}>

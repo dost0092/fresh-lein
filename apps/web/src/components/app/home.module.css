@@ -95,8 +95,8 @@
 .brief h2 { font-size:20px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; text-wrap: balance; }
 .brief > [role="group"] { justify-content:flex-start; }
 .composer {
-  display: grid; width: min(600px, 100%); padding: 6px; text-align: left; border: 1px solid var(--line-2); border-radius: 16px; background: var(--bg);
-  box-shadow: 0 14px 34px -18px rgb(16 24 64 / .3); transition: border-color .15s, box-shadow .15s;
+  display: grid; width: min(600px, 100%); padding: 6px; text-align: left; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--bg);
+  transition: border-color .15s, box-shadow .15s;
 }
 .composer:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 4px var(--signal-soft); }
 .composer > :is(input, textarea), .brief .composer textarea:focus {

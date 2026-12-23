@@ -10,7 +10,7 @@ export function Hero() {
     <>
       <section className={s.hero}>
         {/* eslint-disable @next/next/no-img-element */}
-        <img className={s.sky} src="/hero/sky.webp" alt="" width={2560} height={1707} fetchPriority="high" />
+        <div className={s.sky}><img src="/hero/sky.webp" alt="" width={2560} height={1440} fetchPriority="high" /></div>
         <div className={s.planes} aria-hidden="true">
           <img src="/hero/plane-1.webp" alt="" width={900} height={455} />
           <img src="/hero/plane-3.webp" alt="" width={640} height={424} />

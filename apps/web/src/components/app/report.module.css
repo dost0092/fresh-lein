@@ -1,5 +1,5 @@
 /* PDF report: the page you see is the page that prints. */
-.wrap { max-width: 1040px; margin: 0 auto; padding: 20px var(--gutter) 96px; }
+.wrap { max-width: var(--page-max); margin: 0 auto; padding: var(--page-spacing) var(--gutter) 96px; }
 .back { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
 .back:hover { color: var(--fg); }
 

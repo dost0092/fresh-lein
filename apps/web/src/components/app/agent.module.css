@@ -190,3 +190,6 @@ a.resultRow:hover .resultGo { color: var(--fg); }
   .composer textarea { font-size: 16px; }
   .wrap:has(.hello) .composerWrap { position: static; }
 }
+
+/* The box shows the focus; the field inside it must not draw a second ring. */
+:global([data-workspace]) .composer textarea:focus-visible { outline: none; }

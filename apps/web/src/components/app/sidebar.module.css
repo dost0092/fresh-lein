@@ -53,14 +53,14 @@
 .usage[data-low] strong { color: var(--warn); }
 .usage a { color: var(--signal); font-weight: 500; }
 .usage a:hover { text-decoration: underline; }
-.desktopBrand { display: flex; align-items: center; height: 36px; padding-left: 4px; }
-.desktopBrand > a { margin-right: auto; }
+.brand { display: flex; align-items: center; height: 36px; padding-left: 6px; }
 .tool, .menuBtn { width: 32px; height: 32px; justify-content: center; color: var(--muted); }
 
-/* Anchor outside the independently scrolling navigation list. */
-.account { position: relative; }
+/* The account sits at the bottom; its menu opens upwards. */
+.account { position: relative; margin-top: 6px; }
+.switchChev { transform: rotate(180deg); }
 .menu {
-  position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; padding: var(--menu-pad);
+  position: absolute; bottom: calc(100% + 4px); left: 0; z-index: 50; padding: var(--menu-pad);
   width: min(300px, calc(100vw - 20px)); max-height: calc(100dvh - 68px);
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
   background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--menu-r); box-shadow: var(--shadow-lg);
@@ -95,7 +95,7 @@
   .mobileBar > a { min-height: 44px; margin-right: auto; }
   .drawerHead { padding-left: 8px; }
   .side { position: fixed; left: 0; top: 0; width: min(312px, 90vw); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-  .side:not([data-open="true"]), .desktopBrand, .kbd, .newKey { display: none; }
+  .side:not([data-open="true"]), .brand, .kbd, .newKey { display: none; }
   .scrim[data-open="true"] { display: block; position: fixed; inset: 0; z-index: 35; background: rgb(0 0 0 / .32); }
   .menu { max-height: calc(100dvh - 128px); width: 100%; }
   .menuBtn { width: 44px; }
@@ -128,5 +128,8 @@
 @media(min-width:901px) {
   .side .link { height:var(--nav-height); font-weight:450; }
   .side .linkOn { font-weight:600; }
-  .nav { scrollbar-gutter:stable; }
 }
+
+/* Log out is a form button that looks like the links above it. */
+.side button.link { width:100%; border:0; background:none; font-family:inherit; text-align:left; cursor:pointer; }
+.side button.link:hover { background:var(--hover-tint); }

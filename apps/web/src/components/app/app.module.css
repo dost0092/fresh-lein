@@ -68,7 +68,7 @@
 .mobileTabs { display: none; }
 .mobileOn { color: var(--signal) !important; }
 
-.page { padding: 20px var(--gutter) 72px; max-width: 1180px; width: 100%; margin: 0 auto; }
+.page { padding: var(--page-spacing) var(--gutter) 72px; max-width: var(--page-max); width: 100%; margin: 0 auto; }
 .pageHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .pageTitle { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
 .pageTitle em { font-style: normal; font-weight: inherit; color: var(--muted); }

@@ -219,9 +219,9 @@ export default function SettingsPage() {
               <Link href="/app/billing" className="btn btn-ghost btn-sm">Plan &amp; billing<Icon name="arrow-right" size="sm" /></Link>
             </Row>
             <Row label="Signed in as" help={account.email || (loaded ? "This browser only" : "Loading…")}>
-              {hasSupabase && <form action="/auth/signout" method="post" onSubmit={clearLocalAccount}>
-                <button type="submit" className="btn btn-ghost btn-sm"><Icon name="logout" size="sm" />Sign out</button>
-              </form>}
+              <form action="/auth/signout" method="post" onSubmit={clearLocalAccount}>
+                <button type="submit" className="btn btn-ghost btn-sm"><Icon name="logout" size="sm" />Log out</button>
+              </form>
             </Row>
             <Row label="Delete account" help="We confirm by email before removing campaigns, replies and data rooms.">
               <a className={`btn btn-ghost btn-sm ${s.danger}`} href="mailto:hello@freshlien.com?subject=Delete%20my%20FreshLien%20account"><Icon name="trash" size="sm" />Request deletion</a>

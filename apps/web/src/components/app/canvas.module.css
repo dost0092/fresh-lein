@@ -1,4 +1,4 @@
-.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 24px var(--gutter,24px) 72px; }
+.wrap { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: var(--page-spacing) var(--gutter,24px) 72px; }
 .board { min-width: 0; }
 .back { font-size: 13px; color: var(--muted); align-items: center; }
 .head { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }

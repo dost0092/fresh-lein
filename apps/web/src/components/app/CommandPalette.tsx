@@ -10,7 +10,6 @@ import type { Campaign, Lead, Reply } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace";
 import { allNav } from "./nav";
 import { useAccount } from "./useAccount";
-import { hasSupabase } from "@/lib/supabase/config";
 import { openGuide } from "./Guide";
 import s from "./palette.module.css";
 
@@ -100,10 +99,10 @@ export function CommandPalette() {
       },
       { id: "guide", label: "Open the setup guide", kind: "Help", icon: "info", keywords: "get started onboarding tutorial help", run: openGuide },
       { id: "team", label: "Talk to the team", kind: "Help", icon: "calendar", keywords: "book demo support", run: go("/demo") },
-      ...(hasSupabase && account.signedIn ? [{
-        id: "logout", label: "Sign out", kind: "Action", icon: "logout", keywords: "logout log out",
-        run: () => document.querySelector<HTMLFormElement>("#workspace-signout")?.requestSubmit(),
-      } satisfies Cmd] : []),
+      {
+        id: "logout", label: "Log out", kind: "Action", icon: "logout", keywords: "logout sign out",
+        run: () => document.querySelector<HTMLFormElement>("#workspace-logout")?.requestSubmit(),
+      },
       ...allNav.filter((n) => !n.adminOnly || account.operator).map((n): Cmd => ({ id: n.href, label: n.label, kind: "Page", icon: n.icon, keywords: n.keywords ?? "", run: go(n.href) })),
       ...campaigns.map((c): Cmd => ({ id: `c:${c.id}`, label: c.name, sub: `${c.contacted.toLocaleString()} contacted · ${c.replies} replies`, kind: "Campaign", icon: "campaign", keywords: c.status, run: go(`/app/campaigns/${c.id}`) })),
       ...(remote?.leads ?? []).map((l): Cmd => ({ id: `l:${l.id}`, label: l.name, sub: [l.title, l.company].filter(Boolean).join(" · "), kind: "Lead", icon: "people", keywords: `${l.email ?? ""} ${l.campaignName}`, run: go(remote?.replies.some((r) => r.id === l.id) ? `/app/inbox?id=${encodeURIComponent(l.id)}` : "/app/leads") })),

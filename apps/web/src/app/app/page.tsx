@@ -209,13 +209,6 @@ function Home() {
         <b>{inSetup.length === 1 ? `“${inSetup[0].name}” is being set up.` : `${inSetup.length} campaigns are being set up.`}</b> {inSetup.some((c) => overdue(c.intake?.dueAt)) ? "It’s running late. We’re on it." : `Ready by ${dueWord(inSetup[0].intake?.dueAt)}.`}
       </Notice>}
 
-      {hasWork && <Section title="Outreach overview"
-        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
-        more={{ href: "/app/pipeline", label: "Open pipeline" }}>
-        <Overview label="Outreach overview" items={metrics} />
-      </Section>}
-      {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
-
       <div className={h.workspace}>
         <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
         {!hasWork && onboarding ? onboarding : <section className={h.queue} aria-label="Review queue">
@@ -249,6 +242,13 @@ function Home() {
           </Link>
         </section>}
       </div>
+
+      {hasWork && <Section title="Outreach overview"
+        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
+        more={{ href: "/app/pipeline", label: "Open pipeline" }}>
+        <Overview label="Outreach overview" items={metrics} />
+      </Section>}
+      {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
 
       {hasWork ? (
         <div className={sheet.cols}>

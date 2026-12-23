@@ -128,14 +128,14 @@ export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () =
           </Fragment>
         ))}
       </nav>
-      <button className={s.search} aria-label="Search campaigns, people and pages" onClick={openPalette}>
-        <Icon name="search" size="sm" />
-        <span>Search</span>
-        <kbd className="kbd">{modifier}K</kbd>
-      </button>
       <div className={s.right}>
         <Setup />
         <Status />
+        <button className={s.search} aria-label="Search campaigns, people and pages" onClick={openPalette}>
+          <Icon name="search" size="sm" />
+          <span>Search</span>
+          <kbd className="kbd">{modifier}K</kbd>
+        </button>
         <ThemeToggle />
         <button className={s.help} onClick={() => openGuide()} aria-label="Help" title="Help"><Icon name="info" size="sm" /></button>
       </div>
