@@ -78,7 +78,7 @@ Slack (incoming webhook), a generic JSON webhook, and a booking link (Calendly /
 
 ## Design
 
-Rules in `apps/web/DESIGN.md`. One typeface (Mona Sans), ink for main actions, FreshLien blue as the second colour, photographs of the people customers write to, and yellow only for what waits for the user's approval. Tokens live in `apps/web/src/app/globals.css`; the app's sizes are in `console.css`. The app has a grouped sidebar, a top bar with breadcrumbs, search (⌘K), a setup checklist and Help.
+AI models and new contributors: start with [AGENTS.md](AGENTS.md). Full rules are in [apps/web/DESIGN.md](apps/web/DESIGN.md). One typeface (Mona Sans), ink for main actions, FreshLien blue as the second colour, photographs of the people customers write to, and yellow only for what waits for the user's approval. Tokens live in `apps/web/src/app/globals.css`; the app's sizes are in `console.css`. The app has a grouped sidebar, a top bar with breadcrumbs, search (⌘K), a setup checklist and Help.
 
 ## Safety rules (do not remove)
 
