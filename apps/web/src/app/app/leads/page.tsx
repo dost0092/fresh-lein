@@ -4,6 +4,7 @@ import { ViewSelect, RecordGuide } from "@/components/app/RecordTools";
 import { Overview } from "@/components/app/Overview";
 
 import Link from "next/link";
+import { Glide } from "@/components/ui/Glide";
 import { Icon } from "@/components/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useEffect, useState } from "react";
@@ -96,13 +97,13 @@ export default function LeadsPage() {
           {error ? <div style={{ padding: 16 }}><InlineError title="Couldn’t load leads">{error}</InlineError></div>
             : loading ? <div style={{ display: "grid", gap: 8, padding: "16px 20px" }}><Skeleton h={40} /><Skeleton h={40} /><Skeleton h={40} /></div>
             : !data?.length ? (
-              <Blank icon="leads" title="No interested contacts yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
+              <Blank photo="yes-customers" icon="leads" title="No interested contacts yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
                 People who ask for a meeting, show interest or ask a question will appear here.
               </Blank>
             ) : !shown.length ? (
               <Blank icon="search" title="Nothing matches" actions={<button className="btn btn-ghost btn-sm" onClick={clear}>Clear filters</button>}>Try another name, company or campaign.</Blank>
             ) : (
-              <ul className={sheet.rows}>
+              <Glide as="ul" className={sheet.rows}>
                 {shown.map((l) => (
                   <li key={l.id} className={h.lead}>
                     <Person name={l.name} company={workDomain(l.email)} size={34} />
@@ -119,7 +120,7 @@ export default function LeadsPage() {
                     </span>
                   </li>
                 ))}
-              </ul>
+              </Glide>
             )}
           {!!data?.length && <div className={sheet.cardFoot}><span>Stages are in Pipeline. Notes are in Inbox.</span><Link href="/app/pipeline">Open pipeline <Icon name="arrow-right" size="xs" /></Link></div>}
         </Panel>

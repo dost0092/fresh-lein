@@ -16,12 +16,9 @@
 .table { display: block; }
 .row { display: grid; grid-template-columns: minmax(230px, 1.9fr) minmax(130px, 1.1fr) 40px 168px 158px; align-items: center; gap: 14px; padding: 0 14px 0 20px; }
 .row > .do { justify-self: end; }
-.group { animation: groupIn .45s var(--ease-out) backwards; }
-.group:nth-child(2) { animation-delay: .07s; } .group:nth-child(3) { animation-delay: .14s; } .group:nth-child(n+4) { animation-delay: .21s; }
-@keyframes groupIn { from { opacity: 0; transform: translateY(6px); } }
 .row[data-moved] { animation: movedIn 2.2s var(--ease-out); }
 @keyframes movedIn { 20% { background-color: var(--ok-soft); } }
-@media (prefers-reduced-motion: reduce) { .group, .row[data-moved] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .row[data-moved] { animation: none; } }
 .group + .group { border-top: 1px solid var(--line); }
 .groupHead { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 12px; border: 0; background: color-mix(in srgb, var(--bg) 60%, var(--bg-2)); cursor: pointer; color: var(--fg); }
 .groupHead:hover { background: var(--hover-tint); }

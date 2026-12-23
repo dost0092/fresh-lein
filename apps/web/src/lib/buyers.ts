@@ -60,7 +60,7 @@ type Seller = [words: RegExp, category: string, task: string, buyers: BuyerKind[
 
 const SELLERS: Seller[] = [
   // Software and online tools
-  [/recruit(ing|ment)|\bhire\b|talent acquisition|applicant tracking|candidates?\b|hiring|interview notes|job board/gi, "Hiring", "hiring and candidate screening", ["recruiting", "software", "consulting", "clinic"]],
+  [/recruit(ing|ment)|\bhire\b|talent acquisition|applicant tracking|candidates?\b|hiring|interview notes|job (?:board|listings?|search)|employment website/gi, "Hiring", "hiring and candidate screening", ["recruiting", "software", "consulting", "clinic"]],
   [/payroll|\bhr\b|human resources|employee (engagement|benefits|onboarding)|workforce|people ops/gi, "HR and people", "payroll and staff admin", ["company", "software", "restaurant", "clinic"]],
   [/payments?\b|get(?:ting)? paid|sell anywhere|checkout|billing|invoic\w+|point of sale|\bpos\b|merchant/gi, "Payments and billing", "taking payments and sending invoices", ["software", "restaurant", "fashion", "travel"]],
   [/accounting|bookkeep\w*|expense|tax (filing|returns?)|financial report\w*|month.end/gi, "Accounting", "month-end bookkeeping", ["accounting", "agency", "restaurant", "builder"]],
@@ -73,9 +73,9 @@ const SELLERS: Seller[] = [
   [/analytics|dashboards?|business intelligence|data (platform|warehouse|pipeline)|reporting/gi, "Data and analytics", "pulling reports together", ["software", "agency", "finance", "logistics"]],
   [/\bai\b|artificial intelligence|machine learning|\bllms?\b|agents?\b|automat\w+|workflows?/gi, "AI and automation", "repetitive admin work", ["software", "agency", "consulting", "law"]],
   [/software reviews?|marketplace for software|compare software|review platform/gi, "Software reviews", "getting found by software buyers", ["software", "agency", "consulting", "finance"]],
-  [/scheduling|appointments?|bookings?|reservations?|calendar/gi, "Scheduling", "bookings and no-shows", ["dental", "beauty", "clinic", "gym"]],
+  [/scheduling|(?:prendre|prenez|prise de) rendez.vous|rendez.vous en ligne|termine? (?:online )?buchen|cita (?:online|previa)|appointments?|bookings?|reservations?|calendar/gi, "Scheduling", "bookings and no-shows", ["dental", "beauty", "clinic", "gym"]],
   [/e.?signatures?|electronic signatures?|documents? signed|contracts?|agreements?|document (management|automation)|paperwork/gi, "Documents and contracts", "contracts and paperwork", ["law", "estate", "property", "recruiting"]],
-  [/e.?commerce|(?<!-)commerce (?:platform|built|solution)|online stores?|shopify|storefront|dropship\w*|fulfil?ment|inventory|online shopping|shop online|retailer|low prices/gi, "Online retail", "stock and online orders", ["fashion", "home", "gift", "grocery"]],
+  [/e.?commerce|electronic commerce|(?<!-)commerce (?:platform|built|solution)|online stores?|shopify|storefront|dropship\w*|fulfil?ment|inventory|online shopping|shop online|retailer|(?:super|hyper)market chains?|retail chains?|low prices|wide range of (?:\w+ )?products/gi, "Online retail", "stock and online orders", ["fashion", "home", "gift", "grocery"]],
   [/(?:video|audio)(?: & | and )?(?:audio|video)?.{0,14}(?:edit\w*|platform|production)|design tools?|design (?:platform|canvas|software)|canvas for design|canvas where design|prototyp\w+|transcrib\w+|(?:make|create|generate|edit)\w* (?:\w+ ){0,2}videos?|graphic design|templates|illustration|photo ?editing|animation/gi, "Creative tools", "producing visuals for clients", ["agency", "estate", "architect", "venue"]],
   [/surveys?|user research|form builder|online forms?|(?:build|create)\w* forms?|quizzes|feedback|usability/gi, "Customer research", "collecting customer feedback", ["software", "agency", "consulting", "hotel"]],
   // Services

@@ -5,6 +5,9 @@ import { RefreshCw, ListFilter, ChevronRight, Check } from "lucide-react";
 import { Overview, companyCount } from "@/components/app/Overview";
 
 import { WatchButton } from "@/components/Walkthrough";
+import { Glide } from "@/components/ui/Glide";
+import { GoalMark } from "@/components/app/GoalMark";
+import { HomeActivity } from "@/components/app/HomeActivity";
 import { AutopilotBrief } from "@/components/app/AutopilotBrief";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -21,6 +24,7 @@ import { SETUP_PROMISE, dueWord, overdue } from "@/lib/setup";
 import type { Campaign, Reply } from "@/lib/types";
 import h from "@/components/app/home.module.css";
 
+const PER_PAGE = 4;
 const STOP_COPY: Record<string, string> = { out_of_emails: "Paused: out of emails" };
 
 function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
@@ -45,7 +49,7 @@ function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
   return (
     <li className={h.campaign}>
       <Link href={`/app/campaigns/${c.id}`} className={h.campaignMain}>
-        <Lead icon={c.autopilot ? "launch" : "campaign"} tone={live ? "signal" : undefined} />
+        <GoalMark goal={c.goal} off={!live} />
         <span className={sheet.rowText}>
           <b>{c.name}</b>
           <small>{c.stopReason ? (STOP_COPY[c.stopReason] ?? "Paused") : STATUS_WORD[c.status] ?? "Draft"}{c.status === "queued" || c.status === "setup" ? ` · Ready by ${dueWord(c.intake?.dueAt)}` : c.metricsUnavailable ? " · Metrics unavailable" : ` · ${c.contacted.toLocaleString()} sent · ${c.replies.toLocaleString()} ${c.replies === 1 ? "reply" : "replies"}`}</small>
@@ -118,7 +122,7 @@ function CampaignList({ list, reload }: { list: Campaign[]; reload: () => void }
         options={[["", `All statuses (${list.length})`], ...(Object.keys(STATUS_WORD) as Campaign["status"][]).filter(s => counts.has(s))
           .map((s): [string, string] => [s, `${STATUS_WORD[s]} (${counts.get(s)})`])]} />}
     </div>
-    <ul className={sheet.rows}>{filtered.slice(0, 6).map(c => <CampaignRow key={c.id} c={c} onChange={reload} />)}</ul>
+    <Glide as="ul" className={sheet.rows}>{filtered.slice(0, 6).map(c => <CampaignRow key={c.id} c={c} onChange={reload} />)}</Glide>
   </>;
 }
 
@@ -162,16 +166,16 @@ function Home() {
   const checking = !loaded || campaigns.loading;
   const missing = campaigns.error || list.some((c) => c.metricsUnavailable);
   const show = (n: number) => checking || missing ? "—" : n.toLocaleString();
-  const tasks: { icon: Parameters<typeof Icon>[0]["name"]; title: string; note: string; href: string }[] = [];
+  const tasks: { icon: Parameters<typeof Icon>[0]["name"]; campaign?: Campaign; person?: Reply; title: string; note: string; href: string }[] = [];
   if (account.signedIn && account.balance <= 0 && list.length)
     tasks.push({ icon: "billing", title: "Add emails", note: "No emails left in your account", href: "/app/billing#emails" });
-  for (const c of reviews) tasks.push({ icon: "people", title: "Review campaign", note: c.name, href: `/app/campaigns/${c.id}` });
+  for (const c of reviews) tasks.push({ icon: "people", campaign: c, title: "Review campaign", note: c.name, href: `/app/campaigns/${c.id}` });
   for (const c of failed) tasks.push({ icon: "alert", title: c.status === "failed" ? "Check campaign" : "Review draft", note: c.name, href: `/app/campaigns/${c.id}` });
   if (locked && !account.paid) tasks.push({ icon: "lock", title: "Unlock replies", note: `${locked} waiting in your inbox`, href: "/app/billing" });
-  for (const r of unanswered) tasks.push({ icon: "reply", title: r.name, note: r.subject || r.campaignName, href: `/app/inbox?id=${encodeURIComponent(r.id)}` });
-  const lastPage = Math.max(0, Math.ceil(tasks.length / 3) - 1);
+  for (const r of unanswered) tasks.push({ icon: "reply", person: r, title: r.name, note: r.subject || r.campaignName, href: `/app/inbox?id=${encodeURIComponent(r.id)}` });
+  const lastPage = Math.max(0, Math.ceil(tasks.length / PER_PAGE) - 1);
   const currentPage = Math.min(page, lastPage);
-  const offset = currentPage * 3;
+  const offset = currentPage * PER_PAGE;
   const automatic = running.filter(c => c.autopilot).length;
   const metrics = [
     { label: "Active campaigns", tone: "amber", value: checking || campaigns.error ? "—" : running.length, hint: checking || campaigns.error ? undefined : `${automatic} on Autopilot`, icon: "campaign", href: "/app/campaigns" },
@@ -213,7 +217,7 @@ function Home() {
         <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
         {!hasWork && onboarding ? onboarding : <section className={h.queue} aria-label="Review queue">
           <header><h2>Review queue</h2>
-            {!checking && !replies.loading && !campaigns.error && !replies.error && <span>{tasks.length}</span>}
+            {!checking && !replies.loading && !campaigns.error && !replies.error && <span data-none={!tasks.length || undefined}>{tasks.length}</span>}
             <div className={h.pager}>
               {lastPage > 0 && <>
                 <span aria-live="polite">{currentPage + 1} / {lastPage + 1}</span>
@@ -225,9 +229,11 @@ function Home() {
           </header>
           {checking || replies.loading ? <div className={h.pad}><Skeleton h={36} /><Skeleton h={36} /></div> : <>
             {(campaigns.error || replies.error) && <p role="alert" className={h.pad}>Some items couldn’t load. Refresh to try again.</p>}
-            {tasks.length ? <ul aria-label="Items to review">{tasks.slice(offset, offset + 3).map((task) => (
+            {tasks.length ? <ul aria-label="Items to review">{tasks.slice(offset, offset + PER_PAGE).map((task) => (
               <li key={task.href}><Link href={task.href}>
-                <span className={h.taskIcon}><Icon name={task.icon} size="sm" /></span>
+                {task.person ? <Person name={task.person.name} company={workDomain(task.person.email)} size={36} />
+                  : task.campaign ? <GoalMark goal={task.campaign.goal} />
+                  : <span className={h.taskIcon}><Icon name={task.icon} size="sm" /></span>}
                 <span><b>{task.title}</b><small>{task.note}</small></span>
                 <Icon name="chevron-right" size="xs" />
               </Link></li>
@@ -246,7 +252,10 @@ function Home() {
       {hasWork && <Section title="Outreach overview"
         note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
         more={{ href: "/app/pipeline", label: "Open pipeline" }}>
-        <Overview label="Outreach overview" items={metrics} />
+        <div className={h.results}>
+          <HomeActivity inProject={!!project} />
+          <Overview square label="Outreach overview" items={metrics} />
+        </div>
       </Section>}
       {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
 

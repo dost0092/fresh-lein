@@ -267,8 +267,6 @@
 .route [data-complete] span { color:var(--ok); background:var(--ok-soft); border-color:var(--ok-line); }
 .stage { container-type:inline-size; gap:20px; }
 .stage .audience > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-.stage .audience button { border-radius:var(--r-sm); padding:8px; min-height:40px; line-height:1.3; }
-.stage .audience button[aria-pressed=true] { color: var(--signal-ink); background: var(--signal); border-color: var(--signal); }
 .outline { padding:16px; background:var(--bg-2); border:1px solid var(--line); border-radius:var(--r-lg); min-width:0; }
 .outline h2 { font-size:14px; font-weight:600; line-height:20px; margin:0 0 12px; }
 .outline dl { margin:0; font-size:13px; }
@@ -289,5 +287,5 @@
 .reviewField :is(input,textarea) { scroll-margin-top:136px; }
 @container (min-width:510px) { .stage .audience > div { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @container (min-width:790px) { .grid { grid-template-columns:minmax(0,1fr) minmax(260px,31%); gap:20px; } }
-@container (min-width:918px) { .stage .audience > div { grid-template-columns:repeat(6,minmax(0,1fr)); } .stage .audience button { justify-content:center; } }
+@container (min-width:918px) { .stage .audience > div { grid-template-columns:repeat(6,minmax(0,1fr)); } }
 @media(max-width:480px) { .route, .route li { gap:5px; font-size:12px; } .route span { width:18px; height:18px; } }

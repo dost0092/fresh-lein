@@ -4,6 +4,8 @@
   border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--line); gap: 1px; box-shadow: var(--shadow);
 }
 .cards[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cards[data-square] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards[data-square] .card { align-content: center; }
 .card {
   position: relative; display: grid; align-content: start; gap: 6px; padding: 18px 20px 16px; min-width: 0;
   font: inherit; text-align: left; color: var(--fg); border: 0; border-radius: 0; background: var(--bg-2); overflow-wrap: anywhere;

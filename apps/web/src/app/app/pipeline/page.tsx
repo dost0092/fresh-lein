@@ -4,6 +4,7 @@ import { Select } from "@/components/ui/Select";
 import { ViewSelect, RecordGuide } from "@/components/app/RecordTools";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Glide } from "@/components/ui/Glide";
 import { Icon } from "@/components/Icon";
 import { workspaceFetch } from "@/lib/sampleClient";
 import type { IconName } from "@/components/icons";
@@ -118,7 +119,7 @@ export default function PipelinePage() {
         <>
           <Section>
             <Panel>
-              <Blank icon="kanban" title="No conversations yet"
+              <Blank photo="handshake" icon="kanban" title="No conversations yet"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
                 Each reply becomes a record. Move people through stages as the conversation progresses.
               </Blank>
@@ -174,7 +175,7 @@ export default function PipelinePage() {
         ) : groups.map((g) => {
           const isClosed = closed.has(g.st) && !only && !q && !dueOnly;
           return (
-            <div key={g.st} className={s.group}>
+            <Glide key={g.st} className={s.group}>
               <button className={s.groupHead} disabled={!!only || !!q || dueOnly} aria-expanded={!isClosed} onClick={() => setClosed((c) => { const n = new Set(c); if (n.has(g.st)) n.delete(g.st); else n.add(g.st); return n; })}>
                 <Icon name="chevron-down" size="xs" className={s.chev} />
                 <span className={s.pill} data-stage={g.st}><i />{L[g.st]}</span>
@@ -206,7 +207,7 @@ export default function PipelinePage() {
                   </div>
                 );
               })}
-            </div>
+            </Glide>
           );
         })}
       </section>

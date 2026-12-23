@@ -12,11 +12,10 @@
 .cards button:hover, .tabs button:hover { border-color: var(--line-3); background: var(--surface); }
 .cards button[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.tabs button { gap: 7px; min-height: var(--c-md); padding: 0 12px; border-radius: var(--c-r); font-size: 14px; color: var(--fg-2); font-weight: 550; }
+.tabs button { gap: 10px; padding: 6px 10px 6px 6px; border-radius: var(--c-r); font-size: 14px; color: var(--fg-2); font-weight: 550; }
 .tabs b { font-weight: 500; }
-.tabs svg { color: var(--muted); }
-.tabs button[aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
-.tabs button[aria-pressed="true"] svg { color: inherit; }
+.tabs img { flex: none; width: 44px; height: 44px; border-radius: 6px; object-fit: cover; }
+.tabs button[aria-pressed="true"] { border-color: var(--signal); background: var(--signal-soft); color: var(--fg); box-shadow: inset 0 0 0 1px var(--signal); }
 @media (max-width: 620px) {
   .cards { gap: 8px; }
   .cards button { gap: 10px; padding: 7px; border-radius: 12px; }
@@ -24,3 +23,5 @@
   .cards small { display: none; }
   .tabs button { min-height: 40px; }
 }
+/* A small laptop: every name stays on one line. */
+@media (min-width: 1001px) and (max-width: 1360px) { .tabs button { gap: 8px; padding-right: 4px; letter-spacing: -.015em; } .tabs img { width: 38px; height: 38px; } }

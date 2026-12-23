@@ -211,7 +211,7 @@ export default function InboxPage() {
         <div className={sheet.body}>
           <Section>
             <Panel>
-              <Blank icon="inbox" title="No replies yet"
+              <Blank photo="case-customers" icon="inbox" title="No replies yet"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
                 When a reply arrives, open the thread to review your draft and update the lead’s stage.
               </Blank>

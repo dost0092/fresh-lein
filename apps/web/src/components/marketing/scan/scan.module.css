@@ -244,3 +244,22 @@ button.segment:hover { border-color: var(--sc-accent); }
 .credit { display: block; margin-top: 12px; font-size: 12px; line-height: 1.5; color: var(--sc-muted); }
 .credit a { text-decoration: underline; }
 .errorCard form, .quote form { margin: 14px 0 4px; }
+
+/* What the scan is doing, line by line, and the number it ends on. */
+.log { list-style:none; margin:18px 0 0; padding:16px 0 0; border-top:1px solid var(--sc-line-2); display:grid; gap:8px; font-size:13.5px; line-height:20px; color:var(--sc-ink-2); font-variant-numeric:tabular-nums; }
+.log li { display:flex; gap:9px; align-items:flex-start; }
+.log svg { margin-top:3px; color:var(--sc-ok); }
+.log svg.spin { color:var(--sc-accent); }
+.reach h2 { font-size:clamp(22px,2.6vw,30px); line-height:1.15; font-stretch:112%; letter-spacing:-.025em; text-wrap:balance; }
+.reach > p { margin:8px 0 0; max-width:64ch; color:var(--sc-ink-2); }
+.reach ul { list-style:none; margin:18px 0 0; padding:0; display:grid; gap:10px; }
+.reach li { display:grid; grid-template-columns:minmax(0,220px) minmax(40px,1fr) 72px; gap:14px; align-items:center; font-size:13.5px; }
+.reach li i { height:8px; border-radius:4px; background:var(--sc-chip); overflow:hidden; }
+.reach li b { display:block; height:100%; border-radius:4px; background:var(--signal); }
+.reach li strong { text-align:right; font-variant-numeric:tabular-nums; }
+.trail summary { list-style:none; display:flex; align-items:center; gap:8px; min-height:24px; font-weight:550; cursor:pointer; }
+.trail summary::-webkit-details-marker { display:none; }
+.trail summary small { margin-left:auto; font-size:12px; font-weight:400; color:var(--sc-muted); }
+.trail[open] summary svg { transform:rotate(180deg); }
+@media(prefers-reduced-motion:no-preference) { .log li { animation:reveal .3s ease-out; } }
+@media(max-width:660px) { .reach li { grid-template-columns:minmax(0,1fr) auto; gap:5px 12px; } .reach li i { grid-column:1/-1; grid-row:2; } }
