@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import { LogoMark } from "@/components/Logo";
@@ -12,19 +13,19 @@ import s from "./tour.module.css";
 
 type ChapterId = "brief" | "autopilot" | "replies" | "pipeline";
 const CHAPTERS: { id: ChapterId; label: string; title: string; nav: string; crumb: [string, string]; toast: { icon: IconName; title: string; sub: string } }[] = [
-  { id: "brief", label: "Website", title: "Type in your site.", nav: "new", crumb: ["Outreach", "New campaign"],
+  { id: "brief", label: "Website", title: "Identify likely buyers.", nav: "new", crumb: ["Outreach", "New campaign"],
     toast: { icon: "check", title: "Plan ready", sub: "Check the people and the email" } },
-  { id: "autopilot", label: "Autopilot", title: "Check the list. Say go.", nav: "Campaigns", crumb: ["Outreach", "Recruiting agencies"],
+  { id: "autopilot", label: "Autopilot", title: "Review drafts and launch.", nav: "Campaigns", crumb: ["Outreach", "Recruiting agencies"],
     toast: { icon: "pen", title: "Written for one person", sub: "Ask about interview notes" } },
-  { id: "replies", label: "Replies", title: "Sorted, with an answer drafted.", nav: "Inbox", crumb: ["Conversations", "Inbox"],
+  { id: "replies", label: "Replies", title: "Review suggested answers.", nav: "Inbox", crumb: ["Conversations", "Inbox"],
     toast: { icon: "reply", title: "Daniel Okafor replied", sub: "Wants a call next week" } },
-  { id: "pipeline", label: "Pipeline", title: "Who’s waiting. Who’s booked.", nav: "Pipeline", crumb: ["Conversations", "Pipeline"],
+  { id: "pipeline", label: "Pipeline", title: "Track the next step.", nav: "Pipeline", crumb: ["Conversations", "Pipeline"],
     toast: { icon: "calendar", title: "Call booked", sub: "Daniel Okafor · Tue 10:00 ET" } },
 ];
 const NAV: { group: string; items: { label: string; icon: IconName }[] }[] = [
-  { group: "Outreach", items: [{ label: "Home", icon: "home" }, { label: "Campaigns", icon: "campaign" }] },
-  { group: "Conversations", items: [{ label: "Inbox", icon: "inbox" }, { label: "Pipeline", icon: "kanban" }, { label: "Interested", icon: "leads" }] },
-  { group: "Proof", items: [{ label: "Data Room", icon: "deal-room" }, { label: "Analytics", icon: "report" }] },
+  { group: "Outreach", items: [{ label: "Autopilot", icon: "home" }, { label: "Campaigns", icon: "campaign" }] },
+  { group: "Conversations", items: [{ label: "Inbox", icon: "inbox" }, { label: "Pipeline", icon: "kanban" }, { label: "Hot leads", icon: "leads" }] },
+  { group: "Materials & reports", items: [{ label: "Data Room", icon: "deal-room" }, { label: "Analytics", icon: "report" }] },
 ];
 const LENGTH = 8000;
 
@@ -38,19 +39,6 @@ function Typed({ text, delay = 300, speed = 45 }: { text: string; delay?: number
     return () => clearTimeout(t);
   }, [text, delay, speed]);
   return <>{text.slice(0, n)}<span className={s.caret} data-done={n >= text.length || undefined} /></>;
-}
-
-/** A number that counts up once, from `from` to `to`. */
-function Count({ from = 0, to, delay = 0, ms = 1400 }: { from?: number; to: number; delay?: number; ms?: number }) {
-  const [v, setV] = useState(from);
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(to); return; }
-    let raf = 0; let t0 = 0;
-    const tick = (t: number) => { if (!t0) t0 = t; const p = Math.min(1, (t - t0) / ms); setV(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(tick); };
-    const t = setTimeout(() => { raf = requestAnimationFrame(tick); }, delay);
-    return () => { clearTimeout(t); cancelAnimationFrame(raf); };
-  }, [from, to, delay, ms]);
-  return <>{v.toLocaleString()}</>;
 }
 
 const at = (ms: number) => ({ animationDelay: `${ms}ms` });
@@ -98,10 +86,10 @@ function Autopilot() {
         <span className={s.live}><i />Running</span>
       </div>
       <div className={s.figs}>
-        <div><small>Found</small><b><Count to={412} /></b></div>
-        <div><small>Sent today</small><b><Count from={14} to={23} delay={600} ms={5000} /></b></div>
-        <div><small>Replies</small><b><Count to={6} delay={300} /></b></div>
-        <div><small>Interested</small><b><Count to={3} delay={300} /></b></div>
+        <div><small>Contacts</small><b>{people.length}</b></div>
+        {["Sent", "Writing", "Queued"].map(status =>
+          <div key={status}><small>{status}</small><b>{people.filter(person => person[2] === status).length}</b></div>
+        )}
       </div>
       <div className={s.split}>
         <ul className={s.rows}>
@@ -128,12 +116,12 @@ function Replies() {
   return (
     <div className={`${s.scene} ${s.inbox}`}>
       <div className={s.listCol}>
-        <div className={s.folders}><span data-on>All <i>6</i></span><span>Interested <i>3</i></span><span>Questions <i>2</i></span></div>
+        <div className={s.folders}><span data-on>All replies</span><span>Interested</span><span>Questions</span></div>
         <ul className={s.rows}>
           <li className={s.new} data-on><Person name="Daniel Okafor" size={26} /><span className={s.pt}><b>Daniel Okafor</b><small>Happy to take a call next week…</small></span><span className={s.tag}>Wants a call</span></li>
           <li><Person name="Priya Raman" size={26} /><span className={s.pt}><b>Priya Raman</b><small>Can I see a sample?</small></span><span className={s.tag} data-tone="q">Question</span></li>
           <li><Person name="Sara Haddad" size={26} /><span className={s.pt}><b>Sara Haddad</b><small>Does it handle rescheduling?</small></span><span className={s.tag} data-tone="q">Question</span></li>
-          <li><Person name="Jonas Meyer" size={26} /><span className={s.pt}><b>Jonas Meyer</b><small>Our team has this covered…</small></span><span className={s.tag} data-tone="n">Not now</span></li>
+          <li><Person name="Jonas Meyer" size={26} /><span className={s.pt}><b>Jonas Meyer</b><small>Could you follow up in May?</small></span><span className={s.tag} data-tone="n">Not now</span></li>
         </ul>
       </div>
       <div className={s.reader}>
@@ -159,8 +147,8 @@ function Pipeline() {
   ];
   return (
     <div className={s.scene}>
-      <div className={s.pageHead}><div><p className={s.eyebrow}>Recruiting agencies</p><h3 className={s.h}>Pipeline</h3></div><span className={s.note}>6 replies · Sample data</span></div>
-      <div className={s.folders}><span data-on>All <i>6</i></span><span>Call booked <i>1</i></span><span>Interested <i>2</i></span><span>Replied <i>3</i></span></div>
+      <div className={s.pageHead}><div><p className={s.eyebrow}>Recruiting agencies</p><h3 className={s.h}>Pipeline</h3></div><span className={s.note}>Sample conversations</span></div>
+      <div className={s.folders}><span data-on>All <i>{groups.flatMap(group => group[2]).length}</i></span>{groups.map(([key, label, rows]) => <span key={key}>{label} <i>{rows.length}</i></span>)}</div>
       <div className={s.groups}>
         {groups.map(([k, label, rows], gi) => (
           <div key={k} className={s.group} style={at(200 + gi * 300)}>
@@ -222,9 +210,21 @@ export function ProductTour() {
 
   return (
     <div id="tour" className={s.tour} ref={box} data-entered={entered || undefined}>
+      <div className={s.chapters} role="group" aria-label="Tour chapters">
+        {CHAPTERS.map((c, n) => (
+          <button type="button" key={c.id} aria-pressed={n === i} className={s.chapter} onClick={() => { setManual(true); setI(n); }}>
+            <b><span className={s.num}>0{n + 1}</span>{c.label}</b>
+            <small>{c.title}</small>
+            <span className={s.track}><span className={s.fill} data-state={n < i ? "done" : n === i ? (playing ? "play" : "hold") : "next"} style={{ animationDuration: `${LENGTH}ms` }} key={`${c.id}-${i}`} /></span>
+          </button>
+        ))}
+      </div>
+      {!reduced && <button type="button" className={s.toggle} onClick={() => setManual(!manual)}>
+        {manual ? <Play size={14} /> : <Pause size={14} />} {manual ? "Play tour" : "Pause autoplay"}
+      </button>}
       <div className={s.stage}>
         <span id="replies" className={s.anchor} /><span id="pipeline" className={s.anchor} />
-        <div className={s.window} aria-label={`Product tour: ${ch.title}`} role="img">
+        <div className={s.window} aria-label={`Product tour: ${ch.title}`} role="region">
           <div className={s.bar}>
             <span className={s.lights}><i /><i /><i /></span>
             <span className={s.url}><Icon name="lock" size="xs" />freshlien.com/app</span>
@@ -237,20 +237,15 @@ export function ProductTour() {
               {NAV.map((g) => (
                 <div key={g.group} className={s.navGroup}>
                   <p>{g.group}</p>
-                  {g.items.map((n) => <span key={n.label} className={s.nav} data-on={n.label === ch.nav || undefined}><Icon name={n.icon} size="xs" />{n.label}{n.label === "Inbox" && <i className={s.badge}>3</i>}</span>)}
+                  {g.items.map((n) => <span key={n.label} className={s.nav} data-on={n.label === ch.nav || undefined}><Icon name={n.icon} size="xs" />{n.label}</span>)}
                 </div>
               ))}
-              <div className={s.meter}>
-                <p><span>Emails left</span><b>Growth</b></p>
-                <strong>1,588 <small>of 2,000</small></strong>
-                <span className={s.meterBar}><i /></span>
-              </div>
             </aside>
             <div className={s.mainCol}>
               <div className={s.top}>
                 <span className={s.crumb}>{ch.crumb[0]}<Icon name="chevron-right" size="xs" /><b>{ch.crumb[1]}</b></span>
                 <span className={s.search}><Icon name="search" size="xs" />Search<kbd>⌘K</kbd></span>
-                <span className={s.status}><i />Autopilot on</span>
+                {ch.id !== "brief" && <span className={s.status}><i />Autopilot on</span>}
               </div>
               <div className={s.main} key={ch.id}><Scene /></div>
             </div>
@@ -260,15 +255,6 @@ export function ProductTour() {
           <span className={s.toastIcon}><Icon name={ch.toast.icon} size="sm" /></span>
           <span><b>{ch.toast.title}</b><small>{ch.toast.sub}</small></span>
         </div>
-      </div>
-      <div className={s.chapters} role="tablist" aria-label="Tour chapters">
-        {CHAPTERS.map((c, n) => (
-          <button key={c.id} role="tab" aria-selected={n === i} className={s.chapter} onClick={() => { setManual(true); setI(n); }}>
-            <span className={s.track}><span className={s.fill} data-state={n < i ? "done" : n === i ? (playing ? "play" : "hold") : "next"} style={{ animationDuration: `${LENGTH}ms` }} key={`${c.id}-${i}`} /></span>
-            <b><span className={s.num}>0{n + 1}</span>{c.label}</b>
-            <small>{c.title}</small>
-          </button>
-        ))}
       </div>
     </div>
   );

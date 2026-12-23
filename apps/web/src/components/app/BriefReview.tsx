@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { CampaignPath } from "./CampaignOutline";
 import { Icon } from "@/components/Icon";
 import { Notice, PageTitle, Panel, Section, sheet } from "@/components/app/Sheet";
 import type { BriefDraft } from "@/lib/briefDraft";
@@ -21,19 +22,14 @@ const problems = (d: BriefDraft): Partial<Record<Key, string>> => ({
 });
 
 /** The last step before a campaign goes to the team: the brief and first email, all editable. */
-export function BriefReview({ draft, onChange, onBack, onSubmit, busy, error, balance, market }: {
-  draft: BriefDraft; onChange: (d: BriefDraft) => void; onBack: () => void; onSubmit: () => void; busy: boolean;
+export function BriefReview({ saved, draft, onChange, onBack, onSubmit, busy, error, balance, market }: {
+  saved: boolean; draft: BriefDraft; onChange: (d: BriefDraft) => void; onBack: () => void; onSubmit: () => void; busy: boolean;
   error: { text: string; upgrade?: boolean } | null; balance: number; market: string;
 }) {
   const [tried, setTried] = useState(false);
-  const [saved, setSaved] = useState(false);
+
   const bad = problems(draft);
   const blanks = draft.body.match(/\[[^\]]+\]/g) ?? [];
-  useEffect(() => {
-    setSaved(false);
-    const t = setTimeout(() => setSaved(true), 500);
-    return () => clearTimeout(t);
-  }, [draft]);
   const set = <K extends keyof BriefDraft>(k: K, v: BriefDraft[K]) => onChange({ ...draft, [k]: v });
   const field = (k: Key, label: string, help: string, rows?: number, max = 800) => {
     const err = tried ? bad[k] : undefined;
@@ -64,11 +60,12 @@ export function BriefReview({ draft, onChange, onBack, onSubmit, busy, error, ba
       <header className={sheet.head}>
         <div>
           <p className={sheet.eyebrow}><button type="button" className={s.back} disabled={busy} onClick={onBack}><Icon name="arrow-left" size="xs" />Start over from the website or brief</button></p>
-          <PageTitle>Did we get this right?</PageTitle>
-          <p className={sheet.sub}>Fix anything that’s off, then send it to us.</p>
+          <PageTitle>Review your brief</PageTitle>
+          <p className={sheet.sub}>Check the audience and first email before requesting setup.</p>
         </div>
-        <span className={s.saved} role="status">{saved ? <><Icon name="check" size="xs" />Saved on this device</> : "Saving…"}</span>
+        <span className={s.saved} role="status">{saved ? <><Icon name="check" size="xs" />Saved on this device</> : "Changes not saved on this device"}</span>
       </header>
+      <CampaignPath review managed />
       <div className={s.review}>
         <div className={s.reviewMain}>
           <Section title="Brief">
@@ -96,6 +93,13 @@ export function BriefReview({ draft, onChange, onBack, onSubmit, busy, error, ba
           </Section>}
         </div>
         <aside className={s.launch} aria-label="Send for setup">
+          <section className={s.checklist}>
+            <b>{Object.keys(bad).length ? "Complete your brief" : "Required fields complete"}</b>
+            <progress aria-label="Required fields complete" value={6 - Object.keys(bad).length} max={6} />
+            {(Object.keys(bad) as Key[]).map(key => <button type="button" key={key} onClick={() => {
+              setTried(true); document.getElementById("brief-" + key)?.focus();
+            }}><Icon name="arrow-right" size="xs" />{bad[key]}</button>)}
+          </section>
           <div className={s.control}>
             <label htmlFor="pace">Emails a day<b>{draft.pace}</b></label>
             <input id="pace" className={s.range} type="range" min={10} max={100} step={5} disabled={busy} value={draft.pace} onChange={(e) => set("pace", Number(e.target.value))} />

@@ -5,6 +5,8 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Skeleton, Tag, useToast } from "@/components/ui/kit";
 import { CompanyLogo, Person, domainOf } from "@/components/ui/Identity";
+import { useDensity } from "@/components/app/Density";
+import { Rows2, Rows3 } from "lucide-react";
 import { useTheme } from "@/components/ThemeToggle";
 import { useProfile, type Profile } from "@/components/app/useProfile";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
@@ -109,6 +111,7 @@ export default function SettingsPage() {
   const form = { ...profile, ...draft };
   const dirty = (Object.keys(draft) as (keyof Profile)[]).some((k) => form[k] !== profile[k]);
   const toast = useToast();
+  const { compact, change } = useDensity();
   const { theme, set: setTheme } = useTheme();
   const { account, loaded, project, plan } = useAccount();
   const setup = useSetup();
@@ -180,6 +183,17 @@ export default function SettingsPage() {
                   <label key={t}>
                     <input type="radio" name="theme" value={t} checked={theme === t} onChange={() => setTheme(t)} />
                     <Icon name={t === "light" ? "sun" : "moon"} size="sm" />{t === "light" ? "Light" : "Dark"}
+                  </label>
+                ))}
+              </div>
+            </Row>
+            <Row label="Workspace density" help="Adjust spacing in desktop navigation, tables and lists.">
+              <div className={s.themes} role="radiogroup" aria-label="Workspace density">
+                {[false, true].map(value => (
+                  <label key={String(value)}>
+                    <input type="radio" name="density" checked={value === compact} onChange={() => change(value)} />
+                    {value ? <Rows3 size={15} aria-hidden /> : <Rows2 size={15} aria-hidden />}
+                    {value ? "Compact" : "Standard"}
                   </label>
                 ))}
               </div>

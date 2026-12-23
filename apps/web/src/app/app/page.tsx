@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, ListFilter, ChevronRight, Check } from "lucide-react";
 import { Overview, companyCount } from "@/components/app/Overview";
 
 import { WatchButton } from "@/components/Walkthrough";
@@ -77,31 +77,54 @@ function ReplyRow({ r }: { r: Reply }) {
   );
 }
 
-/** The path to a first reply, in the order it happens. Each row says what we do for you there. */
 function Journey({ steps, pending }: { steps: JourneyStep[]; pending: boolean }) {
-  // While the facts load, the rows and their words are already there; only the status on the
-  // right waits, as a small placeholder, so nothing jumps when it arrives.
-  const now = pending ? -1 : steps.findIndex((t) => !t.done);
-  const done = steps.filter((t) => t.done).length;
+  const done = steps.filter(step => step.done).length;
+  const current = pending ? -1 : steps.findIndex(step => !step.done);
   return (
-    <Section title="Getting started" note={pending ? undefined : `${done} of ${steps.length} complete`}>
-      <ol className={h.journey} aria-busy={pending}>
-        {steps.map((t, i) => (
-          <li key={t.key}>
-            <Link href={t.href} data-current={now === i || undefined}>
-              <span className={h.stepTop}>
-                <Lead icon={t.done ? "check" : t.icon} tone={t.done ? "ok" : now === i ? "signal" : undefined} />
-                {pending ? <Skeleton w={36} h={16} /> : t.done ? <span className={h.done}>Done</span> : `Step ${t.n}`}
+    <section aria-label="Getting started" aria-busy={pending} className={h.setup}>
+      <header>
+        <h2>Getting started</h2>
+        {!pending && <small>{done} of {steps.length}</small>}
+        <progress aria-label="Setup progress" value={pending ? undefined : done} max={steps.length} />
+      </header>
+      <ol>
+        {steps.map((step, i) => (
+          <li key={step.key}>
+            <Link href={step.href} aria-current={i === current ? "step" : undefined}>
+              <span data-done={step.done}>
+                {step.done ? <><Check size={14} aria-hidden /><span className="sr-only">Complete</span></> : step.n}
               </span>
-              <strong>{t.title}</strong>
-              <span>{t.we}</span>
-              <span className={h.stepLink}>{t.done ? "View" : t.cta}<Icon name="arrow-right" size="xs" /></span>
+              <div><strong>{step.title}</strong><small>{step.we}</small></div>
+              <ChevronRight size={15} aria-hidden />
             </Link>
           </li>
         ))}
       </ol>
-    </Section>
+    </section>
   );
+}
+
+function CampaignList({ list, reload }: { list: Campaign[]; reload: () => void }) {
+  const [status, setStatus] = useState("");
+  const counts = new Map<string, number>();
+  for (const item of list) counts.set(item.status, (counts.get(item.status) ?? 0) + 1);
+  const active = counts.has(status) ? status : "";
+  const filtered = active ? list.filter(c => c.status === active) : list;
+  return <>
+    <div className={h.filters}>
+      <span aria-live="polite">{Math.min(filtered.length, 6)} of {filtered.length} shown</span>
+      {counts.size > 1 && <label>
+        <ListFilter size={15} aria-hidden />
+        <select aria-label="Filter campaigns by status" value={active} onChange={event => setStatus(event.target.value)}>
+          <option value="">All statuses ({list.length})</option>
+          {(Object.keys(STATUS_WORD) as Campaign["status"][]).filter(s => counts.has(s)).map(s =>
+            <option key={s} value={s}>{STATUS_WORD[s]} ({counts.get(s)})</option>
+          )}
+        </select>
+      </label>}
+    </div>
+    <ul className={sheet.rows}>{filtered.slice(0, 6).map(c => <CampaignRow key={c.id} c={c} onChange={reload} />)}</ul>
+  </>;
 }
 
 function Home() {
@@ -156,7 +179,7 @@ function Home() {
   const offset = currentPage * 3;
   const automatic = running.filter(c => c.autopilot).length;
   const metrics = [
-    { label: "Active campaigns", tone: "amber", value: checking || campaigns.error ? "—" : running.length, hint: `${automatic} on Autopilot`, icon: "campaign", href: "/app/campaigns" },
+    { label: "Active campaigns", tone: "amber", value: checking || campaigns.error ? "—" : running.length, hint: checking || campaigns.error ? undefined : `${automatic} on Autopilot`, icon: "campaign", href: "/app/campaigns" },
     { label: "Emails sent", value: show(totals.sent), hint: list.length && list.every(c => c.peopleFound != null) && !missing ? `${list.reduce((n,c) => n + (c.peopleFound ?? 0), 0).toLocaleString()} matches found` : "View analytics", icon: "send", href: "/app/analytics" },
     { label: "Replies", value: show(totals.replies), hint: totals.sent && !missing ? `${(100 * totals.replies / totals.sent).toFixed(1)}% reply rate` : "View inbox", icon: "reply", tone: "violet", href: "/app/inbox" },
     { label: "Interested", value: show(totals.hot), hint: "See who", tone: "green", icon: "leads", href: "/app/leads" },
@@ -165,17 +188,18 @@ function Home() {
   const expectWork = shape !== "new";
   const hasWork = (checking && expectWork) || list.length > 0 || recent.length > 0 || campaigns.error || replies.error;
 
-  const firstName = account.name?.trim().split(/\s+/)[0];
+
   const demo = checking ? shape === "sample" : campaigns.demo || replies.demo;
-  const named = firstName && !firstName.includes("@") ? firstName : "";
+
   const fresh = checking ? !expectWork : !list.length && !campaigns.error;
 
+  const onboarding = !(journey.ready ? allDone : expectWork) && <Journey steps={steps} pending={journey.pending} />;
   return (
     <Sheet
       width="wide"
-      title={fresh ? <>{named ? `Hi, ${named}. ` : "You built it. "}<span>Let’s find your customers.</span></> : named ? `Welcome back, ${named}.` : "Welcome back."}
-      sub={checking && !fresh ? "\u00a0" : fresh ? (account.ready.sending ? "Drop in your website. We’ll find who to email and write to them." : `Drop in your website. We find who to email, write to them and have it set up ${SETUP_PROMISE}.`) : automatic ? `${automatic} ${automatic === 1 ? "campaign is" : "campaigns are"} running on Autopilot.`
-        : project ? project.name : "Here’s what’s new."}
+      title="Autopilot"
+      sub={checking && !fresh ? "\u00a0" : fresh ? (account.ready.sending ? "Start with a website or a brief. Review the audience and first email before sending." : `Drop in your website. We find who to email, write to them and have it set up ${SETUP_PROMISE}.`) : automatic ? `${automatic} ${automatic === 1 ? "campaign is" : "campaigns are"} running on Autopilot.`
+        : project ? project.name : "Review campaign activity and respond to leads."}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
       </>}>
@@ -190,17 +214,17 @@ function Home() {
         <b>{inSetup.length === 1 ? `“${inSetup[0].name}” is being set up.` : `${inSetup.length} campaigns are being set up.`}</b> {inSetup.some((c) => overdue(c.intake?.dueAt)) ? "It’s running late. We’re on it." : `Ready by ${dueWord(inSetup[0].intake?.dueAt)}.`}
       </Notice>}
 
-      {hasWork && <Section title="How it’s going"
+      {hasWork && <Section title="Outreach overview"
         note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
         more={{ href: "/app/pipeline", label: "Open pipeline" }}>
-        <Overview label="How it’s going" items={metrics} />
+        <Overview label="Outreach overview" items={metrics} />
       </Section>}
       {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
 
       <div className={h.workspace}>
         <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
-        <section className={h.queue} aria-label="Needs you">
-          <header><h2>Needs you</h2>
+        {!hasWork && onboarding ? onboarding : <section className={h.queue} aria-label="Review queue">
+          <header><h2>Review queue</h2>
             {!checking && !replies.loading && !campaigns.error && !replies.error && <span>{tasks.length}</span>}
             <div className={h.pager}>
               {lastPage > 0 && <>
@@ -221,17 +245,14 @@ function Home() {
               </Link></li>
             ))}</ul> : !campaigns.error && !replies.error &&
               <div className={h.clear}>
-                {!list.length && !recent.length ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className={h.firstPhoto} src="/photos/sales.webp" width={420} height={146} alt="" />
-                ) : <Lead icon={list.length ? "check" : "inbox"} tone={list.length ? "ok" : "signal"} />}<b>{list.length ? "All caught up" : "Nothing to do yet"}</b>
-                <small>{list.length ? "If something needs you, it shows up here." : "Replies and approvals show up here."}</small>
+                <Lead icon="check" tone="ok" /><b>All caught up</b>
+                <small>New replies and campaign approvals will appear here.</small>
               </div>}
           </>}
           <Link className={h.alerts} href="/app/integrations?connect=slack">
             <Icon name="integrations" size="sm" /> Get replies in Slack <Icon name="arrow-right" size="xs" />
           </Link>
-        </section>
+        </section>}
       </div>
 
       {hasWork ? (
@@ -243,7 +264,7 @@ function Home() {
               ) : campaigns.error ? (
                 <p className={h.pad}>{campaigns.error}</p>
               ) : list.length ? (
-                <ul className={sheet.rows}>{list.slice(0, 6).map((c) => <CampaignRow key={c.id} c={c} onChange={campaigns.reload} />)}</ul>
+                <CampaignList key={project?.id} list={list} reload={campaigns.reload} />
               ) : (
                 <Blank icon="campaign" title="No campaigns in this project" actions={<Link href="/app/new" className="btn btn-outline btn-sm">New campaign</Link>} />
               )}
@@ -263,7 +284,7 @@ function Home() {
           </Section>
         </div>
       ) : null}
-      {!(journey.ready ? allDone : expectWork) && <div className={h.start}><Journey steps={steps} pending={journey.pending} /></div>}
+      {hasWork && onboarding}
     </Sheet>
   );
 }

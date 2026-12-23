@@ -1,6 +1,6 @@
 "use client";
 
-
+import { ViewSelect, RecordGuide } from "@/components/app/RecordTools";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -13,7 +13,7 @@ import { Person, workDomain } from "@/components/ui/Identity";
 import { STATUS_OF, kindOf, stageLabel, stageOf, type Kind, type Stage } from "@/lib/stages";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/pipeline.module.css";
-import { Blank, Find, Notice, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
+import { Blank, Find, Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
 
 const ORDER: Stage[] = ["won", "diligence", "call", "interested", "replied", "passed"];
 
@@ -37,6 +37,8 @@ export default function PipelinePage() {
   const toast = useToast();
   const replies = useSourced<Reply[]>("/api/inbox");
   const campaigns = useSourced<Campaign[]>("/api/campaigns");
+  const [order, setOrder] = useState("recent");
+  const [dueOnly, setDueOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [only, setOnly] = useState<Stage | null>(null);
   const [closed, setClosed] = useState<Set<Stage>>(new Set());
@@ -56,17 +58,22 @@ export default function PipelinePage() {
   const L = Object.fromEntries(ORDER.map((st) => [st, [...new Set(kinds.map((k) => stageLabel(st, k)))].join(" / ")])) as Record<Stage, string>;
   const stageFor = (r: Reply) => moved[r.id] ?? stageOf(r);
   const q = query.trim().toLowerCase();
-  const rows = scoped.filter((r) => !q || [r.name, r.company, r.title, r.campaignName, r.card?.who].some((v) => v?.toLowerCase().includes(q)));
-  const groups = ORDER.map((st) => ({ st, list: rows.filter((r) => stageFor(r) === st).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)) }))
+  const needsAnswer = (r: Reply) => r.needsReply && !r.locked && r.sentiment !== "unsubscribe" && stageFor(r) !== "passed";
+  const rows = scoped.filter((r) => !dueOnly || needsAnswer(r)).filter((r) => !q || [r.name, r.company, r.title, r.campaignName, r.card?.who].some((v) => v?.toLowerCase().includes(q)));
+  const groups = ORDER.map((st) => ({ st, list: rows.filter((r) => stageFor(r) === st).sort((a, b) => {
+    if (order === "name") return a.name.localeCompare(b.name);
+    const recent = Date.parse(b.receivedAt) - Date.parse(a.receivedAt);
+    return order === "recent" ? recent : -recent;
+  }) }))
     .filter((g) => g.list.length && (!only || g.st === only));
 
   const stages: Stage[] = ["replied", "interested", "call", "diligence", "won", "passed"];
   const counts = new Map<Stage, number>();
-  for (const r of scoped) {
+  for (const r of rows) {
     const st = stageFor(r);
     counts.set(st, (counts.get(st) ?? 0) + 1);
   }
-  const waiting = scoped.filter((r) => r.needsReply && !r.locked && r.sentiment !== "unsubscribe" && stageFor(r) !== "passed");
+  const waiting = scoped.filter(needsAnswer);
   const due = waiting.length;
 
   async function move(r: Reply, to: Stage) {
@@ -100,7 +107,7 @@ export default function PipelinePage() {
 
   return (
     <Sheet width="wide" eyebrow={project ? project.name : "All projects"} title="Pipeline"
-      sub="Who’s close to a yes. The warmest are at the top."
+      sub="Track conversations by stage and decide who needs a response."
       actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export filtered people" disabled={!exportable.length}><Icon name="export" size="sm" />Export</button>}>
 
       <DemoBanner show={replies.demo || campaigns.demo} />
@@ -110,14 +117,14 @@ export default function PipelinePage() {
         <>
           <Section>
             <Panel>
-              <Blank icon="kanban" photo="handshake" title="No conversations yet"
+              <Blank icon="kanban" title="No conversations yet"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
-                Everyone who answers lands here, closest to a yes first.
+                Each reply becomes a record. Move people through stages as the conversation progresses.
               </Blank>
             </Panel>
           </Section>
           <Section title="The stages">
-            <Tiles min={240} items={([
+            <RecordGuide items={([
               { st: "replied", icon: "reply", d: "Answered, but no yes yet. The follow-up is drafted." },
               { st: "interested", icon: "success", tone: "signal", d: "Wants more. Offer a time while it's warm." },
               { st: "call", icon: "calendar", tone: "ok", d: "A call is on the calendar." },
@@ -130,7 +137,7 @@ export default function PipelinePage() {
       ) : (<>
       {due > 0 && (
         <Notice icon="reply" tone="warn" action={<Link href={`/app/inbox?id=${encodeURIComponent(waiting[0].id)}`} className="btn btn-signal btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
-          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> Have a look and write back.
+          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> Open the first conversation to respond.
         </Notice>
       )}
 
@@ -138,13 +145,21 @@ export default function PipelinePage() {
       <Panel>
       <div className={sheet.toolbar}>
         <div className={s.stages} role="group" aria-label="Filter by stage">
-          <button type="button" aria-pressed={!only} onClick={() => setOnly(null)}>All <span>{scoped.length.toLocaleString()}</span></button>
+          <button type="button" aria-pressed={!only} onClick={() => setOnly(null)}>All <span>{rows.length.toLocaleString()}</span></button>
           {stages.map(st => (
-            <button key={st} type="button" aria-pressed={only === st} onClick={() => setOnly(only === st ? null : st)}>
+            <button key={st} type="button" title={`${L[st]} · ${counts.get(st) ?? 0} of ${rows.length}`} aria-pressed={only === st} onClick={() => setOnly(only === st ? null : st)}>
+              <i className={s.volume} aria-hidden style={{width: `${rows.length ? 100 * (counts.get(st) ?? 0) / rows.length : 0}%`}} />
               {L[st]} <span>{(counts.get(st) ?? 0).toLocaleString()}</span>
             </button>
           ))}
         </div>
+      </div>
+      <div className={sheet.toolbar}>
+        <button className="btn btn-ghost btn-sm" aria-pressed={dueOnly} onClick={() => {setDueOnly(!dueOnly); setOnly(null);}}>
+          <Icon name={dueOnly ? "check" : "reply"} size="sm" />Needs reply ({due})
+        </button>
+        <ViewSelect sort label="Order within stages" value={order} onChange={setOrder}
+          options={[["recent", "Newest first"], ["old", "Oldest first"], ["name", "Name A–Z"]]} />
         <Find value={query} onChange={setQuery} placeholder="Search by name or firm" />
       </div>
       <section className={s.table} aria-label="People by stage">
@@ -152,15 +167,15 @@ export default function PipelinePage() {
           <div className={s.pad}><Skeleton h={44} /><Skeleton h={44} /><Skeleton h={44} /></div>
         ) : !groups.length ? (
           <Blank icon="kanban" title={scoped.length ? "Nobody matches" : "No conversations yet"}
-            actions={scoped.length ? <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); setOnly(null); }}>Clear filters</button>
+            actions={scoped.length ? <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); setOnly(null); setDueOnly(false); }}>Clear filters</button>
               : <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>}>
-            {scoped.length ? "Try another name, or clear the stage filter." : "Start a campaign. Everyone who answers lands here, closest to a yes first."}
+            {scoped.length ? "Try another name, or clear the stage filter." : "Start a campaign. Each reply becomes a record. Move people through stages as the conversation progresses."}
           </Blank>
         ) : groups.map((g) => {
-          const isClosed = closed.has(g.st) && !only && !q;
+          const isClosed = closed.has(g.st) && !only && !q && !dueOnly;
           return (
             <div key={g.st} className={s.group}>
-              <button className={s.groupHead} disabled={!!only || !!q} aria-expanded={!isClosed} onClick={() => setClosed((c) => { const n = new Set(c); if (n.has(g.st)) n.delete(g.st); else n.add(g.st); return n; })}>
+              <button className={s.groupHead} disabled={!!only || !!q || dueOnly} aria-expanded={!isClosed} onClick={() => setClosed((c) => { const n = new Set(c); if (n.has(g.st)) n.delete(g.st); else n.add(g.st); return n; })}>
                 <Icon name="chevron-down" size="xs" className={s.chev} />
                 <span className={s.pill} data-stage={g.st}><i />{L[g.st]}</span>
                 <span className={s.count}>{g.list.length}</span>
@@ -170,13 +185,13 @@ export default function PipelinePage() {
                 const nx = nextFor(r, st, kindFor(r) === "property");
                 return (
                   <div key={r.id} className={s.row} data-moved={moved[r.id] ? true : undefined}>
-                    <span className={s.who}>
+                    <Link className={s.who} href={`/app/inbox?id=${encodeURIComponent(r.id)}`}>
                       {r.locked ? <span className={s.lockMark}><Icon name="lock" size="sm" /></span> : <Person name={r.name} company={workDomain(r.email)} size={30} />}
                       <span className={s.whoText}>
                         <b>{r.locked ? (r.card?.who ?? "Locked reply") : r.name}</b>
                         <small>{r.locked ? (r.card?.facts[0] ?? r.teaser) : [r.title, r.company].filter(Boolean).join(" · ") || r.email}</small>
                       </span>
-                    </span>
+                    </Link>
                     <span className={s.camp}>{r.campaignName}</span>
                     <time className={s.when} dateTime={r.receivedAt} title={fullDate(r.receivedAt)}>{timeAgo(r.receivedAt)}</time>
                     <span className={s.do}>
@@ -197,7 +212,7 @@ export default function PipelinePage() {
           );
         })}
       </section>
-      <div className={sheet.cardFoot}><span>The same stages show in your inbox.</span><Link href="/app/integrations">Integrations →</Link></div>
+      <div className={sheet.cardFoot}><span>The same stages show in your inbox.</span><Link href="/app/integrations">Integrations <Icon name="arrow-right" size="xs" /></Link></div>
       </Panel>
       </>)}
     </Sheet>

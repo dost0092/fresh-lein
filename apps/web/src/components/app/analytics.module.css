@@ -13,3 +13,14 @@
 .pad { display: grid; gap: 8px; padding: 16px 20px; }
 @media (max-width: 760px) { .bar { display: none; } }
 .history { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.controls, .controls label { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.controls { justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--line); }
+.controls label { font-size:13px; color:var(--muted); }
+.controls select { color:var(--fg); font:inherit; padding:6px; cursor:pointer; background:var(--bg-2); border:1px solid var(--line); border-radius:6px; }
+.rank { margin:4px clamp(4px,1vw,16px); font-variant-numeric:tabular-nums; min-width:0; }
+.scroller { overflow:auto; max-height:380px; }
+.scroller table { min-width:580px; font-variant-numeric:tabular-nums; }
+.scroller th { position:sticky; top:0; background:var(--bg-2); }
+.scroller [aria-sort] { color:var(--signal); }
+.bar i { min-width:0; }
+.chartBar { flex-wrap:wrap; }

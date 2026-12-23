@@ -36,7 +36,7 @@ function Setup() {
   useEffect(() => {
     if (!open) return;
     const down = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); wrap.current?.querySelector("button")?.focus(); } };
     document.addEventListener("pointerdown", down); document.addEventListener("keydown", key);
     return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key); };
   }, [open]);
@@ -45,13 +45,13 @@ function Setup() {
   const all = done === steps.length;
   const next = steps.find((t) => !t.done);
   return (
-    <div className={s.setup} ref={wrap}>
-      <button className={s.chip} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
+    <div className={s.setup} ref={wrap} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <button className={s.chip} aria-expanded={open} aria-haspopup="dialog" aria-controls="setup-checklist" onClick={() => setOpen(!open)}>
         <Ring value={done / steps.length} />
         <span className={all ? s.ok : s.warnText}>{all ? "Setup complete" : `Setup ${done}/${steps.length}`}</span>
         {!all && <span className={s.chipSub}>{next?.title}</span>}
       </button>
-      <div className={s.pop} role="dialog" aria-label="Setup" data-open={open} inert={!open}>
+      <div className={s.pop} id="setup-checklist" role="dialog" aria-label="Setup" data-open={open} inert={!open}>
         <div className={s.popHead}>
           <div className={s.bigRing}><Ring value={done / steps.length} /><b className="num">{Math.round((done / steps.length) * 100)}%</b></div>
           <div>
@@ -95,6 +95,8 @@ function Status() {
 export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void }) {
   const path = usePathname();
   const named = usePageName(path);
+  const [modifier, setModifier] = useState("⌘");
+  useEffect(() => { if (!/Mac|iPhone|iPad/.test(navigator.platform)) setModifier("Ctrl "); }, []);
   const crumbs = crumbsFor(path).map((c) => c.label === "Details" && named ? { ...c, label: named } : c);
   // Client pages share one layout title; name the tab after where you are.
   const here = crumbs.filter((c) => c.label !== "Details").at(-1)?.label;
@@ -129,7 +131,7 @@ export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () =
       <button className={s.search} aria-label="Search campaigns, people and pages" onClick={openPalette}>
         <Icon name="search" size="sm" />
         <span>Search</span>
-        <kbd className="kbd">⌘K</kbd>
+        <kbd className="kbd">{modifier}K</kbd>
       </button>
       <div className={s.right}>
         <Setup />

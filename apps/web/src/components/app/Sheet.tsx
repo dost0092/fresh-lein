@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import s from "./sheet.module.css";
@@ -42,19 +42,34 @@ export function Sheet({ title, sub, eyebrow, actions, width, toc, children }: {
 /** The section list on the left, like a document outline. Follows your scroll. */
 function Toc({ items }: { items: TocItem[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
+  const nav = useRef<HTMLElement>(null);
   useEffect(() => {
-    const els = items.map((x) => document.getElementById(x.id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver((es) => {
-      const top = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (top) setActive(top.target.id);
-    }, { rootMargin: "-20% 0px -65% 0px" });
-    els.forEach((el) => io.observe(el));
-    const onScroll = () => { if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) setActive(items.at(-1)?.id ?? ""); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
+    const els = items.map(x => document.getElementById(x.id)).filter(Boolean) as HTMLElement[];
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const bottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 3;
+      const current = bottom ? els.at(-1) : els.filter(el => el.getBoundingClientRect().top <= 130).at(-1) ?? els[0];
+      if (current) setActive(current.id);
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, [items]);
+  useEffect(() => {
+    const bar = nav.current;
+    const item = bar?.querySelector<HTMLElement>("[aria-current]");
+    if (!bar || !item || bar.scrollWidth <= bar.clientWidth) return;
+    bar.scrollLeft = item.offsetLeft - (bar.clientWidth - item.offsetWidth) / 2;
+  }, [active]);
   return (
-    <nav className={s.toc} aria-label="On this page">
+    <nav ref={nav} className={s.toc} aria-label="On this page">
       {items.map((x) => (
         <a key={x.id} href={`#${x.id}`} className={s.tocLink} aria-current={active === x.id || undefined}>
           <Icon name={x.icon} size="sm" />{x.label}
@@ -127,7 +142,7 @@ export function Figures({ items }: { items: Figure[] }) {
     <dl className={s.figures} style={{ ["--n" as string]: items.length }}>
       {items.map((f) => (
         <div key={f.label} data-on={f.on || undefined} data-click={f.onClick ? true : undefined} onClick={f.onClick}
-          role={f.onClick ? "button" : undefined} tabIndex={f.onClick ? 0 : undefined}
+          aria-pressed={f.onClick ? f.on : undefined} role={f.onClick ? "button" : undefined} tabIndex={f.onClick ? 0 : undefined}
           onKeyDown={f.onClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f.onClick?.(); } } : undefined}>
           <dt>{f.label}</dt>
           <dd>{f.value}{f.unit && <small>{f.unit}</small>}</dd>
