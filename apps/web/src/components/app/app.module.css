@@ -228,3 +228,6 @@
 @media print { .main > :not(header) { animation: none; } }
 .blockSearch { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:12px 16px; font-size:12px; color:var(--muted); background:var(--surface); border-block:1px solid var(--line); }
 @media(max-width:600px) { .blockList li { flex-wrap:wrap; } .blockList li .cellMain { flex:1; } .blockList li .cellSub { width:100%; padding-left:24px; } }
+.nameCell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nameCell > div { min-width: 0; }
+.nameCell > input { margin: 0; }

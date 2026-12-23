@@ -112,7 +112,7 @@ function Performance() {
       <>
         <Section>
           <Panel>
-            <Blank icon="pitch-lab" title="No outreach activity yet"
+            <Blank photo="sales" icon="pitch-lab" title="No outreach activity yet"
               actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
               After your first send, compare response rates and see which campaigns lead to conversations.
             </Blank>

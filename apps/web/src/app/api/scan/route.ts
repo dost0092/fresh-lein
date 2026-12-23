@@ -11,7 +11,7 @@ export const maxDuration = 90;
 export const dynamic = "force-dynamic";
 
 const WINDOW = 15 * 60_000;
-const PER_WINDOW = 6;
+const PER_WINDOW = 12;
 const hits = new Map<string, number[]>();
 const cache = new Map<string, { at: number; events: ScanEvent[] }>();
 const CACHE_MS = 6 * 3600_000;
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const domain = productDomain(typeof body?.site === "string" ? body.site : "");
   if (!domain) return reply({ step: "error", message: "Enter a public website like yourcompany.com." }, 400);
-  if (isClosedDomain(domain)) return reply({ step: "error", message: "This website can't be scanned." }, 403);
+  if (isClosedDomain(domain)) return reply({ step: "error", closed: true, message: `We don’t scan ${domain}. Enter your own company’s website and we’ll find who to contact.` }, 403);
 
   // One line from the visitor, for a website nobody can read. Plain text only, never cached.
   const about = typeof body?.about === "string" ? body.about.replace(/[<>\s]+/g, " ").trim().slice(0, 300).replace(/^\p{Ll}/u, (c: string) => c.toUpperCase()) : "";
@@ -49,11 +49,12 @@ export async function POST(req: Request) {
       const send = (e: ScanEvent) => { if (!req.signal.aborted) ctl.enqueue(enc.encode(line(e))); };
       try {
         if (fresh) {
-          // Replay completed results without artificial delays.
+          // The page paces what it shows, so replay everything at once.
           for (const e of fresh) send(e);
         } else {
           const events: ScanEvent[] = [];
-          for await (const e of scan(domain, about)) { events.push(e); send(e); }
+          const log = (text: string) => { const e: ScanEvent = { step: "log", text }; events.push(e); send(e); };
+          for await (const e of scan(domain, about, log)) { events.push(e); send(e); }
           const incomplete = events.some(e => (e.step === "companies" || e.step === "people") && !e.live);
           if (!about && !incomplete && events.at(-1)?.step === "done") {
             cache.set(domain, { at: Date.now(), events });

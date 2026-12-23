@@ -1,4 +1,3 @@
-import { FREE_EMAILS } from "@/lib/plans";
 import { HeroStage } from "./HeroStage";
 import { LogoMarquee } from "./LogoMarquee";
 import { WebsiteStart } from "./WebsiteStart";
@@ -12,11 +11,11 @@ export function Hero() {
         <div className="container">
           <h1 className="h-display">Find your <span>next <em>yes.</em></span></h1>
           <div className={s.offer}>
-            <p>FreshLien finds the customers, investors and property buyers who fit, writes to each one, and follows up. Nothing sends until you approve. {FREE_EMAILS} emails free, no card.</p>
+            <p>FreshLien searches <b>105M+ companies</b> and <b>80M+ decision makers</b> for the customers, investors and property buyers who fit. It writes to each one and follows up. Nothing sends until you approve.</p>
             <div><WebsiteStart /></div>
           </div>
-          <HeroStage />
         </div>
+        <HeroStage />
       </section>
       <LogoMarquee />
     </>

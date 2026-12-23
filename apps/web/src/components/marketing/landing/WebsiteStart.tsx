@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, CirclePlay, Globe2 } from "lucide-react";
 import { WatchButton } from "@/components/Walkthrough";
+import { FREE_EMAILS } from "@/lib/plans";
 import { productDomain } from "@/lib/productDomain";
 import { useSignedIn } from "../Nav";
 import s from "./hero.module.css";
@@ -44,7 +45,7 @@ export function WebsiteStart() {
       <div className={s.under}>
       <div id="website-help" className={s.help} >
         {error ? <span role="alert">Enter a public website like yourcompany.com.</span>
-          : me ? "You see everything before it sends." : "Free scan. No sign-up."}
+          : me ? "You see everything before it sends." : `Free scan. Then ${FREE_EMAILS} emails free, no card.`}
       </div>
       <div className={s.actions}>
         <WatchButton className={s.watch}><CirclePlay size={18} />Watch the demo</WatchButton>

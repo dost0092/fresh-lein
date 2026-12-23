@@ -4,7 +4,7 @@ import type { Playbook } from "./messages";
 // B2B uses the sales sequence with an explicit company profile and buyer roles.
 export const goals = {
   customers: { photo: "sales", label: "Customers", icon: "people", hint: "People who need what you sell.", example: "We turn interview notes into candidate summaries for recruiting agencies." },
-  b2b: { photo: "focus", label: "B2B sales", icon: "company", hint: "You name the companies and job titles.", example: "We help finance teams at logistics companies reconcile freight invoices." },
+  b2b: { photo: "case-sales", label: "B2B sales", icon: "company", hint: "You name the companies and job titles.", example: "We help finance teams at logistics companies reconcile freight invoices." },
   raise: { photo: "fundraising", label: "Investors", icon: "raise", hint: "Angels and funds that back your kind of round.", example: "We’re raising a seed round for a platform that helps clinics reduce missed appointments." },
   partners: { photo: "handshake", label: "Partners", icon: "partners", hint: "Agencies and resellers with the same customers.", example: "We offer bookkeeping for dentists and want referrals from dental marketing agencies." },
   re_buyers: { photo: "real-estate", label: "Property buyers", icon: "home", hint: "Investors, wealth managers and family offices.", example: "We’re selling new apartments in Dubai Hills and want to reach property investors in the Gulf." },

@@ -14,6 +14,7 @@ import { fetchHome, pageText } from "./scanHome";
 import { isClosedDomain } from "./closedDomains";
 import { askFreeModel, hasFreeModel } from "./freeModel";
 import { businessesFor } from "./businesses";
+import { marketSize, type MarketSize } from "./marketSize";
 import { guessCountry, placeIn } from "./siteCountry";
 
 export { isClosedDomain };
@@ -80,12 +81,16 @@ function issueFor(e: unknown): SearchIssue {
 
 export type ScanEvent =
   | { step: "research"; site: SiteFacts }
-  | { step: "segments"; analysis: Analysis }
+  | { step: "segments"; analysis: Analysis; market?: MarketSize | null }
+  /** One thing the scan just did, in plain words. Only ever sent after it happened. */
+  | { step: "log"; text: string }
   | { step: "companies"; companies: Company[]; total: number | null; live: boolean; issue?: SearchIssue; segment: number; /** Examples from OpenStreetMap, not the full search. */ open?: boolean }
-  | { step: "people"; people: Person[]; live: boolean; issue?: SearchIssue }
+  | { step: "people"; people: Person[]; /** Everyone who matched, not only the sample. */ total?: number | null; live: boolean; issue?: SearchIssue }
   | { step: "email"; email: Email }
   | { step: "done" }
-  | { step: "error"; message: string; /** The page can ask for one line about the offer and carry on. */ ask?: boolean };
+  | { step: "error"; message: string; /** The page can ask for one line about the offer and carry on. */ ask?: boolean; /** Not a website we scan: ask for another one. */ closed?: boolean };
+
+type Log = (text: string) => void;
 
 // ── 1. Read the website ─────────────────────────────────────
 
@@ -93,6 +98,8 @@ const decode = (s: string) => s
   .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
   .replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/&#(\d+);/g, (_, n) => char(Number(n)))
   .replace(/&#x([0-9a-f]+);/gi, (_, n) => char(parseInt(n, 16)));
+/** A whole tag, even when an attribute holds data with ">" in it. */
+const TAG = /<[a-z!/](?:"[^"]*"|'[^']*'|[^'">])*>/gi;
 const char = (c: number) => (c > 0 && c < 0x110000 ? String.fromCodePoint(c) : " ");
 const clean = (s: string) => decode(s.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 const meta = (html: string, key: string) => {
@@ -126,8 +133,9 @@ function structured(html: string) {
   return out;
 }
 
-export async function readSite(domain: string, about = ""): Promise<SiteFacts> {
+export async function readSite(domain: string, about = "", log: Log = () => {}): Promise<SiteFacts> {
   if (isClosedDomain(domain)) throw new Error("Unavailable domain");
+  log(`Opening ${domain}`);
   const [home, record] = await Promise.all([
     fetchHome(domain),
     hasExplee() ? explee.companiesByDomains([domain]).then(r => r.companies?.[0] ?? null).catch(() => null) : Promise.resolve(null),
@@ -141,13 +149,14 @@ export async function readSite(domain: string, about = ""): Promise<SiteFacts> {
   const icon = html.match(/<link[^>]+rel=["'](?:apple-touch-icon|icon|shortcut icon)["'][^>]*>/i)?.[0]?.match(/href=["']([^"']+)["']/i)?.[1];
   let logo: string | null = null;
   try { if (icon && home) { const url = new URL(icon, home.url); if (url.origin === new URL(home.url).origin && url.href.length < 1024) logo = url.href; } } catch { /* no logo */ }
-  let pageTitle = title, pageDescription = home?.description || meta(html, "description") || meta(html, "og:description") || ld.description, pageHeadings = headings, text = home?.text || clean(body);
+  let pageTitle = title, pageDescription = home?.description || meta(html, "description") || meta(html, "og:description") || ld.description, pageHeadings = headings, text = home?.text || clean(body.replace(TAG, " "));
   let publicName = "", pageRead = false;
   // Bot-blocked or JavaScript-only homepage. Three free sources at once: Crawl4AI reads the page
   // (this helps JavaScript-only sites), and for sites that refuse readers we take the search
   // result for the domain and its Wikidata/Wikipedia entry instead. We never try to get past a
   // site's bot protection.
   if (text.length < 300) {
+    log("The homepage shows little text. Checking public records too");
     const [page, hit, wiki] = await Promise.all([
       home?.html && hasCrawl4ai() ? scrapeWithCrawl4ai(home?.url ?? `https://${domain}/`) : Promise.resolve(null),
       hasCrawl4ai() ? searchSiteWithCrawl4ai(domain) : Promise.resolve(null),
@@ -176,6 +185,7 @@ export async function readSite(domain: string, about = ""): Promise<SiteFacts> {
       pageDescription = pageDescription || clean(hit.description);
     }
     if (wiki) {
+      log("Found the company in Wikidata");
       publicName = clean(wiki.name);
       const about = clean([wiki.description && wiki.description[0].toUpperCase() + wiki.description.slice(1) + ".", wiki.extract].filter(Boolean).join(" "));
       pageDescription = pageDescription || about.slice(0, 300);
@@ -183,6 +193,9 @@ export async function readSite(domain: string, about = ""): Promise<SiteFacts> {
     }
     if (text.length < 300 && !page?.markdown && (pageTitle || pageDescription)) text = clean(`${pageTitle}. ${pageDescription}`);
   }
+
+  const words = text.split(" ").filter(Boolean).length;
+  if ((home && (html || home.text)) || pageRead) log(`Read ${words > 5000 ? "the homepage" : `${words.toLocaleString("en-US")} words`}${pageHeadings.length ? ` and ${pageHeadings.length} ${pageHeadings.length === 1 ? "headline" : "headlines"}` : ""}`);
 
   // One line from the visitor beats anything we inferred.
   if (about) { pageDescription = about; text = clean(`${about} ${text}`); }
@@ -327,16 +340,17 @@ const toPerson = (p: ExpleePerson): Person => ({
   location: [p.company_city, p.geo || p.company_geo].filter(Boolean).join(", "),
 });
 
-export async function findPeople(site: SiteFacts, seg: Segment, filters: CompaniesFilters | null): Promise<Person[]> {
-  if (!hasExplee()) return [];
+export async function findPeople(site: SiteFacts, seg: Segment, filters: CompaniesFilters | null): Promise<{ people: Person[]; total: number | null }> {
+  if (!hasExplee()) return { people: [], total: null };
   const r = await explee.searchPeople({
     people_filters: { job_titles: seg.titles.filter(Boolean).slice(0, 4), geo: filters?.geo_include ?? undefined, people_per_company_limit: 1 },
     company_filters: filters ?? { definition: seg.search },
     page_size: 10,
   });
-  return r.people.map(toPerson)
+  const people = r.people.map(toPerson)
     .filter(p => p.first && p.title && !isClosedDomain(p.companyDomain) && p.companyDomain !== site.domain)
     .slice(0, 6);
+  return { people, total: r.meta?.total ?? null };
 }
 
 // ── 5. Write the first email ────────────────────────────────
@@ -398,8 +412,8 @@ async function siteExists(domain: string) {
 
 // ── The whole scan, as a stream of steps ────────────────────
 
-export async function* scan(domain: string, about = ""): AsyncGenerator<ScanEvent> {
-  const site = await readSite(domain, about);
+export async function* scan(domain: string, about = "", log: Log = () => {}): AsyncGenerator<ScanEvent> {
+  const site = await readSite(domain, about, log);
   const unread = !site.reachable && !site.description && !site.industry;
   if (unread) {
     // Nothing public at all. A telling name ("smith-dental") is enough to start; otherwise ask.
@@ -414,9 +428,14 @@ export async function* scan(domain: string, about = ""): AsyncGenerator<ScanEven
     site.text = words;
   }
   yield { step: "research", site: { ...site, text: "" } };
+  if (site.country) log(`Main market: ${countryName(site.country)}`);
 
   const analysis = await analyze(site);
-  yield { step: "segments", analysis };
+  const market = marketSize(analysis.segments);
+  log(`Worked out what you sell: ${analysis.category}`);
+  log(`Picked ${analysis.segments.length} ${analysis.segments.length === 1 ? "group" : "groups"} likely to buy`);
+  yield { step: "segments", analysis, market };
+  for (const g of market?.groups ?? []) log(`Counted ${g.count.toLocaleString("en-US")} ${g.name.toLowerCase().replace(/\bit\b/, "IT").replace(/\bhvac\b/, "HVAC")} in ${market!.place}`);
 
   // Try the best segment first; if the database finds nothing for it, the next one.
   let companies: Company[] = [];
@@ -428,7 +447,9 @@ export async function* scan(domain: string, about = ""): AsyncGenerator<ScanEven
   if (companySearch) {
     for (let i = 0; i < Math.min(2, analysis.segments.length); i++) {
       try {
+        log(`Searching 105M+ companies for ${analysis.segments[i].name}`);
         const r = await findCompanies(site, analysis.segments[i]);
+        if (r.total) log(`${r.total.toLocaleString("en-US")} companies match`);
         if (i === 0 || r.companies.length) { ({ companies, total, filters } = r); segIndex = i; }
         if (companies.length) break;
       } catch (e) {
@@ -447,19 +468,27 @@ export async function* scan(domain: string, about = ""): AsyncGenerator<ScanEven
       if (companies.length) { segIndex = i; open = true; total = null; filters = null; }
     }
   }
+  if (companies.length) log(open ? `Pulled ${companies.length} real examples from open business listings` : `Checked the closest ${companies.length}`);
   yield { step: "companies", companies, total, live: companySearch || open, issue: open ? undefined : issue, segment: segIndex, open };
 
   const seg = analysis.segments[segIndex];
   let people: Person[] = [];
+  let reach: number | null = null;
   let peopleSearch = !issue || issue === "unavailable";
   if (peopleSearch) issue = undefined;
   if (peopleSearch) {
-    try { people = await findPeople(site, seg, filters); } catch (e) { issue = issueFor(e); peopleSearch = false; console.warn("[scan] Contact search unavailable"); }
+    try {
+      log(`Searching 80M+ decision makers for ${seg.titles.slice(0, 2).join(" or ")}`);
+      ({ people, total: reach } = await findPeople(site, seg, filters));
+      if (reach) log(`${reach.toLocaleString("en-US")} people fit`);
+    } catch (e) { issue = issueFor(e); peopleSearch = false; console.warn("[scan] Contact search unavailable"); }
   }
-  yield { step: "people", people, live: peopleSearch, issue };
+  yield { step: "people", people, total: people.length ? reach : null, live: peopleSearch, issue };
 
   const lead = people[0] ?? null;
   const company = (lead && companies.find(c => c.domain === lead.companyDomain)) || (!lead && companies[0]) || null;
-  yield { step: "email", email: await writeEmail(site, analysis, seg, lead, company) };
+  const email = await writeEmail(site, analysis, seg, lead, company);
+  log(`Wrote a first email for ${seg.name}`);
+  yield { step: "email", email };
   yield { step: "done" };
 }

@@ -35,8 +35,6 @@
 .row:last-child { border-bottom: 0; }
 .row[data-on="true"] { background: var(--signal-soft); }
 .row:focus-visible { outline-offset: -3px; }
-.list .row { animation: rowIn .45s var(--ease-out) backwards; }
-.list .row:nth-child(3) { animation-delay: .05s; } .list .row:nth-child(4) { animation-delay: .1s; } .list .row:nth-child(5) { animation-delay: .15s; } .list .row:nth-child(n+6) { animation-delay: .2s; }
 @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } }
 .rowMain { display: grid; gap: 3px; min-width: 0; }
 .rowTop { display: flex; align-items: baseline; gap: 6px; font-size: 14px; }
@@ -62,8 +60,7 @@
 
 
 .thread { display: grid; gap: 10px; padding: 14px 0 0; }
-.thread > * { animation: rowIn .45s var(--ease-out) backwards; }
-.thread > :nth-child(2) { animation-delay: .08s; } .thread > :nth-child(n+3) { animation-delay: .16s; }
+.thread > * { animation: rowIn .2s var(--ease-out) backwards; }
 .collapsed {
   opacity: .85;
   display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 10px 14px;
@@ -94,7 +91,7 @@
 .body { margin: 16px 0 0 48px; white-space: pre-wrap; font-size: 14.5px; line-height: 1.65; color: var(--fg); max-width: 72ch; text-wrap: pretty; overflow-wrap: anywhere; }
 
 /* Composer */
-.compose { margin: 14px 0 0; border: 1px solid var(--line-2); border-radius: 12px; animation: rowIn .5s var(--ease-out) .2s backwards; background: var(--bg-2); overflow: hidden; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.compose { margin: 14px 0 0; border: 1px solid var(--line-2); border-radius: 12px; animation: rowIn .2s var(--ease-out) backwards; background: var(--bg-2); overflow: hidden; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 .compose:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--ring-soft); }
 .composeLabel { display: inline-flex; align-items: center; gap: 7px; color: var(--fg-2); font-weight: 500; }
 .composeTo { margin-left: auto; min-width: 0; color: var(--muted); }

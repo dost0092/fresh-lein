@@ -6,7 +6,7 @@ Direction: ink on white, FreshLien blue as the second colour, real photographs, 
 | Token | Meaning |
 |---|---|
 | `--ask` | Waiting for the user: approve, launch, send, unanswered count. Never decoration. |
-| `--k1` to `--k5` | Kinds of people, avatars. Text on them is always `--k-ink`. |
+| `--k1` to `--k5` | Kinds of people: avatars and campaign icons. Text on them is always `--k-ink`. |
 | `--fg` / `--bg` | Ink and ground. An ink fill is the main action. |
 | `--signal` | FreshLien blue, the second colour: selected items, progress, links, focus, charts, and the second line of a headline. |
 | `--blue` | The same blue for large areas with white text (hero, final section, sign-in). Same in both themes. |
@@ -16,9 +16,13 @@ Direction: ink on white, FreshLien blue as the second colour, real photographs, 
 Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at weight 620 to 640. Geist Mono is for code and keyboard hints. No uppercase labels, no serif, no `tabular-nums` (it slashes the zero in this face).
 
 ## Components
-- `landing/Hero`: customers, investors and property buyers are all people you want a yes from, so the headline is "Find your next yes." at full page width, with the website field and Book a demo under it. Below, `landing/HeroStage` shows one photograph per job. The open one shows the email that went out and the yes that came back, and the yes is the largest text in the photo. Cards never cover a face: each photo's crop is set in `heroStage.module.css` for open, closed and phone. The people and emails are made up; keep the "Example" label. The owner rejected the map of coloured tiles, a blue frame, and a sky with paper planes. Do not bring them back.
+- `landing/Hero`: customers, investors and property buyers are all people you want a yes from, so the headline is "Find your next yes." at full page width, with the website field and Book a demo under it. The line under it names the data searched: 105M+ companies and 80M+ decision makers. Below, `landing/HeroStage` keeps the text's left and right edges, fills the rest of the first screen on a computer, and shows one photograph per job. Every photograph ends in a yes: the open one shows the email that went out and the reply, and the closed ones show the yes alone. On a wide screen they take turns every 8 seconds, with a pause button. They hold while the pointer is over them, stop when someone picks one, and never move on a phone or with reduced motion. Cards never cover a face: each photo's crop is set in `heroStage.module.css` for open, closed and phone. The people and emails are made up; keep the "Example" label. The owner rejected the map of coloured tiles, a blue frame, and a sky with paper planes. Do not bring them back.
 - `landing/LogoMarquee`: moving logos. It says "Trusted by" only when `lib/proof.ts` lists real customers.
 - `.btn-primary`: main action. `.btn-ask`: approves or sends. One of each per view at most.
+- `components/GoalPicker`: the six kinds of people to reach, each with its photograph. The chosen one has a blue outline.
+- `components/app/GoalMark`: a campaign's icon, one kind colour per kind of person, the same on every page. Paused campaigns are grey.
+- `Blank` with `photo`: the first empty state on a page. Filtered lists and small panels stay plain.
+- `components/ui/Glide` (AutoAnimate): a list whose rows glide to their new place when they are filtered or move stage. Use it for lists, not for page loads.
 - `components/ui/Identity` and `ui/kit` Avatar: initials on the kind colours.
 
 ## Controls
@@ -39,5 +43,5 @@ Show the people and places FreshLien users write to. Never caption one with a na
 
 - Every page uses the same width and top margin (`--page-max`, `--page-spacing` in `console.css`), so the left edge never moves between pages. The deck builder is the one exception.
 - The sidebar has the logo at the top and Plan & billing, Settings, Log out and the account at the bottom. Log out is always visible.
-- Numbers show their real value from the first frame. No counting up.
+- Numbers and rows show from the first frame. No counting up, no rows arriving one by one.
 - No small label above a page title. On Autopilot, work comes first and totals second.

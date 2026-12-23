@@ -161,7 +161,7 @@
 
 /* A notification that floats over the window's corner. */
 .toast {
-  position: absolute; z-index: 2; right: -40px; bottom: -16px; display: flex; align-items: center; gap: 12px; min-width: 250px; padding: 12px 16px 12px 12px;
+  position: absolute; z-index: 2; right: clamp(-40px, (1264px - 100vw) / 2 + 24px, 12px); bottom: -16px; display: flex; align-items: center; gap: 12px; min-width: 250px; padding: 12px 16px 12px 12px;
   border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-2);
   box-shadow: var(--shadow-lg);
   animation: tourToast 3.2s var(--ease-out) 4.2s both;

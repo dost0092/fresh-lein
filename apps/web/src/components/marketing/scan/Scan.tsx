@@ -8,6 +8,7 @@ import { draftFor } from "@/lib/scanAudience";
 import { FREE_EMAILS } from "@/lib/plans";
 import { productDomain } from "@/lib/productDomain";
 import type { Analysis, Company, Email, Person, ScanEvent, Segment, SiteFacts } from "@/lib/scan";
+import type { MarketSize } from "@/lib/marketSize";
 import { useSignedIn } from "../Nav";
 import s from "./scan.module.css";
 
@@ -39,7 +40,8 @@ type State = {
   issue?: keyof typeof notices;
   site?: SiteFacts; analysis?: Analysis;
   companies?: { list: Company[]; total: number | null; live: boolean; segment: number; open?: boolean };
-  people?: { list: Person[]; live: boolean };
+  people?: { list: Person[]; total?: number | null; live: boolean };
+  market?: MarketSize | null; log?: string[]; closed?: boolean;
   email?: Email; done?: boolean; error?: string; ask?: boolean;
 };
 
@@ -103,6 +105,10 @@ function Start({ initial }: { initial: string }) {
   );
 }
 
+/** Results can arrive all at once. Show them one after another, at a pace people can follow. */
+const PACE: Partial<Record<ScanEvent["step"], number>> = { log: 320, research: 350, segments: 500, companies: 500, people: 400, email: 400 };
+const pause = (ms: number) => new Promise(r => setTimeout(r, ms));
+
 export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: RunProps) {
   const action = "Use this audience";
   const inApp = Boolean(onUse);
@@ -122,7 +128,8 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
       setSt(x => ({ ...x, error: "The scan took too long. Check the website address or try again." }));
     }, 100_000);
 
-    async function run() {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    async function run(again = true) {
       try {
         const res = await fetch("/api/scan", {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -141,24 +148,34 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
           for (const raw of lines) {
             if (!raw.trim()) continue;
             const e = JSON.parse(raw) as ScanEvent;
-            if (e.step === "research") setSt(x => ({ ...x, site: e.site }));
-            else if (e.step === "segments") setSt(x => ({ ...x, analysis: e.analysis }));
+            if (!still && PACE[e.step]) await pause(PACE[e.step]!);
+            if (ctl.signal.aborted) return;
+            if (e.step === "log") setSt(x => ({ ...x, log: [...(x.log ?? []), e.text] }));
+            else if (e.step === "research") setSt(x => ({ ...x, site: e.site }));
+            else if (e.step === "segments") setSt(x => ({ ...x, analysis: e.analysis, market: e.market }));
             else if (e.step === "companies") setSt(x => ({ ...x, issue: e.issue, companies: { list: e.companies, total: e.total, live: e.live, segment: e.segment, open: e.open } }));
-            else if (e.step === "people") setSt(x => ({ ...x, issue: e.issue ?? x.issue, people: { list: e.people, live: e.live } }));
+            else if (e.step === "people") setSt(x => ({ ...x, issue: e.issue ?? x.issue, people: { list: e.people, total: e.total, live: e.live } }));
             else if (e.step === "email") setSt(x => ({ ...x, email: e.email }));
             else if (e.step === "done" || e.step === "error") {
               if (e.step === "done") setSt(x => ({ ...x, done: true }));
-              else setSt(x => ({ ...x, error: e.message, ask: e.ask }));
+              else setSt(x => ({ ...x, error: e.message, ask: e.ask, closed: e.closed }));
               return;
             }
           }
           if (done) throw new Error("Incomplete scan");
         }
       } catch {
-        if (!ctl.signal.aborted) setSt(x => ({ ...x, error: "The connection closed before the scan finished. Try again." }));
-      } finally {
-        clearTimeout(timeout);
+        if (ctl.signal.aborted) return;
+        // A dropped connection is usually gone a moment later: try once more before saying anything.
+        if (again) {
+          await pause(1200);
+          if (ctl.signal.aborted) return;
+          setSt({});
+          return run(false);
+        }
+        setSt(x => ({ ...x, error: "The connection closed before the scan finished. Try again." }));
       }
+      clearTimeout(timeout);
     }
     // Avoid making a chargeable request on a discarded strict-mode mount.
     const start = window.setTimeout(run, 0);
@@ -172,7 +189,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
   const running = !st.error && !finished;
   const combined = missing === 2;
   const say = (line: string) => { setSt({}); setPicked(null); setAbout(line); if (line === about) setAttempt(n => n + 1); };
-  const status = st.ask ? "Needs a detail" : st.error ? "Stopped" : !finished ? "Running" : missing && !st.companies?.open ? "Preview ready" : "Complete";
+  const status = st.ask ? "Needs a detail" : st.closed ? "Needs a website" : st.error ? "Stopped" : !finished ? "Running" : missing && !st.companies?.open ? "Preview ready" : "Complete";
   const jump = (key: string) => {
     const el = document.getElementById("scan-" + ((combined || changedAudience) && key === "people" ? "companies" : key));
     el?.focus({ preventScroll: true });
@@ -235,27 +252,29 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
               })}
             </ol>
             <div className={s.activity} role="status">
-              {st.ask ? "Waiting for one line from you" : st.error ? "Scan stopped" : finished ? missing && !st.companies?.open ? "Audience and first email ready · No email sent." : "Scan complete · No email sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
+              {st.ask ? "Waiting for one line from you" : st.closed ? "Waiting for your website" : st.error ? "Scan stopped" : finished ? missing && !st.companies?.open ? "Audience and first email ready · No email sent." : "Scan complete · No email sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
             </div>
           </aside>
           <div className={s.results}>
-            {running && <Progress key={attempt} at={at} />}
+            {running && <Progress key={attempt} at={at} log={st.log ?? []} />}
             {finished && st.issue && !combined && !st.companies?.open && <div className={s.notice} role="status">
               <CircleAlert size={16} /><span>{notices[st.issue]}</span>
               {["busy", "unavailable"].includes(st.issue) && <button className={s.secondary} onClick={() => { setPicked(null); setSt({}); setAttempt(n => n + 1); }}>Retry scan</button>}
             </div>}
             {st.error && (
               <div className={s.errorCard} role="alert">
-                <h2><CircleAlert size={16} /> {st.ask ? "One quick question" : "Scan interrupted"}</h2>
+                <h2><CircleAlert size={16} /> {st.ask ? "One quick question" : st.closed ? "Try your own website" : "The scan didn’t finish"}</h2>
                 <p>{st.error}</p>
                 {st.ask && <AboutForm about={about} submit={say} />}
+                {st.closed && !inApp && <SiteForm label="Your website" />}
                 <div className={s.ctaRow}>
-                  <button type="button" className={st.ask ? s.secondary : s.primary} onClick={() => { setSt({}); setAttempt(n => n + 1); }}>Try again</button>
-                  {inApp ? <button className={s.secondary} onClick={onChange}>Back to the brief</button>
+                  {st.closed ? inApp && <button type="button" className={s.primary} onClick={onChange}>Enter another website</button> : <button type="button" className={st.ask ? s.secondary : s.primary} onClick={() => { setSt({}); setAttempt(n => n + 1); }}>Try again</button>}
+                  {inApp ? !st.closed && <button className={s.secondary} onClick={onChange}>Back to the brief</button>
                     : <Link className={s.secondary} href="/demo">Book a demo</Link>}
                 </div>
               </div>
             )}
+            {st.analysis && (st.market || (st.people?.total ?? 0) > 0) && <Reach market={st.market} people={st.people?.total} roles={chosen?.titles ?? []} all={st.analysis.segments.length} />}
             {st.site && <Research site={st.site} />}
             {st.analysis && <Product a={st.analysis} about={about} submit={finished ? say : undefined} />}
             {st.analysis && <Segments a={st.analysis} best={st.companies?.segment ?? 0} pick={pick} onPick={finished ? setPicked : undefined} />}
@@ -274,6 +293,10 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
             {!changedAudience && !combined && st.people && <People p={st.people} inApp={inApp} ask={st.companies?.open ? chosen?.titles : undefined} />}
             {preview && <EmailCard email={preview} index={pick} edited={edits[pick] !== undefined} onEdit={(body) => setEdits({ ...edits, [pick]: body })} />}
 
+            {finished && (st.log?.length ?? 0) > 0 && <details className={`${s.card} ${s.trail}`}>
+              <summary><ChevronDown size={16} />What the scan did<small>{st.log!.length} steps</small></summary>
+              <LogList lines={st.log!} />
+            </details>}
             {finished && inApp && chosen && (
               <div className={`${s.card} ${s.final}`}>
                 <h2>Build a campaign for {chosen.name}</h2>
@@ -302,7 +325,59 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
   );
 }
 
-function Progress({ at }: { at: number }) {
+function LogList({ lines, busy }: { lines: string[]; busy?: boolean }) {
+  return <ol className={s.log} aria-live={busy ? "polite" : undefined}>{lines.map((l, i) => <li key={i + l}>{busy && i === lines.length - 1 ? <LoaderCircle size={14} className={s.spin} /> : <Check size={14} />}{l}</li>)}</ol>;
+}
+
+/** Counts up once, so the figure reads as a result. Screen readers get the final number only. */
+function CountUp({ to }: { to: number }) {
+  const [n, setN] = useState(to);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(to); return; }
+    const start = performance.now();
+    let id = requestAnimationFrame(function tick(now) {
+      const t = Math.min(1, Math.max(0, now - start) / 900);
+      setN(Math.round(to * (1 - (1 - t) ** 4)));
+      if (t < 1) id = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [to]);
+  return <><span aria-hidden="true">{n.toLocaleString("en-US")}</span><span className="sr-only">{to.toLocaleString("en-US")}</span></>;
+}
+
+/** How many there are to contact. Matches from the live search first, official business counts otherwise. */
+function Reach({ market, people, roles, all }: { market?: MarketSize | null; people?: number | null; roles: string[]; /** Groups suggested, with or without a figure. */ all: number }) {
+  const top = Math.max(1, ...(market?.groups.map(g => g.count) ?? []));
+  return (
+    <article className={`${s.card} ${s.reach}`}>
+      <h2>{people ? <><CountUp to={people} /> people you can contact</> : <><CountUp to={market!.total} /> businesses in your market</>}</h2>
+      <p>{people ? `They fit your first group and work as ${roles.slice(0, 2).join(" or ")}.` : `That’s how many there are in ${market!.groups.length < all ? `${market!.groups.length} of the ${all} groups` : all === 1 ? "the group" : `the ${all} groups`} we’d contact first in ${market!.place}. FreshLien looks for the ${roles.slice(0, 2).join(" or ")} among 80M+ decision makers.`}</p>
+      {market && <ul>{market.groups.map(g => <li key={g.name}><span>{g.name}</span><i aria-hidden="true"><b style={{ width: `${Math.max(3, (g.count / top) * 100)}%` }} /></i><strong>{g.count.toLocaleString("en-US")}</strong></li>)}</ul>}
+      {market && <small className={s.credit}>Business counts for {market.place}: {market.source}.</small>}
+    </article>
+  );
+}
+
+function SiteForm({ label }: { label: string }) {
+  const router = useRouter();
+  const [bad, setBad] = useState(false);
+  return (
+    <form className={s.form} action="/scan" onSubmit={e => {
+      e.preventDefault();
+      const site = productDomain(String(new FormData(e.currentTarget).get("site") ?? ""));
+      if (site) router.push("/scan?site=" + encodeURIComponent(site)); else setBad(true);
+    }}>
+      <label htmlFor="scan-other">{label}</label>
+      <div>
+        <input id="scan-other" name="site" placeholder="yourcompany.com" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={4096} aria-invalid={bad} aria-describedby={bad ? "scan-other-error" : undefined} onChange={() => setBad(false)} />
+        <button type="submit" className={s.primary}><Search size={16} /> Scan website</button>
+      </div>
+      {bad && <small id="scan-other-error" role="alert">Enter a public website like yourcompany.com.</small>}
+    </form>
+  );
+}
+
+function Progress({ at, log }: { at: number; log: string[] }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     const start = Date.now();
@@ -318,7 +393,7 @@ function Progress({ at }: { at: number }) {
       <span className={s.timer}><LoaderCircle size={15} className={s.spin} />{seconds}s</span>
     </div>
     <p>{at === 0 && seconds >= 12 ? "This homepage is taking a little longer to load. Keep this tab open while we check it." : hints[at] ?? "Preparing your report."}</p>
-    {at === 0 && <Skeleton />}
+    {log.length > 0 ? <LogList lines={log} busy /> : <Skeleton />}
   </div>;
 }
 

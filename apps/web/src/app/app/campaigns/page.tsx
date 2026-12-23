@@ -3,6 +3,7 @@
 import { Select } from "@/components/ui/Select";
 import { ViewSelect } from "@/components/app/RecordTools";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { GoalMark } from "@/components/app/GoalMark";
 import { Overview } from "@/components/app/Overview";
 
 import Link from "next/link";
@@ -160,7 +161,7 @@ export default function CampaignsPage() {
           {error ? (
             <div style={{ padding: 16 }}><InlineError title="Couldn’t load campaigns" onRetry={reload}>{error}</InlineError></div>
           ) : !loading && !all.length ? (
-            <Blank icon="campaign" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
+            <Blank photo="owner" icon="campaign" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
               Start with your website or a brief. Review the audience and first email before you launch.
             </Blank>
           ) : !loading && !shown.length ? (
@@ -177,10 +178,15 @@ export default function CampaignsPage() {
                   )) : shown.map((c) => (
                     <tr key={c.id} className={ui.rowLink}>
                       <td>
+                        <div className={s.nameCell}>
                         <input type="checkbox" className={controls.selectRow} aria-label={`Select ${c.name}`} checked={selected.includes(c.id)}
                           onChange={e => setSelected(e.target.checked ? [...selected, c.id] : selected.filter(id => id !== c.id))} />
+                        <GoalMark goal={c.goal} off={group(c) === "paused"} />
+                        <div>
                         <Link href={`/app/campaigns/${c.id}`} className={s.cellMain}>{c.name}</Link>
-                        <div className={s.cellSub} style={{paddingLeft: 22}}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot == null ? "" : c.autopilot ? "Autopilot · " : "Manual review · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
+                        <div className={s.cellSub}>{c.stopReason === "out_of_emails" ? "Out of emails · " : c.autopilot == null ? "" : c.autopilot ? "Autopilot · " : "Manual review · "}{c.goal ? goalLabel[c.goal] : "Outreach"}{c.createdAt ? ` · ${new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div>
+                        </div>
+                        </div>
                       </td>
                       <td><StatusBadge automatic={c.autopilot} status={c.status} /></td>
                       {hasPeople && <td data-metric="People" className={sheet.r}>
