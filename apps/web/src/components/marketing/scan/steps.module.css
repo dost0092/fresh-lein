@@ -1,0 +1,38 @@
+/* Three doors on one pavement: the steps of a scan, and the way between them. */
+.street { --h: 148px; --room: 104px; --floor: 34px; --pave: #d9dce0; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; }
+:root[data-theme="dark"] .street { --pave: #252b30; }
+.street ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 1264px; margin: auto; padding: 0; list-style: none; }
+.street .step { display: grid; grid-template-columns: var(--room) minmax(0, 1fr); gap: 20px; width: 100%; padding: 0 0 var(--floor); border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.step:disabled { cursor: default; }
+.step:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
+.door { --spill: var(--floor); }
+/* What was found stands in the doorway. */
+.door > :nth-child(2):not(:last-child) { inset: 0 0 0 auto; width: 66%; justify-items: center; gap: 7px; }
+/* The one being worked on stands ajar, with the light on. */
+.step[data-state="ajar"] .door > :first-child { opacity: 1; transition-delay: 0s; }
+.step[data-state="ajar"] .door > :first-child::after { opacity: 0; }
+.step[data-state="ajar"] .door > :last-child { transform: rotateY(-24deg); filter: none; }
+.words { display: grid; align-content: center; gap: 5px; min-width: 0; }
+.words b { width: fit-content; border-bottom: 3px solid transparent; font-size: 21px; font-weight: 640; font-stretch: 106%; letter-spacing: -.025em; line-height: 1.25; }
+.step[aria-current] b { border-color: var(--fg); }
+.step:not([aria-current]):enabled:hover b { border-color: var(--line-3); }
+.step[data-state="shut"] b { color: var(--muted); }
+.line { display: flex; gap: 7px; min-height: 42px; color: var(--muted); font-size: 14.5px; line-height: 21px; }
+.line > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.line svg { flex: none; margin-top: 3px; color: var(--signal); }
+.step[data-state="ajar"] .line { color: var(--fg); }
+.short { display: none; }
+
+@media (max-width: 860px) {
+  .street { --h: 112px; --room: 80px; --floor: 54px; }
+  .street ol { gap: 8px; }
+  .street .step { grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: center; padding: 0; }
+  .words { align-content: center; height: var(--floor); }
+  .words b { font-size: 16px; }
+  .door { --spill: 0px; }
+  .line, .long { display: none; } .short { display: inline; }
+  .street { --name: #14171c; } :root[data-theme="dark"] .street { --name: #eef1f3; }
+  .words b, .step[data-state="shut"] b { color: var(--name); }
+}
+@media (prefers-reduced-motion: no-preference) { .line svg { animation: turn 1.4s linear infinite; } }
+@keyframes turn { to { transform: rotate(360deg); } }
