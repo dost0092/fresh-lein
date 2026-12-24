@@ -1,6 +1,6 @@
 import "server-only";
 import { marketSize } from "./marketSize";
-import { draftFor, inferAudience } from "./scanAudience";
+import { inferAudience } from "./scanAudience";
 import { featuredSolutions } from "./site";
 
 /** One door on the homepage street: a kind of buyer, and the first email FreshLien would write to them. */
@@ -28,9 +28,9 @@ export function doors(): { street: Door[]; source: string } {
   const shop = (find: RegExp, who: string, look: (typeof PHOTO)[keyof typeof PHOTO]): Door[] => {
     const i = a.segments.findIndex(g => find.test(g.name));
     if (i < 0) return [];
-    const [, question, offer] = draftFor(a, a.segments[i]).body.split("\n\n");
+    const lines = [a.segments[i].angle?.opening ?? "", `${a.oneLiner.replace(/[.!?]+$/, "")}.`].filter(Boolean);
     const count = market?.each[i];
-    return [{ id: look.photo, ...look, who, ask: a.segments[i].titles.join(" or "), count: count ? count.toLocaleString("en-US") : undefined, lines: [question, offer] }];
+    return [{ id: look.photo, ...look, who, ask: a.segments[i].titles.join(" or "), count: count ? count.toLocaleString("en-US") : undefined, lines }];
   };
   const job = (at: number, who: string, look: (typeof PHOTO)[keyof typeof PHOTO]): Door => {
     const { email } = featuredSolutions[at];

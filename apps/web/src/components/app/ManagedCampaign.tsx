@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { MailText } from "@/components/app/MailText";
 import { Icon } from "@/components/Icon";
 import { Overview } from "@/components/app/Overview";
 import { Field, Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
 import { StatusBadge, pct } from "@/components/app/ui";
 import { refreshJourney } from "@/components/app/useJourney";
 import { useToast } from "@/components/ui/kit";
+import { sizeText } from "@/lib/facts";
 import { workspaceFetch } from "@/lib/sampleClient";
 import type { Campaign } from "@/lib/types";
 import { WarmUp } from "./WarmUp";
@@ -81,8 +83,13 @@ export function ManagedCampaign({ c, reload }: { c: Campaign; reload: () => void
       <Section title="Brief">
         <Panel>
           <Field label="Audience">{text(i.audience || p?.audienceSummary)}</Field>
-          {i.problem && <Field label="Problem">{text(i.problem)}</Field>}
+          {p?.targetTitles?.length ? <Field label="Job titles">{text(p.targetTitles.join(", "))}</Field> : null}
+          {p?.companySize && <Field label="Company size">{text(sizeText(p.companySize) || "Any size")}</Field>}
           <Field label="Offer">{text(i.offer || p?.offer)}</Field>
+          {i.problem && <Field label="Problem">{text(i.problem)}</Field>}
+          {p?.proof && <Field label="Proof">{text(p.proof)}</Field>}
+          {p?.examples?.length ? <Field label="Good examples">{text(p.examples.join(", "))}</Field> : null}
+          {p?.avoid?.length ? <Field label="Leave out">{text(p.avoid.join(", "))}</Field> : null}
           <Field label="Market">{text(i.market || p?.locations?.join(", "))}</Field>
           {i.website && <Field label="Website">{text(i.website)}</Field>}
           <Field label="Signed by">{text(i.sender)}</Field>
@@ -91,8 +98,8 @@ export function ManagedCampaign({ c, reload }: { c: Campaign; reload: () => void
 
       <Section title="Emails" note="Rewritten for each person">
         <Panel>
-          {p?.sampleFirstEmail ? <div className={s.mail}><b>{p.sampleFirstEmail.subject}</b><p>{p.sampleFirstEmail.body}</p></div> : <p className={s.foot}>We write the first email from your brief.</p>}
-          {p?.emailPlan?.map((e, n) => <div key={n} className={s.follow}><b>Day {e.day}</b><p>{e.angle}</p></div>)}
+          {p?.sampleFirstEmail ? <div className={s.mail}><b><MailText text={p.sampleFirstEmail.subject} /></b><p><MailText text={p.sampleFirstEmail.body} /></p></div> : <p className={s.foot}>We write the first email from your brief.</p>}
+          {p?.emailPlan?.map((e, n) => <div key={n} className={s.follow}><b>Day {e.day}</b><p><MailText text={e.angle} /></p></div>)}
         </Panel>
       </Section>
 

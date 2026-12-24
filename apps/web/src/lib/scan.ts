@@ -375,8 +375,8 @@ const EMAIL: Anthropic.Beta.BetaTool = {
     additionalProperties: false,
     required: ["subject", "body", "why"],
     properties: {
-      subject: { type: "string", description: "Lowercase, 2-6 words, no clickbait." },
-      body: { type: "string", description: "Under 90 words. Greeting with the first name, one line that shows you looked at their company, the problem, what the product does about it, one easy yes/no question. Sign as {sender}. No links." },
+      subject: { type: "string", description: "'<sender product> x <recipient company>', for example 'Larch x Pine Search'. When the company is unknown: 2-5 plain words." },
+      body: { type: "string", description: "40 to 70 words in four parts with a blank line between them. (1) 'Hi <first name>,'. (2) One short paragraph: one true line about their company from what you are given, why that makes the problem matter to them, and one sentence on what the product does. (3) One easy yes/no question. (4) {sender}. No links." },
       why: { type: "array", items: { type: "string" }, description: "2-3 short reasons this person was picked first." },
     },
   },

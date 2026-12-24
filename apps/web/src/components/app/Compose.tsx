@@ -9,15 +9,15 @@ import { PRICE_PER_EMAIL } from "@/lib/plans";
 import { SETUP_PROMISE } from "@/lib/setup";
 import s from "./compose.module.css";
 
-const STEPS = ["Who", "What you offer", "Read and send"];
+const STEPS = ["Who", "What you offer", "The facts", "Read and send"];
 
 /** One question at a time. A step you've answered is a way back to it. */
-export function ComposeSteps({ at, onGo, disabled }: { at: 0 | 1 | 2; onGo?: (step: 0 | 1) => void; disabled?: boolean }) {
+export function ComposeSteps({ at, onGo, disabled }: { at: 0 | 1 | 2 | 3; onGo?: (step: 0 | 1 | 2) => void; disabled?: boolean }) {
   return (
     <ol className={s.steps} aria-label="New campaign steps">
       {STEPS.map((label, i) => (
         <li key={label} aria-current={i === at ? "step" : undefined} data-done={i < at || undefined}>
-          {i < at && onGo ? <button type="button" disabled={disabled} onClick={() => onGo(i as 0 | 1)}>{label}</button> : <span>{label}</span>}
+          {i < at && onGo ? <button type="button" disabled={disabled} onClick={() => onGo(i as 0 | 1 | 2)}>{label}</button> : <span>{label}</span>}
         </li>
       ))}
     </ol>

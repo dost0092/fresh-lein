@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Tag, type TagTone } from "@/components/ui/kit";
 import type { AdminCampaign } from "@/lib/admin";
+import { providerBrief } from "@/lib/providerBrief";
 import { overdue } from "@/lib/setup";
 import a from "./admin.module.css";
 
@@ -16,19 +17,22 @@ const at = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("en-US",
 /** For <input type="datetime-local">, in the reader's own zone. */
 const local = (iso?: string) => { if (!iso) return ""; const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); };
 
-/** Everything needed to set the campaign up elsewhere, as one block of text. */
+/** Everything needed to set the campaign up by hand, in the order and the words Explee asks for it. */
 function setupText(c: AdminCampaign) {
   const b = c.brief ?? {}, p = c.proposal;
   const line = (k: string, v?: string | number | null) => (v ? `${k}: ${v}` : "");
+  const block = (title: string, ...lines: string[]) => { const has = lines.filter(Boolean); return has.length ? `${title}\n${has.join("\n")}` : ""; };
+  const e = p && providerBrief({ ...p, problem: p.problem || b.problem }, { company: b.company, sender: b.sender, roomUrl: p.dealRoomUrl });
   return [
-    line("Campaign", c.name), line("Client", [c.client.name, c.client.email].filter(Boolean).join(", ")), line("Website", b.website), line("Goal", b.kind || c.goal), line("Market", b.market),
-    line("\nWho to reach", b.audience ?? p?.audienceSummary), line("Problem", b.problem), line("Offer", b.offer ?? p?.offer),
-    line("Titles", p?.targetTitles?.join(", ")), line("Industries", p?.targetIndustries?.join(", ")), line("Locations", p?.locations?.join(", ")), line("Company size", p?.companySize), line("Search", p?.searchQuery),
-    line("\nSender name", b.sender), line("Emails a day", c.daily_pace), line("Autopilot", c.autopilot ? "yes" : "no, the client reviews people first"), line("Data room", p?.dealRoomUrl),
-    p?.sampleFirstEmail ? `\nFirst email\nSubject: ${p.sampleFirstEmail.subject}\n\n${p.sampleFirstEmail.body}` : "",
-    p?.emailPlan?.length ? `\nFollow-ups\n${p.emailPlan.map((e) => `Day ${e.day}: ${e.angle}`).join("\n")}` : "",
-    line("\nIn the client’s words", b.text),
-  ].filter(Boolean).join("\n");
+    block("CLIENT", line("Name", c.client.name), line("Email", c.client.email), line("Website", b.website), line("Goal", b.kind || c.goal)),
+    e && block("PROJECT", line("Company", e.profile.company_name), line("Description", e.profile.description), line("Sender name", b.sender), line("Replies copied to", c.client.email), "Follow-ups: 3 emails in all, 4 days apart"),
+    e && block("CAMPAIGN", line("Campaign name", e.campaign.name), line("What you offer", e.campaign.offer), line("Customer problem", e.campaign.customer_problem), line("Target role", e.campaign.target_role),
+      line("Target geography", e.campaign.target_geography), line("Target company size", e.campaign.target_company_size ?? "Any"), line("Good fit", e.campaign.positive_criteria.join("; ")), line("Not a fit", e.campaign.negative_criteria.join("; ")),
+      line("Example clients", e.campaign.example_clients.join(", ")), line("Emails a day", c.daily_pace), line("Approve people first", c.autopilot ? "" : "yes, the client wants to see them")),
+    e && block("FIRST EMAIL INSTRUCTIONS", e.writing.instructions),
+    e && block("FOLLOW-UP INSTRUCTIONS", e.writing.followup_instructions),
+    block("IN THE CLIENT’S WORDS", b.text ?? ""),
+  ].filter(Boolean).join("\n\n");
 }
 
 export function AdminCampaignCard({ c, act, sending }: { c: AdminCampaign; act: (body: Record<string, unknown>) => Promise<boolean>; sending: boolean }) {

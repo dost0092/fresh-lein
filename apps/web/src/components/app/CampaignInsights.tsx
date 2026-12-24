@@ -90,7 +90,7 @@ export function CopyEditor({ id }: { id: string }) {
         <input className="input" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" aria-label="Subject" maxLength={200} />
       )}
       <textarea
-        className="input" rows={mode === "my_copy" ? 8 : 5} value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000}
+        className="input" rows={mode === "my_copy" ? 8 : 5} value={body} onChange={(e) => setBody(e.target.value)} maxLength={3000}
         aria-label={mode === "my_copy" ? "Email body" : "Guidance for Autopilot"}
         placeholder={mode === "my_copy" ? "Hi {{first_name}}, …" : "What to say, what to skip, the one thing to ask for."}
       />

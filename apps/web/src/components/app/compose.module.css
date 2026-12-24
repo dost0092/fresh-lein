@@ -24,9 +24,18 @@
 .field { display: grid; gap: 6px; min-width: 0; }
 .field > label, .label { font-size: 15px; font-weight: 550; }
 .field > small { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.field > small[data-bad] { color: var(--danger); }
+.field > small:global(.field-error), .field > small[data-bad] { color: var(--danger); }
 .fields :global(.input) { min-height: 44px; font-size: 16px; }
 .fields :global(.textarea) { min-height: 84px; font-size: 16px; line-height: 1.5; }
+.fields[data-next] { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
+.field label i { font-style: normal; font-weight: 400; color: var(--muted); }
+.field > .field { gap: 6px; }
+.tick { display: flex; align-items: center; gap: 9px; width: fit-content; min-height: 28px; font-size: 15px; color: var(--fg-2); cursor: pointer; }
+.tick input { width: 17px; height: 17px; margin: 0; accent-color: var(--signal); }
+.sizes { display: flex; flex-wrap: wrap; gap: 6px; }
+.sizes button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--c-r); background: var(--bg-2); color: var(--fg-2); font: inherit; font-size: 15px; cursor: pointer; }
+.sizes button:hover { border-color: var(--line-3); color: var(--fg); }
+.sizes button[aria-pressed="true"] { border-color: var(--signal); background: var(--signal); color: var(--signal-ink); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
 .site { position: relative; }
 .site input { width: 100%; padding-right: 44px; }
@@ -64,12 +73,19 @@
 /* The letter itself, written straight on the page. */
 .letter { border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg-2); box-shadow: 0 16px 30px -26px rgb(20 23 28 / .5); }
 .letter > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: baseline; padding: 0 22px; border-bottom: 1px solid var(--line); }
-.letter label { font-size: 15px; color: var(--muted); }
+.letter label, .from { font-size: 15px; color: var(--muted); }
 .letter :is(input, textarea) { width: 100%; padding: 13px 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 16px; }
 .letter > div:focus-within { box-shadow: inset 0 -2px var(--signal); } .letter :is(input, textarea):focus { outline: 0; }
 .letter > div.body { display: block; border: 0; }
 .letter textarea { display: block; padding: 18px 0 22px; line-height: 1.6; resize: vertical; field-sizing: content; min-height: 230px; }
 .letter :global(.field-error) { grid-column: 2; padding-bottom: 10px; }
+.name { padding: 13px 0; font-size: 16px; }
+.fact { white-space: pre-line; overflow-wrap: anywhere; }
+/* The same letter, read only, while the facts are filled in. */
+.live { border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg-2); box-shadow: 0 16px 30px -26px rgb(20 23 28 / .5); font-size: 16px; }
+.live > p { display: grid; grid-template-columns: 70px minmax(0, 1fr); margin: 0; padding: 12px 20px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.live > p > span { font-size: 15px; color: var(--muted); } .live b { font-weight: 550; }
+.live > div { padding: 18px 20px 22px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .under { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .letter > div.follow { padding-block: 14px; border-top: 1px solid var(--line); border-bottom: 0; font-size: 15px; }
 .follow > span { color: var(--muted); }

@@ -30,6 +30,12 @@
 .nav {
   display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1;
   overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; scroll-padding: 6px;
+  /* A soft edge appears only while there is more to scroll to. */
+  background:
+    linear-gradient(var(--bg-side) 40%, transparent) 0 0 / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--bg-side) 60%) 0 100% / 100% 28px no-repeat local,
+    linear-gradient(var(--line-2), transparent) 0 0 / 100% 8px no-repeat scroll,
+    linear-gradient(transparent, var(--line-2)) 0 100% / 100% 8px no-repeat scroll;
 }
 .group { height: 24px; justify-content: space-between; font-size: 14px; font-weight: 400; color: var(--muted); }
 .group > :global(.icon) { opacity: 0; transition: opacity .15s; }

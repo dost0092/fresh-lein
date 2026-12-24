@@ -6,8 +6,8 @@ import { mine, type Owner } from "./account";
 import { openReplyKeys, withReplyAccess } from "./billing";
 import { supabaseAdmin } from "./supabase/server";
 import { countryName } from "./markets";
-import { writingInstructions } from "./writing";
-import { ensureProviderProject } from "./providerProject";
+import { providerBrief } from "./providerBrief";
+import { describeCompany, ensureProviderProject } from "./providerProject";
 import { toStatus } from "./providerStatus";
 import { alertOps } from "./notify";
 import { PRICE_PER_EMAIL } from "./plans";
@@ -239,6 +239,26 @@ function launchKey(p: Proposal, scope: string): string {
 }
 
 /**
+ * How every email is written, from the email the client approved. The provider reviews a brief before it
+ * saves it. When it refuses ours, its own writer takes over and the team is told.
+ */
+async function setBrief(id: number, w: ReturnType<typeof providerBrief>["writing"], began: number) {
+  await explee.ownCopy(id).catch(() => {});
+  try { await explee.setWriting(id, w); }
+  catch (e) {
+    const status = e instanceof ProviderError ? e.status : 0;
+    if (status === 503 && Date.now() - began < 120_000) { await explee.setWriting(id, w); return; }
+    if (status !== 422) throw e;
+    // One of the two may still pass on its own.
+    const each = await Promise.allSettled([
+      explee.setWriting(id, { instructions: w.instructions }),
+      explee.setWriting(id, { followup_instructions: w.followup_instructions, language: w.language }),
+    ]);
+    if (each.some((r) => r.status === "rejected")) throw e;
+  }
+}
+
+/**
  * Creates the campaign and starts the search for people. Never fails over something optional:
  * writing rules, budget and setup steps fall back and are retried by the sync.
  * Budget is set once the campaign is sending (the provider refuses it before).
@@ -248,28 +268,23 @@ export async function launchCampaign(p: Proposal, o: LaunchOptions): Promise<{ c
   if (o.emailsLeft <= 0) throw new Error("You're out of emails. Add more to launch this campaign.");
   const pace = Math.max(5, Math.min(Math.floor(o.pace) || 40, 500));
 
+  const began = Date.now();
+  const brief = providerBrief(p, { company: o.sender?.company, sender: o.sender?.name, roomUrl: o.sender?.roomUrl });
   const projectId = o.project
     ? await ensureProviderProject(o.project.id, o.project.ownerEmail, {
-        business: p.offer || p.audienceSummary, customer: p.audienceSummary, geo: p.locations.join(", ") || "Worldwide",
+        business: brief.profile.description || p.audienceSummary, customer: p.audienceSummary, geo: brief.campaign.target_geography,
       })
     : await sendingProject(p);
+  // Before the campaign, because its search and its emails read the company profile.
+  if (o.project) {
+    const missed = await describeCompany(projectId, brief);
+    if (missed.length) await alertOps("Company details not saved at the provider", { provider_project: projectId, errors: missed.join(" | ") });
+  }
 
-  const campaign = await explee.createCampaign({
-    project_id: projectId,
-    name: p.name,
-    offer: p.offer || null,
-    customer_problem: p.audienceSummary || null,
-    target_role: p.targetTitles.join(", ") || null,
-    target_geography: p.locations.join(", ") || "Worldwide",
-    target_company_size: p.companySize && p.companySize !== "any" ? p.companySize : null,
-    positive_criteria: p.targetIndustries.length ? p.targetIndustries.map((i) => `Operates in ${i}`) : null,
-  }, launchKey(p, `${o.project?.id ?? "shared"}:${projectId}`));
+  const campaign = await explee.createCampaign({ project_id: projectId, ...brief.campaign }, launchKey(p, `${o.project?.id ?? "shared"}:${projectId}`));
 
-  // How every email is written: short, specific, plainly human. The provider's own writer is the fallback.
-  await explee.updateCopy(campaign.id, {
-    mode: "instructions",
-    body: writingInstructions({ goal: p.goal, senderName: o.sender?.name, company: o.sender?.company, offer: p.offer, proof: o.sender?.proof, roomUrl: o.sender?.roomUrl }),
-  }).catch((e) => console.error("[launch] writing rules not applied", e));
+  await setBrief(campaign.id, brief.writing, began)
+    .catch((e) => alertOps("Email brief not accepted: check the first email before approving", { campaign: campaign.id, error: (e as Error).message }));
 
   // Start = find the people. If the provider's own agent still holds the controls, take them back once.
   let started = await explee.startCampaign(campaign.id).then(() => true).catch((e) => e);

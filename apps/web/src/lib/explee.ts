@@ -24,7 +24,9 @@ async function call<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path
   if (!key) throw new Error("Sending is not connected yet.");
   const res = await fetch(`${BASE}${path}`, {
     method,
-    ...(path.startsWith("/search/") ? { signal: AbortSignal.timeout(14000), redirect: "error" as const } : {}),
+    ...(path.startsWith("/search/") ? { signal: AbortSignal.timeout(14000), redirect: "error" as const }
+      // It writes and checks a sample email before it answers.
+      : method === "PATCH" && body && typeof body === "object" && "instructions" in body ? { signal: AbortSignal.timeout(90_000) } : {}),
     headers: { "X-API-Key": key, "Content-Type": "application/json", ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
@@ -90,8 +92,13 @@ export type CollectedLead = { name?: string | null; first_name?: string | null; 
 
 export type CampaignCreate = {
   project_id: number; name: string; offer?: string | null; customer_problem?: string | null; target_role?: string | null;
-  target_geography?: string | null; target_company_size?: string | null; positive_criteria?: string[] | null; example_clients?: string[] | null;
+  target_geography?: string | null; target_company_size?: string | null; positive_criteria?: string[] | null; negative_criteria?: string[] | null; example_clients?: string[] | null;
 };
+
+/** Who a campaign looks for and what its emails are written from. */
+export type CampaignDefinition = { id: number; instructions?: string; followup_instructions?: string; language?: string };
+export type CompanyProfile = { company_name: string; description: string; industry: string; country: string; city: string; competitors: string[] };
+export type ReplyFact = { id: string; type: string; title: string; content: string };
 
 export type ExpleeCompany = {
   domain?: string | null; name?: string | null; description?: string | null; industry?: string | null; geo?: string | null; geo_city?: string | null;
@@ -149,6 +156,13 @@ export const explee = {
   projectBudget: (projectId: number) => call<{ project_id: number; daily_budget_usd: number | null }>("GET", `/autogtm/projects/${projectId}/budget`),
   setProjectBudget: (projectId: number, dailyUsd: number) => call<{ project_id: number; daily_budget_usd: number | null }>("PATCH", `/autogtm/projects/${projectId}/budget`, { daily_budget_usd: Math.round(dailyUsd) }),
 
+  // What the provider knows about the company: read by every search and every email
+  companyProfile: (projectId: number) => call<CompanyProfile>("GET", `/autogtm/projects/${projectId}/company`),
+  setCompanyProfile: (projectId: number, patch: Partial<CompanyProfile>) => call<CompanyProfile>("PATCH", `/autogtm/projects/${projectId}/company`, patch),
+  replyFacts: (projectId: number) => call<{ data: ReplyFact[] }>("GET", `/autogtm/projects/${projectId}/reply-facts`),
+  addReplyFact: (projectId: number, fact: Omit<ReplyFact, "id">) => call<ReplyFact>("POST", `/autogtm/projects/${projectId}/reply-facts`, fact),
+  setFollowUps: (projectId: number, followups: { max_touches: number; delay_days: number }) => call<unknown>("PATCH", `/autogtm/projects/${projectId}/email-sequence`, { followups }),
+
   // Campaigns
   listCampaigns: (projectId?: number) => call<{ campaigns: ExpleeCampaign[] }>("GET", `/autogtm/campaigns${projectId ? `?project_id=${projectId}` : ""}`),
   campaignStatus: (id: string | number) => call<SendState>("GET", `/autogtm/campaigns/${id}/status`),
@@ -165,6 +179,11 @@ export const explee = {
     call<{ steps: StepPerformance[] }>("GET", `/autogtm/campaigns/${id}/emails/performance?period=${period}`),
   getCopy: (id: string | number) => call<Copy>("GET", `/autogtm/campaigns/${id}/my-copy`),
   updateCopy: (id: string | number, copy: { subject?: string; body?: string; mode?: "instructions" | "my_copy" }) => call<Copy>("PATCH", `/autogtm/campaigns/${id}/my-copy`, copy),
+  /** A campaign that has never had its own first email follows the project's until this is called. */
+  ownCopy: (id: string | number) => call<Copy>("PUT", `/autogtm/campaigns/${id}/my-copy/source`, { source: "campaign" }),
+  getCampaign: (id: string | number) => call<CampaignDefinition>("GET", `/autogtm/campaigns/${id}`),
+  /** The briefs its emails are written from. The provider checks each one first, which can take over a minute. */
+  setWriting: (id: string | number, patch: { instructions?: string; followup_instructions?: string; language?: string }) => call<CampaignDefinition>("PATCH", `/autogtm/campaigns/${id}`, patch),
   previewEmail: (id: string | number) => call<{ emails: PreviewEmail[] }>("GET", `/autogtm/campaigns/${id}/my-copy/preview`),
   collectedLeads: (id: string | number, limit = 20) => call<{ data: CollectedLead[] }>("GET", `/autogtm/campaigns/${id}/collected-leads?limit=${limit}`),
 

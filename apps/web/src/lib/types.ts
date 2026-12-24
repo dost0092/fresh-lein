@@ -136,6 +136,20 @@ export type Proposal = {
   searchQuery: string;
   /** What the user offers this audience, in their words. */
   offer?: string;
+  /** What is hard for them today, or why they would say yes. */
+  problem?: string;
+  /** True facts the emails may quote. */
+  proof?: string;
+  /** They told us they have nothing to quote yet. */
+  noProof?: boolean;
+  /** Fundraising only: used to find investors, never put in the first email. */
+  amount?: string;
+  /** What marks a good match, from the scan. */
+  signals?: string[];
+  /** Names of companies they'd love to win. */
+  examples?: string[];
+  /** Who to leave out. */
+  avoid?: string[];
   estimatedContacts?: number;
   emailPlan: { day: number; angle: string }[];
   /** Only when a sample exists; on the live path each email is written per person after approval. */

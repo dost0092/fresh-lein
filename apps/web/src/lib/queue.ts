@@ -7,6 +7,8 @@ import { launchCampaign } from "./data";
 import { productDomain } from "./productDomain";
 import { hasExplee } from "./explee";
 import { alertAdmin } from "./notify";
+import { missingFacts, missingMail } from "./facts";
+import { goalIds, type OutreachGoal } from "./outreach";
 import { isPlan, PLANS } from "./plans";
 import { SETUP_HOURS, type Intake } from "./setup";
 import { supabaseAdmin } from "./supabase/server";
@@ -35,15 +37,29 @@ export function cleanProposal(raw: unknown): Proposal {
     targetTitles: strs(p.targetTitles, 12, 80),
     targetIndustries: strs(p.targetIndustries, 12, 80),
     locations: strs(p.locations, 12, 80),
-    companySize: str(p.companySize, 60) || undefined,
+    companySize: str(p.companySize, 100) || undefined,
     searchQuery: str(p.searchQuery, 600),
     offer: str(p.offer, 1200),
+    problem: str(p.problem, 800) || undefined,
+    proof: str(p.proof, 800) || undefined,
+    noProof: p.noProof === true || undefined,
+    amount: str(p.amount, 60) || undefined,
+    signals: strs(p.signals, 12, 200),
+    examples: strs(p.examples, 20, 120),
+    avoid: strs(p.avoid, 12, 200),
     estimatedContacts: typeof p.estimatedContacts === "number" && Number.isFinite(p.estimatedContacts) ? Math.max(0, Math.round(p.estimatedContacts)) : undefined,
     emailPlan: (Array.isArray(p.emailPlan) ? p.emailPlan : []).slice(0, 6).map((e: { day?: unknown; angle?: unknown }) => ({ day: Math.max(0, Math.min(90, Number(e?.day) || 0)), angle: str(e?.angle, 1500) })),
     sampleFirstEmail: first && str(first.body, 3000) ? { subject: str(first.subject, 200), body: str(first.body, 3000) } : undefined,
     dailyBudgetUsd: 0,
     dealRoomUrl: /^https:\/\//.test(str(p.dealRoomUrl, 400)) ? str(p.dealRoomUrl, 400) : undefined,
   };
+}
+
+/** Which set of questions they answered. A goal the page didn't name is read from the campaign itself. */
+function goalFor(goal: Goal, said: string): OutreachGoal {
+  const known = goalIds.find((id) => id === said);
+  const fits: Record<Goal, OutreachGoal[]> = { investors: ["raise"], buyers: ["re_buyers"], partners: ["partners", "re_partners"], customers: ["customers", "b2b"], hiring: ["customers"] };
+  return known && fits[goal].includes(known) ? known : fits[goal][0];
 }
 
 export type Refusal = { error: string; status: number; upgrade?: boolean };
@@ -57,8 +73,19 @@ export async function submitCampaign(user: { id: string; email?: string | null }
   const d = (input.details && typeof input.details === "object" ? input.details : {}) as Record<string, unknown>;
   if (isClosedDomain(productDomain(str(d.website, 300)))) return { error: CLOSED_MESSAGE, status: 403 };
   if (!proposal.name) return { error: "Give the campaign a name.", status: 400 };
-  if (proposal.audienceSummary.length < 3) return { error: "Say who you want to reach.", status: 400 };
-  if ((proposal.offer ?? "").length < 8) return { error: "Say what you offer, in a sentence.", status: 400 };
+  // Older screens and saved tabs don't ask for the facts a campaign needs.
+  if (!str(d.goal, 20)) return { error: "Start this from New campaign. It asks for the few facts we need to find the right people.", status: 400 };
+  // The page asks for all of these; this is for anything that skips the page.
+  const mail = proposal.sampleFirstEmail;
+  const sender = str(d.sender, 80), company = str(d.company, 80);
+  const lacks = Object.values({
+    ...missingFacts(goalFor(proposal.goal, str(d.goal, 20)), {
+      company, audience: proposal.audienceSummary, titles: proposal.targetTitles, size: proposal.companySize ?? "", offer: proposal.offer ?? "",
+      amount: proposal.amount ?? "", problem: proposal.problem ?? "", proof: proposal.proof ?? "", noProof: Boolean(proposal.noProof), sender,
+    }),
+    ...missingMail(mail?.subject ?? "", mail?.body ?? ""),
+  })[0];
+  if (lacks) return { error: lacks, status: 400 };
 
   const projectId = str(input.projectId, 64);
   if (projectId && !isRecordId(projectId)) return { error: "That project isn't in your workspace.", status: 404 };
@@ -86,9 +113,10 @@ export async function submitCampaign(user: { id: string; email?: string | null }
   const dueAt = new Date(now.getTime() + SETUP_HOURS * 3_600_000).toISOString();
   const pace = Math.max(5, Math.min(Math.floor(Number(input.pace)) || 30, 100));
   const brief: Intake = {
+    company,
     text: str(d.text, 3000), website: str(d.website, 300), market: str(d.market, 80), kind: str(d.kind, 60),
-    audience: proposal.audienceSummary, problem: str(d.problem, 800), offer: proposal.offer,
-    sender: str(d.sender, 80) || project?.sender_name || prof?.name || "", email: user.email ?? "",
+    audience: proposal.audienceSummary, problem: proposal.problem, offer: proposal.offer,
+    sender: sender || project?.sender_name || prof?.name || "", email: user.email ?? "",
     submittedAt: now.toISOString(), dueAt,
   };
   const { data, error } = await db.from("campaigns").insert({
@@ -100,7 +128,7 @@ export async function submitCampaign(user: { id: string; email?: string | null }
   const at = new Date(dueAt).toLocaleString("en-US", { timeZone: BOOKING.hostTz, weekday: "short", hour: "numeric", minute: "2-digit" });
   await alertAdmin(`New campaign, start it by ${at}`, {
     Campaign: proposal.name, Client: [prof?.name, user.email].filter(Boolean).join(", "), Company: prof?.company ?? "", Website: brief.website ?? "",
-    Goal: brief.kind ?? "", "Who to reach": proposal.audienceSummary, Where: brief.market ?? "", Offer: (proposal.offer ?? "").slice(0, 400),
+    Goal: brief.kind ?? "", "Who to reach": proposal.audienceSummary, Where: brief.market ?? "", Offer: (proposal.offer ?? "").slice(0, 400), Problem: (proposal.problem ?? "").slice(0, 300), Proof: (proposal.proof ?? "").slice(0, 300),
     "First email": proposal.sampleFirstEmail?.subject ?? "", "Emails a day": String(pace), Account: `${plan.name} plan, ${balance.toLocaleString("en-US")} emails left`,
   }, { path: `/app/admin#campaign-${data.id}`, replyTo: user.email ?? "" });
   return { id: String(data.id), dueAt };
@@ -160,9 +188,9 @@ export async function launchRow(row: Row): Promise<{ ok: true; providerId: strin
     ]);
     const p = row.proposal!;
     const budget = dailyBudgetUsd(row.daily_pace, emailsLeft);
-    const done = await launchCampaign({ ...p, dailyBudgetUsd: budget, searchQuery: p.searchQuery || p.audienceSummary }, {
+    const done = await launchCampaign({ ...p, problem: p.problem || row.brief?.problem, dailyBudgetUsd: budget, searchQuery: p.searchQuery || p.audienceSummary }, {
       pace: row.daily_pace, emailsLeft, dailyBudgetUsd: budget,
-      sender: { name: row.brief?.sender || project?.sender_name || prof?.name || "", company: project?.name || prof?.company || "", roomUrl: p.dealRoomUrl },
+      sender: { name: row.brief?.sender || project?.sender_name || prof?.name || "", company: row.brief?.company || project?.name || prof?.company || "", roomUrl: p.dealRoomUrl },
       project: project ? { id: project.id, ownerId: row.owner_id, ownerEmail: prof?.email ?? "" } : null,
     });
     const { error } = await db.from("campaigns").update({ provider_campaign_id: done.campaignId, daily_pace: done.pace, daily_budget_usd: budget }).eq("id", row.id);

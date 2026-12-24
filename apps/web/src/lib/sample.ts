@@ -27,37 +27,37 @@ type Row = {
 
 const ROWS: Row[] = [
   { c: "clinics", name: "Priya Nair", title: "Practice Owner", company: "Maple Row Dental", host: "maplerow", days: 0, hours: 1, sentiment: "interested", needs: true,
-    subject: "Missed appointments at Maple Row", sent: "Hi Priya,\n\nWhen a patient misses a visit at Maple Row, does someone call them back by hand? Northstar texts them and offers the next open slot.\n\nCould I show you how it works?",
+    subject: "Northstar x Maple Row Dental", sent: "Hi Priya,\n\nWhen a patient misses a visit at Maple Row, does someone call them back by hand? Northstar texts them and offers the next open slot.\n\nCould I show you how it works?",
     body: "Hi, yes, our front desk does it by hand and it eats up Monday mornings.\n\nCould we do a short call on Thursday? I'd like our office manager to join.",
     draft: "Hi Priya,\n\nThursday works. Would 10:00 or 14:30 suit you and your office manager? I'll show you what a patient sees after a missed visit, then how your desk confirms the new slot.\n\nIt takes about 20 minutes." },
   { c: "freight", name: "Marcus Hale", title: "VP of Finance", company: "Blue Harbor Freight", host: "blueharbor", days: 0, hours: 4, sentiment: "question", needs: true,
-    subject: "Freight invoices at Blue Harbor", sent: "Hi Marcus,\n\nDoes your team still check carrier invoices against rate sheets by hand? We flag the mismatches before you pay.\n\nWould a sample report be useful?",
+    subject: "Northstar x Blue Harbor Freight", sent: "Hi Marcus,\n\nDoes your team still check carrier invoices against rate sheets by hand? We flag the mismatches before you pay.\n\nWould a sample report be useful?",
     body: "Possibly. How do you handle fuel surcharges? They change weekly for us, and that is where most of the errors come from.",
     draft: "Hi Marcus,\n\nYou can load a new surcharge table each week, and every invoice is checked against the table for its ship date. Anything outside it is flagged with the line and the difference.\n\nShall I send a sample report with surcharges included?" },
   { c: "seed", name: "Lena Fischer", title: "Partner", company: "Orchard Lane Ventures", host: "orchardlane", days: 1, sentiment: "interested", stage: "Hot", needs: true,
-    subject: "Scheduling for independent clinics", sent: "Hi Lena,\n\nYou've written about software for independent clinics. We help them fill missed appointments.\n\nMay I send you a short deck?",
+    subject: "Northstar x Orchard Lane Ventures", sent: "Hi Lena,\n\nYou've written about software for independent clinics. We help them fill missed appointments.\n\nMay I send you a short deck?",
     body: "Please do. I'm most interested in how a clinic finds you and how long setup takes.",
     draft: "Hi Lena,\n\nI'll share the deck in this thread. Slides 4 and 5 cover how clinics find us and what the first week of setup looks like.\n\nIf it's a fit, are you free for a call next week?" },
   { c: "clinics", name: "Tom Becker", title: "Operations Director", company: "Harbor Smile Group", host: "harborsmile", days: 2, sentiment: "interested", stage: "Call booked",
-    subject: "Open slots across your clinics", sent: "Hi Tom,\n\nWith several clinics, how do you see which ones have open slots this week?\n\nCould I show you a one-page view?",
+    subject: "Northstar x Harbor Smile Group", sent: "Hi Tom,\n\nWith several clinics, how do you see which ones have open slots this week?\n\nCould I show you a one-page view?",
     body: "That would help. I booked the Tuesday slot. Please have an example with more than one location." },
   { c: "freight", name: "Aisha Bello", title: "Head of Accounts Payable", company: "Summit Lane Logistics", host: "summitlane", days: 3, sentiment: "interested", stage: "Demo",
-    subject: "Carrier invoices at Summit Lane", sent: "Hi Aisha,\n\nHow many carrier invoices does your team check by hand each month?\n\nI can show you which checks are easy to automate.",
+    subject: "Northstar x Summit Lane Logistics", sent: "Hi Aisha,\n\nHow many carrier invoices does your team check by hand each month?\n\nI can show you which checks are easy to automate.",
     body: "Thanks for the walkthrough. I've shared it with our controller. Can you send the security questionnaire?" },
   { c: "referrals", name: "Elena Cruz", title: "Founder", company: "Elm & Finch Studio", host: "elmfinch", days: 4, sentiment: "interested", stage: "Won",
-    subject: "Referring dental clients", sent: "Hi Elena,\n\nYour studio builds sites for dental practices. When a client asks about bookings, could you introduce us? We'd do the same for you.",
+    subject: "Northstar x Elm & Finch Studio", sent: "Hi Elena,\n\nYour studio builds sites for dental practices. When a client asks about bookings, could you introduce us? We'd do the same for you.",
     body: "Happy to. I have two clients who asked about this last month, so let's start with those." },
   { c: "clinics", name: "Grace Lin", title: "Office Manager", company: "Cedar Street Dental", host: "cedarstreet", days: 5, sentiment: "question",
-    subject: "Missed visits at Cedar Street", sent: "Hi Grace,\n\nWho follows up when a patient misses a visit at Cedar Street?\n\nWe send the text and offer a new time.",
+    subject: "Northstar x Cedar Street Dental", sent: "Hi Grace,\n\nWho follows up when a patient misses a visit at Cedar Street?\n\nWe send the text and offer a new time.",
     body: "Does it work with the booking system we already use, or would we need to switch?" },
   { c: "seed", name: "Omar Said", title: "Angel Investor", company: "Said Holdings", host: "saidholdings", days: 6, sentiment: "interested",
-    subject: "A tool for clinic front desks", sent: "Hi Omar,\n\nYou've backed two healthcare operators. We build software for clinic front desks.\n\nWould you like the one-page summary?",
+    subject: "Northstar x Said Holdings", sent: "Hi Omar,\n\nYou've backed two healthcare operators. We build software for clinic front desks.\n\nWould you like the one-page summary?",
     body: "Yes, send the summary. I can give you my view by the end of the week." },
   { c: "freight", name: "Daniel Osei", title: "Controller", company: "Red Pine Carriers", host: "redpine", days: 8, sentiment: "not_now",
-    subject: "Invoice checks at Red Pine", sent: "Hi Daniel,\n\nDo invoice errors reach you before or after payment?\n\nI can show you how to catch them earlier.",
+    subject: "Northstar x Red Pine Carriers", sent: "Hi Daniel,\n\nDo invoice errors reach you before or after payment?\n\nI can show you how to catch them earlier.",
     body: "We're changing accounting systems until spring. Please ask me again in April." },
   { c: "clinics", name: "Sofia Marin", title: "Practice Owner", company: "Willow Park Dental", host: "willowpark", days: 11, sentiment: "not_now",
-    subject: "Missed appointments at Willow Park", sent: "Hi Sofia,\n\nHow does Willow Park fill a slot when someone cancels the same day?",
+    subject: "Northstar x Willow Park Dental", sent: "Hi Sofia,\n\nHow does Willow Park fill a slot when someone cancels the same day?",
     body: "We keep a waiting list and it works well for us. Thanks for asking." },
 ];
 
@@ -98,7 +98,7 @@ function proposal(key: Key): Proposal {
   return {
     brief: `Reach ${x.audience.charAt(0).toLowerCase()}${x.audience.slice(1)}.`, name: NAMES[key], goal: key === "seed" ? "investors" : key === "referrals" ? "partners" : "customers",
     audienceSummary: x.audience, targetTitles: x.titles, targetIndustries: x.industries, locations: [x.where], searchQuery: x.audience, offer: x.offer,
-    emailPlan: [{ day: 1, angle: "Ask one question about how they do it today." }, { day: 4, angle: "Offer an example they can look at in two minutes." }, { day: 9, angle: "Ask whether someone else looks after this." }],
+    emailPlan: [{ day: 1, angle: "Ask one question about how they do it today." }, { day: 5, angle: "Offer an example they can look at in two minutes." }, { day: 9, angle: "Ask whether someone else looks after this." }],
     sampleFirstEmail: first ?? { subject: "", body: "" }, dailyBudgetUsd: 0,
   };
 }
@@ -139,8 +139,8 @@ const REVIEW: { people: Person[]; emails: { to: string; subject: string; body: s
     { name: "Yusuf Demir", title: "Founder", company: "Lantern Hiring", location: "Leeds" },
   ],
   emails: [
-    { to: "Jo Stone", subject: "Interview notes at Pine Search", body: "Hi Jo,\n\nHow do you combine notes when two people interview the same candidate? We turn them into one summary your client can read.\n\nCould I send you an example?" },
-    { to: "Callum Reid", subject: "Shortlists at Northgate", body: "Hi Callum,\n\nHow long does it take your team to write up a shortlist after the last interview?\n\nI can show you a faster way to do it." },
+    { to: "Jo Stone", subject: "Northstar x Pine Search", body: "Hi Jo,\n\nHow do you combine notes when two people interview the same candidate? We turn them into one summary your client can read.\n\nCould I send you an example?" },
+    { to: "Callum Reid", subject: "Northstar x Northgate Talent", body: "Hi Callum,\n\nHow long does it take your team to write up a shortlist after the last interview?\n\nI can show you a faster way to do it." },
   ],
 };
 

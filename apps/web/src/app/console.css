@@ -43,6 +43,10 @@ body:has([data-fresh-console]) {
   --list-padding:10px; --list-height:60px; --page-spacing:28px; --page-max:1180px;
 }
 [data-workspace] { --nav-height:34px; }
+/* Laptops: tighter rows, so every page stays in view. */
+@media(max-height:860px) { [data-workspace] { --nav-height:30px; } }
+@media(max-height:780px) { [data-workspace] { --nav-height:27px; } }
+@media(max-height:740px) { [data-workspace] { --nav-height:25px; } }
 .workspace-skip { position:fixed; top:-100px; left:12px; padding:10px 16px; z-index:1000; color:var(--signal-ink); background:var(--signal); border-radius:var(--r-sm); }
 .workspace-skip:focus { top:10px; }
 [data-workspace] :where(input,textarea,select,progress) { accent-color:var(--signal); }

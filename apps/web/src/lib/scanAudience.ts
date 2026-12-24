@@ -72,6 +72,12 @@ export function inferAudience(facts: SiteFacts, geography: string): Analysis {
   return plan(seller.category, offer, groups);
 }
 
+/** "Calendly.com" is "Calendly" when that is how the site speaks of itself. Booking.com stays Booking.com. */
+export function brandName(a: Pick<Analysis, "product" | "oneLiner">) {
+  const bare = a.product.replace(/\.[a-z]{2,6}$/i, "");
+  return bare !== a.product && a.oneLiner.toLowerCase().includes(bare.toLowerCase()) && !a.oneLiner.toLowerCase().includes(a.product.toLowerCase()) ? bare : a.product;
+}
+
 export function draftFor(a: Analysis, seg: Segment, person?: Person | null, company?: { name: string } | null): Email {
   const angle: Angle = seg.angle ?? {
     subject: a.product + " for " + seg.name.toLowerCase(),
@@ -81,8 +87,8 @@ export function draftFor(a: Analysis, seg: Segment, person?: Person | null, comp
   const intro = a.oneLiner.replace(/[.!?]+$/, "") + ".";
   return {
     to: person ? [person.first, person.initial && person.initial + "."].filter(Boolean).join(" ") : [seg.titles[0], company?.name].filter(Boolean).join(" · "),
-    subject: angle.subject,
-    body: ["Hi " + (person?.first || "there") + ",", angle.opening, intro, angle.ask, "{Your name}"].join("\n\n"),
+    subject: `${brandName(a)} x ${person?.company || company?.name || "their company"}`,
+    body: ["Hi " + (person?.first || "there") + ",", [angle.opening, intro].join(" "), angle.ask, "{Your name}"].join("\n\n"),
     why: [seg.name, seg.pain],
   };
 }
