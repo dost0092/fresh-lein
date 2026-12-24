@@ -1,7 +1,10 @@
 import "server-only";
 
 import { balanceOf, dailyBudgetUsd } from "./billing";
+import { CLOSED_MESSAGE, isClosedDomain } from "./closedDomains";
+import { BOOKING } from "./booking";
 import { launchCampaign } from "./data";
+import { productDomain } from "./productDomain";
 import { hasExplee } from "./explee";
 import { alertAdmin } from "./notify";
 import { isPlan, PLANS } from "./plans";
@@ -52,6 +55,7 @@ export async function submitCampaign(user: { id: string; email?: string | null }
   if (!db) return { error: "Accounts aren't connected on this server.", status: 503 };
   const proposal = cleanProposal(input.proposal);
   const d = (input.details && typeof input.details === "object" ? input.details : {}) as Record<string, unknown>;
+  if (isClosedDomain(productDomain(str(d.website, 300)))) return { error: CLOSED_MESSAGE, status: 403 };
   if (!proposal.name) return { error: "Give the campaign a name.", status: 400 };
   if (proposal.audienceSummary.length < 3) return { error: "Say who you want to reach.", status: 400 };
   if ((proposal.offer ?? "").length < 8) return { error: "Say what you offer, in a sentence.", status: 400 };
@@ -93,7 +97,12 @@ export async function submitCampaign(user: { id: string; email?: string | null }
     autopilot: input.autopilot !== false, demo: false, approved_at: now.toISOString(),
   }).select("id").single();
   if (error) { console.error("[queue] submit failed", error.message); return { error: "Couldn't save the campaign. Your brief is still here: try again.", status: 500 }; }
-  await alertAdmin("New campaign to set up", { Campaign: proposal.name, Client: user.email ?? "", Due: dueAt });
+  const at = new Date(dueAt).toLocaleString("en-US", { timeZone: BOOKING.hostTz, weekday: "short", hour: "numeric", minute: "2-digit" });
+  await alertAdmin(`New campaign, start it by ${at}`, {
+    Campaign: proposal.name, Client: [prof?.name, user.email].filter(Boolean).join(", "), Company: prof?.company ?? "", Website: brief.website ?? "",
+    Goal: brief.kind ?? "", "Who to reach": proposal.audienceSummary, Where: brief.market ?? "", Offer: (proposal.offer ?? "").slice(0, 400),
+    "First email": proposal.sampleFirstEmail?.subject ?? "", "Emails a day": String(pace), Account: `${plan.name} plan, ${balance.toLocaleString("en-US")} emails left`,
+  }, { path: `/app/admin#campaign-${data.id}`, replyTo: user.email ?? "" });
   return { id: String(data.id), dueAt };
 }
 

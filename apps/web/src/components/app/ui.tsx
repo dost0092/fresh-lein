@@ -21,8 +21,8 @@ export function DemoBanner({ show, spaced, always }: { show: boolean; /** For pa
 }
 
 const STATUS: Record<CampaignStatus, [TagTone, string]> = {
-  queued: ["warn", "In our queue"],
-  setup: ["warn", "Setting up"],
+  queued: ["warn", "Warming up"],
+  setup: ["warn", "Warming up"],
   active: ["ok", "Live"],
   launching: ["neutral", "Finding leads"],
   review: ["warn", "Needs your approval"],
@@ -90,7 +90,7 @@ export function timeAgo(iso: string) {
 }
 
 export function pct(a: number, b: number) {
-  return b > 0 ? `${((a / b) * 100).toFixed(1)}%` : "—";
+  return b > 0 ? `${((a / b) * 100).toFixed(1)}%` : "None yet";
 }
 
 export function downloadFile(name: string, content: string, type = "text/csv") {

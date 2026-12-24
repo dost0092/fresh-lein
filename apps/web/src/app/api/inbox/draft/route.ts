@@ -1,3 +1,6 @@
+import { owner, owns } from "@/lib/account";
+import { canOpenReply } from "@/lib/billing";
+import { explee, hasExplee } from "@/lib/explee";
 import { bookingLink } from "@/lib/notify";
 import { currentUser, supabaseAdmin } from "@/lib/supabase/server";
 import { newToken } from "@/lib/roomsServer";
@@ -64,9 +67,22 @@ function draftFor(r: Reply, sender: string, offer: string, cal: string, room = "
   }
 }
 
+/** The answer written from the whole conversation. Empty when there isn’t one, or the thread isn’t theirs to read. */
+async function suggested(r: Reply): Promise<string> {
+  if (!hasExplee() || !r.campaignId || !r.personId) return "";
+  try {
+    const o = await owner();
+    if (o === "signed-out" || !owns(o, r.campaignId)) return "";
+    if (o && !(await canOpenReply(o.userId, r.campaignId, r.personId))) return "";
+    return (await explee.replyDraft(r.campaignId, r.personId)).body_text?.trim() ?? "";
+  } catch { return ""; }
+}
+
 export async function POST(req: Request) {
   const { reply, profile = "" } = (await req.json()) as { reply: Reply; profile?: string };
   if (!reply?.body) return Response.json({ error: "Missing reply." }, { status: 400 });
+  const written = await suggested(reply);
+  if (written) return Response.json({ draft: humanize(written) });
   const sender = /^Name:\s*(.+)$/m.exec(profile)?.[1]?.trim().split(/\s+/)[0] ?? "";
   const offer = (/^What they offer:\s*(.+)$/m.exec(profile)?.[1]?.trim() ?? "").split(/(?<=\.)\s/)[0].slice(0, 160);
   const { user } = await currentUser().catch(() => ({ user: null }));

@@ -100,7 +100,7 @@ function useSteps(replies: number, open: boolean): Step[] {
     },
     {
       id: "launch", icon: "send", title: "Launch campaign",
-      line: "Say yes once. We set it up within 1 day, then it runs.",
+      line: "Say yes once. It starts in about an hour, then runs by itself.",
       give: "A pace: how many emails a day. Start around 30.",
       does: ["Sends from warmed inboxes, spread through the day", "Follows up twice, a few days apart, with something new to say", "Stops for anyone who replies or opts out, and when your emails run out"],
       get: "Replies, without the daily grind.",

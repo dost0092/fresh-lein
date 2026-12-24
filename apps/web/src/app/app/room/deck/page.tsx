@@ -1,6 +1,6 @@
 "use client";
 
-import { PageTitle } from "@/components/app/Sheet";
+import { Blank, PageTitle, Panel, Sheet } from "@/components/app/Sheet";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -275,12 +275,11 @@ function DeckBuilder() {
   if (!roomId && !noRoom) return <div className={s.loading}><Icon name="loader" size="md" className="spin" /></div>;
   if (!roomId) {
     return (
-      <div className={s.noRoom}>
-        <Icon name="slides" size="lg" />
-        <h1>Sign in to build a deck</h1>
-        <p>It saves to your data room, ready to share.</p>
-        <Link href="/login?next=/app/room/deck" className="btn btn-signal">Sign in</Link>
-      </div>
+      <Sheet title="Deck builder" sub="It saves to your data room, ready to share.">
+        <Panel>
+          <Blank photo="oak" icon="slides" title="Sign in to build a deck" actions={<Link href="/login?next=/app/room/deck" className="btn btn-primary btn-sm">Sign in</Link>} />
+        </Panel>
+      </Sheet>
     );
   }
   if (loading) return <div className={s.loading}><Icon name="loader" size="md" className="spin" /></div>;

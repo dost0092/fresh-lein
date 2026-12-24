@@ -1,3 +1,2 @@
-.mark { flex: none; display: grid; justify-items: center; width: 26px; height: 42px; }
-.mark img { display: block; width: auto; height: 42px; }
-.mark[data-off] { opacity: .5; filter: grayscale(.7); }
+.mark { --w: 34px; flex: none; display: grid; place-items: center; width: 34px; }
+.mark[data-off] { opacity: .55; filter: grayscale(.8); }

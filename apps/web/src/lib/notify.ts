@@ -81,20 +81,21 @@ export async function notifyReply(e: ReplyEvent, opts: { test?: boolean; only?: 
 
 /**
  * Emails the team when a client needs something from them (a campaign to set up, a plan request).
- * Uses the same form-to-email service as demo requests, and Slack when it's set. Carries only
- * a name and an address; the details stay in the admin dashboard. Never throws, never blocks for long.
+ * Uses the same form-to-email service as demo requests, and Slack when it's set. Replying to the
+ * email writes to the client. Never throws, never blocks for long.
  */
-export async function alertAdmin(title: string, detail: Record<string, string> = {}) {
+export async function alertAdmin(title: string, all: Record<string, string> = {}, { path = "/app/admin", replyTo = "" } = {}) {
+  const detail = Object.fromEntries(Object.entries(all).filter(([, v]) => v.trim()));
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
   const slack = process.env.FRESHLIEN_OPS_SLACK_WEBHOOK;
   const jobs: Promise<unknown>[] = [];
-  if (slack) jobs.push(post(slack, { text: `${title}\n${Object.entries(detail).map(([k, v]) => `• ${k}: ${v}`).join("\n")}\n${site}/app/admin` }));
+  if (slack) jobs.push(post(slack, { text: `${title}\n${Object.entries(detail).map(([k, v]) => `• ${k}: ${v}`).join("\n")}\n${site}${path}` }));
   // Only the live site writes to the real inbox; previews and local runs stay quiet.
   if (process.env.VERCEL_ENV === "production" && site) {
     jobs.push(fetch(`https://formsubmit.co/ajax/${BOOKING.hostEmail}`, {
       method: "POST", signal: AbortSignal.timeout(6000),
       headers: { "Content-Type": "application/json", Accept: "application/json", Origin: site, Referer: `${site}/` },
-      body: JSON.stringify({ _subject: `FreshLien: ${title}`, _template: "table", _captcha: "false", ...detail, Dashboard: `${site}/app/admin` }),
+      body: JSON.stringify({ _subject: `FreshLien: ${title}`, _template: "table", _captcha: "false", ...(replyTo ? { _replyto: replyTo } : {}), ...detail, "Open it": `${site}${path}` }),
     }).then(async (r) => { if (!r.ok) console.error("[alert] email not sent", r.status, (await r.text()).slice(0, 200)); }));
   }
   await Promise.all(jobs.map((j) => j.catch((e) => console.error("[alert]", (e as Error).message))));

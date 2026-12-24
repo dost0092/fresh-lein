@@ -1,20 +1,20 @@
 "use client";
 
-import { Overview as Cards } from "@/components/app/Overview";
-
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, timeAgo } from "@/components/app/ui";
 import { AreaChart } from "@/components/ui/charts";
 import { InlineError, Skeleton, StatusDot, Tag, useToast, type Tone } from "@/components/ui/kit";
-import { Blank, Find, Field, Figures, Panel, Section, Sheet, Tiles, sheet } from "@/components/app/Sheet";
+import { Blank, Find, Field, Figures, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
 import { useSetup } from "@/components/app/useSetup";
 import type { SendingOverview } from "@/lib/sending";
 import type { Analytics } from "@/lib/types";
 import { sampleFor } from "@/lib/sample";
 import { SAMPLE_EVENT, accountIsEmpty, sampleHidden } from "@/lib/sampleClient";
 import { sampleSending } from "@/lib/sampleRoom";
+import { Stamp } from "@/components/post/Post";
 import s from "@/components/app/app.module.css";
+import p from "@/components/app/sending.module.css";
 
 type Overview = { operator: boolean; data?: SendingOverview; demo?: boolean; error?: string };
 type Blocked = { kind: "email" | "domain"; value: string; created_at: string };
@@ -105,7 +105,8 @@ export default function SendingPage() {
   }
 
   const d = o?.data;
-  const operator = o?.operator !== false;
+  // Money and mailbox detail belong to whoever runs the account, never to a client.
+  const operator = o !== null && o.operator !== false;
   const chart = (d?.usage ?? []).map((u) => ({ x: u.date, label: new Date(`${u.date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }), emails: u.emails_sent }));
 
   const matches = (blocked ?? []).filter(row => row.value.toLowerCase().includes(query.trim().toLowerCase()));
@@ -139,14 +140,35 @@ export default function SendingPage() {
   );
 
   return (
-    <Sheet title="Sending" sub="How your emails go out, and who we never email.">
+    <Sheet title="Sending" sub="How your emails go out, and who never gets one.">
       <DemoBanner show={Boolean(o?.demo)} />
+
+      <section className={p.status} aria-live="polite">
+        <Stamp name="mailboxes" />
+        <div>
+          <h2>{setup.loading ? "Checking your mailboxes" : setup.tag}</h2>
+          <p>{setup.loading ? "One moment." : setup.text}</p>
+        </div>
+      </section>
+
+      <Section title="Never email these" id="do-not-contact" note={blocked?.length ? undefined : "competitors, clients, anyone who said no"}>
+        {blockedPanel}
+      </Section>
+
+      <Section title="What we do for you">
+        <dl className={p.rules}>
+          <div><dt>Not from your inbox</dt><dd>We send from separate addresses and warm them up first. Your own stays clean.</dd></div>
+          <div><dt>A few a day</dt><dd>You pick how many. It stops when your emails run out.</dd></div>
+          <div><dt>Two follow-ups, then quiet</dt><dd>A reply ends it sooner.</dd></div>
+          <div><dt>No means no</dt><dd>Someone who unsubscribes never hears from you again.</dd></div>
+        </dl>
+      </Section>
 
       {operator && (o?.error && /isn.t connected/.test(o.error) ? (
         <Panel><Blank icon="mail" title="No sending account yet">You set campaigns up by hand for now. Once the sending key is on the server, your balance and mailboxes show up here.</Blank></Panel>
       ) : o?.error ? <InlineError title="Couldn’t load sending" onRetry={load}>{o.error}</InlineError> : (
         <>
-          <Section title="Account" note="last 30 days">
+          <Section title="Sending account" note="only admins see this">
             <Panel>
               <Figures items={[
                 { label: "Balance", value: d ? money(d.balanceUsd) : <Skeleton w={80} h={22} />, hint: d ? (d.sendStatus === "ok" ? "Sending normally" : d.sendStatus === "no_funds" ? "Top up to keep sending" : "Add a card to keep sending") : "" },
@@ -177,7 +199,7 @@ export default function SendingPage() {
                           <tr key={m.email}>
                             <td><div className={s.cellMain}>{m.email}</div><div className={s.cellSub}>{m.kind === "own" ? "Your domain" : "Shared pool"}{m.ready_on ? ` · full volume ${new Date(m.ready_on).toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : ""}</div></td>
                             <td><StatusDot tone={tone} label={label} pulse={m.status === "sending"} /></td>
-                            <td className={sheet.r}><div className={s.cellMain}>{m.daily_limit ?? "—"}</div>{m.emails_sent_14d != null && <div className={s.cellSub}>{m.emails_sent_14d.toLocaleString()} in 14d</div>}</td>
+                            <td className={sheet.r}><div className={s.cellMain}>{m.daily_limit ?? "Not set"}</div>{m.emails_sent_14d != null && <div className={s.cellSub}>{m.emails_sent_14d.toLocaleString()} in 14d</div>}</td>
                           </tr>
                         );
                       })}
@@ -206,29 +228,6 @@ export default function SendingPage() {
         </>
       ))}
 
-      {!operator && <Section title="Mailboxes">
-        <Panel><Field label="Your sending mailboxes" help={setup.text}>{setup.loading ? <Skeleton w={84} h={20} /> : <Tag tone={setup.tone}>{setup.tag}</Tag>}</Field></Panel>
-      </Section>}
-
-      <Section title="How your emails go out">
-        <Tiles min={230} items={[
-          { icon: "mail-check", tone: "ok", title: "Not from your inbox", text: "We use separate addresses, warmed up first. Yours stays clean." },
-          { icon: "budget", title: "A few a day", text: "Never a blast. It stops when your emails run out." },
-          { icon: "followup", title: "Two follow-ups, then quiet", text: "A reply ends it sooner." },
-          { icon: "shield", tone: "signal", title: "No means no", text: "Unsubscribe once and you never email them again." },
-        ]} />
-      </Section>
-
-      <Section title="Do-not-contact" id="do-not-contact" note={blocked?.length ? `${blocked.length} blocked` : "no campaign ever emails these"}>
-        {blocked && !listError && blocked.length > 0 && (
-          <Cards label="Do-not-contact overview" items={[
-            { label: "Blocked", icon: "block", value: blocked.length.toLocaleString() },
-            { label: "Domains", icon: "company", tone: "violet", value: blocked.filter((b) => b.kind === "domain").length.toLocaleString() },
-            { label: "Addresses", icon: "mail", tone: "green", value: blocked.filter((b) => b.kind === "email").length.toLocaleString() },
-          ]} />
-        )}
-        {blockedPanel}
-      </Section>
     </Sheet>
   );
 }

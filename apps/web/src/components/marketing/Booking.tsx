@@ -3,8 +3,7 @@
 import { Select } from "@/components/ui/Select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { LogoMark } from "@/components/Logo";
-import { BOOK_PREFILL, BOOKING, DISPLAY_ZONES, googleUrl, icsFile, localKey, mailtoUrl, openSlots, validDemoStart, sendBooking, type Guest, type Slot } from "@/lib/booking";
+import { BOOK_PREFILL, BOOKING, DISPLAY_ZONES, googleUrl, icsFile, localKey, mailtoUrl, openSlots, validDemoStart, sendBooking, takenTimes, type Guest, type Slot } from "@/lib/booking";
 import { BLOCKED_MESSAGE, closeSiteNow, isBlockedEmail } from "@/lib/blocked";
 import { EMAIL_RE } from "@/lib/validate";
 import s from "./booking.module.css";
@@ -26,6 +25,7 @@ export function Booking() {
   const [month, setMonth] = useState<{ y: number; m: number } | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
   const [step, setStep] = useState<Step>("pick");
   const [guest, setGuest] = useState<Guest>({ name: "", email: "", company: "", note: "" });
   const [tried, setTried] = useState(false);
@@ -44,6 +44,8 @@ export function Booking() {
       if (note) setGuest((g) => ({ ...g, note: note.slice(0, 1500) }));
       if (pre) setGuest((g) => ({ ...g, name: str(pre.name, 120) || g.name, email: str(pre.email, 200) || g.email, company: str(pre.company, 160) || g.company, note: g.note || str(pre.note, 1500) }));
     } catch { /* storage unavailable */ }
+    let gone = false;
+    void takenTimes().then((taken) => { if (!gone && taken.size) setSlots((now) => now?.filter((x) => !taken.has(x.start)) ?? now); });
     const all = openSlots();
     setSlots(all);
     // Include the visitor’s zone even when it is outside the suggested markets.
@@ -56,6 +58,7 @@ export function Booking() {
       setMonth({ y, m: m - 1 });
       setDay(localKey(all[0].start, zone));
     }
+    return () => { gone = true; };
   }, []);
 
   function changeZone(zone: string) {
@@ -111,15 +114,19 @@ export function Booking() {
   };
   const valid = !errors.name && !errors.email;
 
-  const choose = (sl: Slot) => { setExpired(false); setFailed(false); setSlot(sl); setStep("details"); requestAnimationFrame(() => top.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
+  const choose = (sl: Slot) => { setExpired(false); setFailed(false); setSlot(sl); setStep("details"); requestAnimationFrame(() => top.current?.scrollIntoView({ block: "nearest" })); };
 
   const confirm = async (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
     if (isBlockedEmail(guest.email)) { setSending(true); await closeSiteNow(guest.email, "booking"); return; }
     if (!slot || !valid || sending) return;
-    if (!validDemoStart(slot.start)) {
-      const next = openSlots();
+    setSending(true);
+    const taken = await takenTimes();
+    if (!validDemoStart(slot.start) || taken.has(slot.start)) {
+      setSending(false);
+      const next = openSlots().filter((x) => !taken.has(x.start));
+      if (!next.length) { setFailed(true); return; }
       const first = localKey(next[0].start, tz);
       const [y, m] = first.split("-").map(Number);
       setSlots(next); setDay(first); setMonth({ y, m: m - 1 });
@@ -128,7 +135,6 @@ export function Booking() {
     }
     const g = { ...guest, name: guest.name.trim(), email: guest.email.trim(), company: guest.company.trim(), note: guest.note.trim() };
     setGuest(g);
-    setSending(true);
     setFailed(false);
     const ok = await sendBooking(slot, g, `${when} (${zoneLabel})`);
     setSending(false);
@@ -147,32 +153,28 @@ export function Booking() {
 
   return (
     <div className={s.card} ref={top} data-step={step}>
-      {/* ── Who and what ── */}
       <aside className={s.info}>
-        <div className={s.host}>
-          <span className={s.hostMark}><LogoMark size={22} /></span>
-          <div><b>FreshLien</b><span>Founder</span></div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/photos/doors/ring.webp" alt="" width={1700} height={1133} />
+        <div>
+          <h1>Knock. We’ll show you around.</h1>
+          <p>Bring your website or deck. Leave with a first list of people and an email to send them.</p>
+          <ul>
+            <li><Icon name="user" size="sm" />With the founder</li>
+            <li><Icon name="clock" size="sm" />{BOOKING.minutes} minutes</li>
+            <li><Icon name="video" size="sm" />Video call, link by email</li>
+            {slot && step !== "pick" && <li className={s.metaPicked}><Icon name="calendar" size="sm" /><b>{when}</b></li>}
+          </ul>
         </div>
-        <h2 className={s.title}>Choose a time</h2>
-        <p className={s.blurb}>We’ll confirm your requested time by email.</p>
-        <ul className={s.meta}>
-          <li><Icon name="clock" size="sm" />{BOOKING.minutes} min</li>
-          <li><Icon name="video" size="sm" />Video call</li>
-          <li>
-            <Select label="Time zone" disabled={step !== "pick"} value={tz} onChange={changeZone} icon={<Icon name="research" size="sm" />}
-              options={zones.map((z) => [z.id, z.label] as const)} />
-          </li>
-          {slot && step !== "pick" && <li className={s.metaPicked}><Icon name="calendar" size="sm" />{when}</li>}
-        </ul>
       </aside>
 
       {/* ── Step 1: day and time ── */}
       {step === "pick" && (
         <>
           <section className={s.cal} aria-label="Choose a day">
-            {expired && <p role="alert">That time has passed. Choose a new time.</p>}
+            {expired && <p role="alert">That time just went. Choose another.</p>}
             <div className={s.calHead}>
-              <h3>{month ? monthFmt.format(new Date(month.y, month.m, 1)) : " "}</h3>
+              <h2>{month ? monthFmt.format(new Date(month.y, month.m, 1)) : "Choose a day"}</h2>
               <div className={s.calNav}>
                 <button type="button" className={s.navBtn} onClick={() => goMonth(-1)} disabled={mi <= 0} aria-label="Previous month"><Icon name="chevron-left" size="sm" /></button>
                 <button type="button" className={s.navBtn} onClick={() => goMonth(1)} disabled={mi < 0 || mi >= months.length - 1} aria-label="Next month"><Icon name="chevron-right" size="sm" /></button>
@@ -193,18 +195,22 @@ export function Booking() {
                       className={s.day} data-open={open} data-on={day === k} data-today={today}
                       disabled={!open} aria-pressed={day === k}
                       aria-label={`${dayFmt.format(d)}${open ? `, ${byDay.get(k)!.length} times open` : ", unavailable"}`}
-                      onClick={() => setDay(k)}
+                      onClick={() => { setDay(k); setPicked(null); }}
                     >
                       {d.getDate()}
                     </button>
                   );
                 })}
             </div>
+            <div className={s.zone}>
+              <span>Times shown in</span>
+              <Select label="Time zone" size="md" value={tz} onChange={changeZone} options={zones.map((z) => [z.id, z.label] as const)} />
+            </div>
           </section>
 
           <section className={s.times} aria-label="Choose a time">
             <div className={s.timesHead}>
-              <h3>{day ? dayFmt.format(new Date(`${day}T12:00:00`)).split(",")[0] : "Times"} <span>{day ? new Date(`${day}T12:00:00`).getDate() : ""}</span></h3>
+<h3>{day ? new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : "Times"}</h3>
               <div className={s.toggle} role="group" aria-label="Clock format">
                 <button type="button" aria-pressed={h12} onClick={() => setH12(true)}>12h</button>
                 <button type="button" aria-pressed={!h12} onClick={() => setH12(false)}>24h</button>
@@ -214,9 +220,10 @@ export function Booking() {
               {slots === null && Array.from({ length: 6 }, (_, i) => <span key={i} className={s.slotSkel} />)}
               {slots && daySlots.length === 0 && <p className={s.none}>No open times this day. Pick another date.</p>}
               {daySlots.map((sl) => (
-                <button key={sl.start} type="button" className={s.slot} onClick={() => choose(sl)}>
-                  <span className={s.slotDot} />{fmtTime(sl.start)}
-                </button>
+                <div key={sl.start} className={s.slotRow} data-on={picked === sl.start || undefined}>
+                  <button type="button" className={s.slot} aria-pressed={picked === sl.start} onClick={() => setPicked(picked === sl.start ? null : sl.start)}>{fmtTime(sl.start)}</button>
+                  {picked === sl.start && <button type="button" className={s.next} autoFocus aria-label={`Next, with ${fmtTime(sl.start)}`} onClick={() => choose(sl)}>Next</button>}
+                </div>
               ))}
             </div>
           </section>
@@ -226,7 +233,7 @@ export function Booking() {
       {/* ── Step 2: details ── */}
       {step === "details" && slot && (
         <form className={s.form} onSubmit={confirm} noValidate>
-          <h3 className={s.formTitle}>Your details</h3>
+          <h2 className={s.formTitle}>Who’s coming?</h2>
           <label className="field">
             <span className="label">Name</span>
             <input className="input" autoComplete="name" autoFocus value={guest.name} aria-invalid={tried && !!errors.name}
@@ -251,12 +258,12 @@ export function Booking() {
           {failed && slot ? (
             <p className="field-error" role="alert">Couldn't send the booking. <a href={mailtoUrl(slot, guest, when)} style={{ color: "inherit", textDecoration: "underline" }}>Email it instead</a> and we'll confirm.</p>
           ) : (
-            <p className={s.fine}><Icon name="mail-check" size="xs" />Your time is confirmed only after the founder replies.</p>
+            <p className={s.fine}><Icon name="mail-check" size="xs" />We hold this time and confirm it by email.</p>
           )}
           <div className={s.formActions}>
-            <button type="button" className="btn btn-quiet" onClick={() => setStep("pick")}><Icon name="arrow-left" size="sm" />Back</button>
-            <button type="submit" className="btn btn-signal" disabled={sending} aria-busy={sending}>
-              {sending ? <><Icon name="loader" size="sm" className="spin" />Sending…</> : "Request this time"}
+            <button type="button" className="btn btn-lg btn-quiet" onClick={() => setStep("pick")}><Icon name="arrow-left" size="sm" />Back</button>
+            <button type="submit" className="btn btn-lg btn-ask" disabled={sending} aria-busy={sending}>
+              {sending ? <><Icon name="loader" size="sm" className="spin" />Sending…</> : "Book this time"}
             </button>
           </div>
         </form>
@@ -266,13 +273,13 @@ export function Booking() {
       {step === "done" && slot && (
         <div className={s.done} role="status">
           <span className={s.doneTile}><Icon name="check" size="lg" /></span>
-          <h3>Request sent</h3>
-          <p><b>{when}</b>. We’ll confirm at <b>{guest.email}</b>. You can add a tentative hold to your calendar below.</p>
+          <h2>See you then.</h2>
+          <p><b>{when}</b>. We’ll confirm by email at <b>{guest.email}</b>, with the link to the call. Add it to your calendar so nothing else lands there.</p>
           <div className={s.doneActions}>
             <a className="btn btn-signal" href={googleUrl(slot, guest)} target="_blank" rel="noopener noreferrer"><Icon name="calendar" size="sm" />Google Calendar</a>
             <button type="button" className="btn btn-outline" onClick={downloadIcs}><Icon name="export" size="sm" />Apple / Outlook (.ics)</button>
           </div>
-          <button type="button" className={s.restart} onClick={() => { setStep("pick"); setSlot(null); setTried(false); }}>Request another time</button>
+          <button type="button" className={s.restart} onClick={() => { setStep("pick"); setSlot(null); setTried(false); }}>Pick another time</button>
         </div>
       )}
     </div>

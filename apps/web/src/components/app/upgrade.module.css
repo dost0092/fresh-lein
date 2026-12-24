@@ -11,16 +11,16 @@
 .optTop { display: flex; justify-content: space-between; align-items: center; }
 .optPrice { display: flex; align-items: baseline; gap: 6px; }
 .optPrice b { font-size: 38px; letter-spacing: -0.05em; font-weight: 600; line-height: 1; }
-.optPrice span { color: var(--muted); font-size: 13px; }
-.optList { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 13px; }
+.optPrice span { color: var(--muted); font-size: 14px; }
+.optList { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
 .optList li { display: flex; gap: 8px; align-items: flex-start; }
 .optList svg { color: var(--signal); margin-top: 3px; flex: none; }
-.note { grid-column: 1 / -1; margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.note { grid-column: 1 / -1; margin: 4px 0 0; font-size: 14px; color: var(--muted); }
 @media (max-width: 560px) { .picker { grid-template-columns: 1fr; } .sheet { padding: 24px 18px; } }
 .picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.optEmails { margin: 0; font-size: 13px; color: var(--muted); }
+.optEmails { margin: 0; font-size: 14px; color: var(--muted); }
 .optEmails b { color: var(--fg); font-weight: 600; }
-.or { margin: 22px 0 10px; font-size: 12px; font-weight: 600;  color: var(--muted); }
+.or { margin: 22px 0 10px; font-size: 14px; font-weight: 600;  color: var(--muted); }
 .packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .pack {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 8px;

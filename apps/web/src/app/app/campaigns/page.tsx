@@ -113,7 +113,7 @@ export default function CampaignsPage() {
   const unavailable = all.some((c) => c.metricsUnavailable);
   const count = (f: Filter) => all.filter((c) => group(c) === f).length;
 
-  const rate = (c: Campaign) => (c.contacted ? `${((c.replies / c.contacted) * 100).toFixed(1)}%` : "–");
+  const rate = (c: Campaign) => (c.contacted ? `${((c.replies / c.contacted) * 100).toFixed(1)}%` : "0%");
   const exportCsv = () => downloadFile(demo ? "sample-freshlien-campaigns.csv" : "freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People found", "Emails sent", "Replies", "Interested", "Mode", "Daily pace", "Approved at", "Last sync"], (exportRows.length ? exportRows : shown).map((c) => [c.name, c.status, c.peopleFound ?? c.volume ?? "", c.metricsUnavailable ? "" : c.contacted, c.metricsUnavailable ? "" : c.replies, c.metricsUnavailable ? "" : c.interested, c.autopilot == null ? "" : c.autopilot ? "Autopilot" : "Manual review", c.dailyPace, c.approvedAt, c.syncedAt])));
 
   return (
@@ -125,10 +125,10 @@ export default function CampaignsPage() {
       <DemoBanner show={demo} />
 
       {(loading || all.length > 0) && <Overview label="Campaign results" items={[
-          { label: "Running", icon: "campaign", value: loading ? "—" : live, hint: `${all.filter(c => c.autopilot && group(c) === "live").length} on Autopilot`, selected: filter === "live", select: () => { setFilter(filter === "live" ? "all" : "live"); setSelected([]); } },
-          { label: "Emails sent", icon: "send", value: loading || unavailable ? "—" : totals.contacted.toLocaleString(), hint: unavailable ? "Incomplete data" : "All time", href: "/app/analytics" },
-          { label: "Reply rate", icon: "reply", tone: "violet", value: loading || unavailable || !totals.contacted ? "—" : `${((totals.replies / totals.contacted) * 100).toFixed(1)}%`, hint: unavailable ? "Incomplete data" : `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}`, href: "/app/inbox" },
-          { label: "Interested", icon: "leads", tone: "green", value: loading || unavailable ? "—" : totals.interested.toLocaleString(), hint: "See who", href: "/app/leads" },
+          { label: "Running", icon: "campaign", value: loading ? null : live, hint: `${all.filter(c => c.autopilot && group(c) === "live").length} on Autopilot`, selected: filter === "live", select: () => { setFilter(filter === "live" ? "all" : "live"); setSelected([]); } },
+          { label: "Emails sent", icon: "send", value: loading ? null : unavailable ? undefined : totals.contacted.toLocaleString(), hint: unavailable ? "Incomplete data" : "All time", href: "/app/analytics" },
+          { label: "Reply rate", icon: "reply", tone: "violet", value: loading ? null : unavailable ? undefined : !totals.contacted ? "0%" : `${((totals.replies / totals.contacted) * 100).toFixed(1)}%`, hint: unavailable ? "Incomplete data" : `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}`, href: "/app/inbox" },
+          { label: "Interested", icon: "leads", tone: "green", value: loading ? null : unavailable ? undefined : totals.interested.toLocaleString(), hint: "See who", href: "/app/leads" },
         ]} />}
 
       <Section>
@@ -136,7 +136,7 @@ export default function CampaignsPage() {
           {(loading || all.length > 0) && <div className={sheet.toolbar}>
             <Seg label="Filter" value={filter} onChange={(value: Filter) => { setFilter(value); setSelected([]); }} options={[
               { id: "all", label: "All", n: all.length },
-              ...(count("setup") ? [{ id: "setup" as const, label: "Setting up", n: count("setup") }] : []),
+              ...(count("setup") ? [{ id: "setup" as const, label: "Warming up", n: count("setup") }] : []),
               { id: "live", label: "Running", n: count("live") },
               { id: "paused", label: "Paused", n: count("paused") },
               { id: "attention", label: "Needs you", n: count("attention") },
@@ -159,8 +159,8 @@ export default function CampaignsPage() {
           {error ? (
             <div style={{ padding: 16 }}><InlineError title="Couldn’t load campaigns" onRetry={reload}>{error}</InlineError></div>
           ) : !loading && !all.length ? (
-            <Blank photo="signal" icon="campaign" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
-              Start with your website or a brief. Review the audience and first email before you launch.
+            <Blank photo="post" icon="campaign" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
+              Tell us who should hear from you. You read the email before anyone else does.
             </Blank>
           ) : !loading && !shown.length ? (
             <Blank icon="search" title="Nothing matches" actions={<button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setFilter("all"); setMode(""); setSelected([]); }}>Clear filters</button>}>Try another filter or search.</Blank>
@@ -188,11 +188,11 @@ export default function CampaignsPage() {
                       </td>
                       <td><StatusBadge automatic={c.autopilot} status={c.status} /></td>
                       {hasPeople && <td data-metric="People" className={sheet.r}>
-                        {c.peopleFound != null ? c.peopleFound.toLocaleString() : c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">–</span>}
+                        {c.peopleFound != null ? c.peopleFound.toLocaleString() : c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">Finding</span>}
                       </td>}
-                      <td data-metric="Sent" className={sheet.r}>{c.metricsUnavailable ? "—" : c.contacted.toLocaleString()}</td>
-                      <td data-metric="Reply rate" className={sheet.r}>{c.metricsUnavailable ? "—" : rate(c)}</td>
-                      <td data-metric="Interested" className={sheet.r}>{c.metricsUnavailable ? "—" : c.interested}</td>
+                      <td data-metric="Sent" className={sheet.r}>{c.metricsUnavailable ? <span className="muted">Updating</span> : c.contacted.toLocaleString()}</td>
+                      <td data-metric="Reply rate" className={sheet.r}>{c.metricsUnavailable ? <span className="muted">Updating</span> : rate(c)}</td>
+                      <td data-metric="Interested" className={sheet.r}>{c.metricsUnavailable ? <span className="muted">Updating</span> : c.interested}</td>
                       <td className={sheet.r}>
                         {c.status === "review" && !c.autopilot && <Link className="btn btn-ghost btn-xs" style={{ position: "relative", zIndex: 1 }} href={`/app/campaigns/${c.id}`}>Review</Link>}
                         {(c.status === "active" || c.status === "paused") && (
@@ -211,7 +211,7 @@ export default function CampaignsPage() {
         </Panel>
       </Section>
 
-      {!loading && !error && !all.length && <Engine state="ready" />}
+      {!loading && !error && !all.length && <Engine />}
     </Sheet>
   );
 }

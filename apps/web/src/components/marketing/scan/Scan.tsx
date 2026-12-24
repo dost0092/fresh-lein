@@ -287,8 +287,8 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
             <div>
               <EmailCard email={preview} group={chosen} index={pick} edited={edits[pick] !== undefined} write={!read} onWritten={() => setRead(true)} onEdit={(body) => setEdits({ ...edits, [pick]: body })} action={finished ? go : null} />
               {finished && <p className={s.after}>{inApp
-                ? canSearch ? "We’ll find contacts for this group and prepare a sequence. Review the list and emails before you approve sending." : "Next, check the audience, the offer and the first email. Send it to our team and we find the people and set it up within 1 day."
-                : <>Create an account, check the audience and email, and our team sets the campaign up within 1 day. Your first {FREE_EMAILS} emails are free, no card. <Link className={s.secondary} href="/demo">Book a demo</Link></>}</p>}
+                ? canSearch ? "We’ll find contacts for this group and prepare a sequence. Review the list and emails before you approve sending." : "Next, check the audience, the offer and the first email. Send it, and it starts in about 1 hour."
+                : <>Create an account, check the audience and email, and it starts about an hour later. Your first {FREE_EMAILS} emails are free, no card. <Link className={s.secondary} href="/demo">Book a demo</Link></>}</p>}
             </div>
           </div>
         )}

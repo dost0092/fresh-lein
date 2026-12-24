@@ -19,27 +19,11 @@
   .row { grid-template-columns: 1fr; }
 }
 
-.booking { padding-bottom: 80px; background: var(--bg); }
-.knock { position: relative; display: grid; align-items: center; min-height: clamp(400px, 46vw, 640px); overflow: hidden; background: #2263ad; color: #fff; }
-.knock img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; transform: scaleX(-1); }
-/* Plain paint behind the words. */
-.knock::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #134a8c 0 38%, #134a8c00 62%); }
-.knock > div { position: relative; z-index: 1; }
-.knock h1 { max-width: 7em; margin: 0; font-size: clamp(46px, 6.4vw, 98px); font-weight: 660; font-stretch: 110%; letter-spacing: -.042em; line-height: .95; text-wrap: balance; }
-.knock p { max-width: 32em; margin: 24px 0 0; font-size: 19px; line-height: 1.5; max-inline-size: 36ch; text-wrap: pretty; }
-.knock strong { display: block; max-width: 36ch; margin-top: 14px; font-size: 16px; font-weight: 550; line-height: 1.45; }
-.booking > :global(.container) { margin-top: 40px; }
-.actions { display: flex; justify-content: center; }
-.booking .login { text-align: center; }
-@media (max-width: 760px) { .knock { align-items: end; min-height: 0; padding: 74vw 0 32px; } .knock img { height: 84vw; } .knock::after { background: linear-gradient(#134a8c00 40vw, #134a8c 78vw); } .knock p { font-size: 17px; } }
-.request { margin: 24px auto 14px; max-width: 600px; }
-.request summary { text-align: center; font-weight: 500; font-size: 14px; color: var(--signal); cursor: pointer; padding: 10px; }
-.request .card { margin: 12px auto; }
-.scheduleAnchor { scroll-margin-top: 90px; }
-.schedule { display: block; width: 100%; height: 740px; border: 1px solid var(--line-2); border-radius: 16px; background: white; margin-bottom: 12px; }
+.booking { padding: clamp(20px, 3vw, 40px) 0 72px; background: var(--bg); }
+.others { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 10px 32px; margin-top: 24px; font-size: 15px; color: var(--muted); }
+.others summary { color: var(--signal); cursor: pointer; }
+.others details[open] { order: 3; flex: 1 0 100%; max-width: 600px; }
+.others details .card { margin-top: 14px; }
 
 .siteNote { padding:16px 24px; text-align:center; font-size:14px; line-height:1.55; color:var(--fg-2); background:var(--signal-soft); overflow-wrap:anywhere; }
 .siteNote strong { font-weight:600; color:var(--fg); margin-right:6px; }
-@media(max-width:420px) {
-  .scheduleAnchor :global(.btn) { max-width:100%; padding-inline:10px; font-size:14px; white-space:normal; text-align:center; }
-}

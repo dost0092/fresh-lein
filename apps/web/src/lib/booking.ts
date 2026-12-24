@@ -194,3 +194,12 @@ export async function sendDemoRequest(r: DemoRequest): Promise<boolean> {
     return false;
   }
 }
+
+/** Start times someone already asked for. Empty when we can't tell: the founder confirms each one anyway. */
+export async function takenTimes(): Promise<Set<number>> {
+  try {
+    const r = await fetch("/api/bookings", { cache: "no-store", signal: AbortSignal.timeout(4000) });
+    const j = (await r.json()) as { taken?: number[] };
+    return new Set(Array.isArray(j.taken) ? j.taken : []);
+  } catch { return new Set(); }
+}

@@ -188,6 +188,17 @@ export const explee = {
   suppressCompanies: (domains: string[]) =>
     call<{ list: string; added: number; skipped: number }>("POST", "/autogtm/suppress-list/companies", { domains, list: "FreshLien" }),
 
+  suppressedCompanyLists: () => call<{ lists: { list: string }[] }>("GET", "/autogtm/suppress-list/companies"),
+  suppressCompanyList: (domains: string[], list: string) =>
+    call<{ list: string; added: number }>("POST", "/autogtm/suppress-list/companies", { domains, list }),
+
+  // The link an answer offers for a call
+  setBookingLink: (projectId: number, url: string) => call<{ url: string }>("PUT", `/autogtm/projects/${projectId}/booking-link`, { url }),
+
+  // The suggested answer in one conversation
+  replyDraft: (campaignId: string | number, personId: string) =>
+    call<{ body_text: string; subject: string }>("GET", `/autogtm/campaigns/${campaignId}/inbox/${encodeURIComponent(personId)}/reply-draft`),
+
   // Balance and spend
   billing: () => call<Billing>("GET", "/autogtm/billing"),
   usage: (days = 30) => call<Usage>("GET", `/autogtm/billing/usage?days=${days}`),

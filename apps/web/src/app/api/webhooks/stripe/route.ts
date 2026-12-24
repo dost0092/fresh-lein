@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { grantEmails, resumeAfterPayment } from "@/lib/billing";
-import { isPlan, PLANS } from "@/lib/plans";
+import { emailsFor, isPlan } from "@/lib/plans";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 // The only place a payment turns into emails. Every request is checked against
@@ -56,8 +56,8 @@ export async function POST(req: Request) {
     const legacy = (o.subscription_details as { metadata?: Record<string, string> } | undefined)?.metadata;
     const m = parent ?? legacy ?? {};
     if (m.owner_id && isPlan(m.plan) && m.plan !== "free") {
-      const plan = PLANS[m.plan];
-      await grantEmails(m.owner_id, plan.emails, "plan", `stripe:${o.id}`, Number(o.amount_paid ?? 0));
+      const emails = emailsFor(m.emails, Number(o.subtotal ?? o.amount_paid ?? 0));
+      await grantEmails(m.owner_id, emails, "plan", `stripe:${o.id}`, Number(o.amount_paid ?? 0));
       const end = Number((o.period_end as number | undefined) ?? 0);
       await db.from("profiles").update({ plan: m.plan, paid_ever: true, ...(end ? { plan_renews_at: new Date(end * 1000).toISOString() } : {}) }).eq("id", m.owner_id);
       await resumeAfterPayment(m.owner_id);

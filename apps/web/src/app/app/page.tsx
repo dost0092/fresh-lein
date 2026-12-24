@@ -5,7 +5,7 @@ import { RefreshCw, ListFilter, ChevronRight, Check } from "lucide-react";
 import { Overview, companyCount } from "@/components/app/Overview";
 
 import { WatchButton } from "@/components/Walkthrough";
-import { Doorway } from "@/components/doors/Doorway";
+import { Stamp } from "@/components/post/Post";
 import { Glide } from "@/components/ui/Glide";
 import { GoalMark } from "@/components/app/GoalMark";
 import { HomeActivity } from "@/components/app/HomeActivity";
@@ -53,7 +53,7 @@ function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
         <GoalMark goal={c.goal} off={!live} />
         <span className={sheet.rowText}>
           <b>{c.name}</b>
-          <small>{c.stopReason ? (STOP_COPY[c.stopReason] ?? "Paused") : STATUS_WORD[c.status] ?? "Draft"}{c.status === "queued" || c.status === "setup" ? ` · Ready by ${dueWord(c.intake?.dueAt)}` : c.metricsUnavailable ? " · Metrics unavailable" : ` · ${c.contacted.toLocaleString()} sent · ${c.replies.toLocaleString()} ${c.replies === 1 ? "reply" : "replies"}`}</small>
+          <small>{c.stopReason ? (STOP_COPY[c.stopReason] ?? "Paused") : STATUS_WORD[c.status] ?? "Draft"}{c.status === "queued" || c.status === "setup" ? ` · Starts ${dueWord(c.intake?.dueAt)}` : c.metricsUnavailable ? " · Metrics unavailable" : ` · ${c.contacted.toLocaleString()} sent · ${c.replies.toLocaleString()} ${c.replies === 1 ? "reply" : "replies"}`}</small>
         </span>
       </Link>
       {c.stopReason === "out_of_emails"
@@ -69,7 +69,7 @@ function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
   );
 }
 
-const STATUS_WORD: Record<Campaign["status"], string> = { queued: "In our queue", setup: "Setting up", active: "Running", launching: "Starting", review: "In review", paused: "Paused", draft: "Draft", stopped: "Stopped", failed: "Needs attention" };
+const STATUS_WORD: Record<Campaign["status"], string> = { queued: "Warming up", setup: "Warming up", active: "Running", launching: "Starting", review: "In review", paused: "Paused", draft: "Draft", stopped: "Stopped", failed: "Needs attention" };
 
 function ReplyRow({ r }: { r: Reply }) {
   return (
@@ -166,7 +166,7 @@ function Home() {
   useEffect(() => setPage(0), [project?.id]);
   const checking = !loaded || campaigns.loading;
   const missing = campaigns.error || list.some((c) => c.metricsUnavailable);
-  const show = (n: number) => checking || missing ? "—" : n.toLocaleString();
+  const show = (n: number) => checking ? null : missing ? undefined : n.toLocaleString();
   const tasks: { icon: Parameters<typeof Icon>[0]["name"]; campaign?: Campaign; person?: Reply; title: string; note: string; href: string }[] = [];
   if (account.signedIn && account.balance <= 0 && list.length)
     tasks.push({ icon: "billing", title: "Add emails", note: "No emails left in your account", href: "/app/billing#emails" });
@@ -179,7 +179,7 @@ function Home() {
   const offset = currentPage * PER_PAGE;
   const automatic = running.filter(c => c.autopilot).length;
   const metrics = [
-    { label: "Active campaigns", tone: "amber", value: checking || campaigns.error ? "—" : running.length, hint: checking || campaigns.error ? undefined : `${automatic} on Autopilot`, icon: "campaign", href: "/app/campaigns" },
+    { label: "Active campaigns", tone: "amber", value: checking ? null : campaigns.error ? undefined : running.length, hint: checking || campaigns.error ? undefined : `${automatic} on Autopilot`, icon: "campaign", href: "/app/campaigns" },
     { label: "Emails sent", value: show(totals.sent), hint: list.length && list.every(c => c.peopleFound != null) && !missing ? `${list.reduce((n,c) => n + (c.peopleFound ?? 0), 0).toLocaleString()} matches found` : "View analytics", icon: "send", href: "/app/analytics" },
     { label: "Replies", value: show(totals.replies), hint: totals.sent && !missing ? `${(100 * totals.replies / totals.sent).toFixed(1)}% reply rate` : "View inbox", icon: "reply", tone: "violet", href: "/app/inbox" },
     { label: "Interested", value: show(totals.hot), hint: "See who", tone: "green", icon: "leads", href: "/app/leads" },
@@ -198,7 +198,7 @@ function Home() {
     <Sheet
       width="wide"
       title="Autopilot"
-      sub={checking && !fresh ? "\u00a0" : fresh ? (account.ready.sending ? "Start with a website or a brief. Review the audience and first email before sending." : `Drop in your website. We find who to email, write to them and have it set up ${SETUP_PROMISE}.`) : automatic ? `${automatic} ${automatic === 1 ? "campaign is" : "campaigns are"} running on Autopilot.`
+      sub={checking && !fresh ? "\u00a0" : fresh ? (account.ready.sending ? "Start with a website or a brief. Review the audience and first email before sending." : `Drop in your website. We find who to email, write to them and start ${SETUP_PROMISE}.`) : automatic ? `${automatic} ${automatic === 1 ? "campaign is" : "campaigns are"} running on Autopilot.`
         : project ? project.name : "Review campaign activity and respond to leads."}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
@@ -207,11 +207,11 @@ function Home() {
       <DemoBanner show={demo} />
       {launched && (
         <Notice tone="ok" icon="success" onClose={() => setLaunched("")}>
-          {launched === "review" ? "We’re finding people. You check them before anything sends." : `We’ve got your campaign. It’s set up ${SETUP_PROMISE}. Follow it in Campaigns.`}
+          {launched === "review" ? "We’re finding people. You check them before anything sends." : `We’ve got your campaign. Our AI agents are warming up. It starts ${SETUP_PROMISE}.`}
         </Notice>
       )}
       {loaded && inSetup.length > 0 && <Notice icon="info" action={<Link className="btn btn-ghost btn-xs" href={`/app/campaigns/${inSetup[0].id}`}>See status</Link>}>
-        <b>{inSetup.length === 1 ? `“${inSetup[0].name}” is being set up.` : `${inSetup.length} campaigns are being set up.`}</b> {inSetup.some((c) => overdue(c.intake?.dueAt)) ? "It’s running late. We’re on it." : `Ready by ${dueWord(inSetup[0].intake?.dueAt)}.`}
+        <b>{inSetup.length === 1 ? `“${inSetup[0].name}” is warming up.` : `${inSetup.length} campaigns are warming up.`}</b> {inSetup.some((c) => overdue(c.intake?.dueAt)) ? "It’s taking longer than usual. We’re on it." : `It starts ${dueWord(inSetup[0].intake?.dueAt)}.`}
       </Notice>}
 
       <div className={h.workspace}>
@@ -240,7 +240,7 @@ function Home() {
               </Link></li>
             ))}</ul> : !campaigns.error && !replies.error &&
               <div className={h.clear}>
-                <Doorway small door="azure" open className={h.clearDoor} /><b>All caught up</b>
+                <Stamp name="mailboxes" className={h.clearDoor} /><b>All caught up</b>
                 <small>New replies and campaign approvals will appear here.</small>
               </div>}
           </>}

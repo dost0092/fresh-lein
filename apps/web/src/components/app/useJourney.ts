@@ -53,7 +53,7 @@ export function useJourney(): { steps: JourneyStep[]; done: number; ready: boole
   const steps: JourneyStep[] = [
     { key: "profile", icon: "user", n: 1, title: "Your profile", we: "Your name, your company, what you sell.", href: "/app/settings", cta: "Edit profile", done: Boolean(f?.sample || ((profile.name || account.name) && (project?.offer || project?.website || profile.offer))) },
     { key: "audience", icon: "people", n: 2, title: "Who to reach", we: property ? "Buyers, family offices or brokers, in the markets you choose." : "Customers, investors, partners. You pick.", href: "/app/new", cta: "Choose", done: (f?.campaigns ?? 0) > 0 },
-    { key: "launch", icon: "launch", n: 3, title: "Launch campaign", we: "Say yes to the emails. We set it up within 1 day.", href: "/app/new", cta: "Start", done: (f?.running ?? 0) > 0 || (f?.sent ?? 0) > 0 },
+    { key: "launch", icon: "launch", n: 3, title: "Launch campaign", we: "Say yes to the emails. It starts in about an hour.", href: "/app/new", cta: "Start", done: (f?.running ?? 0) > 0 || (f?.sent ?? 0) > 0 },
     { key: "replies", icon: "inbox", n: 4, title: "First replies", we: "See who wrote back, and answer.", href: "/app/inbox", cta: "Open", done: (f?.replies ?? 0) > 0 },
   ];
   const pending = !loaded || (account.signedIn && f === null);

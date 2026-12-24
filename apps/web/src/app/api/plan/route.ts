@@ -1,6 +1,7 @@
 import { inviteOnly } from "@/lib/access";
 import { ProviderError } from "@/lib/explee";
 import { findMarket } from "@/lib/markets";
+import { CLOSED_MESSAGE, isClosedDomain } from "@/lib/closedDomains";
 import { productDomain } from "@/lib/productDomain";
 import { PLAYBOOKS, NeedsBrief, planCampaign, type Playbook } from "@/lib/planner";
 import { currentUser } from "@/lib/supabase/server";
@@ -25,6 +26,7 @@ export async function POST(req: Request) {
   const summary = field("summary", 300);
   const website = productDomain(field("website", 2048));
   if (b.website && !website) return Response.json({ error: "Enter a public website, such as example.com." }, { status: 400 });
+  if (isClosedDomain(website)) return Response.json({ error: CLOSED_MESSAGE }, { status: 403 });
   const b2b = playbook === "customers" && b.b2b && typeof b.b2b === "object" && !Array.isArray(b.b2b)
     ? {
         companies: typeof b.b2b.companies === "string" ? b.b2b.companies.trim().slice(0, 220) : "",

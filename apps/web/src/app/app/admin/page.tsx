@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { AdminCampaignCard } from "@/components/app/AdminCampaign";
 import { AdminClientCard } from "@/components/app/AdminClient";
 import { Overview } from "@/components/app/Overview";
-import { Blank, Find, Notice, Panel, Row, Section, Seg, Sheet } from "@/components/app/Sheet";
+import { Blank, Find, Notice, Panel, Row, Section, Seg, Sheet, WaitingRows } from "@/components/app/Sheet";
 import { Person } from "@/components/ui/Identity";
 import { InlineError, Skeleton, useToast } from "@/components/ui/kit";
 import type { AdminOverview } from "@/lib/admin";
@@ -73,7 +73,7 @@ function Admin() {
       {error && <InlineError title="Couldn’t load the dashboard" onRetry={load}>{error}</InlineError>}
 
       <Overview label="At a glance" items={[
-        { label: "To set up", icon: "campaign", tone: "amber", value: n(waiting.length), hint: late ? `${late} past the 1-day promise` : data ? "None late" : "", selected: view === "campaigns" && stage === "todo", select: () => { setView("campaigns"); setStage("todo"); } },
+        { label: "To set up", icon: "campaign", tone: "amber", value: n(waiting.length), hint: late ? `${late} past the 1-hour promise` : data ? "None late" : "", selected: view === "campaigns" && stage === "todo", select: () => { setView("campaigns"); setStage("todo"); } },
         { label: "Running", icon: "send", tone: "green", value: n(campaigns.filter((c) => c.status === "active").length), hint: `${campaigns.reduce((t, c) => t + c.emails_sent, 0).toLocaleString()} emails sent in all`, selected: view === "campaigns" && stage === "running", select: () => { setView("campaigns"); setStage("running"); } },
         { label: "Clients", icon: "people", value: n(clients.filter((c) => !c.admin).length), hint: requests.length ? `${requests.length} asked for a plan or emails` : "No open requests", selected: view === "clients", select: () => setView("clients") },
         { label: "Calls booked", icon: "calendar", tone: "violet", value: n(upcoming), hint: "Coming up", selected: view === "calls", select: () => setView("calls") },
@@ -88,7 +88,7 @@ function Admin() {
         {view !== "calls" && <Find value={q} onChange={setQ} placeholder={view === "clients" ? "Find a client" : "Find a campaign or client"} />}
       </div>
 
-      {!data ? !error && <Skeleton h={220} r={12} /> : view === "campaigns" ? (
+      {!data ? !error && <WaitingRows /> : view === "campaigns" ? (
         shown.length ? <div className={a.stack}>{shown.map((c) => <AdminCampaignCard key={c.id} c={c} act={act} sending={data.connections.sending} />)}</div>
           : <Panel><Blank icon="campaign" title={find ? "Nothing matches" : stage === "todo" ? "Nothing to set up" : "No campaigns here"}>{stage === "todo" && !find ? "When a client submits a campaign it appears here." : undefined}</Blank></Panel>
       ) : view === "clients" ? <>

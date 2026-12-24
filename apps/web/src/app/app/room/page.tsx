@@ -4,7 +4,7 @@ import { Select } from "@/components/ui/Select";
 import { TabStrip } from "@/components/ui/TabStrip";
 
 import { Doorway } from "@/components/doors/Doorway";
-import { PageTitle, Blank, Panel } from "@/components/app/Sheet";
+import { PageTitle, Blank, Panel, WaitingRows } from "@/components/app/Sheet";
 import { Overview } from "@/components/app/Overview";
 
 import Link from "next/link";
@@ -516,7 +516,7 @@ function DataRoom() {
       Your files, and who can open them.
     </Blank>
   </Panel></div>;
-  if (rooms === null) return <div className={a.page}>{header}<div className={s.skeleton} /></div>;
+  if (rooms === null) return <div className={a.page}>{header}<WaitingRows label="Loading your room" /></div>;
   if (error) return <div className={a.page}>{header}<div className={s.card}><p className={s.emptyLine}>{error}</p></div><div style={{ marginTop: 24 }}><VerifiedNumbers /></div></div>;
   if (rooms.length === 0) return <div className={a.page}>{header}<NewRoom onCreated={(rid) => { void loadRooms(); go({ room: rid }); }} /></div>;
 
@@ -549,7 +549,7 @@ function DataRoom() {
         </div>
       )}
 
-      {!room || !shown ? <div className={s.skeleton} /> : (
+      {!room || !shown ? <WaitingRows label="Loading your room" /> : (
         <>
           <div className={s.roomHead}>
             <Doorway small door={room.kind === "property" ? "navy" : "oak"} open className={s.roomDoor} />

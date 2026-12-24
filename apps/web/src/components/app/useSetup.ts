@@ -14,6 +14,6 @@ export function useSetup(): { loading: boolean; tone: TagTone; tag: string; text
   const waiting = list.filter((c) => c.status === "queued" || c.status === "setup").sort((a, b) => (a.intake?.dueAt ?? "").localeCompare(b.intake?.dueAt ?? ""));
   if (!loaded || loading) return { loading: true, tone: "neutral", tag: "", text: "Checking…" };
   if (list.some((c) => c.status === "active") || account.ready.sending) return { loading: false, tone: "ok", tag: "Ready", text: "Your campaigns send from mailboxes we run and warm up for you." };
-  if (waiting.length) return { loading: false, tone: "warn", tag: "Setting up", text: overdue(waiting[0].intake?.dueAt) ? "We are setting up your mailboxes. It’s taking a little longer than planned." : `We are setting up your mailboxes. Ready by ${dueWord(waiting[0].intake?.dueAt)}.` };
+  if (waiting.length) return { loading: false, tone: "warn", tag: "Warming up", text: overdue(waiting[0].intake?.dueAt) ? "We’re warming up your mailboxes. It’s taking longer than usual." : `We’re warming up your mailboxes. Your campaign starts ${dueWord(waiting[0].intake?.dueAt)}.` };
   return { loading: false, tone: "neutral", tag: "Not started", text: `We set up your mailboxes with your first campaign, ${SETUP_PROMISE}. Nothing for you to connect.` };
 }

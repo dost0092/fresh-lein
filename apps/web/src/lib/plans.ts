@@ -50,50 +50,57 @@ export const PLANS: Record<PlanId, PlanDef> = {
   starter: {
     id: "starter",
     name: "Starter",
-    price: 40,
-    tagline: "For one founder or agent getting started.",
-    emails: 500,
+    price: 150,
+    tagline: "One founder or agent, one list at a time.",
+    emails: 1875,
     projects: 2,
     campaigns: 3,
     features: [
-      "500 emails a month",
-      "Every reply unlocked",
-      "Drafted answers to every reply",
-      "Data Room with verified numbers",
+      "Every reply unlocked, with an answer drafted",
+      "2 projects, 3 campaigns each",
+      "Data Room and deck builder",
     ],
   },
   growth: {
     id: "growth",
     name: "Growth",
-    price: 160,
-    tagline: "For a raise or a sales push in full swing.",
-    emails: 2000,
+    price: 300,
+    tagline: "A raise or a sales push in full swing.",
+    emails: 3750,
     projects: 5,
     campaigns: 10,
     highlight: true,
     features: [
-      "2,000 emails a month",
+      "Everything in Starter",
       "5 projects, 10 campaigns each",
-      "Hot-lead alerts and CSV export",
       "PDF reports for your board or clients",
     ],
   },
   scale: {
     id: "scale",
     name: "Scale",
-    price: 400,
-    tagline: "For brokerages, funds and agencies.",
-    emails: 5000,
+    price: 500,
+    tagline: "Brokerages, funds and agencies.",
+    emails: 6250,
     projects: Infinity,
     campaigns: Infinity,
     features: [
-      "5,000 emails a month",
-      "Unlimited projects for your clients",
-      "API and MCP access",
-      "Priority help from a person",
+      "Everything in Growth",
+      "Unlimited projects and campaigns",
+      "First in line when you need help",
     ],
   },
 };
+
+/** Above the largest plan: agreed on a call, at the same price per email or better. */
+export const CUSTOM = {
+  name: "Custom",
+  tagline: `More than ${PLANS.scale.emails.toLocaleString("en-US")} emails a month, or several teams.`,
+  features: ["Everything in Scale", "Volume, senders and countries set with you", "Pay by invoice"],
+};
+
+/** People a month's emails reach when each gets a first email and two follow-ups. */
+export const peopleFor = (emails: number) => Math.floor(emails / 3);
 
 export const PLAN_ORDER: PlanId[] = ["free", "starter", "growth", "scale"];
 export const PAID_PLANS: PlanId[] = ["starter", "growth", "scale"];
@@ -108,18 +115,12 @@ export type TopupId = (typeof TOPUPS)[number]["id"];
 
 export const isPlan = (v: unknown): v is PlanId => typeof v === "string" && (PLAN_ORDER as string[]).includes(v);
 
-/** The cheapest way to send a number of emails a month. */
-export function quote(monthlyEmails: number): { plan: PlanDef; extra: number; total: number } {
-  if (monthlyEmails <= FREE_EMAILS) return { plan: PLANS.free, extra: 0, total: 0 };
-  const options = PAID_PLANS.map((id) => {
-    const p = PLANS[id];
-    const extra = Math.max(0, monthlyEmails - p.emails);
-    return { plan: p, extra, total: p.price + Math.ceil(extra * PRICE_PER_EMAIL) };
-  });
-  // Every email costs the same on every plan, so totals often tie: then the plan that
-  // includes the most of what you asked for wins (fewer extras, more projects).
-  return options.reduce((a, b) => (b.total < a.total || (b.total === a.total && b.extra < a.extra) ? b : a));
-}
+/** What an invoice bought. Subscriptions carry their own number, so changing a plan here never
+ *  changes what an older subscriber gets; the oldest ones are worked out from the list price. */
+export const emailsFor = (metaEmails: unknown, subtotalCents: number) => {
+  const stated = Math.floor(Number(metaEmails));
+  return stated > 0 ? stated : Math.max(0, Math.round(subtotalCents / (PRICE_PER_EMAIL * 100)));
+};
 
-/** USD, without trailing zeros: $40, $0.08. */
+/** USD, without trailing zeros: $150, $0.08. */
 export const usd = (n: number) => `$${Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(2)}`;

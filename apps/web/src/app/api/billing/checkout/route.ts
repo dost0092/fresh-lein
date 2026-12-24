@@ -40,6 +40,7 @@ export async function POST(req: Request) {
     body.set("metadata[plan]", plan);
     body.set("subscription_data[metadata][owner_id]", user.id);
     body.set("subscription_data[metadata][plan]", plan);
+    body.set("subscription_data[metadata][emails]", String(p.emails));
     body.set("success_url", `${origin}/app/billing?paid=${plan}`);
   } else {
     const t = TOPUPS.find((x) => x.id === topup);

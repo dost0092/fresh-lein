@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Tag, type TagTone } from "@/components/ui/kit";
 import type { AdminCampaign } from "@/lib/admin";
@@ -33,6 +33,13 @@ function setupText(c: AdminCampaign) {
 
 export function AdminCampaignCard({ c, act, sending }: { c: AdminCampaign; act: (body: Record<string, unknown>) => Promise<boolean>; sending: boolean }) {
   const [open, setOpen] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  // The alert email links straight to its campaign.
+  useEffect(() => {
+    if (window.location.hash !== `#campaign-${c.id}`) return;
+    setOpen(true);
+    card.current?.scrollIntoView({ block: "start" });
+  }, [c.id]);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -49,7 +56,7 @@ export function AdminCampaignCard({ c, act, sending }: { c: AdminCampaign; act: 
     ? `Hi ${first},\n\nYour campaign “${c.name}” is set up and running. You can follow it here:\nhttps://www.freshlien.com/app/campaigns/${c.id}\n\nReplies show up in your FreshLien workspace.` : `Hi ${first},\n\n`)}`;
 
   return (
-    <article className={a.card} data-open={open || undefined}>
+    <article ref={card} id={`campaign-${c.id}`} className={a.card} style={{ scrollMarginTop: 80 }} data-open={open || undefined}>
       <button type="button" className={a.head} aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className={a.main}><b>{c.name}</b><small>{c.client.name ? `${c.client.name} · ` : ""}{c.client.email}</small></span>
         <span className={a.meta}>
