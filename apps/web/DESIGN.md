@@ -17,7 +17,7 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 
 ## Components
 - `landing/Hero`: the line on the left, one sentence and the website field on the right. The sentence names the data searched (105M+ companies, 80M+ decision makers) and all three jobs.
-- `landing/Street`, right under it: seven doors, each a kind of buyer. Opening one shows an example email inside. The booking-app emails and the US Census counts come from the scan's own code (`lib/doors.ts`); the investor, property and finance emails are the published examples in `lib/site.ts`. Always say they are examples. Never show an invented reply. The door opening is the page's one big movement.
+- `landing/Street`, right under it: seven doors, each a kind of buyer. Investors stand in the centre and start open, with Property buyers and AI startups beside them, then Medical and Gyms, then Finance teams and Salons. Opening one shows an example email inside. The booking-app emails and the US Census counts come from the scan's own code (`lib/doors.ts`); the investor, property and finance emails are the published examples in `lib/site.ts`. The AI startup email is written in `lib/doors.ts`. The email behind a door is always written to the person named on it. Always say they are examples. Never show an invented reply. The door opening is the page's one big movement.
 - `landing/Places`: a shop, an office and a home at different heights on one ground line, for the three jobs.
 - `landing/Letterbox`: the approval step. The letter goes through the slot only after Approve. All positions are measured from the slot in the photo, so do not swap the photo without measuring again.
 - `landing/Welcome`: the last section is the yellow room behind the door.
@@ -25,7 +25,7 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `scan/Scan`: a report on the page itself, not a stack of cards. While it runs it shows only what it has just done, line by line. Then: what the company sells, the groups to write to with their official counts, and beside them the email for the group you picked. Companies and people are plain rows. The email is the only thing with a surface.
 - `doors/Doorway`: the one door part, used everywhere. Closed it is a photograph; open it swings back on a yellow room. Yellow behind a door always means "someone said yes" or "you chose this". `lib/doorArt.ts` says which door belongs to which goal; keep them the same on every page.
 - `landing/Journey`: a street that follows the scroll, from your website to a booked call. Four steps.
-- `landing/Trusted`: the moving strip under the street. Customer logos when `customers` in `lib/proof.ts` has entries; until then, blue house plates with the founder's own client history. Never show firms that are not customers.
+- `landing/Trusted`: the moving strip under the street. Customer logos when `customers` in `lib/proof.ts` has entries; until then, the founder's own client history: a small grey landmark (`landing/Landmark`) and one line of text for each region, as quiet as a logo row. The owner rejected blue plates and large coloured icons with big numbers. Never show firms that are not customers.
 - `landing/DealRoomIntro`: the Data Room is a door you can shut.
 - `PricingDial`: each plan is a postage stamp. The postmark lands on the plan that fits the slider.
 - `landing/Network`: `Integrations` puts a brass doorbell beside a plain list of tools; `Network` is the short row.
