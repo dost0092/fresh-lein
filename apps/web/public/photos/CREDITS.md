@@ -24,6 +24,8 @@ Doors, in `doors/` (cut out and straightened):
 - ring — https://unsplash.com/photos/MAUDK8l2Nds
 - s/ — small copies of the doors above
 
+stamps/ holds small crops of photographs already credited in this file, used as postage stamps.
+
 Firm logos in public/logos/ are public-domain files from Wikimedia Commons (https://commons.wikimedia.org),
 except ycombinator.svg (Simple Icons, CC0). All marks are trademarks of their owners and are shown only to
 describe the firms FreshLien users reach, not as customers or endorsements.

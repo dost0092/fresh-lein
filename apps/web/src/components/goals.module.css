@@ -1,14 +1,8 @@
-.street { --floor: 44px; --pave: #e3e5e8; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; }
-:root[data-theme="dark"] .street { --pave: #262c31; }
-.street button { display: grid; justify-items: center; min-width: 0; padding: 10px 2px 0; border: 0; background: none; color: var(--fg-2); font: inherit; cursor: pointer; }
-.street b { display: grid; place-items: center; height: var(--floor); font-size: 14px; font-weight: 550; line-height: 1.15; text-align: center; }
-.street button[aria-pressed="true"] b { color: var(--fg); font-weight: 680; }
-.street .door { --h: 118px; --spill: 0px; --room: 80px; }
-.street button:hover .door:not([data-open]) > :last-child { transform: rotateY(-20deg); }
-.street button:hover .door:not([data-open]) > :first-child { opacity: 1; }
-.street button:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
-@media (max-width: 620px) {
-  .street { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; background: none; }
-  .street button { background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; }
-  .street .door { --h: 104px; --room: 72px; }
-}
+.row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-inline: -8px; }
+.row button { --w: min(74px, 100%); display: grid; justify-items: center; align-content: start; gap: 9px; min-width: 0; padding: 10px 6px; border: 0; border-radius: var(--c-r); background: none; color: var(--fg-2); font: inherit; cursor: pointer; }
+.row button > :first-child { transition: transform .2s var(--ease-out); }
+.row button:hover > :first-child, .row button[aria-pressed="true"] > :first-child { transform: rotate(-4deg); }
+.row button[aria-pressed="true"] { background: var(--signal-soft); color: var(--fg); }
+.row b { font-size: 14px; font-weight: 550; line-height: 1.2; text-align: center; }
+.row button[aria-pressed="true"] b { font-weight: 650; }
+@media (max-width: 620px) { .row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

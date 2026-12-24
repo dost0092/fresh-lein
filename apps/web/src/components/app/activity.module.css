@@ -9,16 +9,16 @@
 .rows button[aria-pressed="true"] { background: var(--signal-soft); }
 .rows button:focus-visible { outline-offset: -3px; }
 .who { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.who b { font-size: 13.5px; font-weight: 600; }
-.who small { font-size: 12.5px; color: var(--muted); }
+.who b { font-size: 14px; font-weight: 600; }
+.who small { font-size: 14px; color: var(--muted); }
 .who b, .who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lock { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-3); color: var(--muted); }
 .mail { min-width: 0; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--bg-2); overflow: hidden; box-shadow: var(--shadow); animation: in .45s var(--ease-out) backwards; }
-.mailHead { display: flex; align-items: center; gap: 6px; margin: 0; padding: 11px 18px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 12.5px; color: var(--muted); }
+.mailHead { display: flex; align-items: center; gap: 6px; margin: 0; padding: 11px 18px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 14px; color: var(--muted); }
 .mailHead > :global(.icon) { color: var(--signal); }
 .mailHead b { font-weight: 500; color: var(--fg); }
 .mailHead time { margin-left: auto; white-space: nowrap; }
-.subject { display: flex; gap: 10px; margin: 0; padding: 11px 18px; border-bottom: 1px solid var(--line); font-size: 13.5px; font-weight: 500; }
+.subject { display: flex; gap: 10px; margin: 0; padding: 11px 18px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 500; }
 .subject span { font-weight: 400; color: var(--muted); }
 .body { margin: 0; padding: 16px 18px; white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: var(--fg-2); overflow-wrap: anywhere; }
 .answer { display: grid; justify-items: start; border-top: 1px solid var(--line); }

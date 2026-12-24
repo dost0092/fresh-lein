@@ -11,13 +11,15 @@ a.card, button.card { cursor: pointer; }
 .card:is(a, button):hover { background: var(--surface); }
 .card:is(a, button):focus-visible { outline-offset: -3px; }
 .card[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--signal); }
-.caption { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.35; color: var(--fg-2); }
+.caption { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.35; color: var(--fg-2); }
 .caption > :global(.icon) { flex: none; color: var(--muted); }
 .card[aria-pressed="true"] .caption, .card[aria-pressed="true"] .caption > :global(.icon) { color: var(--signal); }
 .go { margin-left: auto; display: grid; color: var(--muted); opacity: 0; transform: translateX(-3px); transition: opacity .15s, transform .15s; }
 .card:is(:hover, :focus-visible) .go { opacity: 1; transform: none; }
 .card strong { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -.03em; }
-.hint { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.card strong[data-late] { font-size: 17px; font-weight: 500; color: var(--muted); }
+.wait { width: 56px; height: 24px; margin: 4px 0; border-radius: 6px; }
+.hint { font-size: 14px; color: var(--muted); line-height: 1.45; }
 @media (max-width: 760px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards:not([data-count="3"]) .card:nth-child(odd) { border-left: 0; }

@@ -1,0 +1,25 @@
+/* Perforated paper: solid middle, a row of round holes along each edge. */
+.stamp { display: block; flex: none; width: var(--w, 96px); filter: drop-shadow(0 1px 1px rgb(20 23 28 / .3)); }
+.paper { position: relative; display: block; width: 100%; aspect-ratio: 5 / 6; padding: 7%; background: #fdfdfb; mask: linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat, radial-gradient(circle 2.5px, #0000 94%, #000) -4px -4px / 8px 8px; }
+.paper img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.paper b { position: absolute; left: 11%; top: 8%; padding: 1px 7px 2px; background: #fdfdfb; color: #14171c; font-size: 20px; font-weight: 680; font-stretch: 94%; letter-spacing: -.03em; line-height: 1.2; }
+.mark { display: block; width: 150px; color: #14171c; }
+
+.envelope { position: relative; display: grid; grid-template: "from corner" auto ". ." 1fr "to to" auto / minmax(0, 1fr) auto; gap: 12px; width: 100%; aspect-ratio: 1.52; padding: 6% 6% 7%; border-radius: 4px; color: #14171c; box-shadow: 0 1px 2px rgb(20 23 28 / .22), 0 18px 34px -20px rgb(20 23 28 / .5); overflow: clip; transition: background-color .3s; }
+/* The flap, folded behind: two creases seen through the paper. */
+.envelope::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom right, #0000 49.8%, rgb(20 23 28 / .09) 50%, #0000 50.4%) 0 100% / 50% 62% no-repeat, linear-gradient(to bottom left, #0000 49.8%, rgb(20 23 28 / .09) 50%, #0000 50.4%) 100% 100% / 50% 62% no-repeat; pointer-events: none; }
+.envelope small { font-size: 14px; color: rgb(20 23 28 / .72); }
+.from { grid-area: from; display: grid; align-content: start; gap: 1px; font-size: 15px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; }
+.corner { grid-area: corner; position: relative; }
+.to { grid-area: to; position: relative; display: grid; gap: 3px; justify-self: center; width: 62%; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+.to b { font-size: 23px; font-weight: 640; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+.to b span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.blank { border-bottom: 1.5px solid rgb(20 23 28 / .4); color: rgb(20 23 28 / .72); font-weight: 450; }
+.struck { position: absolute; top: 14px; right: 46px; width: 168px; opacity: .85; rotate: -10deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .stuck { animation: stick .28s cubic-bezier(.2, .8, .2, 1); }
+  .struck { animation: strike .3s .25s cubic-bezier(.4, 0, .9, .4) both; }
+}
+@keyframes stick { from { opacity: 0; transform: translateY(-10px) rotate(4deg); } }
+@keyframes strike { from { opacity: 0; transform: scale(1.5); } }
+@media (max-width: 560px) { .to { width: 78%; font-size: 15px; } .to b { font-size: 19px; } .stamp { width: var(--w, 66px); } .struck { top: 40px; right: 34px; width: 112px; } }

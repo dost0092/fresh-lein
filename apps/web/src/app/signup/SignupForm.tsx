@@ -66,7 +66,7 @@ export function SignupForm() {
       <form className={`${s.form} fade-up`} onSubmit={submit} noValidate>
         <div>
           <h1 className={s.title}>Let’s get you <em>replies.</em></h1>
-          <p className={s.sub}>Your first 100 emails are free, with no card. We set your first campaign up within 1 day.</p>
+          <p className={s.sub}>Your first 100 emails are free, with no card. Your first campaign starts about an hour after you send it.</p>
         </div>
         <GoogleButton next={after || "/app"} label="Sign up with Google" />
         <label className="field">

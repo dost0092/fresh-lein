@@ -8,8 +8,8 @@ import { Icon } from "@/components/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useEffect, useState } from "react";
 import { DemoBanner, downloadFile, timeAgo, toCsv, useSourced } from "@/components/app/ui";
-import { InlineError, Skeleton, useToast } from "@/components/ui/kit";
-import { Blank, Find, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
+import { InlineError, useToast } from "@/components/ui/kit";
+import { Blank, Find, Panel, Section, Sheet, sheet, WaitingRows } from "@/components/app/Sheet";
 import { Person, workDomain } from "@/components/ui/Identity";
 import type { Lead } from "@/lib/types";
 import h from "@/components/app/leads.module.css";
@@ -89,7 +89,7 @@ export default function LeadsPage() {
             </div>
           )}
           {error ? <div style={{ padding: 16 }}><InlineError title="Couldn’t load leads">{error}</InlineError></div>
-            : loading ? <div style={{ display: "grid", gap: 8, padding: "16px 20px" }}><Skeleton h={40} /><Skeleton h={40} /><Skeleton h={40} /></div>
+            : loading ? <WaitingRows label="Loading people" />
             : !data?.length ? (
               <Blank photo="navy" icon="leads" title="No interested contacts yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
                 People who ask for a meeting, show interest or ask a question will appear here.

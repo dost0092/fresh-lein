@@ -18,6 +18,7 @@ import { isSampleId } from "@/lib/sample";
 import { workspaceFetch } from "@/lib/sampleClient";
 import type { Campaign, Reply } from "@/lib/types";
 import { GoalMark } from "@/components/app/GoalMark";
+import { WaitingRows } from "@/components/app/Sheet";
 import { Overview } from "@/components/app/Overview";
 import { CampaignActivity } from "@/components/app/CampaignActivity";
 import s from "@/components/app/canvas.module.css";
@@ -60,8 +61,9 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   useEffect(() => { if (server && server.id !== id) router.replace(`/app/campaigns/${server.id}`); }, [server, id, router]);
   useNamePage(c?.name);
 
-  if (!ws.ready || (remote.loading && !local)) return <div className={s.missing} role="status">Loading campaign…<span className="spin" style={{ width: 16, height: 16, border: "2px solid var(--line-2)", borderTopColor: "var(--signal)", borderRadius: "50%" }} /></div>;
-  if (remote.error) return <div className={s.missing} role="alert">
+  // Only the first load waits: the warm-up view refreshes itself, and must not blink.
+  if (!ws.ready || (remote.loading && !remote.data && !local)) return <div style={{ padding: "clamp(20px, 3vw, 40px)" }}><WaitingRows label="Loading your campaign" /></div>;
+  if (remote.error && !remote.data) return <div className={s.missing} role="alert">
     <b>Campaign details unavailable</b><span>{remote.error}</span>
     <button className="btn btn-outline" onClick={remote.reload}>Try again</button>
   </div>;
@@ -82,7 +84,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
   const kind = kindOf(c.goal, project?.vertical);
   const answered = (inbox.data ?? []).filter((r) => r.campaignId === id);
   const volume = c.peopleFound ?? local?.volume;
-  const sent = c.metricsUnavailable ? "—" : c.contacted.toLocaleString();
+  const sent = c.metricsUnavailable ? "Some" : c.contacted.toLocaleString();
   const goal = p?.goal ?? c.goal;
   const target = goal ? goal[0].toUpperCase() + goal.slice(1) : "Outreach";
   const locked = local?.locked ?? 0;
@@ -189,10 +191,10 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
       </section>
       <div className={s.inspector}>
         {c.status !== "review" && <Overview label="Campaign results" items={[
-          { label: "Found", icon: "people", value: volume ?? "—", hint: target, select: () => setOpen("audience"), selected: open === "audience" },
-          { label: "Sent", icon: "send", value: c.metricsUnavailable ? "—" : c.contacted, hint: c.dailyPace ? `Up to ${c.dailyPace} a day` : c.status === "paused" ? "Paused" : "All time", select: () => setOpen("sending"), selected: open === "sending" },
-          { label: "Replies", icon: "reply", value: c.metricsUnavailable ? "—" : c.replies, hint: c.metricsUnavailable ? "Unavailable" : rate, select: () => setOpen("replies"), selected: open === "replies" },
-          { label: "Interested", icon: "leads", value: c.metricsUnavailable ? "—" : c.interested, hint: "See who", select: () => setOpen("activity"), selected: open === "activity" },
+          { label: "Found", icon: "people", value: volume ?? "Finding", hint: target, select: () => setOpen("audience"), selected: open === "audience" },
+          { label: "Sent", icon: "send", value: c.metricsUnavailable ? undefined : c.contacted, hint: c.dailyPace ? `Up to ${c.dailyPace} a day` : c.status === "paused" ? "Paused" : "All time", select: () => setOpen("sending"), selected: open === "sending" },
+          { label: "Replies", icon: "reply", value: c.metricsUnavailable ? undefined : c.replies, hint: c.metricsUnavailable ? "Unavailable" : rate, select: () => setOpen("replies"), selected: open === "replies" },
+          { label: "Interested", icon: "leads", value: c.metricsUnavailable ? undefined : c.interested, hint: "See who", select: () => setOpen("activity"), selected: open === "activity" },
         ]} />}
         <nav className={s.flow} aria-label="Campaign details">
           {nodes.map((n) => (
@@ -214,7 +216,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                 <div className={s.kvRow}><span>Industries</span><div className={s.tags}>{p.targetIndustries.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
                 <div className={s.kvRow}><span>Where</span><div className={s.tags}>{p.locations.map((t) => <span key={t} className={s.tag}>{t}</span>)}</div></div>
                 <div className={s.kvRow}><span>Company size</span><span>{p.companySize ?? "Any"}</span></div>
-                <div className={s.kvRow}><span>Offer</span><span>{p.offer || "—"}</span></div>
+                <div className={s.kvRow}><span>Offer</span><span>{p.offer || "Not added"}</span></div>
               </div>
             ) : !server?.brief && <p className={s.note}>No original brief was saved with this campaign.</p>}
             {server?.approvedAt && (

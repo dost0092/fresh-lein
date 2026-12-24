@@ -23,3 +23,11 @@ export async function POST(req: Request) {
   if (error) { console.error("[bookings]", error.message); return Response.json({ error: "Couldn't save." }, { status: 500 }); }
   return Response.json({ ok: true });
 }
+
+/** Times already asked for, so nobody else is offered them. Times only: never who booked. */
+export async function GET() {
+  const db = supabaseAdmin();
+  if (!db) return Response.json({ taken: [] });
+  const { data } = await db.from("bookings").select("starts_at").gte("starts_at", new Date().toISOString()).limit(500);
+  return Response.json({ taken: [...new Set((data ?? []).map((r) => Date.parse(String(r.starts_at))))] }, { headers: { "Cache-Control": "no-store" } });
+}

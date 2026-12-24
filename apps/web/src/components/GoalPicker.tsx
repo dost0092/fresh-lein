@@ -1,15 +1,14 @@
+import { GOAL_POST, Stamp } from "@/components/post/Post";
 import { goals, goalIds, type OutreachGoal } from "@/lib/outreach";
-import { GOAL_DOOR } from "@/lib/doorArt";
-import { Doorway } from "@/components/doors/Doorway";
 import s from "./goals.module.css";
 
-/** Six doors on one pavement. The one you pick opens. */
+/** Six stamps in a row, one for each kind of person. */
 export function GoalPicker({ value, onChange }: { value: OutreachGoal; onChange: (goal: OutreachGoal) => void }) {
   return (
-    <div className={s.street} role="group" aria-label="Who do you want to reach?">
+    <div className={s.row} role="group" aria-label="Who do you want to reach?">
       {goalIds.map(id => (
         <button key={id} type="button" aria-pressed={value === id} title={goals[id].hint} onClick={() => onChange(id)}>
-          <Doorway small door={GOAL_DOOR[id]} open={value === id} className={s.door} />
+          <Stamp name={GOAL_POST[id].stamp} />
           <b>{goals[id].label}</b>
         </button>
       ))}

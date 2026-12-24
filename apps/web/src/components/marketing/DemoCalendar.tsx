@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Booking } from "./Booking";
-import { DemoHours } from "./DemoHours";
 import { Demo } from "./Demo";
 import s from "./demo.module.css";
 
@@ -21,29 +20,16 @@ export function DemoCalendar() {
   const url = scheduleUrl();
   return (
     <section className={s.booking}>
-      <header className={s.knock}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/photos/doors/ring.webp" alt="" width={1700} height={1133} />
-        <div className="container">
-          <div>
-            <h1>Knock. We’ll show you around.</h1>
-            <p>30 minutes with the founder. Bring your website or pitch deck, and leave with a first list of people and an email to send them.</p>
-            <DemoHours />
-          </div>
-        </div>
-      </header>
       <div className="container">
-        <div id="schedule" className={s.scheduleAnchor}>
-          {url ? <>
-            {url.startsWith("https://calendar.google.com/") && <iframe className={s.schedule} src={url + "?gv=true"} title="Book a FreshLien demo in Google Calendar" />}
-            <div className={s.actions}><a href={url === ownerSchedule ? shareUrl : url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">Open the calendar in a new tab</a></div>
-          </> : <Booking />}
+        <Booking />
+        <div className={s.others}>
+          {url && <a href={url === ownerSchedule ? shareUrl : url} target="_blank" rel="noopener noreferrer" className="link">Book with Google Calendar instead</a>}
+          <details>
+            <summary>No time that works? Write to us</summary>
+            <Demo />
+          </details>
+          <span>Rather start on your own? <Link href="/signup" className="link">Create a free account</Link>.</span>
         </div>
-        <details className={s.request}>
-          <summary>Can’t find a time? Request a demo by email</summary>
-          <Demo />
-        </details>
-        <p className={s.login}>Rather start on your own? <Link href="/signup" className="link">Create a free account</Link> or <Link href="/login" className="link">log in</Link>.</p>
       </div>
     </section>
   );

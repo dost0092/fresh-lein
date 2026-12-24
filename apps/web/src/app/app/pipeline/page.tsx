@@ -15,7 +15,7 @@ import { Person, workDomain } from "@/components/ui/Identity";
 import { STATUS_OF, kindOf, stageLabel, stageOf, type Kind, type Stage } from "@/lib/stages";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/pipeline.module.css";
-import { Blank, Find, Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
+import { Blank, Find, Notice, Panel, Section, Sheet, sheet, WaitingRows } from "@/components/app/Sheet";
 
 const ORDER: Stage[] = ["won", "diligence", "call", "interested", "replied", "passed"];
 
@@ -113,13 +113,13 @@ export default function PipelinePage() {
       actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export filtered people" disabled={!exportable.length}><Icon name="export" size="sm" />Export</button>}>
 
       <DemoBanner show={replies.demo || campaigns.demo} />
-      {loading ? <Skeleton h={360} r={12} /> : replies.error || campaigns.error ? (
+      {loading ? <WaitingRows label="Loading your pipeline" /> : replies.error || campaigns.error ? (
         <Notice tone="warn" action={<button className="btn btn-ghost btn-sm" onClick={() => { replies.reload(); campaigns.reload(); }}>Retry</button>}>Couldn’t load the pipeline.</Notice>
       ) : !scoped.length ? (
         <>
           <Section>
             <Panel>
-              <Blank photo="lagoon" icon="kanban" title="No conversations yet"
+              <Blank photo="bell" icon="kanban" title="No conversations yet"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
                 Each reply becomes a record. Move people through stages as the conversation progresses.
               </Blank>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
+import { Envelope, GOAL_POST } from "@/components/post/Post";
 import { Doorway } from "@/components/doors/Doorway";
 import { DOOR_RATIO, type DoorName } from "@/lib/doorArt";
 import s from "./sheet.module.css";
@@ -170,6 +171,7 @@ export function Blank({ icon, title, children, actions, photo }: { photo?: strin
   return (
     <div className={s.empty} data-photo={photo || undefined}>
       {!photo ? <span className={s.emptyIcon}><Icon name={icon} size="lg" /></span>
+        : photo === "post" ? <div className={`${s.scene} ${s.post}`} aria-hidden="true"><Envelope look={GOAL_POST.customers} /></div>
         : photo in DOOR_RATIO ? <div className={s.scene} aria-hidden="true"><Doorway door={photo as DoorName} open /></div>
         // eslint-disable-next-line @next/next/no-img-element
         : <img src={`/photos/doors/${photo}.webp`} loading="lazy" alt="" width={320} height={220} />}
@@ -225,5 +227,16 @@ export function Tiles({ items, min = 220 }: { items: Tile[]; min?: number }) {
         return <li key={i}>{t.href ? <Link href={t.href} className={s.tile} data-link>{inner}</Link> : <div className={s.tile}>{inner}</div>}</li>;
       })}
     </ul>
+  );
+}
+
+/** The shape of a list while it loads: a mark, a name, a line. Not a grey slab. */
+export function WaitingRows({ rows = 5, label = "Loading" }: { rows?: number; label?: string }) {
+  return (
+    <div className={s.waiting} role="status" aria-label={label}>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i}><span className="skel" /><span><i className="skel" style={{ width: `${38 - (i % 3) * 7}%` }} /><i className="skel" style={{ width: `${68 - (i % 4) * 9}%` }} /></span></div>
+      ))}
+    </div>
   );
 }

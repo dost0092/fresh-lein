@@ -1,7 +1,8 @@
 import "server-only";
 
+import { NEVER } from "./closedDomains";
 import { explee, ProviderError } from "./explee";
-import { alertOps } from "./notify";
+import { alertOps, bookingLink } from "./notify";
 import { supabaseAdmin } from "./supabase/server";
 
 // One provider project per FreshLien project, the way the provider recommends for agencies
@@ -14,10 +15,13 @@ import { supabaseAdmin } from "./supabase/server";
 //   · AI auto-replies are off: nobody answers an investor or buyer but the customer;
 //   · replies are copied to the customer's own sign-up email, never to our provider login;
 //   · the campaigns the provider suggests from the website are archived, never sent;
+//   · companies we never write to are on the account’s blocked list;
+//   · the customer’s booking link is what an answer offers;
 //   · live reply events are pointed at this deployment.
 // Every step is best effort. A failed step is recorded and retried on the next launch; it
 // never blocks the launch itself.
 
+const BLOCKED_LIST = "FreshLien blocked";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 const EVENTS = ["hot_lead.received", "reply.received", "lead.erased", "meeting.booked", "meeting.moved", "meeting.canceled"];
@@ -49,7 +53,7 @@ async function step(name: string, fn: () => Promise<unknown>, errors: string[]) 
 }
 
 /** The safe defaults above. Idempotent: running it twice changes nothing the second time. */
-export async function configureProviderProject(pid: number, o: { ownerEmail: string; senderName: string; keepCampaignIds?: string[] }): Promise<string[]> {
+export async function configureProviderProject(pid: number, o: { ownerEmail: string; senderName: string; ownerId?: string; keepCampaignIds?: string[] }): Promise<string[]> {
   const errors: string[] = [];
   await step("controls", async () => {
     const now = await explee.autopilot(pid);
@@ -69,6 +73,14 @@ export async function configureProviderProject(pid: number, o: { ownerEmail: str
     const { campaigns } = await explee.listCampaigns(pid);
     const suggested = (campaigns ?? []).filter((c) => c.project_id === pid && !keep.has(String(c.id)) && c.status === "discovery");
     for (const c of suggested) await explee.archiveCampaign(c.id).catch((e) => errors.push(`archive ${c.id}: ${(e as Error).message}`));
+  }, errors);
+  await step("blocked companies", async () => {
+    const { lists } = await explee.suppressedCompanyLists();
+    if (!lists?.some((l) => l.list === BLOCKED_LIST)) await explee.suppressCompanyList([...NEVER], BLOCKED_LIST);
+  }, errors);
+  if (o.ownerId) await step("booking link", async () => {
+    const url = await bookingLink(o.ownerId!);
+    if (url) await explee.setBookingLink(pid, url);
   }, errors);
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
   if (/^https:\/\//.test(site)) {
@@ -155,7 +167,7 @@ export async function ensureProviderProject(projectId: string, ownerEmail: strin
   if (!p.provider_ready_at) {
     const { data: ours } = await db.from("campaigns").select("provider_campaign_id").eq("project_id", p.id).not("provider_campaign_id", "is", null);
     const errors = await configureProviderProject(pid, {
-      ownerEmail, senderName: p.sender_name, keepCampaignIds: (ours ?? []).map((r) => String(r.provider_campaign_id)),
+      ownerEmail, ownerId: p.owner_id, senderName: p.sender_name, keepCampaignIds: (ours ?? []).map((r) => String(r.provider_campaign_id)),
     });
     if (errors.length) await alertOps("Sending setup step failed (will retry on next launch)", { project: p.id, provider_project: pid, errors: errors.join(" | ") });
     await db.from("projects").update({

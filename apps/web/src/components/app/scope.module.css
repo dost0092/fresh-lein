@@ -1,7 +1,7 @@
 .wrap { position: relative; min-width: 0; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); max-width: 220px; padding: 0 8px 0 9px; border-radius: var(--c-r);
-  border: 1px solid var(--line); background: transparent; color: var(--fg-2); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--fg-2); font: inherit; font-size: 14px; font-weight: 550; cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .chip:hover { border-color: var(--line-3); color: var(--fg); background: var(--hover-tint); }
@@ -19,17 +19,17 @@
 }
 @keyframes pop-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .searchRow { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px; border-bottom: 1px solid var(--line); color: var(--muted); }
-.searchRow input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 13.5px; }
+.searchRow input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--fg); font: inherit; font-size: 14px; }
 .searchRow input::placeholder { color: var(--faint); }
 .list { max-height: 320px; overflow-y: auto; padding: var(--menu-pad); overscroll-behavior: contain; }
-.group { padding: 10px 10px 4px; font-weight: 600; font-size: 12px;  color: var(--muted); }
+.group { padding: 10px 10px 4px; font-weight: 600; font-size: 14px;  color: var(--muted); }
 .opt {
-  display: flex; align-items: center; gap: 8px; min-height: var(--menu-item); padding: 6px 10px; border-radius: var(--menu-item-r); font-size: 13.5px; color: var(--fg); cursor: pointer;
+  display: flex; align-items: center; gap: 8px; min-height: var(--menu-item); padding: 6px 10px; border-radius: var(--menu-item-r); font-size: 14px; color: var(--fg); cursor: pointer;
 }
 .opt[data-active="true"] { background: var(--bg-3); }
-.opt small { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.opt small { margin-left: auto; font-size: 14px; color: var(--muted); white-space: nowrap; }
 .tick { margin-left: auto; flex: none; }
 .opt small + .tick { margin-left: 8px; }
-.empty { margin: 0; padding: 16px 10px; font-size: 13px; color: var(--muted); }
+.empty { margin: 0; padding: 16px 10px; font-size: 14px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
 @media (max-width: 480px) { .chip { max-width: 100%; } }

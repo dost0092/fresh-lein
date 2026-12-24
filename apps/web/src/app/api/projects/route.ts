@@ -1,5 +1,7 @@
 import { listProjects } from "@/lib/billing";
 import { isPlan, PLANS } from "@/lib/plans";
+import { CLOSED_MESSAGE, isClosedDomain } from "@/lib/closedDomains";
+import { productDomain } from "@/lib/productDomain";
 import { currentUser, supabaseAdmin } from "@/lib/supabase/server";
 import type { Goal, Vertical } from "@/lib/types";
 
@@ -20,6 +22,7 @@ export async function POST(req: Request) {
   if (!user || !db) return Response.json({ error: "Sign in to continue." }, { status: 401 });
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const name = clip(b.name, 120);
+  if (isClosedDomain(productDomain(clip(b.website, 300)))) return Response.json({ error: CLOSED_MESSAGE }, { status: 403 });
   if (!name) return Response.json({ error: "Give the project a name." }, { status: 400 });
   const goal = GOALS.includes(b.goal as Goal) ? (b.goal as Goal) : "customers";
   const vertical = VERTICALS.includes(b.vertical as Vertical) ? (b.vertical as Vertical) : "sales";
@@ -46,6 +49,7 @@ export async function PATCH(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const id = clip(b.id, 64);
   if (!id) return Response.json({ error: "Missing project." }, { status: 400 });
+  if (isClosedDomain(productDomain(clip(b.website, 300)))) return Response.json({ error: CLOSED_MESSAGE }, { status: 403 });
   const patch = Object.fromEntries(Object.entries({
     name: b.name !== undefined ? clip(b.name, 120) : undefined,
     website: b.website !== undefined ? clip(b.website, 300) : undefined,

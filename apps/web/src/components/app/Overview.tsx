@@ -6,6 +6,7 @@ import s from "./overview.module.css";
 type Item = {
   label: string;
   icon: IconName;
+  /** null while it loads, undefined when the number can’t be read right now. */
   value: React.ReactNode;
   hint?: React.ReactNode;
   tone?: "green" | "violet" | "amber";
@@ -23,8 +24,8 @@ export function Overview({ label, items }: { label: string; items: readonly Item
             {item.label}
             {item.href && <span className={s.go}><Icon name="arrow-right" size="xs" /></span>}
           </span>
-          <strong>{item.value}</strong>
-          {item.hint != null && <span className={s.hint}>{item.hint}</span>}
+          {item.value === null ? <span className={`skel ${s.wait}`} aria-label="Loading" /> : <strong data-late={item.value === undefined || undefined}>{item.value === undefined ? "Updating" : item.value}</strong>}
+          {item.hint != null && item.value != null && <span className={s.hint}>{item.hint}</span>}
         </>;
         if (item.href) return <Link key={item.label} className={s.card} data-tone={item.tone} href={item.href}>{content}</Link>;
         if (item.select) return <button key={item.label} className={s.card} data-tone={item.tone} type="button" aria-pressed={item.selected} onClick={item.select}>{content}</button>;

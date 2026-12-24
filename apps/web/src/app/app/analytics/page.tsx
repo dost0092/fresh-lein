@@ -1,6 +1,7 @@
 "use client";
 
 import { Select } from "@/components/ui/Select";
+import { RecordGuide } from "@/components/app/RecordTools";
 import { Overview } from "@/components/app/Overview";
 
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { hasSupabase } from "@/lib/supabase/config";
 import { DemoBanner, useSourced } from "@/components/app/ui";
 import { AreaChart, Legend, type Row, type Series } from "@/components/ui/charts";
 import { InlineError, Skeleton } from "@/components/ui/kit";
-import { Blank, Field, Panel, Section, Seg, Sheet, Tiles, sheet } from "@/components/app/Sheet";
+import { Blank, Field, Panel, Section, Seg, Sheet, sheet, WaitingRows } from "@/components/app/Sheet";
 import type { Analytics, Campaign } from "@/lib/types";
 import a from "@/components/app/analytics.module.css";
 
@@ -112,19 +113,18 @@ function Performance() {
       <>
         <Section>
           <Panel>
-            <Blank photo="mint" icon="pitch-lab" title="No outreach activity yet"
+            <Blank photo="letterbox" icon="pitch-lab" title="No outreach activity yet"
               actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
               After your first send, compare response rates and see which campaigns lead to conversations.
             </Blank>
           </Panel>
         </Section>
         <Section title="What you'll see here">
-          <Tiles min={240} items={[
+          <RecordGuide items={[
             { icon: "volume", title: "Replies", text: "How many you wrote to, how many wrote back." },
             { icon: "target", title: "Where people drop off", text: "Emailed, replied, interested." },
             { icon: "campaign", title: "Best campaigns", text: "Best reply rate first, so you know what to keep." },
             { icon: "budget", title: "What a reply costs", text: "What you spent for each one." },
-            { icon: "report", title: "PDF report", text: "One page to share.", href: "/app/report", foot: <>Open report<Icon name="arrow-right" size="xs" /></> },
           ]} />
         </Section>
       </>
@@ -142,7 +142,7 @@ function Performance() {
           <Overview label="All-time outreach" items={[
             { label: "Emails sent", icon: "send", value: data.contacted.toLocaleString(), href: "/app/campaigns" },
             { label: "Replies", icon: "reply", tone: "violet", value: data.replied.toLocaleString(), href: "/app/inbox" },
-            { label: "Reply rate", icon: "pitch-lab", value: data.contacted ? pctStr(data.replied / data.contacted) : "—" },
+            { label: "Reply rate", icon: "pitch-lab", value: data.contacted ? pctStr(data.replied / data.contacted) : "0%" },
             { label: "Interested", icon: "leads", tone: "green", value: data.interested.toLocaleString(), href: "/app/leads" },
           ]} />
           <small className={a.history}>Daily history is unavailable. These totals cover all campaigns.</small>
@@ -152,7 +152,7 @@ function Performance() {
         <Overview label="Choose chart metric" items={([
             { k: "sent" as const, label: "Emails sent", v: c.sent.toLocaleString(), d: change(c.sent, p?.sent ?? null) },
             { k: "replies" as const, label: "Replies", v: c.replies.toLocaleString(), d: change(c.replies, p?.replies ?? null) },
-            { k: "rate" as const, label: "Reply rate", v: c.sent ? pctStr(rateOf(c)) : "—", d: p && c.sent ? change(rateOf(c), rateOf(p)) : null },
+            { k: "rate" as const, label: "Reply rate", v: c.sent ? pctStr(rateOf(c)) : "0%", d: p && c.sent ? change(rateOf(c), rateOf(p)) : null },
           ]).map(m => ({
             label: m.label, value: m.v, selected: metric === m.k, select: () => setMetric(m.k),
             icon: m.k === "sent" ? "send" : m.k === "replies" ? "reply" : "pitch-lab",
@@ -175,7 +175,7 @@ function Performance() {
                   <thead><tr><th>Day</th><th className={sheet.r}>Sent</th><th className={sheet.r}>Replies</th><th className={sheet.r}>Reply rate</th></tr></thead>
                   <tbody>
                     {[...cur].reverse().map((d) => (
-                      <tr key={d.date}><td>{fmtDay(d.date, true)}</td><td className={sheet.r}>{d.sent}</td><td className={sheet.r}>{d.replies}</td><td className={sheet.r}>{d.sent ? pctStr(rateOf(d)) : "—"}</td></tr>
+                      <tr key={d.date}><td>{fmtDay(d.date, true)}</td><td className={sheet.r}>{d.sent}</td><td className={sheet.r}>{d.replies}</td><td className={sheet.r}>{d.sent ? pctStr(rateOf(d)) : "0%"}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -219,10 +219,7 @@ function Performance() {
 
 function PerfSkeleton() {
   return (
-    <div style={{ display: "grid", gap: 34 }} aria-busy>
-      <Skeleton h={320} r={12} />
-      <Skeleton h={240} r={12} />
-    </div>
+    <WaitingRows label="Loading your numbers" />
   );
 }
 

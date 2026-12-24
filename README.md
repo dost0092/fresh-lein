@@ -53,9 +53,10 @@ One email sent = one credit. Our cost is $0.04 an email; customers pay **$0.08**
 | | Price | Emails / month | Projects | Live campaigns |
 |---|---|---|---|---|
 | Free | $0 | 100 once | 1 | 1 |
-| Starter | $40 | 500 | 2 | 3 |
-| Growth | $160 | 2,000 | 5 | 10 |
-| Scale | $400 | 5,000 | unlimited | unlimited |
+| Starter | $150 | 1,875 | 2 | 3 |
+| Growth | $300 | 3,750 | 5 | 10 |
+| Scale | $500 | 6,250 | unlimited | unlimited |
+| Custom | on a call | more | unlimited | unlimited |
 
 - Email packs, no subscription: 500 for $40, 1,000 for $80, 5,000 for $400. Unused emails carry over.
 - Free accounts read their **first 2 replies** in full (interested ones first). Later replies show what was asked, not who asked, until any payment. Locks are applied on the server.

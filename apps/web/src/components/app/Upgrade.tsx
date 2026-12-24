@@ -63,13 +63,13 @@ export function PlanPicker() {
         return (
           <div key={id} className={`${s.option} ${p.highlight ? s.optionHot : ""}`}>
             <div className={s.optTop}>
-              <span className="label-mono">{p.name}</span>
-              {p.highlight && <span className="badge badge-signal">Best value</span>}
+              <b>{p.name}</b>
+              {p.highlight && <span className="badge badge-signal">Our pick</span>}
             </div>
             <div className={s.optPrice}><b>${p.price}</b><span>/ month</span></div>
             <p className={s.optEmails}><b className="num">{p.emails.toLocaleString()}</b> emails a month · {usd(PRICE_PER_EMAIL)} each</p>
             <ul className={s.optList}>
-              {p.features.slice(1).map((f) => <li key={f}><Icon name="check" size="sm" /> {f}</li>)}
+              {p.features.map((f) => <li key={f}><Icon name="check" size="sm" /> {f}</li>)}
             </ul>
             {current ? (
               <span className="btn btn-ghost" style={{ width: "100%" }}>Current plan</span>

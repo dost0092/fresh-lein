@@ -17,7 +17,7 @@ import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } fro
 import { Person, workDomain } from "@/components/ui/Identity";
 import { useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/inbox.module.css";
-import { PageTitle, Blank, Panel, Section, sheet } from "@/components/app/Sheet";
+import { PageTitle, Blank, Panel, Section, sheet, WaitingRows } from "@/components/app/Sheet";
 
 type Filter = "all" | "waiting" | Reply["sentiment"];
 const FILTERS: { key: Filter; label: string }[] = [
@@ -207,7 +207,7 @@ export default function InboxPage() {
       </header>
       <DemoBanner show={demo} spaced />
 
-      {loading && !data ? <Skeleton h={420} r={12} /> : empty ? (
+      {loading && !data ? <WaitingRows label="Loading your replies" /> : empty ? (
         <div className={sheet.body}>
           <Section>
             <Panel>

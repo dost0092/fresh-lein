@@ -1,6 +1,6 @@
 .wrap { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: var(--page-spacing) var(--gutter,24px) 72px; }
 .board { min-width: 0; }
-.back { font-size: 13px; color: var(--muted); align-items: center; }
+.back { font-size: 14px; color: var(--muted); align-items: center; }
 .head { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
 .title { display: flex; align-items: center; gap: 14px; font-size: clamp(25px, 2.4vw, 31px); margin: 8px 0 4px; line-height: 1.2; overflow-wrap: anywhere; }
 .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 560px; }
@@ -8,7 +8,7 @@
 .actions input { accent-color: var(--signal); }
 .inspector { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; margin-top: 16px; }
 .flow { justify-self: start; display: flex; gap: 2px; max-width: 100%; background: var(--bg-3); padding: 3px; border-radius: 9px; overflow-x: auto; scrollbar-width: none; }
-.node { display: inline-flex; align-items: center; flex: none; padding: 0 12px; height: var(--c-sm); border-radius: var(--c-r); background: none; color: var(--muted); border: 0; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.node { display: inline-flex; align-items: center; flex: none; padding: 0 12px; height: var(--c-sm); border-radius: var(--c-r); background: none; color: var(--muted); border: 0; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
 .node:hover { color: var(--fg); }
 .node[aria-pressed=true] { color: var(--fg); background: var(--bg-2); font-weight: 500; box-shadow: 0 1px 2px rgb(16 24 64 / .12); }
 .open { min-width: 0; }
@@ -25,49 +25,49 @@
 .campaignId:hover { color: var(--signal); }
 .campaignId span { min-width: 0; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .head > div { min-width: 0; }
-.run { display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); padding: 0 12px; border: none; background: var(--execute); color: var(--execute-ink); font: inherit; font-weight: 550; border-radius: var(--c-r); cursor: pointer; font-size: 13px; }
+.run { display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); padding: 0 12px; border: none; background: var(--execute); color: var(--execute-ink); font: inherit; font-weight: 550; border-radius: var(--c-r); cursor: pointer; font-size: 14px; }
 .run:hover { background: var(--execute-hover); }
 .run:disabled { color: var(--muted); background: var(--bg-3); cursor: not-allowed; }
 .kv { display: grid; gap: 10px; }
 .kvRow { display: grid; grid-template-columns: minmax(70px, 28%) minmax(0, 1fr); gap: 12px; font-size: 14px; }
-.kvRow > span:first-child { color: var(--muted); font-size: 13px; }
+.kvRow > span:first-child { color: var(--muted); font-size: 14px; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.tag { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--line-2); }
+.tag { font-size: 14px; padding: 3px 8px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--line-2); }
 
 .list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .row { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
 .row:last-child { border-bottom: 0; }
-.avatar { width: 28px; height: 28px; border-radius: 8px; background: var(--bg-3); border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
+.avatar { width: 28px; height: 28px; border-radius: 8px; background: var(--bg-3); border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 14px; font-weight: 600; flex: none; }
 .rowMeta { min-width: 0; flex: 1; }
-.rowMeta div:last-child { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowMeta div:last-child { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .skel { height: 9px; border-radius: 4px; background: var(--bg-3); }
 .lockedList { position: relative; }
 .lockedOverlay {
   position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 10px; text-align: center; padding: 20px;
   background: var(--surface);
 }
-.lockedOverlay p { margin: 0; font-size: 13px; color: var(--muted); max-width: 260px; }
+.lockedOverlay p { margin: 0; font-size: 14px; color: var(--muted); max-width: 260px; }
 
 .mail { border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); font-size: 14px; }
 .mailHead { padding: 10px 14px; border-bottom: 1px solid var(--line); font-weight: 500; }
 .mailBody { padding: 14px; white-space: pre-wrap; color: var(--fg-2); line-height: 1.6; }
 .seq { display: grid; gap: 8px; }
 .seqRow { display: flex; gap: 12px; font-size: 14px; }
-.seqDay { font-size: 12px; color: var(--signal); width: 52px; flex: none; padding-top: 2px; }
-.note { font-size: 13px; color: var(--muted); margin: 0; }
+.seqDay { font-size: 14px; color: var(--signal); width: 52px; flex: none; padding-top: 2px; }
+.note { font-size: 14px; color: var(--muted); margin: 0; }
 .missing { width: min(520px, 100% - 32px); margin: 10vh auto; padding: 42px 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); text-align: center; display: grid; gap: 12px; justify-items: center; }
 
-.sendLine { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 13px; color: var(--fg-2); }
+.sendLine { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 14px; color: var(--fg-2); }
 .sendLine i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--muted); }
 .sendLine[data-tone="ok"] i { background: var(--ok); }
 .sendLine[data-tone="wait"] i { background: var(--warn); }
 .record {
   display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;
   border: 1px solid var(--line-2); border-radius: 8px; padding: 16px 20px;
-  margin-bottom: 18px; font-size: 13px; background: var(--bg-2);
+  margin-bottom: 18px; font-size: 14px; background: var(--bg-2);
 }
 .record div { display: grid; gap: 4px; flex: 1 0 134px; }
-.record small { color: var(--muted); font-size: 12px; }
+.record small { color: var(--muted); font-size: 14px; }
 .record details { flex-basis: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
 .record summary { cursor: pointer; font-weight: 500; }
 .record details[open] summary { margin-bottom: 8px; }

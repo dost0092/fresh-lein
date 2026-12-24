@@ -4,7 +4,7 @@ import { workspaceFetch } from "@/lib/sampleClient";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, Suspense, useEffect, useRef, useState } from "react";
-import { GoalPicker } from "@/components/GoalPicker";
+import { CLOSED_MESSAGE, isClosedDomain } from "@/lib/closedDomains";
 import { goalIds, goals, playbookFor, type OutreachGoal } from "@/lib/outreach";
 import { Icon } from "@/components/Icon";
 import { WALKTHROUGH, WatchButton } from "@/components/Walkthrough";
@@ -12,16 +12,16 @@ import type { IconName } from "@/components/icons";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
 import { refreshJourney } from "@/components/app/useJourney";
 import { useProfile } from "@/components/app/useProfile";
-import { PageTitle, Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
+import { Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
 import { productDomain } from "@/lib/productDomain";
 import { Flag, Person as PersonMark } from "@/components/ui/Identity";
 import { downloadFile } from "@/components/app/ui";
-import { CampaignOutline, CampaignPath } from "@/components/app/CampaignOutline";
+import { ComposeSteps, SendPanel, StampPicker } from "@/components/app/Compose";
+import { BLANK_POST, Envelope, GOAL_POST } from "@/components/post/Post";
+import c from "@/components/app/compose.module.css";
 import { BriefReview } from "@/components/app/BriefReview";
 import { clearDraft, loadDraft, saveDraft, type BriefDraft } from "@/lib/briefDraft";
-import { SETUP_PROMISE } from "@/lib/setup";
 import { splitBrief, markets as MARKETS, defaultMarket, suggestBrief, takeBrief } from "@/lib/brief";
-import { PLANS, PRICE_PER_EMAIL } from "@/lib/plans";
 import type { Person, Proposal } from "@/lib/types";
 import { FIELD_LABEL, sequence, tokens } from "@/lib/messages";
 import { templates as audiences } from "@/lib/starters";
@@ -46,6 +46,9 @@ const BOOKS: { id: Playbook; icon: IconName; title: string; who: string; reach: 
     hint: "We do bookkeeping for dental clinics and want agencies that build their websites to refer us." },
 ];
 
+const QUESTION: Record<OutreachGoal, string> = {
+  customers: "What do you sell?", b2b: "What do you sell?", raise: "What are you raising for?", partners: "What do you do?", re_buyers: "What’s for sale?", re_partners: "What would they be selling?",
+};
 const STAGES = ["Pre-seed", "Seed", "Series A"];
 
 /** A chip that opens a small menu, like the model picker in a chat box. */
@@ -115,7 +118,7 @@ function EmailPreview({ book, plan, sender, market, stage }: { stage: string; bo
       <div className={s.mailTabs} role="group" aria-label="Emails in the sequence">
         {seq.map((x, i) => <button key={i} type="button" aria-pressed={n === i} onClick={() => setN(i)}>{i === 0 ? "First email" : `Follow-up · day ${x.day}`}</button>)}
       </div>
-      <div className={s.mail}>
+      <div>
         <p className={s.mailSubject}><span>Subject</span>{e.subject.replace("{first}", "Maya").replace("{their_company}", "their company")}</p>
         <p className={s.mailBody}>
           {tokens(e.body).map((x, i) => x.kind === "text" ? <Fragment key={i}>{x.t}</Fragment>
@@ -136,9 +139,12 @@ function NewCampaign() {
   const { account, loaded, project, pickProject } = useAccount();
   const { profile } = useProfile();
   const [step, setStep] = useState<"brief" | "review" | "plan">("brief");
+  // One question on screen at a time: who, then what.
+  const [ask, setAsk] = useState<"who" | "what">("who");
   const [intent, setIntent] = useState<OutreachGoal>("customers");
   const book = playbookFor(intent);
   const b2b = intent === "b2b";
+  const [picked, setPicked] = useState(false);
   const [companies, setCompanies] = useState("");
   const [roles, setRoles] = useState("");
   const [newProject, setNewProject] = useState(false);
@@ -153,7 +159,6 @@ function NewCampaign() {
   const marketChosen = useRef(false);
   const [stage, setStage] = useState("Seed");
   const [sender, setSender] = useState("");
-  const [editSender, setEditSender] = useState(false);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [draft, setDraft] = useState<BriefDraft | null>(null);
   const [unfinished, setUnfinished] = useState<BriefDraft | null>(null);
@@ -172,7 +177,6 @@ function NewCampaign() {
   const [autoBuild, setAutoBuild] = useState(false);
   const createdProject = useRef("");
   const [origin, setOrigin] = useState("");
-  const [suggested, setSuggested] = useState(false);
   useEffect(() => {
     if (!loaded || initialized.current) return;
     initialized.current = true;
@@ -206,9 +210,9 @@ function NewCampaign() {
     const copy = submittedDomain ? "" : request || asked || source?.summary || source?.offer || "";
     setWebsite(source?.website ?? site);
     setDescription(copy);
+    if (explicit || request || site || asked) setAsk("what");
     setDetails(Boolean(copy) || initialGoal !== "customers");
     setSender(source?.senderName || profile.name || account.name);
-    setSuggested(Boolean(request));
     setAutoBuild(confirmed || (!reuse && Boolean(request)));
   }, [loaded, account, project, profile.name]);
 
@@ -233,7 +237,7 @@ function NewCampaign() {
     setIntent("customers"); setRoles(""); setCompanies(""); setMarket("US");
     marketChosen.current = false;
     setWebsite(""); setDetails(false); setDeckName(""); setDeckText(""); setDescription(""); setCompanyName("");
-    setError(null); setNewProject(true); setSuggested(false); setPlan(null);
+    setAsk("who"); setError(null); setNewProject(true); setPlan(null);
     setSender(profile.name || account.name);
   }
 
@@ -242,24 +246,12 @@ function NewCampaign() {
 
   const [companyName, setCompanyName] = useState("");
   const usingProject = !newProject && project?.id === origin ? project : null;
-  const templateButton = (a: (typeof audiences)[number], photo?: string) => (
-    <button key={a.slug} type="button" aria-pressed={book === "customers" && description === a.brief}
-    className={photo ? s.sample : s.goal} onClick={() => {
-      setIntent("customers");
-      setDetails(true);
-      setDescription(a.brief);
-      setMarket(a.market);
+  const templateButton = (a: (typeof audiences)[number]) => (
+    <button key={a.slug} type="button" aria-pressed={description === a.brief} className={s.goal} onClick={() => {
+      setDetails(true); setDescription(a.brief); setMarket(a.market);
       marketChosen.current = true;
-      setSuggested(false);
       requestAnimationFrame(() => text.current?.focus());
-    }}>
-    {photo ? <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/photos/${photo}.webp`} width={240} height={110} alt="" />
-      <b>{a.name}<Icon name="arrow-right" size="xs" /></b>
-      <small>{a.short}</small>
-    </> : <><Icon name={a.icon} size="lg" /><span>{a.name}</span></>}
-  </button>
+    }}>{a.name}</button>
   );
   const base = BOOKS.find((b) => b.id === book)!;
   const goal = b2b ? { ...base, title: goals.b2b.label, hint: goals.b2b.example } : base;
@@ -273,13 +265,12 @@ function NewCampaign() {
     setIntent(next);
     setDetails(true);
     if (!marketChosen.current) setMarket(defaultMarket[playbookFor(next)]);
-    setSuggested(false);
     setError(null);
   }
   const dom = productDomain(website);
-  const badSite = Boolean(website.trim() && !dom);
+  const closed = isClosedDomain(dom);
+  const badSite = Boolean(website.trim() && !dom) || closed;
   const ready = !invalidRoles && !badSite && (Boolean(dom) || brief.length >= 12) && brief.length <= 1200;
-  const days = plan ? Math.ceil(account.balance / Math.max(1, pace)) : 0;
   const marketLabel = MARKETS.find((m) => m.id === market)?.label ?? "";
   const willScan = intent === "customers" && !!dom && !deckText && !description.trim();
 
@@ -315,7 +306,6 @@ function NewCampaign() {
     if (companyName === selectedGroup.product) setCompanyName("");
     setSelectedGroup(null);
     scanSample.current = null;
-    setSuggested(false);
   }
 
   async function readDeck(f: File) {
@@ -395,7 +385,6 @@ function NewCampaign() {
     setDetails(true);
     if (!usingProject && !companyName.trim()) setCompanyName(a.product.slice(0, 80));
     if (!marketChosen.current) setMarket(suggestBrief(`customers in ${seg.geography}`).market);
-    setSuggested(true);
     setScanSite("");
     window.scrollTo(0, 0);
     if (account.ready.sending) { setAutoBuild(true); return; }
@@ -472,9 +461,10 @@ function NewCampaign() {
     }
   }
 
-  if (!loaded) return <div className={sheet.page} role="status">Loading your workspace…</div>;
-  function editBrief() {
-    setStep("brief");
+  // Called, not mounted: the page keeps its place instead of fading in twice.
+  if (!loaded) return Waiting();
+  function editBrief(to: 0 | 1 = 1) {
+    setStep("brief"); setAsk(to ? "what" : "who");
     setDetails(true);
     setError(null);
     window.scrollTo(0, 0);
@@ -500,21 +490,14 @@ function NewCampaign() {
       downloadFile("freshlien-plan.txt", report.join("\n\n"), "text/plain;charset=utf-8");
     }
     return (
-      <div className={`${sheet.page} ${s.reviewPage}`}>
-        <header className={sheet.head}>
-          <div>
-            <p className={sheet.eyebrow}><button type="button" className={s.back} disabled={!!busy} onClick={editBrief}><Icon name="arrow-left" size="xs" />Back to brief</button></p>
-            <PageTitle>Review campaign</PageTitle>
-            <p className={sheet.sub}>{plan.company} · {goal.title} · {marketLabel}</p>
-          </div>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => exportPlan(plan)}><Icon name="export" size="sm" />Download plan</button>
-        </header>
-        <CampaignPath review managed={false} />
-        <div className={s.review}>
-          <div className={s.reviewMain}>
-          {!plan.total && <Notice tone="warn">Nobody matches yet. Try another brief or market.</Notice>}
+      <Sheet title="New campaign" actions={<button type="button" className="btn btn-ghost btn-sm" onClick={() => exportPlan(plan)}><Icon name="export" size="sm" />Download plan</button>}>
+        <ComposeSteps at={2} disabled={!!busy} onGo={editBrief} />
+        <div className={c.review}>
+          <div className={c.main}>
+          <div className={c.ask}><h2>{plan.total ? `${plan.total.toLocaleString("en-US")} people to write to.` : "Nobody matches yet."}</h2>
+            <p>{plan.total ? "Here are a few of them, and what they’ll get from you." : "Go back a step and try another country, or say who buys from you."}</p></div>
           {plan.company === "Your company" && <Notice tone="warn">Go back and add your company name first.</Notice>}
-          <Section id="contacts" title="Sample contacts" note={marketLabel}>
+          <Section id="contacts" title="Some of them" note={marketLabel}>
             <Panel>
               {plan.proposal.audienceSummary && <div className={s.audience}>{plan.proposal.audienceSummary}</div>}
               {plan.people.slice(0, 6).map((p, i) => (
@@ -529,174 +512,135 @@ function NewCampaign() {
             </Panel>
           </Section>
 
-          <Section id="emails" title="Email sequence" note={`signed by ${sender.split(" ")[0] || "you"}`}>
+          <Section id="emails" title="Your emails" note={`signed by ${sender.split(" ")[0] || "you"}`}>
             <EmailPreview book={book} plan={plan} sender={sender} market={market} stage={stage} />
           </Section>
           </div>
-          <aside className={s.launch} aria-label="Launch settings">
-            <div className={s.matches}><strong>{plan.total.toLocaleString()}</strong><span>potential {plan.total === 1 ? "match" : "matches"} in {marketLabel || "all markets"}</span></div>
-            <div className={s.control}>
-              <label htmlFor="pace">Emails a day<b>{pace}</b></label>
-              <input id="pace" className={s.range} type="range" min={10} max={100} step={5} disabled={!!busy} value={pace} onChange={(e) => setPace(Number(e.target.value))} />
-              <small>{account.signedIn ? `${account.balance.toLocaleString()} emails left, about ${days} ${days === 1 ? "day" : "days"} at this pace. Each introduction or follow-up uses one.` : "Sign in to keep track of your emails."}</small>
-            </div>
-            <div className={s.control}>
-              <label>Autopilot<span className={s.toggle}><input type="checkbox" aria-label="Autopilot" disabled={!!busy} checked={autopilot} onChange={(e) => setAutopilot(e.target.checked)} /><span aria-hidden="true" /></span></label>
-              <small>{autopilot ? "Finds, writes, sends, follows up. Pause any time." : "Finds people, then waits for your OK."}</small>
-            </div>
-            {book === "raise" && <small className={s.legal}>First emails never mention round terms. Raising under Rule 506(b)? Check with your lawyer before writing to investors you don&apos;t know.</small>}
-            {error && <Notice tone="warn" icon="alert">{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</Notice>}
-            {account.signedIn && account.balance <= 0 && <Notice tone="warn" icon="billing" action={<Link href="/app/billing#emails" className="btn btn-signal btn-xs">Add emails</Link>}>You&apos;re out of emails on the {PLANS[account.plan].name} plan.</Notice>}
-            <button type="button" className={s.execute} onClick={launch} disabled={plan.company === "Your company" || !plan.total || busy === "launch" || (account.signedIn && account.balance <= 0)}>
-              {busy === "launch" ? <><Icon name="loader" size="sm" className="spin" />Sending…</> : "Approve and send for setup"}
-            </button>
-            <p role="status">{busy === "launch" ? "Sending your campaign to our team." : autopilot ? `Approving sends it to our team. We set it up ${SETUP_PROMISE}, then it runs at up to ${pace} emails a day. Extra emails cost $${PRICE_PER_EMAIL.toFixed(2)} each.` : `We set it up ${SETUP_PROMISE} and check the people with you before any email goes out.`}</p>
-          </aside>
+          <SendPanel goal={intent} to={plan.proposal.audienceSummary || goals[intent].label} where={marketLabel} from={sender} company={plan.company}
+            pace={pace} onPace={setPace} autopilot={autopilot} onAutopilot={setAutopilot} balance={account.balance} signedIn={account.signedIn}
+            busy={busy === "launch"} disabled={plan.company === "Your company" || !plan.total} error={error} onSend={launch}
+            note={book === "raise" && <small>First emails never mention round terms. Raising under Rule 506(b)? Check with your lawyer before writing to investors you don’t know.</small>} />
         </div>
-      </div>
+      </Sheet>
     );
   }
 
   return (
-    <Sheet title="New campaign" sub="Choose who to reach, then add your website or describe your offer."
-      actions={<>
-        <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />Tutorial · {WALKTHROUGH.length}</WatchButton>
-        {usingProject && <Link className="btn btn-ghost btn-sm" href="/app/new?project=new" onClick={startFresh}><Icon name="plus" size="sm" />New project</Link>}
-      </>}>
+    <Sheet title="New campaign" actions={<>
+      <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />Tutorial · {WALKTHROUGH.length}</WatchButton>
+      {usingProject && <Link className="btn btn-ghost btn-sm" href="/app/new?project=new" onClick={startFresh}><Icon name="plus" size="sm" />New project</Link>}
+    </>}>
       {unfinished && <Notice icon="draft" onClose={() => { setUnfinished(null); clearDraft(); }} action={<button type="button" className="btn btn-signal btn-xs" onClick={() => {
-        setIntent(unfinished.goal as OutreachGoal); setDraft(unfinished); setUnfinished(null); setStep("review"); window.scrollTo(0, 0);
-      }}>Continue</button>}>You have an unfinished brief for <b>{unfinished.company || unfinished.website || "your company"}</b>.</Notice>}
-      <form className={s.stage} onSubmit={build}>
-        <CampaignPath managed={!account.ready.sending} />
-        <fieldset className={s.audience} disabled={!!busy || reading}>
-          <legend>Who do you want to reach?</legend>
-          <GoalPicker value={intent} onChange={chooseGoal} />
-        </fieldset>
-        <div className={s.grid}>
-        <div className={s.entry}>
-        <fieldset className={s.fields} disabled={!!busy || reading}>
-        <div className={s.composer} data-busy={busy === "plan" || undefined}>
-          <label htmlFor="campaign-website" className={s.domainLabel}>{usingProject ? `${usingProject.name} website` : "Your website"}</label>
-          <div className={s.domain}>
-            <Icon name="link" size="sm" />
-            <input id="campaign-website" value={website} onChange={(e) => {
-              const next = e.target.value;
-              if (usingProject && productDomain(next) !== productDomain(usingProject.website ?? "")) {
-                const custom = description !== (usingProject.summary || usingProject.offer || "");
-                setNewProject(true);
-                createdProject.current = "";
-                setOrigin("");
-                if (!custom) {
-                  setDescription("");
-                }
-                setSender(profile.name || account.name);
-                setSuggested(false);
-              }
-              clearScan(next);
-              setWebsite(next);
-              setError(null);
-            }} placeholder="yourcompany.com" spellCheck={false} autoCapitalize="none" inputMode="url" aria-invalid={badSite} aria-describedby={badSite ? "domain-error" : undefined} />
-            {website && <button type="button" aria-label="Remove website" onClick={() => {
-              if (usingProject?.website) startFresh();
-              else { clearScan(""); setWebsite(""); }
-            }}><Icon name="x" size="sm" /></button>}
-          </div>
-          {badSite && <small id="domain-error" role="status" className={s.domainHint}>Enter a public domain like example.com, or clear this field to use a brief.</small>}
-          {!details && <button type="button" className={s.addBrief} onClick={() => {
-            setDetails(true);
-            requestAnimationFrame(() => text.current?.focus());
-          }}>{website ? "Add context or narrow your audience" : "No website? Describe your offer"}</button>}
-          {b2b && <div className={s.filters}>
-            <label>Target companies
-              <input value={companies} maxLength={220} onChange={e => setCompanies(e.target.value)} placeholder="Logistics firms with 50–200 staff" />
-            </label>
-            <label>Buyer job titles
-              <input value={roles} maxLength={324} onChange={e => setRoles(e.target.value)} placeholder="CFO, VP of Finance" aria-invalid={invalidRoles} />
-            </label>
-            <small role="status">{invalidRoles ? "Enter up to four titles, each 80 characters or fewer." : "Commas between titles. Leave it blank and we’ll suggest some."}</small>
-          </div>}
-          {details && !usingProject && <label className={s.companyRow}>
-            <Icon name="company" size="sm" />
-            <input aria-label="Company name" className={s.companyName} value={companyName} maxLength={80} placeholder="Company name (optional with a website)" onChange={(e) => setCompanyName(e.target.value)} />
-          </label>}
-          {deckName && <div className={s.attachments}>
-              <span className={s.fileChip}>
-                  <span className={s.fileIcon}>{reading ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="file" size="sm" />}</span>
-                  <span><b>{deckName}</b><small>{reading ? "Reading…" : "Read into your brief"}</small></span>
-                  {!reading && <button type="button" onClick={() => { setDeckName(""); setDeckText(""); }} aria-label="Remove deck"><Icon name="x" size="xs" /></button>}
-              </span>
-          </div>}
-
-          {deckName && !reading && <details className={s.extract}>
-            <summary>Review text from deck</summary>
-            <textarea aria-label="Text from deck" rows={4} value={deckText} onChange={(e) => setDeckText(e.target.value)} />
-          </details>}
-          {details && <label className={s.domainLabel} htmlFor="campaign-brief">What you offer</label>}
-          {details && <textarea id="campaign-brief" ref={text} className={s.input} rows={3} value={description} onChange={(e) => { setDescription(e.target.value); setError(null); }}
-            onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void build(); } }}
-            placeholder={`Describe your offer and who you want to reach.\n\n${goal.hint}`} maxLength={1200} aria-label="What you offer" />}
-
-          {brief.length > 1050 && <small className={s.limit} role="status">{brief.length > 1200 ? `Shorten your brief or deck text by ${brief.length - 1200} characters.` : `${brief.length} / 1,200 characters`}</small>}
-          <div className={s.bar}>
-            <div className={s.tools}>
-              <button type="button" className={s.tool} onClick={() => file.current?.click()} disabled={reading} title="Add a deck or brochure"><Icon name="upload" size="sm" /><span>Add file</span></button>
-              <input ref={file} type="file" hidden accept=".pdf,.pptx,.docx,.txt,.md" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readDeck(f); e.target.value = ""; }} />
-              <span className={s.sep} aria-hidden="true" />
-              <Picker label="Where to look" value={market} onChange={(value) => { marketChosen.current = true;
-                if (value !== market && audiences.some(a => a.brief === description)) {
-                  setDescription(description.replace(/ in (?:the United States|the UK|Dubai)\./, "."));
-                }
-                setMarket(value); }} icon={<Flag market={market} size={14} />}
-                options={MARKETS.map((m) => ({ id: m.id, label: m.label, icon: <Flag market={m.id} size={15} /> }))} />
-              {book === "raise" && <Picker label="Your round" value={stage} onChange={setStage} icon={<Icon name="raise" size="xs" />} options={STAGES.map((x) => ({ id: x, label: x }))} />}
+        setIntent(unfinished.goal as OutreachGoal); setDraft(unfinished); setUnfinished(null); setStep("review"); window.scrollTo({ top: 0 });
+      }}>Continue</button>}>You have an unfinished campaign for <b>{unfinished.company || unfinished.website || "your company"}</b>.</Notice>}
+      <ComposeSteps at={ask === "who" ? 0 : 1} disabled={!!busy || reading} onGo={() => { setAsk("who"); setError(null); }} />
+      <div className={c.desk} data-step={ask}>
+        {ask === "who" ? <section className={c.ask} key="who">
+          <h2>Who should hear from you?</h2>
+          <StampPicker value={picked ? intent : null} onPick={(goal) => { setPicked(true); chooseGoal(goal); setAsk("what"); window.scrollTo({ top: 0 }); }} />
+        </section> : <form className={c.ask} key="what" onSubmit={build}>
+          <h2>{QUESTION[intent]}</h2>
+          <p>{intent === "customers" ? "Give us your website. We read it and tell you who’s likely to buy." : "Your website, a sentence, or both. Plain words are fine."}</p>
+          <fieldset className={c.fields} disabled={!!busy || reading}>
+            <div className={c.field}>
+              <label htmlFor="campaign-website">{usingProject ? `${usingProject.name} website` : "Your website"}</label>
+              <div className={c.site}>
+                <input id="campaign-website" className="input" value={website} onChange={(e) => {
+                  const next = e.target.value;
+                  if (usingProject && productDomain(next) !== productDomain(usingProject.website ?? "")) {
+                    const custom = description !== (usingProject.summary || usingProject.offer || "");
+                    setNewProject(true);
+                    createdProject.current = "";
+                    setOrigin("");
+                    if (!custom) setDescription("");
+                    setSender(profile.name || account.name);
+                  }
+                  clearScan(next);
+                  setWebsite(next);
+                  setError(null);
+                }} placeholder="yourcompany.com" spellCheck={false} autoCapitalize="none" autoComplete="url" inputMode="url" aria-invalid={badSite || undefined} aria-describedby={badSite ? "domain-error" : undefined} />
+                {website && <button type="button" aria-label="Remove website" onClick={() => {
+                  if (usingProject?.website) { startFresh(); setAsk("what"); }
+                  else { clearScan(""); setWebsite(""); }
+                }}><Icon name="x" size="sm" /></button>}
+              </div>
+              {badSite && <small id="domain-error" role="status" data-bad>{closed ? CLOSED_MESSAGE : "Enter an address like example.com, or leave this empty and describe your offer."}</small>}
             </div>
-            <button className={s.go} disabled={!!busy || reading || !ready} title={brief.length > 1200 ? "Shorten your brief or deck text" : willScan ? "Scan website" : ready ? byTeam ? "Review your brief" : "Build the plan" : "Add your website, a deck or a sentence first"}>
-              {busy === "plan" ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="arrow-right" size="sm" />}
-              <span>{busy === "plan" ? "Building…" : willScan || (!website && !details && !deckName && book === "customers") ? "Scan website" : byTeam ? "Review your brief" : "Build plan"}</span>
-            </button>
-          </div>
-        </div>
 
-        <div className={s.meta}>
-          <span className={s.signed}>
-            Signed by{" "}
-            {usingProject ? <Link className="link" href="/app/settings" title="Manage the sender in settings">{sender || "you"}</Link> : editSender
-              ? <input value={sender} onChange={(e) => setSender(e.target.value)} onBlur={() => setEditSender(false)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); setEditSender(false); } }} autoFocus aria-label="Emails are signed by" className={s.signInput} />
-              : <button type="button" onClick={() => setEditSender(true)} title="Change who the emails are from"><PersonMark name={sender || "You"} photo={account.avatar} size={18} />{sender || "you"}</button>}
-          </span>
-          {!loaded ? null : account.ready.sending
-            ? <span><Icon name="shield" size="xs" />You approve before sending.</span>
-            : <span><Icon name="shield" size="xs" />You check the brief next. Then we set it up {SETUP_PROMISE}.</span>}
-        </div>
+            {details && <div className={c.field}>
+              <label htmlFor="campaign-brief">In your own words</label>
+              <textarea id="campaign-brief" ref={text} className="textarea" rows={3} value={description} onChange={(e) => { setDescription(e.target.value); setError(null); }}
+                onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void build(); } }} placeholder={goal.hint} maxLength={1200} />
+              {brief.length > 1050 && <small role="status" data-bad={brief.length > 1200 || undefined}>{brief.length > 1200 ? `Shorten this by ${brief.length - 1200} characters.` : `${brief.length} of 1,200 characters`}</small>}
+            </div>}
+            {deckName && <div className={c.field}>
+              <span className={s.fileChip}>
+                <span className={s.fileIcon}><Icon name={reading ? "loader" : "file"} size="sm" className={reading ? "spin" : undefined} /></span>
+                <span><b>{deckName}</b><small>{reading ? "Reading it…" : "Read. Check what we took from it below."}</small></span>
+                {!reading && <button type="button" onClick={() => { setDeckName(""); setDeckText(""); }} aria-label="Remove file"><Icon name="x" size="xs" /></button>}
+              </span>
+              {!reading && <textarea className="textarea" aria-label="What we took from your file" rows={3} value={deckText} onChange={(e) => setDeckText(e.target.value)} />}
+            </div>}
+            <div className={c.others}>
+              {!details && <button type="button" className={c.text} onClick={() => { setDetails(true); requestAnimationFrame(() => text.current?.focus()); }}><Icon name="pen" size="sm" />{website ? "Add a sentence" : "No website? Describe it"}</button>}
+              {!deckName && <button type="button" className={c.text} onClick={() => file.current?.click()}><Icon name="upload" size="sm" />Use a deck or brochure</button>}
+              <input ref={file} type="file" hidden accept=".pdf,.pptx,.docx,.txt,.md" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readDeck(f); e.target.value = ""; }} />
+              {intent === "customers" && details && <details className={c.examples}><summary>Start from an example</summary><div>{audiences.map(templateButton)}</div></details>}
+            </div>
 
-        {intent === "customers" && <details className={s.more}>
-          <summary>Customer brief templates <Icon name="chevron-down" size="sm" /></summary>
-          <p className={s.templateNote}>Picking one replaces your description and market.</p>
-          <div className={s.goals}>{audiences.slice(0, 4).map(a => templateButton(a))}
-            <button type="button" className={s.goal} onClick={() => {
-              setIntent("customers");
-              setDetails(true);
-              if (audiences.some(a => a.brief === description)) setDescription("");
-              requestAnimationFrame(() => text.current?.focus());
-            }}><Icon name="pen" size="lg" /><span>Custom brief</span></button>
-          </div>
-          <div className={s.goals}>{audiences.slice(4).map(a => templateButton(a))}</div>
-        </details>}
-        </fieldset>
+            {b2b && <div className={c.field}>
+              <div className={c.pair}>
+                <div className={c.field}><label htmlFor="b2b-companies">Which companies?</label><input id="b2b-companies" className="input" value={companies} maxLength={220} onChange={e => setCompanies(e.target.value)} placeholder="Logistics firms, 50–200 staff" /></div>
+                <div className={c.field}><label htmlFor="b2b-roles">Which job titles?</label><input id="b2b-roles" className="input" value={roles} maxLength={324} onChange={e => setRoles(e.target.value)} placeholder="CFO, VP of Finance" aria-invalid={invalidRoles || undefined} aria-describedby="b2b-help" /></div>
+              </div>
+              <small id="b2b-help" role="status" data-bad={invalidRoles || undefined}>{invalidRoles ? "Up to four titles, 80 characters each." : "Put a comma between titles, or leave it empty and we’ll suggest some."}</small>
+            </div>}
 
-        {busy === "plan" && <p role="status" className={s.pending}><Icon name="loader" size="sm" className="spin" />Finding people and drafting the email…</p>}
+            <div className={c.pair}>
+              <div className={c.field}><span className={c.label}>Where are they?</span>
+                <Picker label="Where are they?" value={market} onChange={(value) => { marketChosen.current = true;
+                  if (value !== market && audiences.some(a => a.brief === description)) setDescription(description.replace(/ in (?:the United States|the UK|Dubai)\./, "."));
+                  setMarket(value); }} icon={<Flag market={market} size={16} />}
+                  options={MARKETS.map((m) => ({ id: m.id, label: m.label, icon: <Flag market={m.id} size={15} /> }))} />
+              </div>
+              {book === "raise" && <div className={c.field}><span className={c.label}>Which round?</span>
+                <Picker label="Which round?" value={stage} onChange={setStage} options={STAGES.map((x) => ({ id: x, label: x }))} /></div>}
+              <div className={c.field}><label htmlFor="campaign-sender">Who signs it?</label>
+                <input id="campaign-sender" className="input" value={sender} maxLength={80} autoComplete="name" onChange={(e) => setSender(e.target.value)} placeholder="Your name" /></div>
+              {details && !usingProject && <div className={c.field}><label htmlFor="campaign-company">Company name</label>
+                <input id="campaign-company" className="input" value={companyName} maxLength={80} autoComplete="organization" placeholder={dom ? "We take it from the website" : "Acme"} onChange={(e) => setCompanyName(e.target.value)} /></div>}
+            </div>
 
-        {error && <p className={s.error} role="alert"><Icon name="alert" size="sm" />{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</p>}
+            {error && <p className={c.error} role="alert"><Icon name="alert" size="sm" /><span>{error.text}{error.upgrade && <> <Link href="/app/billing#emails" className="link">See plans</Link></>}</span></p>}
+            <div className={c.next}>
+              <button type="submit" className="btn btn-lg btn-primary" disabled={!!busy || reading || !ready} aria-busy={busy === "plan"}>
+                {busy === "plan" ? <><Icon name="loader" size="sm" className="spin" />Finding people…</> : willScan || (!website && !details && !deckName && book === "customers") ? "Read my website" : byTeam ? "Write the email" : "Find people"}
+              </button>
+              <p role="status">{busy === "plan" ? "Looking for matches and writing your first email." : ready ? "You read everything before it goes out." : "Add a website or a sentence to go on."}</p>
+            </div>
+          </fieldset>
+        </form>}
+        <aside aria-label="Your envelope so far">
+          <Envelope look={picked || ask === "what" ? GOAL_POST[intent] : BLANK_POST} to={picked || ask === "what" ? audience || goals[intent].label : undefined} where={ask === "what" ? marketLabel : undefined} from={sender} company={usingProject?.name || companyName || dom} />
+        </aside>
+      </div>
+    </Sheet>
+  );
+}
 
-        </div>
-        <CampaignOutline site={dom} invalid={badSite} audience={audience || goals[intent].label} market={marketLabel}
-          sender={sender} brief={brief} ready={ready} managed={!account.ready.sending} scanning={willScan} />
-        </div>
-      </form>
+/** The shape of the first question, so nothing jumps when the account arrives. */
+function Waiting() {
+  return (
+    <Sheet title="New campaign" actions={<span className="btn btn-ghost btn-sm" style={{ visibility: "hidden" }}>Tutorial</span>}>
+      <ComposeSteps at={0} />
+      <div className={c.desk} data-step="who" inert aria-busy="true">
+        <div className={c.ask}><h2>Who should hear from you?</h2><StampPicker value={null} onPick={() => {}} /></div>
+        <aside><Envelope look={BLANK_POST} /></aside>
+      </div>
     </Sheet>
   );
 }
 
 export default function NewCampaignPage() {
-  return <Suspense fallback={null}><NewCampaign /></Suspense>;
+  return <Suspense fallback={<Waiting />}><NewCampaign /></Suspense>;
 }

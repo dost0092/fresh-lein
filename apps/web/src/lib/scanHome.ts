@@ -164,3 +164,24 @@ export function fetchHome(domain: string) {
   pending.set(domain, request);
   return request;
 }
+
+const WORTH = /\/(?:our-|all-)?(?:about(?:-us)?|company|who-we-are|what-we-do|products?|platform|features|solutions?|services?|how-it-works|industries|customers|use-cases)\/?$/i;
+
+/** The two inner pages that say most about a business, linked from its own homepage. A refusal is final. */
+export async function readInner(home: Home): Promise<{ name: string; text: string }[]> {
+  const base = new URL(home.url), links = new Map<string, URL>();
+  for (const m of home.html.matchAll(/<a\b[^>]*\bhref=(?:"([^"#?]+)|'([^'#?]+))/gi)) {
+    try {
+      const url = new URL(m[1] ?? m[2], base);
+      if (url.hostname === base.hostname && url.pathname !== base.pathname && url.pathname.split("/").filter(Boolean).length <= 2 && WORTH.test(url.pathname)) links.set(url.pathname.replace(/\/$/, ""), url);
+    } catch { /* not a web address */ }
+  }
+  const about = [...links.values()].find(u => /about|company|who-we-are/i.test(u.pathname));
+  const offer = [...links.values()].find(u => !/about|company|who-we-are|customers/i.test(u.pathname)) ?? [...links.values()].find(u => u !== about);
+  const pages = await Promise.all([offer, about].filter((u): u is URL => Boolean(u)).map(async url => {
+    const page = await read(url, AbortSignal.timeout(4000)).catch(() => null);
+    const text = page ? pageText(page.html) : "";
+    return text.length > 200 ? { name: url.pathname.split("/").filter(Boolean).pop()!.replace(/[-_]/g, " "), text: text.slice(0, 2500) } : null;
+  }));
+  return pages.filter(p => p !== null);
+}

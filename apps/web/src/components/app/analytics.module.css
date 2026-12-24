@@ -1,9 +1,9 @@
-.delta { font-size: 12px; color: var(--danger); }
+.delta { font-size: 14px; color: var(--danger); }
 .delta[data-up] { color: var(--ok); }
 .chartBar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px 0; min-height: 46px; }
 .chartBar > :last-child { flex: none; margin-left: auto; }
 .chart { padding: 8px 20px 16px; }
-.none { margin: 24px 0; text-align: center; font-size: 13px; color: var(--muted); }
+.none { margin: 24px 0; text-align: center; font-size: 14px; color: var(--muted); }
 .bar { width: 160px; height: 5px; border-radius: 99px; background: var(--bg-4); overflow: hidden; }
 .bar i { display: block; height: 100%; min-width: 2px; border-radius: 99px; background: var(--signal); }
 .link { display: block; color: inherit; transition: background-color var(--dur-fast); }
@@ -12,10 +12,10 @@
 .link:hover b { color: var(--signal); }
 .pad { display: grid; gap: 8px; padding: 16px 20px; }
 @media (max-width: 760px) { .bar { display: none; } }
-.history { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.history { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .controls, .rankBy { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .controls { justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--line); }
-.rankBy { font-size:13px; color:var(--muted); }
+.rankBy { font-size:14px; color:var(--muted); }
 .rank { margin:4px clamp(4px,1vw,16px); min-width:0; }
 .scroller { overflow:auto; max-height:380px; }
 .scroller table { min-width:580px; }

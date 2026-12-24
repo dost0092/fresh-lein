@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { checkout, usePlanRequest } from "@/components/app/Upgrade";
 import { refreshAccount, useAccount } from "@/components/app/useAccount";
-import { Field, Lead, Notice, Panel, Section, Sheet, sheet, type TocItem } from "@/components/app/Sheet";
-import { Skeleton, Tag } from "@/components/ui/kit";
-import { FREE_EMAILS, FREE_REPLIES, PAID_PLANS, PLANS, PRICE_PER_EMAIL, TOPUPS, usd, type PlanId, type TopupId } from "@/lib/plans";
+import { Field, Notice, Panel, Section, Sheet, sheet, type TocItem, WaitingRows } from "@/components/app/Sheet";
+import { Tag } from "@/components/ui/kit";
+import { Stamp, type StampName } from "@/components/post/Post";
+import { CUSTOM, FREE_EMAILS, FREE_REPLIES, PAID_PLANS, peopleFor, PLANS, PRICE_PER_EMAIL, TOPUPS, usd, type PlanId, type TopupId } from "@/lib/plans";
 import b from "@/components/app/billing.module.css";
 
+const STAMP: Partial<Record<PlanId, StampName>> = { starter: "shop", growth: "mailboxes", scale: "office" };
 const TOC: TocItem[] = [
   { id: "plan", label: "Your plan", icon: "billing" },
   { id: "emails", label: "Add emails", icon: "plus" },
@@ -70,7 +72,7 @@ export default function Billing() {
       {loaded && off && <Notice tone="warn" icon="alert">Sign in to change your plan. <Link className={b.contact} href="/book">Contact the team</Link> for help with billing.</Notice>}
 
       <Section id="plan" title="Your plan">
-        {!loaded ? <div role="status" aria-label="Loading your plan"><Skeleton h={238} r={8} /></div> : <Panel>
+        {!loaded ? <WaitingRows rows={4} label="Loading your plan" /> : <Panel>
           <div className={b.head}>
             <span className={b.mark} aria-hidden="true"><Icon name={free ? "billing" : "upgrade"} size="md" /></span>
             <div>
@@ -122,11 +124,11 @@ export default function Billing() {
             const current = account.plan === id;
             return (
               <div key={id} className={b.plan} data-current={current || undefined}>
-                <Lead icon={id === "starter" ? "user" : id === "growth" ? "launch" : "company"} tone={current ? "ok" : p.highlight ? "signal" : undefined} />
+                <Stamp name={STAMP[id]!} className={b.stamp} />
                 <div className={b.planText}>
                   <b>{p.name}{current && <Tag tone="ok">Current</Tag>}</b>
-                  <small>{Number.isFinite(p.projects) ? `${p.projects} projects · ${p.campaigns} live campaigns per project` : "Unlimited projects and campaigns"}</small>
-                  <ul>{p.features.filter((f) => !f.includes("projects")).map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}</ul>
+                  <small>{p.emails.toLocaleString("en-US")} emails a month, about {(Math.floor(peopleFor(p.emails) / 5) * 5).toLocaleString("en-US")} people with two follow-ups each</small>
+                  <ul>{p.features.map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}</ul>
                 </div>
                 <div className={b.planSide}>
                   <span className={b.price}><b>${p.price}</b> / month</span>
@@ -141,6 +143,15 @@ export default function Billing() {
               </div>
             );
           })}
+          <div className={b.plan}>
+            <Stamp name="keys" className={b.stamp} />
+            <div className={b.planText}>
+              <b>{CUSTOM.name}</b>
+              <small>{CUSTOM.tagline}</small>
+              <ul>{CUSTOM.features.map((f) => <li key={f}><Icon name="check" size="xs" />{f}</li>)}</ul>
+            </div>
+            <div className={b.planSide}><Link href="/book" className="btn btn-ghost btn-sm">Book a call</Link></div>
+          </div>
         </div>
       </Section>
 

@@ -27,14 +27,18 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `landing/Journey`: a street that follows the scroll, from your website to a booked call. Four steps.
 - `landing/Trusted`: the moving strip under the street. Customer logos when `customers` in `lib/proof.ts` has entries; until then, the founder's own client history: a small grey landmark (`landing/Landmark`) and one line of text for each region, as quiet as a logo row. The owner rejected blue plates and large coloured icons with big numbers. Never show firms that are not customers.
 - `landing/DealRoomIntro`: the Data Room is a door you can shut.
-- `PricingDial`: each plan is a postage stamp. The postmark lands on the plan that fits the slider.
+- `Prices`: four fixed columns, $150, $300, $500 and Custom, each under its own stamp. No slider: 8¢ an email is the whole explanation.
 - `landing/Network`: `Integrations` puts a brass doorbell beside a plain list of tools; `Network` is the short row.
-- `DemoCalendar`: a door knocker, then the calendar at full width.
+- `Booking` on `/book`: one frame, three panes. The knocker and the promise on the left, the month in the middle, times on the right; the form then takes the last two. Yellow only on Next and Book.
 - `auth/AuthShell`: the door opens when the email address is complete.
-- `app/Engine`: one door, a little more open at each step.
+- `app/Engine`: what happens after approval, as plain rows. No pictures: the envelope above it carries the page.
 - `.btn-primary`: main action. `.btn-ask`: approves or sends. One of each per view at most.
-- `components/GoalPicker`: six doors on one pavement, each with its name under it. The chosen one opens.
-- `components/app/GoalMark`: a campaign's door, one per kind of person, the same on every page. Faded when the campaign is off.
+- `components/post/Post`: inside the app a campaign is a letter. `Stamp`, `Postmark` and `Envelope`; `GOAL_POST` gives each kind of person its stamp and paper colour. Paper is never yellow. Doors belong to the public site and the scan; stamps and envelopes to campaigns.
+- `components/GoalPicker`: six stamps in a row, each with its name under it.
+- `app/Compose` and `app/new`: one question a screen (Who, What you offer, Read and send) beside an envelope that fills in as you answer. One yellow button, at the end.
+- `app/WarmUp`: a sent campaign before its first email. The envelope is postmarked with the real time it arrived; steps move only on the campaign’s real status, and past the hour it says it is taking longer.
+- `components/app/GoalMark`: a campaign’s stamp, the same on every page. Faded when the campaign is off.
+- `Sheet.WaitingRows`: lists load as the shape of a list, never as one grey slab. A number that can’t be read says “Updating”, never a dash.
 - `Tag`: a dot and a word. No filled pill.
 - `components/app/Overview`: figures sit on the page between two hairlines, never in cards.
 - `Blank` with `photo`: the first empty state on a page, with an open door or a street photo. Filtered lists and small panels stay plain.

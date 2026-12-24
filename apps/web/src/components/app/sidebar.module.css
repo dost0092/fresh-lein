@@ -13,8 +13,8 @@
 .accountBtn { height: 44px; }
 .switchText { display: grid; min-width: 0; flex: 1; line-height: 16px; }
 .switchText b, .switchText small, .popName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.switchText b { font-size: 13px; font-weight: 600; }
-.switchText small, .switchChev { font-size: 12px; color: var(--muted); }
+.switchText b { font-size: 14px; font-weight: 600; }
+.switchText small, .switchChev { font-size: 14px; color: var(--muted); }
 .newBtn {
   display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px;
   border-radius: 6px; font-size: 14px; font-weight: 550;
@@ -31,7 +31,7 @@
   display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1;
   overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; scroll-padding: 6px;
 }
-.group { height: 24px; justify-content: space-between; font-size: 12px; font-weight: 400; color: var(--muted); }
+.group { height: 24px; justify-content: space-between; font-size: 14px; font-weight: 400; color: var(--muted); }
 .group > :global(.icon) { opacity: 0; transition: opacity .15s; }
 .group:is(:hover, :focus-visible, [aria-expanded="false"]) > :global(.icon) { opacity: 1; }
 .newKey { border: 0; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
@@ -46,7 +46,7 @@
 }
 .badge { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 6px; background: var(--ask); color: var(--ask-ink); font: 650 12px/1 var(--font-sans); }
 .accountLinks { border-top: 1px solid var(--line); padding-top: 8px; }
-.usage { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13px; color: var(--muted); }
+.usage { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; color: var(--muted); }
 .usage strong { font-weight: 600; color: var(--fg); }
 .usage[data-low] strong { color: var(--warn); }
 .usage a { color: var(--signal); font-weight: 500; }
@@ -68,11 +68,11 @@
 .menuWho { display: flex; align-items: center; gap: 10px; }
 .menuWho > div { display: grid; min-width: 0; overflow-wrap: anywhere; line-height: 18px; }
 .menuWho b { font-size: 14px; font-weight: 600; }
-.menuProfile small { font-size: 12px; color: var(--muted); }
+.menuProfile small { font-size: 14px; color: var(--muted); }
 .menuPlan { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.menuPlan span { font-size: 12px; font-weight: 500; color: var(--fg-2); }
+.menuPlan span { font-size: 14px; font-weight: 500; color: var(--fg-2); }
 .popSep { height: 1px; margin: 4px -4px; background: var(--line); }
-.popLabel { margin: 6px 8px 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.popLabel { margin: 6px 8px 2px; font-size: 14px; font-weight: 500; color: var(--muted); }
 .popItem, .menuRow { display: flex; align-items: center; gap: 8px; height: var(--menu-item); padding-inline: 10px; border-radius: var(--menu-item-r); font-size: 14px; font-weight: 500; color: var(--fg-2); }
 .popName { flex: 1; min-width: 0; }
 .seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: var(--bg-3); border: 1px solid var(--line); }
@@ -121,7 +121,7 @@
 .side .link, .side .newBtn { border-radius:var(--r-sm); }
 .side .linkOn, .side .linkOn:hover { background:var(--bg-4); color:var(--fg); }
 .side .linkOn > :global(.icon) { color:var(--fg); }
-.side .group { font-size:12px; font-weight:500; }
+.side .group { font-size:14px; font-weight:500; }
 .side .newBtn { box-shadow:none; }
 @media(min-width:901px) {
   .side .link { height:var(--nav-height); font-weight:450; }

@@ -20,8 +20,8 @@ export async function GET() {
 type Body = { proposal: Proposal; approved: boolean; projectId?: string; autopilot?: boolean; pace?: number; details?: unknown };
 
 /**
- * A client's approved campaign. It goes to the team's queue (lib/queue.ts), is set up within a day
- * and starts from there; nothing is sent by this request.
+ * A client's approved campaign. It goes to the team's queue (lib/queue.ts), is started from there
+ * (usually within the hour); nothing is sent by this request.
  */
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Body | null;

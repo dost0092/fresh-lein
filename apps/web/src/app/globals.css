@@ -247,7 +247,7 @@ code, .mono { font-family: var(--font-mono); }
 .btn-soft:not(:disabled):hover { background: var(--lav-2); }
 .btn-quiet, .btn-quiet:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: transparent; color: var(--muted); }
 .btn-quiet:not(:disabled):hover { color: var(--fg); background: var(--bg-3); }
-.btn-sm, .btn-xs { height: var(--c-sm); padding: 0 12px; font-size: 13px; gap: 6px; }
+.btn-sm, .btn-xs { height: var(--c-sm); padding: 0 12px; font-size: 14px; gap: 6px; }
 /* Trailing arrows and chevrons sit 2px into the padding so the label looks centred. */
 .btn > :is(.arrow-icon, .lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-down):last-child { margin-right: -2px; }
 .btn-lg { height: var(--c-lg); padding: 0 22px; font-size: 16px; border-radius: 10px; }
@@ -269,7 +269,7 @@ code, .mono { font-family: var(--font-mono); }
 
 .kbd {
   display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px;
-  border-radius: 5px; background: var(--bg-3); font-size: 12px; font-weight: 500; line-height: 1; color: var(--muted);
+  border-radius: 5px; background: var(--bg-3); font-size: 13px; font-weight: 500; line-height: 1; color: var(--muted);
 }
 
 /* ── Icon tile, corner action, tag, tooltip ─────────────── */
@@ -295,7 +295,7 @@ code, .mono { font-family: var(--font-mono); }
 /* Status tag: a 6px dot and ink text, so state reads calmly. */
 .tag {
   display: inline-flex; align-items: center; gap: 7px; height: 22px; flex: none;
-  font-size: 13px; font-weight: 500; color: var(--fg-2); white-space: nowrap;
+  font-size: 14px; font-weight: 500; color: var(--fg-2); white-space: nowrap;
 }
 .tag > i { position: relative; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .tag-ok { color: var(--ok); }
@@ -306,7 +306,7 @@ code, .mono { font-family: var(--font-mono); }
 .tip {
   position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 90; transform: translateX(-50%);
   padding: 4px 8px; border-radius: 6px; background: var(--tip-bg); color: var(--tip-fg);
-  font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; pointer-events: none;
+  font-size: 13px; font-weight: 500; line-height: 16px; white-space: nowrap; pointer-events: none;
   display: none; /* out of layout until shown, so it never widens the page */
 }
 .tip[data-side="bottom"] { bottom: auto; top: calc(100% + 6px); }
@@ -316,7 +316,7 @@ code, .mono { font-family: var(--font-mono); }
 @media (hover: none) { .tip-host:hover > .tip { display: none; } }
 
 /* ── Type ────────────────────────────────────────────────── */
-.label-mono { font-size: 13px; font-weight: 500; color: var(--muted); }
+.label-mono { font-size: 14px; font-weight: 500; color: var(--muted); }
 .eyebrow-brand { font-size: 14px; font-weight: 550; color: var(--muted); }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; }
 .h-display { font-stretch: 112%; font-weight: 640; font-size: clamp(40px, 6.1vw, 84px); line-height: .98; letter-spacing: -0.035em; margin: 0; text-wrap: balance; }
@@ -338,7 +338,7 @@ code, .mono { font-family: var(--font-mono); }
 
 .pill {
   display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 6px;
-  border: 1px solid var(--line-2); background: var(--bg-2); font-size: 13px; color: var(--fg-2);
+  border: 1px solid var(--line-2); background: var(--bg-2); font-size: 14px; color: var(--fg-2);
   transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 a.pill:hover { border-color: var(--line-3); background: var(--bg-2); color: var(--fg); }
@@ -353,7 +353,7 @@ a.pill:hover { border-color: var(--line-3); background: var(--bg-2); color: var(
 
 .badge {
   display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px;
-  font-size: 12px; font-weight: 550; white-space: nowrap; background: var(--bg-3); color: var(--fg-2);
+  font-size: 13px; font-weight: 550; white-space: nowrap; background: var(--bg-3); color: var(--fg-2);
 }
 .badge-signal { background: var(--ok-soft); color: var(--ok); }
 .badge-green { background: var(--ok-soft); color: var(--ok); }
@@ -363,7 +363,7 @@ a.pill:hover { border-color: var(--line-3); background: var(--bg-2); color: var(
 
 /* ── Forms ───────────────────────────────────────────────── */
 .field { display: grid; gap: 6px; }
-.label { font-size: 13px; font-weight: 500; color: var(--fg-2); }
+.label { font-size: 14px; font-weight: 500; color: var(--fg-2); }
 .input, .textarea, .select {
   width: 100%; border: 1px solid var(--line-strong); background: var(--bg-2); color: var(--fg);
   border-radius: var(--r-sm); padding: 0 12px; font: inherit; font-size: 14px;
@@ -376,9 +376,9 @@ a.pill:hover { border-color: var(--line-3); background: var(--bg-2); color: var(
 .input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--signal); box-shadow: var(--focus-ring); }
 :is(.input, .textarea, .select)[aria-invalid="true"] { border-color: var(--danger); }
 :is(.input, .textarea, .select)[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--danger-soft); }
-.field-help { font-size: 12.5px; color: var(--muted); display: flex; align-items: flex-start; gap: 6px; }
+.field-help { font-size: 14px; color: var(--muted); display: flex; align-items: flex-start; gap: 6px; }
 .field-help .icon { margin-top: 2px; }
-.field-error { font-size: 12.5px; color: var(--danger); display: flex; align-items: center; gap: 6px; }
+.field-error { font-size: 14px; color: var(--danger); display: flex; align-items: center; gap: 6px; }
 .input-wrap { position: relative; display: flex; align-items: center; }
 .input-wrap > .icon:first-child { position: absolute; left: 11px; color: var(--muted); pointer-events: none; }
 .input-wrap > .input { padding-left: 34px; }
@@ -417,7 +417,7 @@ input[type="range"].range::-moz-range-thumb { width: 16px; height: 16px; border-
 
 /* ── Tables ──────────────────────────────────────────────── */
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.table th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 10px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table th { text-align: left; font-weight: 500; color: var(--muted); font-size: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .table td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .table tr:last-child td { border-bottom: 0; }
 .table tbody tr { transition: background .12s; }
