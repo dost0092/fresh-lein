@@ -12,7 +12,7 @@ export function Hero() {
         <div className={`container ${s.top}`}>
           <h1>Find your next&nbsp;yes.</h1>
           <div className={s.ask}>
-            <p className={s.lead}>FreshLien searches <b>105M+ companies</b> and <b>80M+ decision makers</b> for the customers, investors or property buyers who fit you, then writes to each one.</p>
+            <p className={s.lead}>Give us your website. We find the customers, investors or property buyers who fit, and write to each one.</p>
             <WebsiteStart simple />
           </div>
         </div>
