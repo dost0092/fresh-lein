@@ -56,7 +56,7 @@ export default function LoginPage() {
 
   if (sentTo) {
     return (
-      <AuthShell goal="">
+      <AuthShell goal="" open>
         <CodeStep
           email={sentTo}
           onBack={() => setSentTo("")}
@@ -69,7 +69,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell goal="">
+    <AuthShell goal="" open={EMAIL_RE.test(email.trim())}>
       <form className={`${s.form} fade-up`} onSubmit={submit} noValidate>
         <div>
           <h1 className={s.title}>Welcome <em>back.</em></h1>

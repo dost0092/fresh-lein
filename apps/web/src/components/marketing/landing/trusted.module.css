@@ -1,0 +1,16 @@
+.trusted { position: relative; padding: clamp(44px, 5vw, 72px) 0 0; }
+.trusted > p { margin: 0 20px 22px; text-align: center; font-size: 17px; font-weight: 550; color: var(--fg-2); }
+.window { overflow: hidden; }
+.track { display: flex; width: max-content; animation: along 90s linear infinite; }
+.track[data-paused] { animation-play-state: paused; }
+.track ul { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.track li { display: grid; place-items: center; padding: 0 11px; }
+.track img { height: 34px; width: auto; max-width: 150px; margin: 0 28px; object-fit: contain; }
+/* Enamel house plates. */
+.plate { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 22px 0 18px; border-radius: 8px; background: #1d3f96; color: #fff; outline: 2px solid #fff; outline-offset: -6px; font-size: 16px; font-weight: 550; line-height: 1.25; white-space: nowrap; }
+.plate b { font-size: 36px; font-weight: 680; font-stretch: 88%; letter-spacing: -.02em; line-height: 1; }
+.control { position: absolute; top: clamp(38px, 4.6vw, 66px); right: 20px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--bg-2); color: var(--muted); cursor: pointer; }
+.control:hover { color: var(--fg); }
+@keyframes along { to { transform: translateX(-50%); } }
+@media (max-width: 640px) { .trusted > p { margin-right: 64px; text-align: left; } .plate { height: 66px; font-size: 15px; } .plate b { font-size: 30px; } }
+@media (prefers-reduced-motion: reduce) { .track { animation: none; } .control, .track ul + ul { display: none; } .window { overflow-x: auto; } }

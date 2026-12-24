@@ -9,8 +9,8 @@ export function HowItWorks() {
     <section id="how-it-works" className={s.section} data-tight>
       <div className="container">
         <SectionHead
-          title="See a campaign in 28 seconds"
-          sub="Watch a startup selling virtual receptionists build a campaign for dental practices using sample contacts."
+          title="Now watch it in the real app."
+          sub="28 seconds, recorded in FreshLien with sample contacts."
         />
         <div className={s.howPlayer} data-reveal>
           <WalkthroughPlayer />

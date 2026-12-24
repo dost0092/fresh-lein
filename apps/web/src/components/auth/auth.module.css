@@ -14,23 +14,11 @@
 .foot { font-size: 12px; color: var(--muted); margin: 0; }
 .foot a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 
-/* An example email for the audience typed in the form. */
-.right { display: flex; flex-direction: column; overflow: hidden; background: var(--blue); color: #fff; }
-.goal { padding: 48px 48px 40px; }
-.goal h2 { margin: 0; font-size: 34px; font-weight: 640; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.goal p { margin: 12px 0 0; font-size: 16px; }
-.scene { position: relative; flex: 1; min-height: 360px; display: flex; align-items: flex-end; padding: 40px 48px; }
-.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 30%; }
-.letter { position: relative; width: min(440px, 100%); padding: 20px 22px; border-radius: 12px; background: var(--bg-2); color: var(--fg); box-shadow: 0 24px 60px -20px rgb(10 18 50 / .55); animation: arrive 260ms var(--ease-out); }
-@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .letter { animation: none; } }
-.letter header { display: flex; align-items: center; gap: 11px; }
-.letter header div { flex: 1; display: grid; min-width: 0; line-height: 1.35; }
-.letter b { font-size: 15px; font-weight: 600; }
-.letter span { font-size: 13.5px; }
-.letter header div span, .letter small { color: var(--muted); }
-.letter small { font-size: 13px; }
-.letter p { margin: 14px 0 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+/* A pavement with your door on it. */
+.right { --h: min(74svh, 780px); --floor: 14svh; --spill: 14svh; --room: calc(var(--h) * .7); --pave: #d9dce0; display: flex; align-items: flex-end; justify-content: center; gap: clamp(20px, 2.6vw, 44px); padding-bottom: var(--floor); overflow: hidden; border-left: 1px solid var(--line); background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat, var(--bg); }
+:root[data-theme="dark"] .right { --pave: #252b30; }
+.yours { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.45; }
+.yours small { font-size: 15px; font-weight: 600; }
 
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }

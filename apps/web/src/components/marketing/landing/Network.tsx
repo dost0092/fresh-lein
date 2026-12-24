@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, FileText, Webhook } from "lucide-react";
 import { Brand, brandColor } from "@/components/ui/Brand";
-import { SectionHead } from "./SectionHead";
-import s from "./story.module.css";
+import s from "./network.module.css";
 
 const tools = [
   { id: "slack", marks: ["slack"], title: "Slack", body: "Notify a channel when a buyer replies.", setup: "Create an incoming webhook for your channel. Paste its URL in FreshLien and send a test message." },
@@ -14,40 +13,56 @@ const tools = [
 ];
 
 function Mark({ id }: { id: string }) {
-  if (id === "pdf") return <FileText color="#c13a31" />;
-  if (id === "webhook") return <Webhook />;
-  return <Brand id={id} size={25} title="" />;
+  if (id === "pdf") return <FileText size={30} color="#c13a31" />;
+  if (id === "webhook") return <Webhook size={30} />;
+  return <Brand id={id} size={30} title="" />;
 }
 
-export function Network({ guide = false, approved = false }: { guide?: boolean; approved?: boolean }) {
+/** The tools you already use, on one line. The full guide is /integrations. */
+export function Network() {
   return (
-    <section id="network" className={s.network}>
+    <section id="network" className={s.strip}>
       <div className="container">
-        {guide ? <header className={s.intro}>
-          <p>Integrations &amp; MCP</p>
-          <h1>Works with what you use</h1>
-          <span>Get replies where you already work.</span>
-        </header> : <SectionHead title="Bring replies into your workflow" sub="Get alerts, share campaign reports and offer buyers a time to talk.">
-          <Link href="/integrations" className="btn btn-ghost">Explore integrations <ArrowRight size={15} /></Link>
-        </SectionHead>}
-        <div className={s.tools}>
+        <h2 className="h-section">It works with what you use.</h2>
+        <ul>
+          {tools.map(tool => <li key={tool.id}><Link href={`/integrations#${tool.id}`}><Marks marks={tool.marks} />{tool.title}</Link></li>)}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Marks({ marks }: { marks: string[] }) {
+  return <span className={s.marks} aria-hidden="true">{marks.map(id => <span key={id} style={{ color: (id !== "cal" && brandColor(id)) || "var(--fg)" }}><Mark id={id} /></span>)}</span>;
+}
+
+export function Integrations({ approved }: { approved: boolean }) {
+  return (
+    <section className={s.guide}>
+      <div className={s.photo}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/photos/doors/bell.webp" alt="A hand pressing an old brass doorbell" width={1100} height={1375} />
+      </div>
+      <div className={s.words}>
+        <h1>Someone replies. You hear about it.</h1>
+        <p className={s.lead}>Send replies to the tools you already have open.</p>
+        <ul className={s.tools}>
           {tools.map(tool => {
-            const summary = <>
-              <div className={s.marks} aria-hidden="true">{tool.marks.map(id => <span key={id} style={{ color: brandColor(id) ?? "var(--fg)" }}><Mark id={id} /></span>)}</div>
-              <h3>{tool.title}</h3>
-              <p>{tool.body}</p>
-            </>;
-            if (!guide) return <Link className={s.tool} key={tool.id} href={`/integrations#${tool.id}`}>{summary}<ArrowRight size={16} /></Link>;
             const target = tool.id === "sheets" ? "/app/leads" : tool.id === "report" ? "/app/report" : tool.id === "mcp" ? "/app/integrations#mcp" : `/app/integrations?connect=${tool.id}`;
-            return <article className={s.tool} key={tool.id} id={tool.id}>
-              {summary}<p className={s.setup}>{tool.setup}</p>
-              <Link className="link" href={approved ? target : `/signup?${new URLSearchParams({ next: target })}`}>
-                {approved ? "Open in FreshLien" : "Start free"} <ArrowRight size={14} />
-              </Link>
-            </article>;
+            return (
+              <li key={tool.id} id={tool.id}>
+                <Marks marks={tool.marks} />
+                <h2>{tool.title}</h2>
+                <p>{tool.body}</p>
+                <details>
+                  <summary>How to set it up</summary>
+                  <p>{tool.setup}</p>
+                  <Link href={approved ? target : `/signup?${new URLSearchParams({ next: target })}`}>{approved ? "Open in FreshLien" : "Start free"} <ArrowRight size={15} aria-hidden="true" /></Link>
+                </details>
+              </li>
+            );
           })}
-        </div>
-        {guide && <div className={s.actions}><Link href="/signup" className="btn btn-primary">Start free <ArrowRight size={15} /></Link><Link href="/product" className="btn btn-ghost">Take the tour</Link></div>}
+        </ul>
       </div>
     </section>
   );

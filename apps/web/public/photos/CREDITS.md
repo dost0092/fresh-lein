@@ -5,16 +5,24 @@ Photos from Unsplash (https://unsplash.com/license — free for commercial use, 
 - sales.webp — https://unsplash.com/photos/L0rCfOSyUlQ
 - agencies.webp — https://unsplash.com/photos/Of_m3hMsoAA
 - focus.webp — https://unsplash.com/photos/wS73LE0GnKs
-- handshake.webp — https://unsplash.com/photos/n95VMLxqM2I
-- case-customers.webp — https://unsplash.com/photos/LQ1t-8Ms5PY (Christina @ wocintechchat.com M)
-- case-sales.webp — https://unsplash.com/photos/3QvLnIxlJ24 (Redmind Studio)
-- case-fundraising.webp — https://unsplash.com/photos/mpN7xjKQ_Ns (Austin Distel)
-- case-real-estate.webp — https://unsplash.com/photos/NcCMsdDJXIY (Murat Demircan)
-- yes-customers.webp — https://unsplash.com/photos/A5xiXjyxmAU
-- yes-investors.webp — https://unsplash.com/photos/FAWfiEh096E
-- yes-property.webp — https://unsplash.com/photos/WA2uSCbTXkI
 - owner.webp — https://unsplash.com/photos/xqh4jSh5930 (tyler small)
-- signin.webp — https://unsplash.com/photos/39qdb4V84YI (AllGo - An App For Plus Size People)
+
+Doors, in `doors/` (cut out and straightened):
+- azure — https://unsplash.com/photos/f7pTMJ1ekqI
+- pink — https://unsplash.com/photos/dabof9Qj1a8
+- lagoon, letterbox — https://unsplash.com/photos/-I5sQYcX4Gk
+- oak — https://unsplash.com/photos/Ko2IWuJS2tI
+- navy, street-home — https://unsplash.com/photos/DFDyb12Wobg
+- signal — https://unsplash.com/photos/Jj53abKYyj4
+- mint — https://unsplash.com/photos/rRZGHwgPfDw
+- ruby, street-office — https://unsplash.com/photos/DPOrYRRybr8
+- teal — https://unsplash.com/photos/DvrDzyOi1zM
+- street-shop — https://unsplash.com/photos/Jb30X2vUapw
+- bell — https://unsplash.com/photos/e5Lq11USENs
+- mailboxes — https://unsplash.com/photos/BxvD2cPsFHs
+- keys — https://unsplash.com/photos/C1P4wHhQbjM
+- ring — https://unsplash.com/photos/MAUDK8l2Nds
+- s/ — small copies of the doors above
 
 Firm logos in public/logos/ are public-domain files from Wikimedia Commons (https://commons.wikimedia.org),
 except ycombinator.svg (Simple Icons, CC0). All marks are trademarks of their owners and are shown only to

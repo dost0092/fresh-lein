@@ -3,7 +3,6 @@ import { Booking } from "./Booking";
 import { DemoHours } from "./DemoHours";
 import { Demo } from "./Demo";
 import s from "./demo.module.css";
-import style from "./landing/story.module.css";
 
 // The public Google link redirects to this canonical URL for inline booking.
 const shareUrl = "https://calendar.app.google/BHvCyuq3ZoaueNHP7";
@@ -22,17 +21,22 @@ export function DemoCalendar() {
   const url = scheduleUrl();
   return (
     <section className={s.booking}>
+      <header className={s.knock}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/photos/doors/ring.webp" alt="" width={1700} height={1133} />
+        <div className="container">
+          <div>
+            <h1>Knock. We’ll show you around.</h1>
+            <p>30 minutes with the founder. Bring your website or pitch deck, and leave with a first list of people and an email to send them.</p>
+            <DemoHours />
+          </div>
+        </div>
+      </header>
       <div className="container">
-        <header className={style.intro}>
-          <p>30 minutes with the founder</p>
-          <h1>Book a FreshLien demo</h1>
-          <span>Bring a website or a pitch deck. We’ll build your first audience, review a sample email and agree on a sending pace.</span>
-          <DemoHours />
-        </header>
         <div id="schedule" className={s.scheduleAnchor}>
           {url ? <>
             {url.startsWith("https://calendar.google.com/") && <iframe className={s.schedule} src={url + "?gv=true"} title="Book a FreshLien demo in Google Calendar" />}
-            <div className={style.actions}><a href={url === ownerSchedule ? shareUrl : url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Choose a time in Google Calendar</a></div>
+            <div className={s.actions}><a href={url === ownerSchedule ? shareUrl : url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">Open the calendar in a new tab</a></div>
           </> : <Booking />}
         </div>
         <details className={s.request}>

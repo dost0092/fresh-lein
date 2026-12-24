@@ -1,16 +1,12 @@
-/* One strip of figures, split by hairlines. Colour is kept for the figure you select. */
-.cards {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-width: 0; overflow: hidden;
-  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--line); gap: 1px; box-shadow: var(--shadow);
-}
+/* One strip of figures on the page itself, split by hairlines. Colour is kept for the figure you select. */
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-width: 0; border-block: 1px solid var(--line-2); }
 .cards[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cards[data-square] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cards[data-square] .card { align-content: center; }
 .card {
-  position: relative; display: grid; align-content: start; gap: 6px; padding: 18px 20px 16px; min-width: 0;
-  font: inherit; text-align: left; color: var(--fg); border: 0; border-radius: 0; background: var(--bg-2); overflow-wrap: anywhere;
+  position: relative; display: grid; align-content: start; gap: 4px; padding: 16px 20px; min-width: 0;
+  font: inherit; text-align: left; color: var(--fg); border: 0; border-left: 1px solid var(--line); border-radius: 0; background: none; overflow-wrap: anywhere;
   transition: background-color .15s;
 }
+.card:first-child { border-left: 0; }
 a.card, button.card { cursor: pointer; }
 .card:is(a, button):hover { background: var(--surface); }
 .card:is(a, button):focus-visible { outline-offset: -3px; }
@@ -20,12 +16,14 @@ a.card, button.card { cursor: pointer; }
 .card[aria-pressed="true"] .caption, .card[aria-pressed="true"] .caption > :global(.icon) { color: var(--signal); }
 .go { margin-left: auto; display: grid; color: var(--muted); opacity: 0; transform: translateX(-3px); transition: opacity .15s, transform .15s; }
 .card:is(:hover, :focus-visible) .go { opacity: 1; transform: none; }
-.card strong { font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -.045em; }
+.card strong { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -.03em; }
 .hint { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 @media (max-width: 760px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards:not([data-count="3"]) .card:nth-child(odd) { border-left: 0; }
+  .cards:not([data-count="3"]) .card:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .card { padding: 14px; }
-  .card strong { font-size: 25px; }
+  .card strong { font-size: 23px; }
   .cards[data-count="3"] .card { padding: 12px 10px; }
   .cards[data-count="3"] .card strong { font-size: 21px; }
   .cards[data-count="3"] .caption > :global(.icon), .go { display: none; }

@@ -201,7 +201,7 @@ export default function InboxPage() {
       <header className={sheet.head}>
         <div>
           <PageTitle>Inbox</PageTitle>
-          <p className={sheet.sub}>Review replies, update stages and send your response.{all.length >= 40 && " Showing recent conversations."}</p>
+          {all.length >= 40 && <p className={sheet.sub}>Showing recent conversations.</p>}
         </div>
         {!empty && <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>}
       </header>
@@ -211,7 +211,7 @@ export default function InboxPage() {
         <div className={sheet.body}>
           <Section>
             <Panel>
-              <Blank photo="case-customers" icon="inbox" title="No replies yet"
+              <Blank photo="mailboxes" icon="inbox" title="No replies yet"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
                 When a reply arrives, open the thread to review your draft and update the lead’s stage.
               </Blank>

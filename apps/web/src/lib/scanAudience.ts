@@ -1,6 +1,6 @@
 import type { Analysis, Email, Person, Segment, SiteFacts } from "./scan";
 import { audiences } from "./voice";
-import { BUYERS, buyerKind, matchSeller } from "./buyers";
+import { BUYERS, PLACE, buyerKind, matchSeller } from "./buyers";
 
 type Angle = { subject: string; opening: string; ask: string };
 type Fit = [name: string, role: string, signal: string, pain: string, subject: string, opening: string, ask: string];
@@ -56,7 +56,7 @@ export function inferAudience(facts: SiteFacts, geography: string): Analysis {
   const seller = own?.sure ? own : matchSeller([site.title, site.description, site.industry ?? ""].join(" "), headings, site.text.slice(0, 5000));
   const groups = seller.buyers.map(kind => {
     const b = BUYERS[kind];
-    return segment([b.name, b.titles.join("|"), b.signal, "Who looks after " + seller.task + "?", seller.task, "Who looks after " + seller.task + " at your company?", "Could I send you a short example?"], `Often looking for help with ${seller.task}.`);
+    return segment([b.name, b.titles.join("|"), b.signal, "Who looks after " + seller.task + "?", seller.task, "Who looks after " + seller.task + " at your " + PLACE[kind] + "?", "Could I send you a short example?"], `Often looking for help with ${seller.task}.`);
   });
   // The website names its own customers: put them first.
   const named = primary.match(/\b(?:for|helps?|serving|trusted by|built for|to)\s+((?:[\w-]+ ){0,3}(?:teams|agencies|clinics|firms|shops|studios|manufacturers|retailers|hotels|restaurants|operators|schools|offices|businesses|companies|lawyers|dentists|salons|gyms|cafes|designers|developers|contractors|landlords|nonprofits|startups))\b/i)?.[1]
@@ -65,7 +65,7 @@ export function inferAudience(facts: SiteFacts, geography: string): Analysis {
   if (named && kind && !/^(?:businesses|companies)$/i.test(named)) {
     const b = BUYERS[kind];
     const name = named[0].toUpperCase() + named.slice(1);
-    const own = segment([name, b.titles.join("|"), facts.said ? "Named in your answer" : "Named on your website", "Who looks after " + seller.task + "?", seller.task, "Who looks after " + seller.task + " at your company?", "Could I send you a short example?"]);
+    const own = segment([name, b.titles.join("|"), facts.said ? "Named in your answer" : "Named on your website", "Who looks after " + seller.task + "?", seller.task, "Who looks after " + seller.task + " at your " + PLACE[kind] + "?", "Could I send you a short example?"]);
     own.search = name;
     groups.splice(0, groups.length, own, ...groups.filter(g => g.name !== b.name).slice(0, 3));
   }
@@ -80,7 +80,7 @@ export function draftFor(a: Analysis, seg: Segment, person?: Person | null, comp
   };
   const intro = a.oneLiner.replace(/[.!?]+$/, "") + ".";
   return {
-    to: person ? [person.first, person.initial && person.initial + "."].filter(Boolean).join(" ") : seg.titles[0] + " · " + (company?.name ?? "sample"),
+    to: person ? [person.first, person.initial && person.initial + "."].filter(Boolean).join(" ") : [seg.titles[0], company?.name].filter(Boolean).join(" · "),
     subject: angle.subject,
     body: ["Hi " + (person?.first || "there") + ",", angle.opening, intro, angle.ask, "{Your name}"].join("\n\n"),
     why: [seg.name, seg.pain],

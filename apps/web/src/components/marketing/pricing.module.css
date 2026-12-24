@@ -1,0 +1,41 @@
+.pricing { overflow-x: clip; padding: clamp(48px, 6vw, 88px) 0 clamp(40px, 5vw, 80px); }
+.top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
+.top h1 { margin: 0; font-size: clamp(54px, 8vw, 122px); font-weight: 660; font-stretch: 110%; line-height: .92; letter-spacing: -.045em; text-wrap: balance; }
+.top > div > p { max-width: 44ch; margin: 24px 0 0; font-size: 19px; line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
+.dial label { font-size: 17px; font-weight: 550; }
+.sum { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin: 10px 0 20px; font-weight: 640; letter-spacing: -.035em; line-height: 1; }
+.sum b { font-size: clamp(40px, 4.4vw, 64px); font-weight: inherit; }
+.sum > span { display: flex; align-items: baseline; gap: 6px; font-size: clamp(26px, 2.6vw, 38px); }
+.sum small { font-size: 16px; font-weight: 450; letter-spacing: 0; color: var(--muted); }
+.ticks { position: relative; height: 36px; margin: 4px 11px 0; }
+.ticks button { position: absolute; top: 0; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; transform: translateX(-50%); }
+.ticks button:first-child { transform: translateX(-15px); } .ticks button:last-child { transform: translateX(calc(-100% + 15px)); }
+.ticks button:hover, .ticks button[data-on] { color: var(--fg); font-weight: 600; }
+.top .dial > p { margin: 10px 0 0; font-size: 16px; color: var(--muted); }
+
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 44px); margin-top: clamp(56px, 7vw, 104px); }
+.plan { display: flex; flex-direction: column; align-items: flex-start; }
+.plan h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 26px 0 0; font-size: 24px; font-weight: 640; font-stretch: 106%; letter-spacing: -.02em; }
+.plan h2 small { font-size: 15px; font-weight: 550; letter-spacing: 0; color: var(--signal); }
+.price { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 0; font-size: 16px; color: var(--muted); }
+.price b { font-size: 44px; font-weight: 640; letter-spacing: -.045em; line-height: 1.1; color: var(--fg); }
+.fit { min-height: 3em; margin: 8px 0 18px; font-size: 16px; line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
+.plan > :global(.btn) { width: 100%; }
+.plan ul { width: 100%; margin: 20px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.45; }
+.plan li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+
+/* A perforated stamp: solid middle, and a row of round holes along each edge. */
+.stampWrap { position: relative; width: 208px; filter: drop-shadow(0 1px 1px rgb(20 23 28 / .28)) drop-shadow(0 10px 16px rgb(20 23 28 / .16)); transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
+.stamp { width: 208px; height: 256px; padding: 14px; background: #fdfcf8; mask: linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat, radial-gradient(circle 4.6px, #0000 96%, #000) -8px -8px / 16px 16px; }
+.art { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
+.art img { height: 158px; width: auto; }
+.art b { position: absolute; top: 8px; left: 12px; font-size: 38px; font-weight: 680; font-stretch: 90%; letter-spacing: -.04em; line-height: 1; }
+.art span { position: absolute; right: 9px; bottom: 8px; font-size: 14px; font-weight: 600; writing-mode: vertical-rl; }
+.mark { position: absolute; top: 12px; left: 104px; width: 178px; opacity: 0; transform: rotate(-14deg) scale(1.5); }
+.plan[data-on] .stampWrap { transform: rotate(-2.5deg); }
+.plan[data-on] .mark { opacity: .84; transform: rotate(-14deg); transition: transform .28s cubic-bezier(.5, 0, .9, .4), opacity .12s; }
+@media (max-width: 1090px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 64px; } .fit { min-height: 0; } }
+@media (max-width: 860px) { .top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .plans { grid-template-columns: minmax(0, 1fr); } .top > div > p { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .stampWrap, .plan[data-on] .mark { transition: none; } }
+@media (max-width: 560px) { .ticks button:nth-child(2) { display: none; } }

@@ -38,7 +38,7 @@ export function AutopilotBrief({ owner, project, ready, canSearch }: { owner: st
   return (<>
     <form className={h.brief} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <h2>Who do you want to reach?</h2>
-      <GoalPicker compact value={goal} onChange={setSelected} />
+      <GoalPicker value={goal} onChange={setSelected} />
       <div className={h.composer}>
         <label className="sr-only" htmlFor="autopilot-request">{manual ? "Your brief" : "Your website"}</label>
         {manual ? (

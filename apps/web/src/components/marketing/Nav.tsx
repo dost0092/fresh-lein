@@ -52,7 +52,7 @@ const MENUS: MenuDef[] = [
     items: [
       { href: "/product#how-it-works", title: "Product video", sub: "A whole campaign in 28 seconds.", icon: "play" },
       { href: "/integrations", workspace: "/app/integrations", title: "Integrations & MCP", sub: "Slack, Calendly, Claude and more.", icon: "integrations" },
-      { href: "/#compare", title: "Why FreshLien", sub: "The outreach problems it solves.", icon: "success" },
+      { href: "/#compare", title: "Why FreshLien", sub: "You approve before anything sends.", icon: "success" },
       { href: "/privacy", title: "Privacy & data", sub: "What we store and why.", icon: "shield" },
     ],
     foot: { href: "/demo", label: "Book a demo" },

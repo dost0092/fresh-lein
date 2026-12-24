@@ -1,20 +1,13 @@
 .logo, .mono { display: inline-grid; place-items: center; flex: none; overflow: hidden; }
 .logo { background: #fff; box-shadow: inset 0 0 0 1px rgba(22, 24, 29, 0.09); }
 .logo img { width: 72%; height: 72%; object-fit: contain; }
-.mono { font-weight: 600; letter-spacing: -0.02em; background: var(--id-bg, var(--bg-3)); color: var(--id-fg, var(--fg-2)); }
+.mono { font-weight: 600; letter-spacing: -0.02em; background: var(--bg-4); color: var(--fg-2); }
 
 .person { position: relative; display: inline-block; flex: none; }
 .photo, .ini { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; object-fit: cover; }
-.ini { font-weight: 600; letter-spacing: -0.01em; background: var(--id-bg, var(--bg-3)); color: var(--id-fg, var(--fg-2)); }
+.ini { font-weight: 600; letter-spacing: -0.01em; background: var(--bg-4); color: var(--fg-2); }
 .photo { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
 .badge { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; border-radius: 30%; background: var(--bg-2); box-shadow: 0 0 0 1.5px var(--bg-2); }
-
-/* People and company initials use the five kind colours, with the same ink on top in both themes. */
-.mono[data-tint="0"], .ini[data-tint="0"] { --id-bg: var(--k1); --id-fg: var(--k-ink); }
-.mono[data-tint="1"], .ini[data-tint="1"] { --id-bg: var(--k2); --id-fg: var(--k-ink); }
-.mono[data-tint="2"], .ini[data-tint="2"] { --id-bg: var(--k3); --id-fg: var(--k-ink); }
-.mono[data-tint="3"], .ini[data-tint="3"] { --id-bg: var(--k4); --id-fg: var(--k-ink); }
-.mono[data-tint="4"], .ini[data-tint="4"] { --id-bg: var(--k5); --id-fg: var(--k-ink); }
 
 .flags { display: inline-flex; flex: none; }
 .flag { border-radius: 2.5px; object-fit: cover; box-shadow: 0 0 0 1px rgba(22, 24, 29, 0.1); }

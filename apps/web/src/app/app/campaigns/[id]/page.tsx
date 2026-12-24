@@ -17,6 +17,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { isSampleId } from "@/lib/sample";
 import { workspaceFetch } from "@/lib/sampleClient";
 import type { Campaign, Reply } from "@/lib/types";
+import { GoalMark } from "@/components/app/GoalMark";
 import { Overview } from "@/components/app/Overview";
 import { CampaignActivity } from "@/components/app/CampaignActivity";
 import s from "@/components/app/canvas.module.css";
@@ -145,7 +146,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
         <div className={s.head}>
           <div>
             <Link href="/app/campaigns" className={s.back} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Icon name="arrow-left" size="xs" /> Campaigns</Link>
-            <h1 className={s.title}>{c.name}</h1>
+            <h1 className={s.title}><GoalMark goal={goal} off={c.status !== "active"} />{c.name}</h1>
             {p?.audienceSummary && <p className={s.sub}>{p.audienceSummary}</p>}
             {!isSampleId(id) && <button type="button" className={s.campaignId} aria-label="Copy campaign ID" title={id} onClick={async () => {
               try { await navigator.clipboard.writeText(id); setNote("Campaign ID copied."); }

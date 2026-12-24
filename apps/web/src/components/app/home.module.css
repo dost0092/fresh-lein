@@ -69,7 +69,7 @@
 .pager button { margin: 0; display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 6px; }
 .pager button:hover { background: var(--bg-3); }
 .pager button:disabled { opacity: .38; cursor: default; }
-.queue header { background: var(--surface); padding: 10px 16px; flex-wrap: wrap; }
+.queue header { padding: 10px 16px; flex-wrap: wrap; }
 .queue li a { min-height: 56px; }
 @media (max-width: 620px) {
   .pager button { min-width: 32px; height: 34px; }
@@ -87,14 +87,14 @@
 @media(min-width:761px) { .workspace .brief { padding:22px; gap:15px; } }
 @media(max-width:760px) { .queue button.refresh { width:40px; height:40px; } }
 .clear b, .clear small { padding-inline:12px; }
-.taskIcon { background: var(--bg-3); color: var(--fg-2); }
+.taskIcon { background: none; color: var(--fg-2); }
+.queue li a > :first-child { justify-self: center; min-width: 36px; }
 .queue header > span[data-none] { background: var(--bg-3); color: var(--muted); }
 
 /* The composer: one question, one field, one action. */
 .workspace .brief { align-content:start; gap:16px; padding:clamp(16px,2vw,28px); }
 .brief:focus-within { border-color: var(--line); box-shadow: var(--shadow); }
 .brief h2 { margin:0; font-size:20px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; text-wrap: balance; }
-.brief > [role="group"] { justify-content:flex-start; }
 .composer {
   display: grid; width: min(600px, 100%); padding: 6px; text-align: left; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--bg);
   transition: border-color .15s, box-shadow .15s;
@@ -142,15 +142,13 @@
 .filters, .filters label { display:flex; align-items:center; gap:6px; }
 .filters { justify-content:space-between; flex-wrap:wrap; padding:9px 16px; border-bottom:1px solid var(--line); }
 
-/* Keep all six options aligned, even when the queue occupies a second column. */
-.workspace .brief { container-type:inline-size; }
-.brief > [role="group"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-@container (min-width:485px) { .brief > [role="group"] { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
-/* What went out and what came back, day by day, beside the totals. */
-.results { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(310px, 1fr); gap: 20px; }
-.activity { min-width: 0; padding: 18px 20px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); }
+/* The totals, then what went out and what came back, day by day. */
+.results { display: grid; gap: 24px; }
+.activity { min-width: 0; }
 .activity header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
 .activity h3 { margin: 0; font-size: 13px; font-weight: 550; color: var(--fg); }
 .activity .none { display: grid; place-items: center; height: 180px; margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
-@media (max-width: 1060px) and (min-width: 901px), (max-width: 780px) { .results { grid-template-columns: minmax(0, 1fr); gap: 12px; } .activity { padding: 14px; } }
+
+.clearDoor { --h: 92px; margin-bottom: 8px; }
+.clear b { color: var(--fg); font-size: 16px; }

@@ -44,7 +44,7 @@ function AnalyticsPage() {
   const setView = (v: string) => router.replace(v === "lab" ? "/app/analytics?view=lab" : "/app/analytics", { scroll: false });
 
   return (
-    <Sheet title="Analytics" width="wide" sub="Compare replies, interest and outreach costs across campaigns."
+    <Sheet title="Analytics" width="wide"
       actions={<>
         {lab && <Seg label="View" value={view} onChange={setView} options={[{ id: "perf", label: "Performance" }, { id: "lab", label: "Pitch lab" }]} />}
         <Link href="/app/report" className="btn btn-ghost btn-sm"><Icon name="file" size="sm" />PDF report</Link>
@@ -112,7 +112,7 @@ function Performance() {
       <>
         <Section>
           <Panel>
-            <Blank photo="sales" icon="pitch-lab" title="No outreach activity yet"
+            <Blank photo="mint" icon="pitch-lab" title="No outreach activity yet"
               actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
               After your first send, compare response rates and see which campaigns lead to conversations.
             </Blank>

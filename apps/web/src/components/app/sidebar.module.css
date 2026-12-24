@@ -44,8 +44,6 @@
 .side :is(.link, .group, .accountBtn, .tool, .popItem, .menuBtn):hover, .accountBtn[aria-expanded="true"], .popItem:focus-visible {
   background: var(--hover-tint); color: var(--fg);
 }
-.side .linkOn, .side .linkOn:hover { background: var(--signal-soft); color: var(--signal); }
-.linkOn > :global(.icon) { color: inherit; }
 .badge { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 6px; background: var(--ask); color: var(--ask-ink); font: 650 12px/1 var(--font-sans); }
 .accountLinks { border-top: 1px solid var(--line); padding-top: 8px; }
 .usage { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13px; color: var(--muted); }
@@ -113,7 +111,7 @@
 }
 @media print { .side, .scrim, .mobileBar { display: none !important; } }
 
-.side .link, .side .newBtn { border-radius:9px; }
+.side .link, .side .newBtn { border-radius:8px; }
 .side .link { gap:10px; }
 @media(min-width:901px) and (min-height:820px) {
   .side .link { height:32px; }
@@ -121,8 +119,8 @@
 }
 
 .side .link, .side .newBtn { border-radius:var(--r-sm); }
-.side .linkOn, .side .linkOn:hover { background:color-mix(in srgb, var(--signal) 12%, transparent); color:var(--signal); }
-.side .linkOn > :global(.icon) { color:var(--signal); }
+.side .linkOn, .side .linkOn:hover { background:var(--bg-4); color:var(--fg); }
+.side .linkOn > :global(.icon) { color:var(--fg); }
 .side .group { font-size:12px; font-weight:500; }
 .side .newBtn { box-shadow:none; }
 @media(min-width:901px) {

@@ -1,7 +1,6 @@
 "use client";
 
 import { ViewSelect, RecordGuide } from "@/components/app/RecordTools";
-import { Overview } from "@/components/app/Overview";
 
 import Link from "next/link";
 import { Glide } from "@/components/ui/Glide";
@@ -68,15 +67,10 @@ export default function LeadsPage() {
   const word = (l: Lead) => (l.status === "meeting" ? "Meeting" : l.status === "interested" ? "Interested" : "Replied");
 
   return (
-    <Sheet title="Interested" sub="Review interest by company and campaign, then open the conversation."
+    <Sheet title="Interested" sub={!loading && !error && data?.length ? `${data.length.toLocaleString()} ${data.length === 1 ? "person" : "people"} at ${companies.size.toLocaleString()} ${companies.size === 1 ? "company" : "companies"}, from ${campaigns.size.toLocaleString()} ${campaigns.size === 1 ? "campaign" : "campaigns"}.` : "\u00a0"}
       actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export visible people" disabled={!shown.length}><Icon name="export" size="sm" />Export CSV</button>}>
       <DemoBanner show={demo} />
-      {!loading && !error && !!data?.length && <Overview label="Coverage" items={[
-        { label: "People", icon: "people", value: data.length.toLocaleString() },
-        { label: "Companies", tone: "violet", icon: "company", value: companies.size.toLocaleString() },
-        { label: "Campaigns", tone: "green", icon: "campaign", value: campaigns.size.toLocaleString() },
-      ]} />}
-      <Section note={data?.length ? `${shown.length} of ${data.length}` : undefined} title={error || loading || data?.length ? "Contacts" : undefined}>
+      <Section>
         <Panel>
           {(data?.length ?? 0) > 0 && (
             <div className={sheet.toolbar}>
@@ -97,7 +91,7 @@ export default function LeadsPage() {
           {error ? <div style={{ padding: 16 }}><InlineError title="Couldn’t load leads">{error}</InlineError></div>
             : loading ? <div style={{ display: "grid", gap: 8, padding: "16px 20px" }}><Skeleton h={40} /><Skeleton h={40} /><Skeleton h={40} /></div>
             : !data?.length ? (
-              <Blank photo="yes-customers" icon="leads" title="No interested contacts yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
+              <Blank photo="navy" icon="leads" title="No interested contacts yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
                 People who ask for a meeting, show interest or ask a question will appear here.
               </Blank>
             ) : !shown.length ? (

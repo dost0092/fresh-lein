@@ -1,0 +1,46 @@
+/* ── A street of doors on one pavement. Yellow is the open doorway, the yes. ── */
+.street { --h: clamp(290px, 41.5svh, 480px); --pave: #d9dce0; --name: #14171c; position: relative; overflow: hidden; }
+:root[data-theme="dark"] .street { --pave: #252b30; --name: #eef1f3; }
+.row { position: relative; display: flex; justify-content: center; gap: clamp(12px, 1.6vw, 26px); padding: 38px 32px 0; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% 86px no-repeat; }
+.house, .neighbour { flex: none; }
+.neighbour { width: calc(var(--h) * var(--ratio)); }
+.neighbour img { display: block; width: 100%; height: var(--h); }
+
+.way { position: relative; width: calc(var(--h) * var(--ratio)); height: var(--h); perspective: 1500px; transition: width .7s cubic-bezier(.16, 1, .3, 1); }
+.house[data-open] .way { width: max(calc(var(--h) * .72), 272px); }
+.light { position: absolute; inset: 0; background: var(--ask); opacity: 0; transition: opacity .2s .35s; }
+.house[data-open] .light { opacity: 1; transition-delay: 0s; }
+.house[data-arch] .light { border-radius: 50% 50% 0 0 / 19% 19% 0 0; }
+/* The light falls out across the pavement. */
+.light::after { content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: 86px; background: inherit; clip-path: polygon(0 0, 100% 0, 124% 100%, 16% 100%); }
+
+.leaf { position: absolute; inset: 0 auto 0 0; width: calc(var(--h) * var(--ratio)); padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 0 50%; transition: transform .9s cubic-bezier(.16, 1, .3, 1), filter .9s; }
+.leaf img { display: block; width: 100%; height: 100%; }
+.leaf:focus-visible { outline: 3px solid var(--signal); outline-offset: 4px; }
+.house[data-open] .leaf { transform: rotateY(-62deg); filter: brightness(.82); animation: open 1.3s cubic-bezier(.16, 1, .3, 1) backwards; cursor: default; }
+@media (hover: hover) { .house:not([data-open]) .leaf:hover { transform: rotateY(-13deg); } .house:not([data-open]):has(.leaf:hover) .light { opacity: 1; transition-delay: 0s; } .house:not([data-open]) .light::after { opacity: 0; } }
+@keyframes open { from { transform: none; filter: none; } }
+
+.inside { position: absolute; inset: 0 14px 0 auto; width: calc(100% - var(--h) * var(--ratio) * .5 - 24px); display: grid; align-content: center; gap: 10px; color: var(--ask-ink); font-size: clamp(14px, 1.9svh, 16.5px); line-height: 1.4; animation: read .5s .3s backwards; }
+.inside[hidden] { display: none; }
+.inside p { margin: 0; text-wrap: pretty; }
+.inside .to { font-weight: 650; }
+@keyframes read { from { opacity: 0; transform: translateX(-8px); } }
+
+.name { position: relative; display: grid; align-content: start; height: 86px; margin: 0; padding-top: 14px; color: var(--name); font-size: 14px; line-height: 1.35; }
+.name strong { font-size: 17px; font-weight: 620; letter-spacing: -.01em; }
+.house[data-open] .name { padding-left: 28%; color: var(--ask-ink); }
+.source { margin: 12px 0 0; padding: 0 32px; text-align: center; font-size: 14px; color: var(--muted); }
+
+:root[data-theme="dark"] .neighbour img, :root[data-theme="dark"] .house:not([data-open]) .leaf { filter: brightness(.62) saturate(.92); }
+:root[data-theme="dark"] .house:not([data-open]) .leaf:hover { filter: brightness(.9); }
+
+/* Smaller screens walk down the street sideways. */
+@media (max-width: 1180px) {
+  .neighbour { display: none; }
+  .row { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .row::-webkit-scrollbar { display: none; }
+  .house { scroll-snap-align: center; }
+}
+@media (max-width: 640px) { .street { --h: 330px; } .row { padding: 26px 16px 0; } .house[data-open] .way { width: 256px; } .source { padding: 0 16px; } .inside { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .way, .light, .leaf { transition: none; } .house[data-open] .leaf, .inside { animation: none; } }

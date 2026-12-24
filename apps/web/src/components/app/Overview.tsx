@@ -14,9 +14,9 @@ type Item = {
   selected?: boolean;
 };
 
-export function Overview({ label, items, square }: { label: string; items: readonly Item[]; /** Two by two, for beside a chart. */ square?: boolean }) {
+export function Overview({ label, items }: { label: string; items: readonly Item[]; }) {
   return (
-    <div role="group" aria-label={label} className={s.cards} data-count={items.length} data-square={square || undefined}>
+    <div role="group" aria-label={label} className={s.cards} data-count={items.length}>
       {items.map(item => {
         const content = <>
           <span className={s.caption}>

@@ -5,6 +5,7 @@ import { RefreshCw, ListFilter, ChevronRight, Check } from "lucide-react";
 import { Overview, companyCount } from "@/components/app/Overview";
 
 import { WatchButton } from "@/components/Walkthrough";
+import { Doorway } from "@/components/doors/Doorway";
 import { Glide } from "@/components/ui/Glide";
 import { GoalMark } from "@/components/app/GoalMark";
 import { HomeActivity } from "@/components/app/HomeActivity";
@@ -239,7 +240,7 @@ function Home() {
               </Link></li>
             ))}</ul> : !campaigns.error && !replies.error &&
               <div className={h.clear}>
-                <Lead icon="check" tone="ok" /><b>All caught up</b>
+                <Doorway small door="azure" open className={h.clearDoor} /><b>All caught up</b>
                 <small>New replies and campaign approvals will appear here.</small>
               </div>}
           </>}
@@ -253,8 +254,8 @@ function Home() {
         note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
         more={{ href: "/app/pipeline", label: "Open pipeline" }}>
         <div className={h.results}>
+          <Overview label="Outreach overview" items={metrics} />
           <HomeActivity inProject={!!project} />
-          <Overview square label="Outreach overview" items={metrics} />
         </div>
       </Section>}
       {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
