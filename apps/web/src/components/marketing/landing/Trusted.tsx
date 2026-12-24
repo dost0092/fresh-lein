@@ -3,17 +3,18 @@
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { customers, founderClients } from "@/lib/proof";
+import { Landmark } from "./Landmark";
 import s from "./trusted.module.css";
 
 /** A moving row under the street: customer logos once lib/proof.ts has them, and until then the
- *  founder's own client history, as house-number plates. Never a firm that isn't a client. */
+ *  founder's own client history, each region with its own landmark. Never a firm that isn't a client. */
 export function Trusted() {
   const [paused, setPaused] = useState(false);
   const Control = paused ? Play : Pause;
   const logos = customers.length > 0;
   const base = logos
     ? customers.map(c => ({ key: c.name, node: <img src={c.src} alt={c.name} /> })) // eslint-disable-line @next/next/no-img-element
-    : founderClients.map(c => ({ key: c.region, node: <span className={s.plate}><b>{c.count}</b><span>{c.label}<br />{c.region}</span></span> }));
+    : founderClients.map(c => ({ key: c.region, node: <span className={s.client}><Landmark id={c.art} /><span><b>{c.count} {c.label}</b> {c.region}</span></span> }));
   const row = Array.from({ length: Math.ceil(12 / base.length) }, () => base).flat();
   return (
     <div className={s.trusted} role="region" aria-labelledby="trusted-label">

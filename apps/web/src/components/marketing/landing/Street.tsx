@@ -6,7 +6,7 @@ import s from "./street.module.css";
 
 /** A street of real doors. Each is a kind of buyer; open one to read the first email to them. */
 export function Street({ street, source }: { street: Door[]; source: string }) {
-  const [open, setOpen] = useState(() => Math.max(0, street.findIndex(d => d.who === "Clinics")));
+  const [open, setOpen] = useState(() => Math.max(0, street.findIndex(d => d.who === "Investors")));
   const row = useRef<HTMLDivElement>(null);
   const seen = useRef(false);
   // On narrow screens the street scrolls sideways, so keep the open door in view.

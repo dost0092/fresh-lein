@@ -9,6 +9,9 @@ export type Door = { id: string; photo: string; ratio: number; arch?: boolean; w
 // A made-up booking app. Who to write to, how many there are and the email come from the scan itself.
 const SAID = "We run online booking with text reminders, so fewer clients miss their appointment.";
 
+// A made-up security firm writing to a startup's founder.
+const STARTUP = ["Are bigger customers asking for a security review before they sign? We get small AI teams ready for SOC 2 and help answer the questionnaires.", "Could I send you our checklist?"];
+
 const PHOTO = {
   oak: { photo: "oak", ratio: 434 / 880 },
   navy: { photo: "navy", ratio: 336 / 880, arch: true },
@@ -35,14 +38,15 @@ export function doors(): { street: Door[]; source: string } {
   };
   return {
     source: market ? `Businesses in ${market.place}. ${market.source}.` : "",
+    // Investors stand in the middle, with the other two main jobs on either side of them.
     street: [
-      ...shop(/dental/i, "Dentists", PHOTO.oak),
+      job(1, "Finance teams", PHOTO.oak),
+      ...shop(/clinic/i, "Medical", PHOTO.signal),
       job(3, "Property buyers", PHOTO.navy),
-      ...shop(/salon/i, "Salons", PHOTO.pink),
-      ...shop(/clinic/i, "Clinics", PHOTO.signal),
       job(2, "Investors", PHOTO.lagoon),
+      { id: "ruby", ...PHOTO.ruby, who: "AI startups", ask: "Founder", lines: STARTUP },
       ...shop(/gym/i, "Gyms", PHOTO.mint),
-      job(1, "Finance teams", PHOTO.ruby),
+      ...shop(/salon/i, "Salons", PHOTO.pink),
     ],
   };
 }
