@@ -118,12 +118,23 @@ export async function connectLiveEvents(origin: string): Promise<{ connected: bo
 
 export async function campaignInsights(id: string): Promise<Sourced<{ steps: StepPerformance[]; copy: Copy | null }>> {
   if (!hasExplee()) return { demo: false, data: { steps: [], copy: null } };
-  const [perf, copy] = await Promise.all([explee.emailPerformance(id).catch(() => null), explee.getCopy(id).catch(() => null)]);
-  return { demo: false, data: { steps: perf?.steps ?? [], copy } };
+  const [perf, copy, def] = await Promise.all([explee.emailPerformance(id).catch(() => null), explee.getCopy(id).catch(() => null), explee.getCampaign(id).catch(() => null)]);
+  // While the emails are written per person, what steers them is the campaign's brief, not the stored text.
+  return { demo: false, data: { steps: perf?.steps ?? [], copy: copy?.mode === "instructions" ? { ...copy, subject: "", body: def?.instructions ?? "" } : copy } };
 }
 
 export async function saveCopy(id: string, copy: { mode: "instructions" | "my_copy"; subject: string; body: string }): Promise<Sourced<Copy | null>> {
   if (!hasExplee()) throw new Error("Sending isn't connected on the server yet.");
+  const now = await explee.getCopy(id);
+  if (copy.mode === "instructions") {
+    await explee.setWriting(id, { instructions: copy.body });
+    if (now.mode === "my_copy") {
+      if (now.source === "project") await explee.ownCopy(id);
+      await explee.updateCopy(id, { mode: "instructions" });
+    }
+    return { demo: false, data: { ...now, ...copy, subject: "", warnings: [] } };
+  }
+  if (now.source === "project") await explee.ownCopy(id);
   return { demo: false, data: await explee.updateCopy(id, copy) };
 }
 

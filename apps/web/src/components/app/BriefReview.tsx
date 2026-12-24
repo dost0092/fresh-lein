@@ -1,45 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "@/components/Icon";
 import { ComposeSteps, SendPanel } from "@/components/app/Compose";
-import { Section, Sheet } from "@/components/app/Sheet";
-import type { BriefDraft } from "@/lib/briefDraft";
+import { Field, Panel, Section, Sheet } from "@/components/app/Sheet";
+import { withMail, type BriefDraft } from "@/lib/briefDraft";
+import { missingFacts, missingMail, sizeText } from "@/lib/facts";
 import type { OutreachGoal } from "@/lib/outreach";
 import c from "./compose.module.css";
 
-type Key = "company" | "audience" | "problem" | "offer" | "sender" | "subject" | "body";
-
-const problems = (d: BriefDraft): Partial<Record<Key, string>> => ({
-  ...(d.company.trim() ? {} : { company: "Add your company name." }),
-  ...(d.audience.trim().length >= 3 ? {} : { audience: "Say who you want to reach, for example “owners of dental clinics”." }),
-  ...(d.offer.trim().length >= 8 ? {} : { offer: "Say what you offer, in a sentence." }),
-  ...(d.sender.trim() ? {} : { sender: "Add the name the emails are signed with." }),
-  ...(d.subject.trim() ? {} : { subject: "Add a subject." }),
-  ...(d.body.trim().length >= 20 ? {} : { body: "Write the first email." }),
-});
-
-/** The last step before a campaign goes to the team: the brief and first email, all editable. */
-export function BriefReview({ saved, draft, onChange, onBack, onSubmit, busy, error, balance, market }: {
-  saved: boolean; draft: BriefDraft; onChange: (d: BriefDraft) => void; onBack: (step: 0 | 1) => void; onSubmit: () => void; busy: boolean;
-  error: { text: string; upgrade?: boolean } | null; balance: number; market: string;
+/** The last look before a campaign goes: the first email, editable, and what it was written from. */
+export function BriefReview({ saved, draft, onChange, onBack, onSubmit, busy, blocked, error, balance, market, children }: {
+  saved: React.ReactNode; draft: BriefDraft; onChange: (d: BriefDraft) => void; onBack: (step: 0 | 1 | 2) => void; onSubmit: () => void; busy: boolean; blocked?: boolean;
+  error: { text: string; upgrade?: boolean } | null; balance: number; market: string; /** The people found, when we can look them up here. */ children?: React.ReactNode;
 }) {
   const [tried, setTried] = useState(false);
-
-  const bad = problems(draft);
-  const blanks = draft.body.match(/\[[^\]]+\]/g) ?? [];
-  const set = <K extends keyof BriefDraft>(k: K, v: BriefDraft[K]) => onChange({ ...draft, [k]: v });
-  const field = (k: Key, label: string, help?: string, rows?: number, max = 800, className = c.field) => {
-    const err = tried ? bad[k] : undefined;
+  const mail: { subject?: string; body?: string } = missingMail(draft.subject, draft.body);
+  const facts = missingFacts(draft.goal as OutreachGoal, draft);
+  const line = (k: "subject" | "body", label: string, rows?: number) => {
+    const err = tried ? mail[k] : undefined;
     const props = {
-      id: `brief-${k}`, className: className === c.field ? rows ? "textarea" : "input" : undefined, value: draft[k], placeholder: k === "sender" ? "Your name" : undefined, maxLength: max, disabled: busy, "aria-invalid": err ? true : undefined, "aria-describedby": err || help ? `brief-${k}-help` : undefined,
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k, e.target.value),
+      id: `brief-${k}`, value: draft[k], maxLength: rows ? 3000 : 200, disabled: busy, "aria-invalid": err ? true : undefined, "aria-describedby": err ? `brief-${k}-help` : undefined,
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange({ ...draft, [k]: e.target.value, own: true }),
     };
     return (
-      <div className={className}>
-        <label htmlFor={props.id} className={k === "body" ? "sr-only" : undefined}>{label}</label>
+      <div className={rows ? c.body : ""}>
+        <label htmlFor={props.id} className={rows ? "sr-only" : undefined}>{label}</label>
         {rows ? <textarea rows={rows} {...props} /> : <input {...props} />}
-        {err ? <small id={`brief-${k}-help`} className="field-error" role="alert">{err}</small> : help && <small id={`brief-${k}-help`}>{help}</small>}
+        {err && <small id={`brief-${k}-help`} className="field-error" role="alert">{err}</small>}
       </div>
     );
   };
@@ -48,40 +35,42 @@ export function BriefReview({ saved, draft, onChange, onBack, onSubmit, busy, er
     e.preventDefault();
     if (busy) return;
     setTried(true);
-    const first = Object.keys(bad)[0];
+    if (Object.keys(facts).length) { onBack(2); return; }
+    const first = Object.keys(mail)[0];
     if (first) { document.getElementById(`brief-${first}`)?.focus(); return; }
     onSubmit();
   }
 
+  const rows: [string, string][] = [
+    ["Who", [draft.audience, market].filter(Boolean).join(", ")], ["Job titles", draft.titles.join(", ")], ["Company size", sizeText(draft.size) || "Any size"],
+    ["Offer", draft.offer], ["Raising", draft.amount], ["Problem", draft.problem], ["Proof", draft.proof || "None yet"], ["Good examples", draft.examples], ["Leave out", draft.avoid],
+  ];
+
   return (
-    <Sheet title="New campaign" actions={<span className={c.saved} role="status">{saved ? <><Icon name="check" size="xs" />Saved on this device</> : "Not saved on this device"}</span>}>
-      <ComposeSteps at={2} disabled={busy} onGo={onBack} />
+    <Sheet title="New campaign" actions={saved}>
+      <ComposeSteps at={3} disabled={busy} onGo={onBack} />
       <form className={c.review} onSubmit={submit} noValidate>
         <div className={c.main}>
-          <div className={c.ask}><h2>Read it before it goes.</h2><p>This is the first email. Change anything. We rewrite it for each person, so nobody gets the same one.</p></div>
+          <div className={c.ask}><h2>Read it before it goes.</h2><p>This is the first email. We write the opening again for each person, so nobody gets the same one.</p></div>
           <section aria-label="First email">
             <div className={c.letter}>
-              {field("sender", "From", undefined, undefined, 80, "")}
-              {field("subject", "Subject", undefined, undefined, 200, "")}
-              {field("body", "Email", undefined, 9, 3000, c.body)}
+              <div><span className={c.from}>From</span><span className={c.name}>{draft.sender}</span></div>
+              {line("subject", "Subject")}
+              {line("body", "Email", 9)}
               {draft.followUps.map((f, i) => <div key={i} className={c.follow}><span>Day {f.day}</span><p>{f.body}</p></div>)}
             </div>
-            <p className={c.under}>{"{first} becomes their first name, {their_company} their company."}{draft.followUps.length > 0 && " Follow-ups only go to people who haven’t answered."}{blanks.length > 0 && <> <b>Fill in the {blanks.length === 1 ? "part" : `${blanks.length} parts`} in [brackets] if you can.</b></>}</p>
+            <p className={c.under}>{"{about_them} becomes a line about their company. {first} is their first name, {their_company} their company."} Follow-ups only go to people who haven’t answered.
+              {draft.own && <> <button type="button" className={c.text} disabled={busy} onClick={() => onChange(withMail({ ...draft, own: false }))}>Undo my changes</button></>}</p>
           </section>
-          <Section title="What we work from">
-            <div className={c.fields}>
-              <div className={c.pair}>
-                {field("company", "Your company", undefined, undefined, 80)}
-                {field("audience", "Who we write to", market ? `In ${market}.` : undefined, 2)}
-              </div>
-              {field("offer", "What you offer", undefined, 3, 1200)}
-              {field("problem", "What’s bugging them today", "Optional. The emails get better with it.", 2)}
-            </div>
+          {children}
+          <Section title="What we work from" more={<button type="button" className="btn btn-ghost btn-xs" disabled={busy} onClick={() => onBack(2)}>Change</button>}>
+            <Panel>{rows.filter(([, v]) => v.trim()).map(([k, v]) => <Field key={k} label={k}><span className={c.fact}>{v}</span></Field>)}</Panel>
           </Section>
         </div>
-        <SendPanel goal={draft.goal as OutreachGoal} to={draft.audience} where={market} from={draft.sender} company={draft.company} pace={draft.pace} onPace={(n) => set("pace", n)}
-          autopilot={draft.autopilot} onAutopilot={(on) => set("autopilot", on)} balance={balance} busy={busy} error={error}
-          note={tried && Object.keys(bad).length > 0 && <small className="field-error" role="alert">{Object.values(bad)[0]}</small>} />
+        <SendPanel goal={draft.goal as OutreachGoal} to={draft.audience} where={market} from={draft.sender} company={draft.company} pace={draft.pace} onPace={(n) => onChange({ ...draft, pace: n })}
+          autopilot={draft.autopilot} onAutopilot={(on) => onChange({ ...draft, autopilot: on })} balance={balance} busy={busy} disabled={blocked} error={error}
+          note={tried && Object.keys(mail).length > 0 ? <small className="field-error" role="alert">{Object.values(mail)[0]}</small>
+            : draft.goal === "raise" && <small>The first email never mentions the amount or the terms. Raising under Rule 506(b)? Check with your lawyer before writing to investors you don’t know.</small>} />
       </form>
     </Sheet>
   );

@@ -50,7 +50,7 @@ export function voiceAudience(text: string) {
   return matches.length === 1 ? matches[0] : undefined;
 }
 export const voiceSteps = [
-  { day: 0, angle: "Ask how calls are handled and offer a short demo" },
-  { day: 3, angle: "Describe a realistic caller request and the handoff to staff" },
-  { day: 8, angle: "Ask whether a demo would help, then close the conversation" },
+  { day: 1, angle: "Ask how calls are handled and offer a short demo" },
+  { day: 5, angle: "Describe a realistic caller request and the handoff to staff" },
+  { day: 9, angle: "Ask whether a demo would help, then close the conversation" },
 ];

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
+import { MailText } from "@/components/app/MailText";
 import { Icon } from "@/components/Icon";
 import { ManagedCampaign } from "@/components/app/ManagedCampaign";
 import { kindOf, stageLabel, stageOf } from "@/lib/stages";
@@ -288,8 +289,8 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
             <div><h2 className={s.panelTitle}>The sequence</h2></div>
             {p ? (
               <>
-                <div className={s.seq}>{p.emailPlan.map((e, i) => <div key={i} className={s.seqRow}><span className={s.seqDay}>Day {e.day}</span><span>{e.angle}</span></div>)}</div>
-                {p.sampleFirstEmail && <div className={s.mail}><div className={s.mailHead}>{p.sampleFirstEmail.subject}</div><div className={s.mailBody}>{p.sampleFirstEmail.body}</div></div>}
+                <div className={s.seq}>{p.emailPlan.map((e, i) => <div key={i} className={s.seqRow}><span className={s.seqDay}>Day {e.day}</span><span><MailText text={e.angle} /></span></div>)}</div>
+                {p.sampleFirstEmail && <div className={s.mail}><div className={s.mailHead}><MailText text={p.sampleFirstEmail.subject} /></div><div className={s.mailBody}><MailText text={p.sampleFirstEmail.body} /></div></div>}
                 <p className={s.note}>Changed for each person. A reply stops the follow-ups.</p>
               </>
             ) : <p className={s.note}>Each one is written for one person. A reply stops the follow-ups.</p>}

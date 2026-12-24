@@ -94,9 +94,9 @@ export async function runExpleeAgent(messages: Msg[], profile: string, scope: Sc
     offer: isVoice(brief) ? brief.slice(0, 500) : (/^What they offer:\s*(.+)$/m.exec(profile)?.[1] ?? brief).slice(0, 500),
     estimatedContacts: total,
     emailPlan: isVoice(brief) ? voiceSteps : [
-      { day: 0, angle: "First email, written for each person from their role and company" },
-      { day: 3, angle: "Follow-up with one proof point" },
-      { day: 7, angle: "Polite close-the-loop" },
+      { day: 1, angle: "First email, written for each person from their role and company" },
+      { day: 5, angle: "Follow-up with one proof point" },
+      { day: 9, angle: "Polite close-the-loop" },
     ],
     dailyBudgetUsd: 10,
   };

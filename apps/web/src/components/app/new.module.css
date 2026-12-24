@@ -33,14 +33,4 @@
 .person + .person { border-top: 1px solid var(--line); }
 .person > span:nth-child(2) { flex: 1; min-width: 0; }
 .where { font-size: 14px; color: var(--muted); white-space: nowrap; }
-.mailTabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.mailTabs button { height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
-.mailTabs button:hover { color: var(--fg); }
-.mailTabs button[aria-pressed="true"] { background: var(--signal-soft); color: var(--signal); font-weight: 550; }
-.mailSubject { display: flex; gap: 10px; margin: 0; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 550; }
-.mailSubject span { color: var(--muted); font-weight: 400; }
-.mailBody { margin: 0; padding: 18px 20px 20px; white-space: pre-wrap; font-size: 15px; line-height: 1.65; }
-.field, .note { padding: 0 4px; border-radius: 4px; font-size: .95em; }
-.field { background: var(--signal-soft); color: var(--signal); }
-.note { background: var(--orange-soft); color: var(--orange-ink); }
 @media (max-width: 640px) { .person { flex-wrap: wrap; padding: 12px; gap: 8px; } .where { flex-basis: 100%; padding-left: 40px; white-space: normal; } }

@@ -8,6 +8,7 @@ export const SETUP_PROMISE = "in about 1 hour";
 
 /** The campaign's `brief` column. The client can read all of it, so it never holds internal notes. */
 export type Intake = {
+  company?: string;
   text?: string;
   website?: string;
   market?: string;

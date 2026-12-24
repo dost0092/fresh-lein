@@ -1,5 +1,6 @@
 import { starters } from "./starters";
-import { isVoice, voiceAudience, voiceSteps } from "./voice";
+import { sequence } from "./messages";
+import { isVoice, voiceAudience } from "./voice";
 import "server-only";
 
 import { productDomain } from "./productDomain";
@@ -59,34 +60,6 @@ function searchFor(p: Playbook, sector: string, where: string, stage: string, ab
       return about ? `Decision makers at companies who would buy: ${about}. Based in ${where}` : `Founders and heads of operations at ${sector} companies in ${where}`;
   }
 }
-
-const EMAIL_PLAN: Record<Playbook, Proposal["emailPlan"]> = {
-  raise: [
-    { day: 0, angle: "Why this investor fits, one line of traction, ask to see the deck" },
-    { day: 4, angle: "One new proof point, link to verified numbers" },
-    { day: 10, angle: "Short close-the-loop" },
-  ],
-  re_buyers: [
-    { day: 0, angle: "The project in one line, why it fits their portfolio, offer floor plans" },
-    { day: 4, angle: "Payment plan or yield, one concrete number" },
-    { day: 10, angle: "Polite close-the-loop" },
-  ],
-  re_partners: [
-    { day: 0, angle: "Commission and inventory their clients ask for, offer a short call" },
-    { day: 4, angle: "One project their buyers would like, with the numbers" },
-    { day: 10, angle: "Close the loop" },
-  ],
-  customers: [
-    { day: 0, angle: "The problem they likely have, one line on how you solve it, yes/no question" },
-    { day: 3, angle: "Offer a relevant example without assuming past results" },
-    { day: 8, angle: "Close the loop" },
-  ],
-  partners: [
-    { day: 0, angle: "Why your clients overlap, what's in it for them" },
-    { day: 4, angle: "One example of a partnership like this working" },
-    { day: 10, angle: "Close the loop" },
-  ],
-};
 
 export async function planCampaign(input: PlanInput): Promise<Plan> {
   if (!hasExplee()) throw new Error("Sending isn't connected on the server yet.");
@@ -156,6 +129,7 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
   const audienceSummary = sales || fromSite || input.segment
     ? [titles.join(", "), buyerType, countries.length ? market?.label : "Worldwide"].filter(Boolean).join(" · ")
     : starter || voice ? about || oneLiner : searchQuery;
+  const [first, ...next] = sequence(input.playbook, { company, offer: about || oneLiner, sender: "" });
   const proposal: Proposal = {
     name: `${sales ? "B2B sales" : starter?.name ?? audience?.name ?? (voice ? "Voice demos" : book.label)} · ${company}`.slice(0, 120),
     goal: book.goal,
@@ -167,15 +141,9 @@ export async function planCampaign(input: PlanInput): Promise<Plan> {
     searchQuery,
     offer: [company, starter ? about.split(". ")[0] : voice ? about || oneLiner : oneLiner].filter(Boolean).join(": ").slice(0, 500),
     estimatedContacts: total,
-    emailPlan: voice ? voiceSteps : EMAIL_PLAN[input.playbook],
+    emailPlan: next.map((m) => ({ day: m.day, angle: m.body })),
+    sampleFirstEmail: { subject: first.subject, body: first.body },
     dailyBudgetUsd: 2,
   };
-  if (fromSite && !voice) {
-    const description = /[.!?…]$/.test(oneLiner) ? oneLiner : oneLiner + ".";
-    proposal.sampleFirstEmail = {
-      subject: `${company} for {their_company}`,
-      body: `Hi {first},\n\n${description}\n\nWould it help if I sent a short example of how this could work at {their_company}?`,
-    };
-  }
   return { company, oneLiner, sector, proposal, people, total };
 }

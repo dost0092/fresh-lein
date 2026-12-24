@@ -25,7 +25,7 @@ const voiceSolutions: Solution[] = audiences.map(a => ({
     : a.slug === "home-services" ? "home service companies." : a.name.toLowerCase() + ".",
   sub: "Reach the people responsible for incoming calls. Show how your receptionist handles " + a.scenario + ".",
   audience: [...a.roles], examplePrompt: a.brief,
-  email: { recipient: a.roles[0], subject: a.subject, opening: a.opening, ask: a.ask },
+  email: { recipient: a.roles[0], subject: "Your company x their company", opening: a.opening, ask: a.ask },
   steps: [
     { title: "Choose a market", body: "Select your territory and the roles you want to reach." },
     { title: "Review your outreach", body: "Check the audience, sample email and sending pace before approving." },
@@ -38,7 +38,7 @@ const general: Solution[] = starters.map(a => ({
   headline: a.headline, headlineSerif: a.end,
   sub: a.short + " Start with a sentence about your business and review the people and emails before sending.",
   audience: [...a.roles], examplePrompt: a.brief,
-  email: { recipient: a.roles[0], subject: a.subject, opening: a.opening, ask: a.ask },
+  email: { recipient: a.roles[0], subject: "Your company x their company", opening: a.opening, ask: a.ask },
   steps: [
     { title: "Describe your offer", body: "Tell us what you sell and who might need it." },
     { title: "Review your matches", body: "Check the companies, contacts and first email. Adjust the plan before it sends." },

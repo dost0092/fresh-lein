@@ -2,7 +2,9 @@ import "server-only";
 
 import { NEVER } from "./closedDomains";
 import { explee, ProviderError } from "./explee";
+import { FOLLOW_UP_DAYS } from "./messages";
 import { alertOps, bookingLink } from "./notify";
+import type { ProviderBrief } from "./providerBrief";
 import { supabaseAdmin } from "./supabase/server";
 
 // One provider project per FreshLien project, the way the provider recommends for agencies
@@ -16,6 +18,7 @@ import { supabaseAdmin } from "./supabase/server";
 //   · replies are copied to the customer's own sign-up email, never to our provider login;
 //   · the campaigns the provider suggests from the website are archived, never sent;
 //   · companies we never write to are on the account’s blocked list;
+//   · two follow-ups, four days apart, then it stops;
 //   · the customer’s booking link is what an answer offers;
 //   · live reply events are pointed at this deployment.
 // Every step is best effort. A failed step is recorded and retried on the next launch; it
@@ -78,6 +81,8 @@ export async function configureProviderProject(pid: number, o: { ownerEmail: str
     const { lists } = await explee.suppressedCompanyLists();
     if (!lists?.some((l) => l.list === BLOCKED_LIST)) await explee.suppressCompanyList([...NEVER], BLOCKED_LIST);
   }, errors);
+  // The two follow-ups people read before approving: four days apart, then it stops.
+  await step("follow-ups", () => explee.setFollowUps(pid, { max_touches: 3, delay_days: FOLLOW_UP_DAYS }), errors);
   if (o.ownerId) await step("booking link", async () => {
     const url = await bookingLink(o.ownerId!);
     if (url) await explee.setBookingLink(pid, url);
@@ -92,6 +97,25 @@ export async function configureProviderProject(pid: number, o: { ownerEmail: str
       await supabaseAdmin()?.from("provider_webhooks").upsert({ id: hook.id, project_id: String(pid), url, secret: hook.secret, events: hook.events });
     }, errors);
   }
+  return errors;
+}
+
+/** What the client told us about their company, added to what the provider read from the website. */
+export async function describeCompany(pid: number, b: Pick<ProviderBrief, "profile" | "facts">): Promise<string[]> {
+  const errors: string[] = [];
+  await step("company profile", async () => {
+    const now = await explee.companyProfile(pid);
+    const patch: { company_name?: string; description?: string } = {};
+    if (b.profile.company_name && now.company_name !== b.profile.company_name) patch.company_name = b.profile.company_name;
+    // Their own words go first; what the provider found stays.
+    if (b.profile.description && !now.description.includes(b.profile.description)) patch.description = [b.profile.description, now.description].filter(Boolean).join("\n\n").slice(0, 5000);
+    if (Object.keys(patch).length) await explee.setCompanyProfile(pid, patch);
+  }, errors);
+  await step("reply facts", async () => {
+    const { data } = await explee.replyFacts(pid);
+    let room = 20 - (data?.length ?? 0);
+    for (const f of b.facts) if (room > 0 && !data?.some((x) => x.content.trim() === f.content)) { await explee.addReplyFact(pid, f); room--; }
+  }, errors);
   return errors;
 }
 
@@ -137,9 +161,9 @@ export async function ensureProviderProject(projectId: string, ownerEmail: strin
       ? { domain, sender_name: p.sender_name || undefined }
       : {
           no_website: {
-            business: (p.offer || p.summary || fallback.business || p.name).slice(0, 500),
-            customer: fallback.customer.slice(0, 500) || "Decision makers who would buy this",
-            geo: fallback.geo || "Worldwide",
+            business: (p.offer || p.summary || fallback.business || p.name).slice(0, 1000),
+            customer: fallback.customer.slice(0, 1000) || "Decision makers who would buy this",
+            geo: fallback.geo.slice(0, 300) || "Worldwide",
           },
           sender_name: p.sender_name || undefined,
         });

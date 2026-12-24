@@ -193,9 +193,9 @@ async function websiteIntake(url: string): Promise<IntakeResult> {
     searchQuery,
     offer: `${name}: ${what}`,
     emailPlan: [
-      { day: 0, angle: "Why they fit, one line on traction, ask for 20 minutes" },
-      { day: 3, angle: "Short bump with the Deal Room link" },
-      { day: 8, angle: "Close the loop politely" },
+      { day: 1, angle: "Why they fit, one line on traction, ask for 20 minutes" },
+      { day: 5, angle: "Short bump with the Deal Room link" },
+      { day: 9, angle: "Close the loop politely" },
     ],
     dailyBudgetUsd: 15,
   };

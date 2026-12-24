@@ -28,7 +28,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (no) return no;
   const b = (await req.json().catch(() => ({}))) as { mode?: string; subject?: string; body?: string };
   const mode = b.mode === "my_copy" ? "my_copy" : "instructions";
-  const body = String(b.body ?? "").trim().slice(0, 5000), subject = String(b.subject ?? "").trim().slice(0, 200);
+  const body = String(b.body ?? "").trim().slice(0, 3000), subject = String(b.subject ?? "").trim().slice(0, 200);
   if (!body || (mode === "my_copy" && !subject)) return Response.json({ error: mode === "my_copy" ? "Add a subject and a body." : "Add the instructions." }, { status: 400 });
   try {
     return Response.json(await saveCopy(id, { mode, subject, body }));

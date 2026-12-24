@@ -1,4 +1,3 @@
-import { isVoice } from "./voice";
 // How FreshLien writes. Used for the sending provider's per-person email instructions,
 // for drafted replies, and as a final check before anything is shown or sent.
 // The goal: an email a busy partner or broker reads as one person writing to another.
@@ -23,43 +22,68 @@ export const BANNED_PHRASES = [
 const WORDS_FIRST = 90;
 const WORDS_FOLLOW = 60;
 
-/** What each kind of campaign asks for, in plain words the writer can use. */
+/** What each kind of campaign asks for, when the client hasn't approved an email of their own. */
 const ASK: Record<Goal, string> = {
-  investors: "Ask if they'd like to see the deck, or for 20 minutes next week. Never ask for money in the first email.",
-  buyers: "Ask if the project fits what they or their clients are looking for, and offer the floor plans or a short call.",
-  customers: "Ask one easy yes/no question about whether the problem is real for them.",
-  partners: "Ask if a short call to see whether this fits their clients would be worth it.",
-  hiring: "Ask if they'd be open to a short chat; say it's fine if the timing is wrong.",
+  investors: "Ask if they'd like to see the deck.",
+  buyers: "Ask if it fits what they're looking for, and offer the floor plans.",
+  customers: "Ask one question they can answer with yes, such as whether an example would help.",
+  partners: "Ask if a short call is worth it.",
+  hiring: "Ask if they're open to a short chat.",
 };
 
+/** The provider reads at most this many characters of a brief. */
+export const BRIEF_MAX = 3000;
+
+/** Our own blanks in the form the provider fills in, without the name we sign under (it adds that itself). */
+export function forProvider(text: string, sender = ""): string {
+  const names = new Set([sender.trim(), sender.trim().split(/\s+/)[0]].filter(Boolean).map((x) => x.toLowerCase()));
+  const lines = text.trim()
+    .replace(/\{first\}/g, "{{first_name}}").replace(/\{their_company\}/g, "{{company}}").replace(/\{their_city\}/g, "{{company_city|your city}}")
+    .replace(/\{about_them\}/g, "(one true sentence about {{company}})").split("\n");
+  while (lines.length > 1 && (!lines.at(-1)!.trim() || names.has(lines.at(-1)!.trim().replace(/[,.]$/, "").toLowerCase()))) lines.pop();
+  return lines.join("\n");
+}
+
 /**
- * The instructions the sending provider uses to write each first email and follow-up.
- * Every rule here is concrete enough to check.
+ * The brief the sending provider writes each first email from. It says only what to do: its writer
+ * tends to repeat a phrase it is shown, even one it is told to avoid.
  */
-export function writingInstructions(o: { goal: Goal; senderName?: string; company?: string; offer?: string; proof?: string; roomUrl?: string }): string {
-  const voice = o.goal === "customers" && isVoice(o.offer ?? "");
-  const sender = o.senderName?.trim() || "the sender";
+export function writingInstructions(o: { goal: Goal; senderName?: string; company?: string; offer?: string; problem?: string; proof?: string; email?: { subject: string; body: string } }): string {
+  const us = o.company?.trim() || "the sender's company";
+  const sender = o.senderName?.trim();
+  const room = (text = "", max: number) => (text.length <= max ? text : text.slice(0, max).replace(/\s+\S*$/, "")).trim();
+  const rules = [
+    `Write as ${sender ? `${sender} at ${us}` : us}, one person writing to another. Plain text, everyday words, short sentences.`,
+    "",
+    "The first email:",
+    '1. Open with "Hi {{first_name}},".',
+    "2. Then one short paragraph. Begin with one true, specific thing about their company: what it makes, where it works, or recent public news. Say why that makes the problem below matter to them. Then say in one sentence what we do about it.",
+    `3. A blank line, then one easy question. ${o.email ? "Use the question from the approved email." : ASK[o.goal]}`,
+    "4. End on the question. The sender's name is added underneath.",
+    `Between 40 and 80 words. Subject: ${o.email ? "as in the approved email" : `"${o.company?.trim() || "our company"} x {{company}}"`}. Text only, without links or attachments.`,
+    ...(o.goal === "investors" ? ["Name the stage of the round, and leave the amount and the terms for the reply."] : []),
+    "",
+    "Use only these facts, exactly as written:",
+    o.offer ? `What we offer: ${room(o.offer, 500)}` : "",
+    o.problem ? `Their problem: ${room(o.problem, 350)}` : "",
+    o.proof ? `Proof: ${room(o.proof, 350)}` : "",
+  ].filter((l, i, all) => l !== "" || all[i - 1] !== "").join("\n").trim();
+  if (!o.email?.body) return rules.slice(0, BRIEF_MAX);
+  const head = "\n\nThe client approved this email. Keep its offer, its tone and its question, and write the opening again for each person:\n";
+  const mail = `Subject: ${forProvider(o.email.subject)}\n\n${forProvider(o.email.body, sender)}`;
+  return rules + head + room(mail, Math.max(0, BRIEF_MAX - rules.length - head.length));
+}
+
+/** The brief every follow-up is written from. */
+export function followUpInstructions(o: { company?: string; senderName?: string; roomUrl?: string; steps?: { day: number; angle: string }[] }): string {
+  const steps = (o.steps ?? []).filter((x) => x.day > 1 && x.angle.trim());
   return [
-    `Write like ${sender}${o.company ? ` from ${o.company}` : ""} typing a short note to one person. Plain text only.`,
-    "",
-    "Structure of the first email:",
-    "1. One opening line about them specifically: their public services, locations or recent company news. If nothing real is known, open with why they in particular fit. Never fake a compliment.",
-    `2. One or two lines on what ${o.company || "we"} do${o.offer ? ` (${o.offer.slice(0, 220)})` : ""}, in the words a person would use out loud.`,
-    o.proof ? `3. One proof point, exactly as stated: ${o.proof.slice(0, 200)}. Never round up or invent numbers.` : "3. One concrete proof point if the brief has one. Never invent numbers, clients or results.",
-    voice ? "4. Ask if they would like to hear a sample call. Focus on one incoming call scenario relevant to the business. Never assume calls are missed or claim lost revenue. Only describe features supplied by the agency. Do not request patient or caller data." : `4. ${ASK[o.goal]}`,
-    `5. Sign off with the first name only: ${sender.split(/\s+/)[0]}.`,
-    "",
-    "Rules:",
-    `- First email under ${WORDS_FIRST} words. Follow-ups under ${WORDS_FOLLOW} words and they add something new (a number, a question, a relevant detail), never "just following up".`,
-    "- Subject line: 2 to 5 words, lowercase except names, no punctuation tricks, no emojis, no 'Re:' or 'Fwd:'. It should look like a colleague wrote it.",
-    "- Short sentences. Contractions are fine. One idea per sentence. No bullet points, no bold, no headings.",
-    "- No links or attachments in the first email" + (o.roomUrl ? `; from the first follow-up you may add this one link to supporting materials: ${o.roomUrl}` : "") + ".",
-    "- Use their first name. Never 'Dear', never their full title.",
-    "- No exclamation marks. No em dashes; use a comma or a full stop.",
-    `- Never write any of these: ${BANNED_PHRASES.slice(0, 40).map((p) => `"${p}"`).join(", ")}.`,
-    "- Don't flatter, don't apologise for writing, don't say you'll keep it short. Just be short.",
-    "- If English isn't the reader's first language, keep the wording simple. Write in Arabic only if the brief says the audience writes Arabic.",
-  ].filter((l) => l !== undefined).join("\n");
+    'Open with "Hi {{first_name}},". Under 50 words, plain text, in the same thread.',
+    "Each follow-up adds one new thing: a detail, an easier question, or a kind way to close the conversation. End on it. The sender's name is added underneath.",
+    "Use only facts from the first email and the campaign.",
+    o.roomUrl ? `The first follow-up may include this link once: ${o.roomUrl}` : "",
+    ...steps.map((x, i) => `\nApproved follow-up ${i + 1}:\n${forProvider(x.angle, o.senderName)}`),
+  ].filter(Boolean).join("\n").slice(0, BRIEF_MAX);
 }
 
 export type StyleIssue = { kind: "phrase" | "length" | "dash" | "exclaim" | "subject" | "link"; text: string };
