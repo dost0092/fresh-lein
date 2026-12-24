@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useTransition } from "react";
-import { Radar, LoaderCircle, BriefcaseBusiness, ChartNoAxesCombined, Landmark, Rocket, ChevronDown, ArrowUpRight, ShieldCheck, Building2, Package, Target, Users, Mail, ArrowRight, Check, CircleAlert, Clipboard, Globe2, Lock, Search } from "lucide-react";
+import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { draftFor } from "@/lib/scanAudience";
 import { FREE_EMAILS } from "@/lib/plans";
 import { productDomain } from "@/lib/productDomain";
@@ -12,29 +12,14 @@ import type { MarketSize } from "@/lib/marketSize";
 import { useSignedIn } from "../Nav";
 import s from "./scan.module.css";
 
-const hints = [
-  "Looking for the product description and key messages on your homepage.",
-  "Using your offer to suggest buyer groups and the roles to reach.",
-  "Organizing potential buyers by role and business need.",
-  "Looking for businesses that fit the suggested audience.",
-  "Looking for people in relevant roles at matching companies.",
-  "Preparing an editable introduction. Nothing will be sent.",
-];
-const marks = [Globe2, Package, Target, Building2, Users, Mail];
 const notices = {
   offline: "Live matching is unavailable. You can still review your buyer groups and edit the sample email.",
   paused: "Live matching is paused. You can still review your audience and draft.",
   busy: "Search is busy. Try again in a few minutes.",
   unavailable: "Some matching results couldn’t load. Please try again.",
 };
-const STEPS = [
-  { key: "research", label: "Website", working: "Reading your website" },
-  { key: "product", label: "Offer", working: "Identifying your offer and potential buyers" },
-  { key: "segments", label: "Buyers", working: "Grouping potential buyers" },
-  { key: "companies", label: "Companies", working: "Checking company matches" },
-  { key: "people", label: "Contacts", working: "Checking decision makers" },
-  { key: "email", label: "Email", working: "Drafting your first email" },
-];
+/** What is happening while no line of the log says so yet. */
+const WORKING = ["Reading your website", "Working out what you sell", "Working out who buys it", "Looking for matching companies", "Looking for the people who decide", "Writing your first email"];
 
 type State = {
   issue?: keyof typeof notices;
@@ -76,30 +61,27 @@ function Start({ initial }: { initial: string }) {
   return (
     <section className={s.page}>
       <div className={s.intro}>
-        <span className={s.emblem}><Radar size={26} /></span><h1>Website scan</h1>
-        <p>Find potential customers for your startup and preview a first email. Nothing gets sent during a scan.</p>
-        <div className={s.card}>
-          <header className={s.head}><Globe2 className={s.sectionMark} size={16} /><h2>Your website</h2><small>Free · No account required</small></header>
-          <form className={s.form} action="/scan" onSubmit={e => {
-            e.preventDefault();
-            const field = e.currentTarget.querySelector("input");
-            const domain = productDomain(field?.value ?? "");
-            if (!domain) {
-              setError(true);
-              field?.focus();
-              return;
-            }
-            navigate(() => router.push("/scan?site=" + encodeURIComponent(domain)));
-          }}>
-            <label htmlFor="scan-site">Public website</label>
-            <div>
-              <input name="site" id="scan-site" defaultValue={initial} placeholder="yourcompany.com" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={4096} aria-invalid={error} aria-describedby="site-help" onChange={() => setError(false)} />
-              <button type="submit" disabled={pending} aria-busy={pending} className={s.primary}><Search size={16} /> {pending ? "Opening scan…" : "Scan website"}</button>
-            </div>
-            <small id="site-help" role={error ? "alert" : undefined}>{error ? "Enter a public website like yourcompany.com." : "Third-party providers help us read your public homepage. We remove paths and tracking details."}</small>
-          </form>
-        </div>
-        <p>No website yet? <Link href="/signup?next=%2Fapp%2Fnew%3Fproject%3Dnew%26book%3Dcustomers">Create a free account</Link> and describe what you sell.</p>
+        <h1>See who would buy from you.</h1>
+        <p>Enter your website. FreshLien reads it, works out who to contact and writes the first email. Free, no account, and nothing is sent.</p>
+        <form className={s.form} action="/scan" onSubmit={e => {
+          e.preventDefault();
+          const field = e.currentTarget.querySelector("input");
+          const domain = productDomain(field?.value ?? "");
+          if (!domain) {
+            setError(true);
+            field?.focus();
+            return;
+          }
+          navigate(() => router.push("/scan?site=" + encodeURIComponent(domain)));
+        }}>
+          <label htmlFor="scan-site">Your website</label>
+          <div>
+            <input name="site" id="scan-site" defaultValue={initial} placeholder="yourcompany.com" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={4096} aria-invalid={error} aria-describedby="site-help" onChange={() => setError(false)} />
+            <button type="submit" disabled={pending} aria-busy={pending} className={s.primary}>{pending ? "Opening scan…" : "Scan my website"}</button>
+          </div>
+          <small id="site-help" role={error ? "alert" : undefined}>{error ? "Enter a public website like yourcompany.com." : "Other services help us read your public homepage. We remove paths and tracking details from the address first."}</small>
+        </form>
+        <p className={s.aside}>No website yet? <Link href="/signup?next=%2Fapp%2Fnew%3Fproject%3Dnew%26book%3Dcustomers">Create a free account</Link> and describe what you sell.</p>
       </div>
     </section>
   );
@@ -110,7 +92,6 @@ const PACE: Partial<Record<ScanEvent["step"], number>> = { log: 320, research: 3
 const pause = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: RunProps) {
-  const action = "Use this audience";
   const inApp = Boolean(onUse);
   const [st, setSt] = useState<State>({});
   const [picked, setPicked] = useState<number | null>(null);
@@ -157,6 +138,7 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
             else if (e.step === "people") setSt(x => ({ ...x, issue: e.issue ?? x.issue, people: { list: e.people, total: e.total, live: e.live } }));
             else if (e.step === "email") setSt(x => ({ ...x, email: e.email }));
             else if (e.step === "done" || e.step === "error") {
+              clearTimeout(timeout);
               if (e.step === "done") setSt(x => ({ ...x, done: true }));
               else setSt(x => ({ ...x, error: e.message, ask: e.ask, closed: e.closed }));
               return;
@@ -184,17 +166,9 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
 
   const at = st.email ? 6 : st.people ? 5 : st.companies ? 4 : st.analysis ? 3 : st.site ? 1 : 0;
   const finished = Boolean(st.done && !st.error);
-  const unavailable = (i: number) => (i === 3 && st.companies?.live === false) || (i === 4 && st.people?.live === false);
-  const missing = STEPS.filter((_, i) => unavailable(i)).length;
   const running = !st.error && !finished;
-  const combined = missing === 2;
   const say = (line: string) => { setSt({}); setPicked(null); setAbout(line); if (line === about) setAttempt(n => n + 1); };
-  const status = st.ask ? "Needs a detail" : st.closed ? "Needs a website" : st.error ? "Stopped" : !finished ? "Running" : missing && !st.companies?.open ? "Preview ready" : "Complete";
-  const jump = (key: string) => {
-    const el = document.getElementById("scan-" + ((combined || changedAudience) && key === "people" ? "companies" : key));
-    el?.focus({ preventScroll: true });
-    el?.scrollIntoView({ block: "start" });
-  };
+  const again = () => { setPicked(null); setSt({}); setAttempt(n => n + 1); };
   const pick = picked ?? st.companies?.segment ?? 0;
   const chosen = st.analysis?.segments[pick];
   const changedAudience = pick !== (st.companies?.segment ?? 0);
@@ -209,153 +183,89 @@ export function ScanRun({ domain, onUse, onChange, canSearch = true, sender }: R
     router.push(me ? to : "/signup?next=" + encodeURIComponent(to));
   };
 
+  const a = st.analysis;
+  const name = st.site?.name || domain;
+  const go = inApp
+    ? <button className={s.primary} onClick={use} disabled={!chosen}>Use this audience <ArrowRight size={16} /></button>
+    : <button className={s.primary} onClick={start}>Start this campaign free <ArrowRight size={16} /></button>;
+
   return (
     <section className={`${s.page} ${inApp ? s.inApp : ""}`}>
       <div className={s.wrap}>
         <header className={s.heading}>
           <div>
-            <div className={s.title}>
-              <h1>{finished ? "Customer preview" : "Website scan"}</h1>
-              <span className={s.status} data-status={status}>{status}</span>
-            </div>
-            <div className={s.target}>
-              <Globe2 size={14} /><code>{domain}</code>
-              {onChange ? <button type="button" onClick={onChange}>Change</button> : <Link href="/scan">Change</Link>}
-            </div>
+            <h1>{running ? `Scanning ${domain}` : name}</h1>
+            <p className={s.target}>
+              {!running && st.site && <><a href={`https://${st.site.domain}`} target="_blank" rel="noopener noreferrer nofollow">{st.site.domain}</a>{a?.category && <span>{a.category}</span>}</>}
+              {onChange ? <button type="button" onClick={onChange}>Change website</button> : <Link href="/scan">Change website</Link>}
+            </p>
           </div>
-          {finished && (inApp
-            ? <button className={s.primary} onClick={use} disabled={!chosen}>{action} <ArrowRight size={16} /></button>
-            : <button className={s.primary} onClick={start}>Start this campaign free <ArrowRight size={16} /></button>)}
+          {finished && go}
         </header>
-        <div className={s.layout}>
-          <aside className={s.rail}>
-            <div className={s.summary}>
-              <strong>{running ? "Scan progress" : "Your report"}</strong>
-              <span>{finished ? missing ? `${at - missing} ready` : "6 ready" : `${at} / 6`}</span>
-            </div>
-            <div className={s.meter} aria-hidden="true">{STEPS.map(({ key }, i) => <i key={key} data-phase={unavailable(i) ? "skipped" : i < at ? "done" : running && (i === at || (at === 1 && i === 2)) ? "now" : "later"} />)}</div>
-            <ol className={s.steps}>
-              {STEPS.map(({ label, key }, i) => {
-                const ready = i < at;
-                const current = running && (i === at || (at === 1 && i === 2));
-                const Symbol = marks[i];
-                const count = changedAudience && (i === 3 || i === 4) ? null : i === 2 ? st.analysis?.segments.length : i === 3 ? st.companies?.list.length : i === 4 ? st.people?.list.length : null;
-                return (
-                  <li key={key}>
-                    <button type="button" data-active={current || undefined} aria-current={current && i === at ? "step" : undefined} disabled={!ready} onClick={() => jump(key)}>
-                      <span className={s.dot} data-missing={unavailable(i) || undefined}>{current ? <LoaderCircle className={s.spin} size={16} /> : <Symbol size={15} />}</span>
-                      <span>{label}</span>
-                      {unavailable(i) || (changedAudience && (i === 3 || i === 4)) ? <small aria-label="Search unavailable">—</small> : count != null ? <small>{count}</small> : ready && <Check className={s.tick} size={15} />}
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-            <div className={s.activity} role="status">
-              {st.ask ? "Waiting for one line from you" : st.closed ? "Waiting for your website" : st.error ? "Scan stopped" : finished ? missing && !st.companies?.open ? "Audience and first email ready · No email sent." : "Scan complete · No email sent." : (STEPS[at]?.working ?? "Finishing your scan") + "…"}
-            </div>
-          </aside>
-          <div className={s.results}>
-            {running && <Progress key={attempt} at={at} log={st.log ?? []} />}
-            {finished && st.issue && !combined && !st.companies?.open && <div className={s.notice} role="status">
-              <CircleAlert size={16} /><span>{notices[st.issue]}</span>
-              {["busy", "unavailable"].includes(st.issue) && <button className={s.secondary} onClick={() => { setPicked(null); setSt({}); setAttempt(n => n + 1); }}>Retry scan</button>}
-            </div>}
-            {st.error && (
-              <div className={s.errorCard} role="alert">
-                <h2><CircleAlert size={16} /> {st.ask ? "One quick question" : st.closed ? "Try your own website" : "The scan didn’t finish"}</h2>
-                <p>{st.error}</p>
-                {st.ask && <AboutForm about={about} submit={say} />}
-                {st.closed && !inApp && <SiteForm label="Your website" />}
-                <div className={s.ctaRow}>
-                  {st.closed ? inApp && <button type="button" className={s.primary} onClick={onChange}>Enter another website</button> : <button type="button" className={st.ask ? s.secondary : s.primary} onClick={() => { setSt({}); setAttempt(n => n + 1); }}>Try again</button>}
-                  {inApp ? !st.closed && <button className={s.secondary} onClick={onChange}>Back to the brief</button>
-                    : <Link className={s.secondary} href="/demo">Book a demo</Link>}
-                </div>
-              </div>
-            )}
-            {st.analysis && (st.market || (st.people?.total ?? 0) > 0) && <Reach market={st.market} people={st.people?.total} roles={chosen?.titles ?? []} all={st.analysis.segments.length} />}
-            {st.site && <Research site={st.site} />}
-            {st.analysis && <Product a={st.analysis} about={about} submit={finished ? say : undefined} />}
-            {st.analysis && <Segments a={st.analysis} best={st.companies?.segment ?? 0} pick={pick} onPick={finished ? setPicked : undefined} />}
-            {changedAudience && <div role="status" className={s.context}>Draft updated for {chosen?.name}. <button className={s.secondary} onClick={() => jump("email")}>View email <ArrowRight size={14} /></button></div>}
-            {changedAudience && !combined && <article className={s.card} tabIndex={-1} id="scan-companies">
-              <Head n={4} title="Companies & contacts" note="Not searched" />
-              <p className={s.lead}>{inApp ? "Use this audience and we find companies for " : "Start a campaign and we find companies for "}{chosen?.name}.</p>
-              <button className={s.secondary} onClick={() => setPicked(null)}>Return to the original audience</button>
-            </article>}
-            {combined && <article className={s.card} id="scan-companies" tabIndex={-1}>
-              <Head n={4} title="Companies & contacts" note="Unavailable" />
-              <div className={s.locked}><CircleAlert size={17} /><span>{notices[st.issue ?? "unavailable"]}</span>
-              {finished && (st.issue === "busy" || st.issue === "unavailable") && <button className={s.secondary} onClick={() => { setPicked(null); setSt({}); setAttempt(n => n + 1); }}>Retry scan</button>}</div>
-            </article>}
-            {!changedAudience && !combined && st.companies && <Companies c={st.companies} segment={st.analysis?.segments[st.companies.segment]?.name ?? ""} inApp={inApp} />}
-            {!changedAudience && !combined && st.people && <People p={st.people} inApp={inApp} ask={st.companies?.open ? chosen?.titles : undefined} />}
-            {preview && <EmailCard email={preview} index={pick} edited={edits[pick] !== undefined} onEdit={(body) => setEdits({ ...edits, [pick]: body })} />}
 
-            {finished && (st.log?.length ?? 0) > 0 && <details className={`${s.card} ${s.trail}`}>
-              <summary><ChevronDown size={16} />What the scan did<small>{st.log!.length} steps</small></summary>
-              <LogList lines={st.log!} />
-            </details>}
-            {finished && inApp && chosen && (
-              <div className={`${s.card} ${s.final}`}>
-                <h2>Build a campaign for {chosen.name}</h2>
-                <p>{canSearch ? "We’ll find contacts for this group and prepare a sequence. Review the list and emails before you approve sending." : "Next, check the audience, the offer and the first email. Send it to our team and we find the people and set it up within 1 day."}</p>
-                <div className={s.ctaRow}>
-                  <button className={s.primary} onClick={use}>{action} <ArrowRight size={16} /></button>
-                  <button type="button" className={s.secondary} onClick={onChange}>Change website</button>
-                </div>
-              </div>
-            )}
-            {finished && !inApp && (
-              <div className={`${s.card} ${s.final}`}>
-                <h2>Send this to {chosen?.name ?? "your buyers"}</h2>
-                <p>Create an account, check the audience and email, and our team sets the campaign up within 1 day. Your first {FREE_EMAILS} emails are free, no card.</p>
-                <div className={s.ctaRow}>
-                  <button className={s.primary} onClick={start}>Start this campaign free <ArrowRight size={16} /></button>
-                  <Link className={s.secondary} href="/demo">Book a demo</Link>
-                  <Link className={s.secondary} href="/scan">Scan another website</Link>
-                </div>
-              </div>
-            )}
+        {running && <Progress key={attempt} at={at} log={st.log ?? []} />}
+
+        {st.error && (
+          <div className={s.problem} role="alert">
+            <h2>{st.ask ? "One quick question" : st.closed ? "Try your own website" : "The scan didn’t finish"}</h2>
+            <p>{st.error}</p>
+            {st.ask && <AboutForm about={about} submit={say} />}
+            {st.closed && !inApp && <SiteForm label="Your website" />}
+            <div className={s.ctaRow}>
+              {st.closed ? inApp && <button type="button" className={s.primary} onClick={onChange}>Enter another website</button> : <button type="button" className={st.ask ? s.secondary : s.primary} onClick={() => { setSt({}); setAttempt(n => n + 1); }}>Try again</button>}
+              {inApp ? !st.closed && <button className={s.secondary} onClick={onChange}>Back to the brief</button>
+                : <Link className={s.secondary} href="/demo">Book a demo</Link>}
+            </div>
           </div>
-        </div>
+        )}
+
+        {!running && a && <>
+          <section className={s.offer}>
+            <p>{a.oneLiner}</p>
+            {finished && <details><summary>Not right? Tell us what you sell</summary><AboutForm about={about} submit={say} /></details>}
+          </section>
+
+          <div className={s.desk}>
+            <Segments a={a} market={st.market} people={st.people?.total} pick={pick} onPick={finished ? setPicked : undefined} />
+            {preview && chosen && <EmailCard email={preview} group={chosen} index={pick} edited={edits[pick] !== undefined} onEdit={(body) => setEdits({ ...edits, [pick]: body })} />}
+          </div>
+
+          {changedAudience ? (
+            <section className={s.block}>
+              <h2>Companies that match</h2>
+              <p>{inApp ? "Use this audience and we find companies for " : "Start a campaign and we find companies for "}{chosen?.name}. <button type="button" className={s.secondary} onClick={() => setPicked(null)}>See the group we already searched</button></p>
+            </section>
+          ) : st.companies && <Companies c={st.companies} segment={a.segments[st.companies.segment]?.name ?? ""} inApp={inApp} issue={finished ? st.issue : undefined} retry={again} />}
+          {!changedAudience && !!st.people?.list.length && <People list={st.people.list} />}
+
+          {finished && (
+            <section className={s.final}>
+              <h2>Write to {chosen?.name ?? "your buyers"}</h2>
+              <p>{inApp
+                ? canSearch ? "We’ll find contacts for this group and prepare a sequence. Review the list and emails before you approve sending." : "Next, check the audience, the offer and the first email. Send it to our team and we find the people and set it up within 1 day."
+                : `Create an account, check the audience and email, and our team sets the campaign up within 1 day. Your first ${FREE_EMAILS} emails are free, no card.`}</p>
+              <div className={s.ctaRow}>
+                {go}
+                {inApp ? <button type="button" className={s.secondary} onClick={onChange}>Change website</button> : <Link className={s.secondary} href="/demo">Book a demo</Link>}
+              </div>
+            </section>
+          )}
+        </>}
+
+        {!running && (st.log?.length ?? 0) > 0 && <details className={s.trail}>
+          <summary>What the scan did</summary>
+          <LogList lines={st.log!} />
+        </details>}
       </div>
     </section>
   );
 }
 
 function LogList({ lines, busy }: { lines: string[]; busy?: boolean }) {
-  return <ol className={s.log} aria-live={busy ? "polite" : undefined}>{lines.map((l, i) => <li key={i + l}>{busy && i === lines.length - 1 ? <LoaderCircle size={14} className={s.spin} /> : <Check size={14} />}{l}</li>)}</ol>;
-}
-
-/** Counts up once, so the figure reads as a result. Screen readers get the final number only. */
-function CountUp({ to }: { to: number }) {
-  const [n, setN] = useState(to);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(to); return; }
-    const start = performance.now();
-    let id = requestAnimationFrame(function tick(now) {
-      const t = Math.min(1, Math.max(0, now - start) / 900);
-      setN(Math.round(to * (1 - (1 - t) ** 4)));
-      if (t < 1) id = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [to]);
-  return <><span aria-hidden="true">{n.toLocaleString("en-US")}</span><span className="sr-only">{to.toLocaleString("en-US")}</span></>;
-}
-
-/** How many there are to contact. Matches from the live search first, official business counts otherwise. */
-function Reach({ market, people, roles, all }: { market?: MarketSize | null; people?: number | null; roles: string[]; /** Groups suggested, with or without a figure. */ all: number }) {
-  const top = Math.max(1, ...(market?.groups.map(g => g.count) ?? []));
-  return (
-    <article className={`${s.card} ${s.reach}`}>
-      <h2>{people ? <><CountUp to={people} /> people you can contact</> : <><CountUp to={market!.total} /> businesses in your market</>}</h2>
-      <p>{people ? `They fit your first group and work as ${roles.slice(0, 2).join(" or ")}.` : `That’s how many there are in ${market!.groups.length < all ? `${market!.groups.length} of the ${all} groups` : all === 1 ? "the group" : `the ${all} groups`} we’d contact first in ${market!.place}. FreshLien looks for the ${roles.slice(0, 2).join(" or ")} among 80M+ decision makers.`}</p>
-      {market && <ul>{market.groups.map(g => <li key={g.name}><span>{g.name}</span><i aria-hidden="true"><b style={{ width: `${Math.max(3, (g.count / top) * 100)}%` }} /></i><strong>{g.count.toLocaleString("en-US")}</strong></li>)}</ul>}
-      {market && <small className={s.credit}>Business counts for {market.place}: {market.source}.</small>}
-    </article>
-  );
+  return <ol className={s.log} aria-live={busy ? "polite" : undefined}>{lines.map((l, i) => {
+    const now = busy && i === lines.length - 1;
+    return <li key={i + l} data-now={now || undefined}>{now ? <LoaderCircle size={16} className={s.spin} aria-hidden /> : <Check size={16} aria-hidden />}{l}</li>;
+  })}</ol>;
 }
 
 function SiteForm({ label }: { label: string }) {
@@ -370,13 +280,14 @@ function SiteForm({ label }: { label: string }) {
       <label htmlFor="scan-other">{label}</label>
       <div>
         <input id="scan-other" name="site" placeholder="yourcompany.com" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={4096} aria-invalid={bad} aria-describedby={bad ? "scan-other-error" : undefined} onChange={() => setBad(false)} />
-        <button type="submit" className={s.primary}><Search size={16} /> Scan website</button>
+        <button type="submit" className={s.primary}>Scan my website</button>
       </div>
       {bad && <small id="scan-other-error" role="alert">Enter a public website like yourcompany.com.</small>}
     </form>
   );
 }
 
+/** The scan says what it is doing, one line at a time. The report takes its place when it is ready. */
 function Progress({ at, log }: { at: number; log: string[] }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
@@ -384,58 +295,10 @@ function Progress({ at, log }: { at: number; log: string[] }) {
     const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
     return () => clearInterval(id);
   }, []);
-  const Mark = marks[at] ?? ShieldCheck;
   return <div className={s.progress}>
-    <div className={s.progressTop}>
-      <span className={s.emblem}><Mark size={22} /></span>
-      <div><small>{at === 1 ? "Steps 2–3 of 6" : at < 6 ? `Step ${at + 1} of 6` : "Final checks"}</small>
-        <h2>{STEPS[at]?.working ?? "Finishing your scan"}</h2></div>
-      <span className={s.timer}><LoaderCircle size={15} className={s.spin} />{seconds}s</span>
-    </div>
-    <p>{at === 0 && seconds >= 12 ? "This homepage is taking a little longer to load. Keep this tab open while we check it." : hints[at] ?? "Preparing your report."}</p>
-    {log.length > 0 ? <LogList lines={log} busy /> : <Skeleton />}
+    <LogList lines={log.length ? log : [WORKING[at] ?? "Finishing your report"]} busy />
+    <p>{at === 0 && seconds >= 12 ? "This homepage is taking longer than usual to load. Keep this page open." : "This usually takes under a minute. Nothing is sent."}</p>
   </div>;
-}
-
-function Skeleton() {
-  return <div className={s.skeleton} aria-hidden="true"><i /><i /><i /></div>;
-}
-
-function Head({ n, title, note }: { n: number; title: string; note?: string }) {
-  const Mark = marks[n - 1];
-  return <header className={s.head} data-step={n}><Mark className={s.sectionMark} aria-hidden="true" size={16} /><h2>{title}</h2>{note && <small>{note}</small>}</header>;
-}
-
-function Research({ site }: { site: SiteFacts }) {
-  const facts = [site.industry, site.location, site.size && `${site.size} employees`, site.funding].filter(Boolean) as string[];
-  return (
-    <article className={s.card} tabIndex={-1} id="scan-research">
-      <Head n={1} title="Website" note={site.said && !site.reachable ? "Your answer" : site.rendered ? "Homepage" : site.reachable ? "Website" : "Public sources"} />
-      <div className={s.company}>
-        <span className={s.logo}>{site.logo ? <img src={site.logo} alt="" referrerPolicy="no-referrer" onError={e => { e.currentTarget.style.display = "none"; }} /> : null}<b>{site.name.charAt(0)}</b></span>
-        <div><strong>{site.name}</strong><a href={`https://${site.domain}`} target="_blank" rel="noopener noreferrer nofollow">{site.domain} <ArrowUpRight size={12} /></a></div>
-      </div>
-      {site.description ? <details className={s.quote}><summary><ChevronDown size={14} />Website description</summary><p>{site.description}</p></details>
-        : !site.reachable && <p className={s.lead}>We couldn’t read your homepage. Check the details below before using them.</p>}
-      {facts.length > 0 && <ul className={s.chips}>{facts.map(f => <li key={f}>{f}</li>)}</ul>}
-      {site.headings.length > 0 && <details className={s.quote}><summary><ChevronDown size={14} />Homepage headlines</summary>{site.headings.slice(0, 3).map(h => <q key={h}>{h.length > 110 ? h.slice(0, 107).trimEnd() + "…" : h}</q>)}</details>}
-    </article>
-  );
-}
-
-function Product({ a, about, submit }: { a: Analysis; about: string; submit?: (line: string) => void }) {
-  return (
-    <article className={s.card} tabIndex={-1} id="scan-product">
-      <Head n={2} title="What you sell" note={a.source === "basic" ? "Suggested · review before use" : undefined} />
-      <p className={s.big}>{a.oneLiner}</p>
-      <div className={s.kv}><span>Category</span><b>{a.category}</b></div>
-      {a.buyerSearches.length > 0 && <>
-        <small className={s.label}><Search size={13} /> How buyers look for this</small>
-        <ul className={s.chips}>{a.buyerSearches.map(q => <li key={q}>“{q}”</li>)}</ul>
-      </>}
-      {submit && <details className={s.quote}><summary><ChevronDown size={14} />Not right? Tell us what you sell</summary><AboutForm about={about} submit={submit} /></details>}
-    </article>
-  );
 }
 
 function AboutForm({ about, submit }: { about: string; submit: (line: string) => void }) {
@@ -448,95 +311,93 @@ function AboutForm({ about, submit }: { about: string; submit: (line: string) =>
       <label htmlFor="scan-about">What do you sell, and to whom?</label>
       <div>
         <input id="scan-about" name="about" defaultValue={about} minLength={8} maxLength={300} required placeholder="We bake cakes for offices and events in Leeds" />
-        <button type="submit" className={s.primary}>Continue <ArrowRight size={16} /></button>
+        <button type="submit" className={s.primary}>Continue</button>
       </div>
     </form>
   );
 }
 
-function Segments({ a, best, pick, onPick }: { a: Analysis; best: number; pick: number; onPick?: (i: number) => void }) {
+const roles = (titles: string[]) => titles.slice(0, 2).join(" or ");
+
+/** The groups to write to, how many there are, and who to ask for. Picking one changes the email beside it. */
+function Segments({ a, market, people, pick, onPick }: { a: Analysis; market?: MarketSize | null; people?: number | null; pick: number; onPick?: (i: number) => void }) {
   return (
-    <article className={s.card} tabIndex={-1} id="scan-segments">
-      <Head n={3} title="Who to contact first" note={onPick ? "Select a group to preview its email" : "Suggested groups"} />
-      <div className={s.segments}>
-        {a.segments.map((g, i) => {
-          const Badge = /startup|founder/i.test(g.name) ? Rocket : /agenc|consult/i.test(g.name) ? BriefcaseBusiness : /growth|growing/i.test(g.name) ? ChartNoAxesCombined : /market|enterprise/i.test(g.name) ? Landmark : Building2;
-          const Tag = onPick ? "button" : "div";
-          return (
-          <Tag key={g.name} className={s.segment} data-pick={i === pick || undefined} {...(onPick ? { type: "button" as const, onClick: () => onPick(i), "aria-pressed": i === pick } : {})}>
-            <span className={s.groupTop}><Badge size={19} />{i === pick ? <em><Check size={12} />{onPick ? "Selected" : "Suggested"}</em> : i === best && <em>Suggested</em>}</span>
-            <strong>{g.name}</strong>
-            <p>{g.pitch}</p>
-            {i === pick && <div className={s.pain}><small>What to ask about</small>{g.pain}</div>}
-            {i === pick && <ul>{g.criteria.filter(c => c !== g.pitch).map(c => <li key={c}><Check size={13} />{c}</li>)}</ul>}
-            <div className={s.titles}><Users size={14} /> {g.titles.join(" · ")}{!g.criteria.some(c => c.includes(g.geography)) && " · " + g.geography}</div>
-          </Tag>
-          );
-        })}
-      </div>
-    </article>
+    <section className={s.groups} aria-labelledby="scan-groups">
+      <h2 id="scan-groups">{people ? `${people.toLocaleString("en-US")} people you can contact` : market ? `${market.total.toLocaleString("en-US")} businesses you could sell to` : "Who to contact first"}</h2>
+      <p>{market ? `In ${market.place}, ${market.each.some(n => !n) ? "counting the groups with official figures" : "across the groups most likely to buy"}.` : "The groups most likely to buy."} Pick one to see its email.</p>
+      <ul>
+        {a.segments.map((g, i) => (
+          <li key={g.name}>
+            <button type="button" aria-pressed={i === pick} disabled={!onPick} onClick={() => onPick?.(i)}>
+              <span><strong>{g.name}</strong><small>Ask for the {roles(g.titles)}</small></span>
+              {market?.each[i] ? <b>{market.each[i]!.toLocaleString("en-US")}</b> : null}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {market && <small className={s.credit}>Business counts: {market.source}.</small>}
+    </section>
   );
 }
 
-function Locked({ text }: { text: string }) {
-  return <div className={s.locked}><Lock size={16} /> {text}</div>;
-}
-
-function Companies({ c, segment, inApp }: { c: { list: Company[]; total: number | null; live: boolean; open?: boolean }; segment: string; inApp: boolean }) {
+function Companies({ c, segment, inApp, issue, retry }: { c: { list: Company[]; total: number | null; live: boolean; open?: boolean }; segment: string; inApp: boolean; issue?: keyof typeof notices; retry: () => void }) {
+  // A column that says the same thing on every row says nothing.
+  const about = c.list.map(x => x.description || x.industry);
+  const varied = new Set(about).size > 1;
   return (
-    <article className={s.card} tabIndex={-1} id="scan-companies">
-      <Head n={4} title="Companies that match" note={c.total ? `${c.total.toLocaleString()} found for ${segment} · showing ${c.list.length}` : c.open ? `Examples · ${segment}` : segment} />
-      {c.list.length ? (
-        <ul className={s.rows}>
-          {c.list.map(x => (
-            <li key={x.domain}>
-              <span className={s.avatar}>{x.name.charAt(0)}</span>
-              <div><strong>{x.name}</strong><a href={`https://${x.domain}`} target="_blank" rel="noopener noreferrer nofollow">{x.domain}</a>{x.description && <p>{x.description}</p>}</div>
-              <div className={s.meta}>{[x.industry, x.location, x.size && `${x.size} people`].filter(Boolean).map(m => <span key={m}>{m}</span>)}</div>
-            </li>
-          ))}
-        </ul>
-      ) : <Locked text={inApp && c.live ? "The full company search runs when you build the campaign, with this segment already set up."
-        : c.live ? "No close matches in a quick search. On your demo we widen the search together." : "Company search is unavailable here. We can review matches on your demo."} />}
-      {c.open && <small className={s.credit}>Real businesses, listed as examples. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL).</small>}
-    </article>
+    <section className={s.block}>
+      <h2>Companies that match</h2>
+      <p>{c.list.length
+        ? c.total ? `${c.total.toLocaleString("en-US")} found for ${segment}. Here are ${c.list.length}.` : c.open ? `Real businesses in the group ${segment}, as examples. The full list comes with your campaign.` : `For ${segment}.`
+        : issue ? notices[issue]
+        : inApp && c.live ? "The full company search runs when you build the campaign, with this group already set up."
+        : c.live ? "No close matches in a quick search. We widen the search with you on a demo." : "Company search is unavailable here. We can review matches with you on a demo."}
+        {issue && !c.open && ["busy", "unavailable"].includes(issue) && <> <button type="button" className={s.secondary} onClick={retry}>Try again</button></>}</p>
+      {c.list.length > 0 && <ul className={s.rows} data-short={!varied || undefined}>
+        {c.list.map((x, i) => (
+          <li key={x.domain}>
+            <div><strong>{x.name}</strong><a href={`https://${x.domain}`} target="_blank" rel="noopener noreferrer nofollow">{x.domain}</a></div>
+            {varied && <p>{about[i]}</p>}
+            <span>{[x.location, x.size && `${x.size} people`].filter(Boolean).join(", ")}</span>
+          </li>
+        ))}
+      </ul>}
+      {c.open && <small className={s.credit}>Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL).</small>}
+    </section>
   );
 }
 
-function People({ p, inApp, ask }: { p: { list: Person[]; live: boolean }; inApp: boolean; /** Roles to ask for when names aren’t part of the free scan. */ ask?: string[] }) {
+function People({ list }: { list: Person[] }) {
   return (
-    <article className={s.card} tabIndex={-1} id="scan-people">
-      <Head n={5} title="Decision makers" note={p.list.length ? "Contact details unlock when you launch" : undefined} />
-      {p.list.length ? (
-        <ul className={s.rows}>
-          {p.list.map((x, i) => (
-            <li key={`${x.first}-${x.company}-${i}`}>
-              <span className={s.avatar} data-tone={i % 3}>{x.first.charAt(0)}{x.initial}</span>
-              <div><strong>{x.first} {x.initial}.</strong><small>{x.title}</small></div>
-              <div className={s.meta}><span>{x.company}</span>{x.location && <span>{x.location}</span>}<span className={s.lock}><Lock size={12} /> email</span></div>
-            </li>
-          ))}
-        </ul>
-      ) : ask?.length ? <Locked text={`Ask for the ${ask.join(" or ")}. Names and emails aren’t part of the free scan.`} />
-        : <Locked text={inApp && p.live ? "Sample decision makers come up on the next screen, when you build the campaign."
-        : p.live ? "We'll pick the right people with you on the demo." : "Contact search is unavailable here. We can review potential buyers on your demo."} />}
-    </article>
+    <section className={s.block}>
+      <h2>People who decide</h2>
+      <p>Their email addresses unlock when you launch.</p>
+      <ul className={s.rows}>
+        {list.map((x, i) => (
+          <li key={`${x.first}-${x.company}-${i}`}>
+            <div><strong>{x.first} {x.initial}.</strong></div>
+            <p>{x.title}</p>
+            <span>{[x.company, x.location].filter(Boolean).join(", ")}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
-function EmailCard({ email, index, edited, onEdit }: { email: Email; index: number; edited: boolean; onEdit: (body: string) => void }) {
+function EmailCard({ email, group, index, edited, onEdit }: { email: Email; group: Segment; index: number; edited: boolean; onEdit: (body: string) => void }) {
   const [copyState, setCopyState] = useState("");
   const body = email.body;
   useEffect(() => setCopyState(""), [index]);
   return (
-    <article className={s.card} tabIndex={-1} id="scan-email">
-      <Head n={6} title="Your first email" note={edited ? "Your edits are kept for the next step" : "Draft · Edit it right here"} />
-      <div className={s.mail}>
-        <div><span>To</span>{email.to}</div>
-        <div><span>Subject</span><b>{email.subject}</b></div>
-        <textarea aria-label="Email text" value={body} onChange={e => { onEdit(e.target.value); setCopyState(""); }} rows={Math.min(14, body.split("\n").length + 3)} />
-      </div>
-      <div className={s.ctaRow}>
+    <section className={s.mail} aria-label={`First email to ${group.name}`}>
+      <header>
+        <p><span>To</span>{email.to}</p>
+        <p><span>Subject</span><b>{email.subject}</b></p>
+      </header>
+      <textarea aria-label="Email text" value={body} onChange={e => { onEdit(e.target.value); setCopyState(""); }} rows={Math.min(16, body.split("\n").length + 4)} />
+      <footer>
+        <span role="status">{copyState || (edited ? "Your edits go with you to the next step." : "Click the text to edit it.")}</span>
         <button className={s.secondary} type="button" onClick={async () => {
           try {
             await navigator.clipboard.writeText(email.subject + "\n\n" + body);
@@ -544,10 +405,8 @@ function EmailCard({ email, index, edited, onEdit }: { email: Email; index: numb
           } catch {
             setCopyState("Select the text to copy it manually.");
           }
-        }}><Clipboard size={14} /> Copy draft</button>
-        <small role="status">{copyState}</small>
-      </div>
-      {email.why.length > 0 && <div className={s.why}><small>Why this audience</small><ul>{email.why.map(w => <li key={w}><Check size={13} />{w}</li>)}</ul></div>}
-    </article>
+        }}>Copy</button>
+      </footer>
+    </section>
   );
 }

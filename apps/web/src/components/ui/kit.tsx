@@ -122,16 +122,9 @@ export function Tag({ tone = "neutral", live, children }: { tone?: TagTone; live
   return <span className={`tag tag-${tone} ${live ? "tag-live" : ""}`}><i aria-hidden="true" />{children}</span>;
 }
 
-// Six quiet neutrals so people are told apart without breaking the monochrome palette.
-function tintFor(name: string) {
-  let h = 0;
-  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return h % 6;
-}
-
 export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
-  return <span className={s.avatar} data-tint={tintFor(name)} style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden>{ini}</span>;
+  return <span className={s.avatar} style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden>{ini}</span>;
 }
 
 /** Search field; "/" focuses it from anywhere on the page. */

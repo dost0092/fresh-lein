@@ -1,0 +1,7 @@
+.room { --bg: #ffffff; --bg-2: #ffffff; --fg: #1a1600; --fg-2: #2e2800; --muted: #453c00; --faint: #655a20; --danger: #9c1024; --signal: #1d409b; --line-strong: #1a1600; position: relative; overflow: hidden; padding: clamp(80px, 11vw, 168px) 0; background: var(--ask); color: var(--fg); color-scheme: light; perspective: 1800px; }
+.copy { width: min(100%, 780px); }
+.copy h2 { margin: 0; font-size: clamp(44px, 6.6vw, 96px); font-weight: 660; font-stretch: 110%; line-height: .95; letter-spacing: -.04em; text-wrap: balance; }
+.copy > p { max-width: 34em; margin: 22px 0 0; font-size: 19px; line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
+.leaf { position: absolute; top: -9%; right: -40px; width: auto; height: 118%; transform-origin: 100% 50%; transform: rotateY(38deg); }
+@media (max-width: 1100px) { .leaf { transform: rotateY(62deg); } }
+@media (max-width: 860px) { .leaf { display: none; } }

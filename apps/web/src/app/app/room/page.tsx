@@ -3,6 +3,7 @@
 import { Select } from "@/components/ui/Select";
 import { TabStrip } from "@/components/ui/TabStrip";
 
+import { Doorway } from "@/components/doors/Doorway";
 import { PageTitle, Blank, Panel } from "@/components/app/Sheet";
 import { Overview } from "@/components/app/Overview";
 
@@ -511,7 +512,7 @@ function DataRoom() {
   );
 
   if (!signedIn) return <div className={a.page}>{header}<Panel>
-    <Blank icon="deal-room" title="Sign in to create a data room" actions={<Link href="/login?next=/app/room" className="btn btn-primary">Sign in</Link>}>
+    <Blank photo="keys" icon="deal-room" title="Sign in to create a data room" actions={<Link href="/login?next=/app/room" className="btn btn-primary">Sign in</Link>}>
       Your files, and who can open them.
     </Blank>
   </Panel></div>;
@@ -551,14 +552,7 @@ function DataRoom() {
       {!room || !shown ? <div className={s.skeleton} /> : (
         <>
           <div className={s.roomHead}>
-            <span className={s.roomMark} data-kind={room.kind} aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3.5" y="4" width="17" height="16" rx="3" />
-                <path d="M3.5 9h17" />
-                <circle cx="12" cy="14.5" r="2.2" />
-                <path d="M12 16.7V18" />
-              </svg>
-            </span>
+            <Doorway small door={room.kind === "property" ? "navy" : "oak"} open className={s.roomDoor} />
             <div><h1>{room.name}{room.id === SAMPLE_ROOM && <span className={s.sampleTag}>Sample</span>}</h1>{room.summary && <p>{room.summary}</p>}</div>
             <div className={s.headActions}>
               {room.id !== SAMPLE_ROOM && <button className="btn btn-outline btn-sm" onClick={preview}><Icon name="eye" size="sm" />Preview</button>}

@@ -1,39 +1,4 @@
 .section { padding: clamp(54px,6vw,90px) 0; overflow-x: clip; }
-
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
-.tiles article { display: grid; gap: 8px; align-content: start; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
-.tiles article > svg { color: var(--fg); margin-bottom: 6px; }
-.tiles h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
-.tiles p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
-
-.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-bottom: 48px; }
-.features article { display: grid; justify-items: start; align-content: start; gap: 14px; padding-top: 22px; border-top: 1px solid var(--line-2); }
-.features svg { flex: none; }
-.features h3 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.03em; font-weight: 600; }
-.features p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
-@media (max-width: 760px) {
-  .features, .tiles { grid-template-columns: 1fr; gap: 20px; }
-  .features article { grid-template-columns: 42px minmax(0, 1fr); }
-  .features svg { width: 42px; height: 42px; }
-}
 /* How it works: the walkthrough under the live tour. */
 .section[data-tight] { padding-top: 24px; }
 .howPlayer { margin-top: 32px; }
-
-.tutorials { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-top: 24px; }
-.lesson {
-  display: grid; text-align: left; align-content: start; background: var(--bg-2); border: 1px solid var(--line);
-  padding: 20px; border-radius: 14px; cursor: pointer; gap: 8px;
-  transition: box-shadow var(--dur-fast), border-color var(--dur-fast);
-}
-.lesson:hover { border-color: var(--line-3); }
-.lesson svg { color: var(--fg); margin-bottom: 8px; }
-.lesson span, .lesson small { color: var(--muted); font-size: 13px; }
-.lesson span { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.lesson b { font-size: 15px; font-weight: 600; color: var(--fg); }
-@media (max-width: 900px) { .tutorials { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 560px) {
-  .tutorials { grid-template-columns: 1fr; gap: 10px; }
-  .lesson { grid-template-columns: 32px 1fr; padding: 16px; align-items: center; gap: 3px; }
-  .lesson img { grid-row: span 2; margin: 0; }
-}

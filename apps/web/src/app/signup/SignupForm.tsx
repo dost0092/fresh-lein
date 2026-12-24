@@ -49,7 +49,7 @@ export function SignupForm() {
 
   if (sentTo) {
     return (
-      <AuthShell goal={goal}>
+      <AuthShell goal={goal} open>
         <CodeStep
           email={sentTo}
           onBack={() => setSentTo("")}
@@ -62,7 +62,7 @@ export function SignupForm() {
   }
 
   return (
-    <AuthShell goal={goal}>
+    <AuthShell goal={goal} open={EMAIL_RE.test(email.trim()) || goal.trim().length > 3}>
       <form className={`${s.form} fade-up`} onSubmit={submit} noValidate>
         <div>
           <h1 className={s.title}>Let’s get you <em>replies.</em></h1>

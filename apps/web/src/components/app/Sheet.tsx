@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
+import { Doorway } from "@/components/doors/Doorway";
+import { DOOR_RATIO, type DoorName } from "@/lib/doorArt";
 import s from "./sheet.module.css";
 
 export { s as sheet };
@@ -167,11 +169,10 @@ export function Notice({ icon = "info", tone, children, action, onClose }: {
 export function Blank({ icon, title, children, actions, photo }: { photo?: string; icon: IconName; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <div className={s.empty} data-photo={photo || undefined}>
-      {photo && (
+      {!photo ? <span className={s.emptyIcon}><Icon name={icon} size="lg" /></span>
+        : photo in DOOR_RATIO ? <div className={s.scene} aria-hidden="true"><Doorway door={photo as DoorName} open /></div>
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/photos/${photo}.webp`} loading="lazy" alt="" width={320} height={220} />
-      )}
-      <span className={s.emptyIcon}><Icon name={icon} size="lg" /></span>
+        : <img src={`/photos/doors/${photo}.webp`} loading="lazy" alt="" width={320} height={220} />}
       <b>{title}</b>
       {children && <p>{children}</p>}
       {actions && <div>{actions}</div>}

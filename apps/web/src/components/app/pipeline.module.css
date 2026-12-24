@@ -24,9 +24,9 @@
 .groupHead:hover { background: var(--hover-tint); }
 .chev { color: var(--muted); transition: transform var(--dur-fast) var(--ease-out); }
 .groupHead[aria-expanded="false"] .chev { transform: rotate(-90deg); }
-.count { font-size: 12px; font-weight: 600; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 99px; background: var(--bg-3); color: var(--fg-2); line-height: 18px; text-align: center; }
+.count { font-size: 12px; color: var(--muted); }
 
-.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 99px; font-size: 12px; font-weight: 500; color: var(--fg-2); background: var(--bg-3); }
+.pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 550; color: var(--fg); }
 .pill i, .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
 .pill[data-stage="won"] i, .dot[data-stage="won"] { background: var(--ok); }
 .pill[data-stage="diligence"] i, .dot[data-stage="diligence"] { background: var(--signal); }
@@ -45,8 +45,8 @@
 .next { display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); padding: 0 10px; border-radius: var(--c-r); font-size: 13px; font-weight: 550; border: 1px solid var(--line); color: var(--fg-2); background: var(--bg-2); white-space: nowrap; }
 a.next { color: var(--fg); border-color: var(--line-2); }
 a.next:hover { background: var(--bg-3); }
-.next[data-tone="due"] { color: var(--ask-ink); border-color: transparent; background: var(--ask); }
-a.next[data-tone="due"]:hover { background: var(--ask-2); }
+.next[data-tone="due"] { color: var(--fg); border-color: var(--line-3); }
+.next[data-tone="due"]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ask); }
 .camp { font-size: 12.5px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .when { font-size: 12.5px; color: var(--muted); }
 .pick { display: flex; align-items: center; }

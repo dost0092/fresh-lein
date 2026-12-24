@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import s from "./ui.module.css";
 
 // Hand-rolled SVG charts. One y-axis, hairline grid, 2px lines, crosshair + tooltip,
@@ -82,7 +82,6 @@ export function AreaChart({
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const gid = useId().replace(/:/g, "");
 
   const pad = { l: 40, r: 8, t: 10, b: 26 };
   const iw = Math.max(1, width - pad.l - pad.r);
@@ -135,14 +134,6 @@ export function AreaChart({
       }}
     >
       <svg width={width} height={height} aria-hidden style={{ position: "absolute", inset: 0 }}>
-        <defs>
-          {series.map((se) => (
-            <linearGradient key={se.key} id={`${gid}-${se.key}`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor={se.color} stopOpacity={0.1} />
-              <stop offset="100%" stopColor={se.color} stopOpacity={0} />
-            </linearGradient>
-          ))}
-        </defs>
         {ticks.map((tk) => (
           <g key={tk}>
             <line className={tk === 0 ? s.baseline : s.gridLine} x1={pad.l} x2={width - pad.r} y1={Math.round(y(tk)) + 0.5} y2={Math.round(y(tk)) + 0.5} />
@@ -152,7 +143,7 @@ export function AreaChart({
         {data.map((d, i) => (n - 1 - i) % every === 0 && (
           <text key={d.x} className={s.axis} x={x(i)} y={height - 6} textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"}>{d.label ?? d.x}</text>
         ))}
-        {paths.map(({ se, area }) => se.area !== false && !se.dashed && area && <path key={`a-${se.key}`} className={s.areaIn} d={area} fill={`url(#${gid}-${se.key})`} />)}
+        {paths.map(({ se, area }) => se.area !== false && !se.dashed && area && <path key={`a-${se.key}`} className={s.areaIn} d={area} fill={se.color} fillOpacity={0.06} />)}
         {paths.map(({ se, line }) => (
           // Solid lines draw in from the left on load; dashed comparison lines fade in.
           <path key={`l-${se.key}-${n}`} className={se.dashed ? s.areaIn : s.drawIn} pathLength={se.dashed ? undefined : 1} d={line} fill="none" stroke={se.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={se.dashed ? "4 4" : undefined} opacity={se.dashed ? 0.75 : 1} />

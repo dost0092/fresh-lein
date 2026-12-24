@@ -58,7 +58,7 @@
 .kbdHint { margin-right: 6px; }
 .kbdBtn :global(.kbd) { height: 18px; min-width: 18px; font-size: 12px; }
 .avatar {
-  width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--k2); color: var(--k-ink);
+  width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--bg-4); color: var(--fg-2);
   display: grid; place-items: center; font-weight: 600; font-size: 12px; flex: none;
   transition: box-shadow var(--dur-fast) var(--ease-out);
 }

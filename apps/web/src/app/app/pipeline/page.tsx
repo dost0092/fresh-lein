@@ -109,7 +109,7 @@ export default function PipelinePage() {
 
   return (
     <Sheet width="wide" title="Pipeline"
-      sub={`${project ? `${project.name}. ` : ""}Track conversations by stage and decide who needs a response.`}
+      sub={project?.name}
       actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export filtered people" disabled={!exportable.length}><Icon name="export" size="sm" />Export</button>}>
 
       <DemoBanner show={replies.demo || campaigns.demo} />
@@ -119,7 +119,7 @@ export default function PipelinePage() {
         <>
           <Section>
             <Panel>
-              <Blank photo="handshake" icon="kanban" title="No conversations yet"
+              <Blank photo="lagoon" icon="kanban" title="No conversations yet"
                 actions={<Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />Start a campaign</Link>}>
                 Each reply becomes a record. Move people through stages as the conversation progresses.
               </Blank>
@@ -138,7 +138,7 @@ export default function PipelinePage() {
         </>
       ) : (<>
       {due > 0 && (
-        <Notice icon="reply" tone="warn" action={<Link href={`/app/inbox?id=${encodeURIComponent(waiting[0].id)}`} className="btn btn-ask btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
+        <Notice icon="reply" action={<Link href={`/app/inbox?id=${encodeURIComponent(waiting[0].id)}`} className="btn btn-ask btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
           <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> Open the first conversation to respond.
         </Notice>
       )}

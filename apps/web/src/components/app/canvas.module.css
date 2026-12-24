@@ -2,7 +2,7 @@
 .board { min-width: 0; }
 .back { font-size: 13px; color: var(--muted); align-items: center; }
 .head { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
-.title { font-size: clamp(25px, 2.4vw, 31px); margin: 8px 0 4px; line-height: 1.2; overflow-wrap: anywhere; }
+.title { display: flex; align-items: center; gap: 14px; font-size: clamp(25px, 2.4vw, 31px); margin: 8px 0 4px; line-height: 1.2; overflow-wrap: anywhere; }
 .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 560px; }
 .actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .actions input { accent-color: var(--signal); }

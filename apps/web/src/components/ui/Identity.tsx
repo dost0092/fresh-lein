@@ -23,11 +23,6 @@ export const workDomain = (email?: string | null) => { const d = domainOf(email)
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
 }
-function tint(name: string) {
-  let h = 0;
-  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return String(h % 5);
-}
 
 /** A company's logo, from its website or a work email. */
 export function CompanyLogo({ domain, name = "", size = 28, square = true }: { domain?: string; name?: string; size?: number; square?: boolean }) {
@@ -37,7 +32,7 @@ export function CompanyLogo({ domain, name = "", size = 28, square = true }: { d
   const style = { width: size, height: size, borderRadius: square ? Math.round(size * 0.26) : "50%" };
   if (!d || failed) {
     const label = name || domainOf(domain) || "?";
-    return <span className={s.mono} data-tint={tint(label)} style={{ ...style, fontSize: Math.round(size * 0.4) }} aria-hidden>{label.replace(/^the\s+/i, "")[0]?.toUpperCase()}</span>;
+    return <span className={s.mono} style={{ ...style, fontSize: Math.round(size * 0.4) }} aria-hidden>{label.replace(/^the\s+/i, "")[0]?.toUpperCase()}</span>;
   }
   return (
     <span className={s.logo} style={style}>
@@ -56,7 +51,7 @@ export function Person({ name, photo, company, size = 32 }: { name: string; phot
       {photo && !failed
         // eslint-disable-next-line @next/next/no-img-element
         ? <img className={s.photo} src={photo} alt="" width={size} height={size} referrerPolicy="no-referrer" onError={() => setFailed(true)} />
-        : <span className={s.ini} data-tint={tint(name)} style={{ fontSize: Math.round(size * 0.36) }} aria-hidden>{initials(name)}</span>}
+        : <span className={s.ini} style={{ fontSize: Math.round(size * 0.36) }} aria-hidden>{initials(name)}</span>}
       {company && <span className={s.badge} style={{ width: badge, height: badge }}><CompanyLogo domain={company} size={badge - 4} /></span>}
     </span>
   );

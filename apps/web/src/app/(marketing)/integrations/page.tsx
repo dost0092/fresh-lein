@@ -1,4 +1,5 @@
-import { Network } from "@/components/marketing/landing/Network";
+import { Integrations } from "@/components/marketing/landing/Network";
+import { Welcome } from "@/components/marketing/landing/Welcome";
 import { currentUser } from "@/lib/supabase/server";
 import { pageMeta } from "@/lib/seo";
 
@@ -6,5 +7,5 @@ export const metadata = pageMeta({ path: "/integrations", title: "Integrations &
 
 export default async function IntegrationsPage() {
   const { user } = await currentUser();
-  return <Network guide approved={Boolean(user)} />;
+  return <><Integrations approved={Boolean(user)} /><Welcome /></>;
 }

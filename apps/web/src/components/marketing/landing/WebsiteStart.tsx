@@ -10,7 +10,8 @@ import { productDomain } from "@/lib/productDomain";
 import { useSignedIn } from "../Nav";
 import s from "./hero.module.css";
 
-export function WebsiteStart() {
+/** `simple`: one field and one quiet link, for the first screen. */
+export function WebsiteStart({ simple }: { simple?: boolean }) {
   const me = useSignedIn();
   const router = useRouter();
   const [pending, navigate] = useTransition();
@@ -40,7 +41,7 @@ export function WebsiteStart() {
         </label>
         <button type="submit" disabled={pending} aria-busy={pending}><span>{pending ? "Opening scan…" : me ? "Build my plan" : "Scan my website"}</span> <ArrowRight size={18} /></button>
       </form>
-      <Link href="/demo" className={s.book}>Book a demo</Link>
+      {!simple && <Link href="/demo" className={s.book}>Book a demo</Link>}
       </div>
       <div className={s.under}>
       <div id="website-help" className={s.help} >
@@ -49,7 +50,7 @@ export function WebsiteStart() {
       </div>
       <div className={s.actions}>
         <WatchButton className={s.watch}><CirclePlay size={18} />Watch the demo</WatchButton>
-        <Link href={me ? "/app/new?project=new&book=customers" : "/signup?next=" + encodeURIComponent("/app/new?project=new&book=customers")}>Start without a website</Link>
+        {!simple && <Link href={me ? "/app/new?project=new&book=customers" : "/signup?next=" + encodeURIComponent("/app/new?project=new&book=customers")}>Start without a website</Link>}
       </div>
       </div>
     </>

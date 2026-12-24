@@ -48,6 +48,16 @@ export const BUYERS = {
   company: { name: "Local offices", titles: ["Office Manager", "Operations Manager"], signal: "Run an office team", match: /office|corporate|employer|business(es)?|compan(y|ies)|enterprise/i },
 } satisfies Record<string, Buyer>;
 
+/** What each group calls its own workplace, so an email to a salon says "at your salon". */
+export const PLACE: Record<BuyerKind, string> = {
+  dental: "practice", clinic: "clinic", restaurant: "restaurant", cafe: "café", hotel: "hotel", estate: "agency", property: "company",
+  law: "firm", accounting: "firm", recruiting: "agency", software: "company", agency: "agency", architect: "studio", insurance: "agency",
+  consulting: "firm", logistics: "company", finance: "firm", gym: "gym", school: "school", childcare: "nursery", coworking: "space",
+  venue: "venue", garage: "garage", dealer: "dealership", beauty: "salon", fashion: "store", home: "showroom", grocery: "food store",
+  bakery: "bakery", pet: "practice", pharmacy: "pharmacy", nonprofit: "organization", builder: "construction company", trades: "business", travel: "travel agency",
+  museum: "museum", maker: "workshop", gift: "shop", electronics: "electronics store", company: "office",
+};
+
 /** The closest group of businesses for a segment, named by us or by a model. */
 export function buyerKind(name: string, search = ""): BuyerKind | null {
   const keys = Object.keys(BUYERS) as BuyerKind[];

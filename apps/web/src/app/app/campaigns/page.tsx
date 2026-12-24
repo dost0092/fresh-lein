@@ -117,23 +117,21 @@ export default function CampaignsPage() {
   const exportCsv = () => downloadFile(demo ? "sample-freshlien-campaigns.csv" : "freshlien-campaigns.csv", toCsv(["Campaign", "Status", "People found", "Emails sent", "Replies", "Interested", "Mode", "Daily pace", "Approved at", "Last sync"], (exportRows.length ? exportRows : shown).map((c) => [c.name, c.status, c.peopleFound ?? c.volume ?? "", c.metricsUnavailable ? "" : c.contacted, c.metricsUnavailable ? "" : c.replies, c.metricsUnavailable ? "" : c.interested, c.autopilot == null ? "" : c.autopilot ? "Autopilot" : "Manual review", c.dailyPace, c.approvedAt, c.syncedAt])));
 
   return (
-    <Sheet title="Campaigns" sub="Monitor delivery, compare replies and review campaigns that need attention."
+    <Sheet title="Campaigns"
       actions={<>
         <button className="btn btn-ghost btn-sm" disabled={!shown.length} title={exportRows.length ? "Export selected campaigns" : "Export visible campaigns"} onClick={exportCsv}><Icon name="export" size="sm" />Export{exportRows.length ? ` (${exportRows.length})` : ""}</button>
         <Link href="/app/new" className="btn btn-signal btn-sm"><Icon name="plus" size="sm" />New campaign</Link>
       </>}>
       <DemoBanner show={demo} />
 
-      {(loading || all.length > 0) && <Section title="Overview" note="all campaigns">
-        <Overview label="Campaign results" items={[
+      {(loading || all.length > 0) && <Overview label="Campaign results" items={[
           { label: "Running", icon: "campaign", value: loading ? "—" : live, hint: `${all.filter(c => c.autopilot && group(c) === "live").length} on Autopilot`, selected: filter === "live", select: () => { setFilter(filter === "live" ? "all" : "live"); setSelected([]); } },
           { label: "Emails sent", icon: "send", value: loading || unavailable ? "—" : totals.contacted.toLocaleString(), hint: unavailable ? "Incomplete data" : "All time", href: "/app/analytics" },
           { label: "Reply rate", icon: "reply", tone: "violet", value: loading || unavailable || !totals.contacted ? "—" : `${((totals.replies / totals.contacted) * 100).toFixed(1)}%`, hint: unavailable ? "Incomplete data" : `${totals.replies.toLocaleString()} ${totals.replies === 1 ? "reply" : "replies"}`, href: "/app/inbox" },
           { label: "Interested", icon: "leads", tone: "green", value: loading || unavailable ? "—" : totals.interested.toLocaleString(), hint: "See who", href: "/app/leads" },
-        ]} />
-      </Section>}
+        ]} />}
 
-      <Section title={loading || all.length ? "All campaigns" : undefined} note={all.length ? `${shown.length} of ${all.length}` : undefined}>
+      <Section>
         <Panel>
           {(loading || all.length > 0) && <div className={sheet.toolbar}>
             <Seg label="Filter" value={filter} onChange={(value: Filter) => { setFilter(value); setSelected([]); }} options={[
@@ -161,7 +159,7 @@ export default function CampaignsPage() {
           {error ? (
             <div style={{ padding: 16 }}><InlineError title="Couldn’t load campaigns" onRetry={reload}>{error}</InlineError></div>
           ) : !loading && !all.length ? (
-            <Blank photo="owner" icon="campaign" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
+            <Blank photo="signal" icon="campaign" title="No campaigns yet" actions={<Link href="/app/new" className="btn btn-signal btn-sm">Start a campaign</Link>}>
               Start with your website or a brief. Review the audience and first email before you launch.
             </Blank>
           ) : !loading && !shown.length ? (

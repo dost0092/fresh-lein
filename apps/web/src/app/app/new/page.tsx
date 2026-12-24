@@ -570,7 +570,7 @@ function NewCampaign() {
         <CampaignPath managed={!account.ready.sending} />
         <fieldset className={s.audience} disabled={!!busy || reading}>
           <legend>Who do you want to reach?</legend>
-          <GoalPicker compact value={intent} onChange={chooseGoal} />
+          <GoalPicker value={intent} onChange={chooseGoal} />
         </fieldset>
         <div className={s.grid}>
         <div className={s.entry}>
