@@ -231,3 +231,4 @@
 .nameCell { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .nameCell > div { min-width: 0; }
 .nameCell > input { margin: 0; }
+@media (min-width: 1181px) { .campaignList thead th:first-child { width: 36%; } }

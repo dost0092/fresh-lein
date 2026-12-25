@@ -1,5 +1,5 @@
 /* Perforated paper: solid middle, a row of round holes along each edge. */
-.stamp { display: block; flex: none; width: var(--w, 96px); filter: drop-shadow(0 1px 1px rgb(20 23 28 / .3)); }
+.stamp { display: block; flex: none; width: var(--w, 96px); filter: drop-shadow(var(--stamp-edge, 0 1px 1px rgb(20 23 28 / .3))); }
 .paper { position: relative; display: block; width: 100%; aspect-ratio: 5 / 6; padding: 7%; background: #fdfdfb; mask: linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat, radial-gradient(circle 2.5px, #0000 94%, #000) -4px -4px / 8px 8px; }
 .paper img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .paper b { position: absolute; left: 11%; top: 8%; padding: 1px 7px 2px; background: #fdfdfb; color: #14171c; font-size: 20px; font-weight: 680; font-stretch: 94%; letter-spacing: -.03em; line-height: 1.2; }

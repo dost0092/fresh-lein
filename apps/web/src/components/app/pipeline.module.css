@@ -11,7 +11,7 @@
 .due { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; border: 1px solid var(--warn-line); border-radius: var(--c-r); background: var(--warn-soft); }
 .due p { margin: 0; flex: 1; font-size: 14px; color: var(--fg-2); }
 .due b { color: var(--fg); font-weight: 600; }
-.dueDot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 18%, transparent); flex: none; }
+.dueDot { width: 8px; height: 8px; border-radius: 50%; background: var(--wait-dot); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 18%, transparent); flex: none; }
 
 .table { display: block; }
 .row { display: grid; grid-template-columns: minmax(230px, 1.9fr) minmax(130px, 1.1fr) 40px 168px 158px; align-items: center; gap: 14px; padding: 0 14px 0 20px; }
@@ -30,10 +30,10 @@
 .pill i, .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
 .pill[data-stage="won"] i, .dot[data-stage="won"] { background: var(--ok); }
 .pill[data-stage="diligence"] i, .dot[data-stage="diligence"] { background: var(--signal); }
-.pill[data-stage="call"] i, .dot[data-stage="call"] { background: var(--warn); }
+.pill[data-stage="call"] i, .dot[data-stage="call"] { background: var(--fg-2); }
 .pill[data-stage="interested"] i, .dot[data-stage="interested"] { background: var(--orange); }
-.pill[data-stage="replied"] i, .dot[data-stage="replied"] { background: var(--fg-2); }
-.pill[data-stage="passed"] i, .dot[data-stage="passed"] { background: var(--faint); }
+.pill[data-stage="replied"] i, .dot[data-stage="replied"] { background: var(--line-2); }
+.pill[data-stage="passed"] i, .dot[data-stage="passed"] { background: none; box-shadow: inset 0 0 0 1.5px var(--faint); }
 
 .row { min-height: 56px; border-top: 1px solid var(--line); transition: background-color var(--dur-fast) var(--ease-out); }
 .row:hover { background: var(--hover-tint); }

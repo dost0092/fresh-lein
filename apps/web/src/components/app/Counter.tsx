@@ -75,7 +75,7 @@ export function Counter({ letters, title, more }: { letters: Letter[]; title: st
       {pile.length > 0 && <section aria-label={title} className={s.pile}>
         <h3>{title}<Link href={more.href}>{pile.length > shown.length ? `${more.label} (${letters.length})` : more.label}<Icon name="arrow-right" size="xs" /></Link></h3>
         <ul>{shown.map((l) => (
-          <li key={l.id}><button type="button" className={s.envelope} style={{ background: look(l).paper }} onClick={() => setPicked(l.id)}>
+          <li key={l.id}><button type="button" className={s.envelope} onClick={() => setPicked(l.id)}>
             <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0l50 34 50-34" vectorEffect="non-scaling-stroke" /></svg>
             <b>{who(l)}</b><small>{where(l)}</small>
           </button></li>

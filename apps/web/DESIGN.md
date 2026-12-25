@@ -1,6 +1,6 @@
 # FreshLien design
 
-Direction: a street of doors. Every buyer is behind one, FreshLien finds the right door, and it opens. On the public site that means real photographed doors at one scale on one pavement, white by day and dark by night. Inside the app you are in the post office behind the street: sage walls, a bottle-green sorting frame, white paper with an ink edge. The product is the email a person reads before it goes out, so that email is always shown. Tokens live in `src/app/globals.css` (shared) and `src/app/console.css` (app sizes). This file says how to use them.
+Direction: a street of doors. Every buyer is behind one, FreshLien finds the right door, and it opens. On the public site that means real photographed doors at one scale on one pavement, white by day and dark by night. Inside the app you are in the post office behind the street, printed in black on white: white paper, black ink, a black sorting frame and sidebar. The app has no hue except yellow for what waits for you, and red for a real error. The photographs on the stamps are its only pictures. The product is the email a person reads before it goes out, so that email is always shown. Tokens live in `src/app/globals.css` (shared) and `src/app/console.css` (app sizes and colours). This file says how to use them.
 
 ## Colour
 | Token | Meaning |
@@ -8,11 +8,11 @@ Direction: a street of doors. Every buyer is behind one, FreshLien finds the rig
 | `--ask` | The yes. On the public site, the room behind an open door. In the app, only what waits for the user: approve, launch, send, unanswered count. |
 | `--k1` to `--k5` | Marketing illustrations only. Text on them is always `--k-ink`. In the app, initials and icons are neutral. |
 | `--fg` / `--bg` | Ink and ground. An ink fill is the main action. |
-| `--signal` | FreshLien blue, the second colour: links, focus, charts, the chosen row, and a yes. |
+| `--signal` | FreshLien blue on the public site: links, focus, charts. In the app it is black (white in dark). |
 | `--blue` | The same blue for large areas with white text (sign-in). Same in both themes. |
-| `--rail` `--frame` `--hole` `--plate` | App only, set in `console.css`. The green sidebar, the sorting frame, its pigeonholes and their name plates. |
+| `--rail` `--frame` `--hole` `--plate` | App only, set in `console.css`. The black sidebar, the sorting frame, its pigeonholes and their name plates. |
 | `--edge` | App only. The ink line around a sheet of paper: letters, lists, the inbox. |
-| `--post` | App only. Red ink: a postmark, or a ledger rule. Never a button, never an error. |
+| `--post` | App only. The ink of a postmark or a ledger rule: black, white in dark. |
 | `--ok` `--warn` `--danger` | Status only, always beside a word. |
 
 ## Type
@@ -35,16 +35,18 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `Booking` on `/book`: one frame, three panes. The knocker and the promise on the left, the month in the middle, times on the right; the form then takes the last two. Yellow only on Next and Book.
 - `auth/AuthShell`: the door opens when the email address is complete.
 - `.btn-primary`: main action. `.btn-ask`: approves or sends. One of each per view at most.
-- `components/post/Post`: inside the app a campaign is a letter. `Stamp`, `Postmark` and `Envelope`; `GOAL_POST` gives each kind of person its stamp and paper colour. Paper is never yellow. Doors belong to the public site and the scan; stamps and envelopes to campaigns.
+- `components/post/Post`: inside the app a campaign is a letter. `Stamp`, `Postmark` and `Envelope`; `GOAL_POST` gives each kind of person its stamp and paper colour. Coloured paper is for the public site; in the app `--letter` makes every envelope white. Paper is never yellow. Doors belong to the public site and the scan; stamps and envelopes to campaigns.
 - `components/GoalPicker`: six stamps in a row, each with its name under it.
 - `app/Compose` and `app/new`: one question a screen (Who, What you offer, Read and send) beside an envelope that fills in as you answer. One yellow button, at the end.
 - `app/WarmUp`: a sent campaign before its first email. The envelope is postmarked with the real time it arrived; steps move only on the campaign’s real status, and past the hour it says it is taking longer.
 - `app/SortingFrame`: the app's signature. One arched pigeonhole for each place a letter can be, with a stack that shows how full it is. The top letter is yellow only where someone waits for you. Used on Autopilot (what needs you, then every stage) and on Pipeline (the stage filter). Every number is real; do not use it for anything that is not letters.
-- `app/Counter`: the letter in front of you on ruled paper, with its stamp and, once it has travelled, a red postmark with the real time. The rest wait as envelopes in their campaign's paper colour.
+- `app/Counter`: the letter in front of you on ruled paper, with its stamp and, once it has travelled, a black postmark with the real time. The rest wait as white envelopes.
 - `app/Counter` `StampSheet`: today's sending limit as a sheet of stamps. Used ones are cancelled. Past 60 a day one stamp stands for several emails, and it says so.
 - `app/ReviewPanel`: approving a campaign. The postmark strikes the stamp only after the server says yes, then the letter leaves.
-- `app/Engine` `Round`: steps on one line. Solid while we work, broken while we wait, red where it comes to you.
-- Tables are ruled like a ledger (`console.css`): a double red line under the headings, one beside the names. `data-plain` turns it off, as in the PDF report.
+- `app/Engine` `Round`: steps on one line. Solid while we work, broken while we wait, solid again where it comes to you.
+- Tables are ruled like a ledger (`console.css`): a double black line under the headings, one beside the names. `data-plain` turns it off, as in the PDF report.
+- Status is a dot, never a hue: filled is running, yellow waits for you, hollow is quiet.
+- Rejected by the owner for the app: green walls, coloured envelopes, red ink.
 - Names of pages and stages stay plain (Inbox, Pipeline, Needs reply). The post office is in how it looks, not in new words to learn.
 - `components/app/GoalMark`: a campaign’s stamp, the same on every page. Faded when the campaign is off.
 - `Sheet.WaitingRows`: lists load as the shape of a list, never as one grey slab. A number that can’t be read says “Updating”, never a dash.

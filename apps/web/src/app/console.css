@@ -1,30 +1,38 @@
 /* Scoped to the workspace, including portalled controls. The layout marker
    leaves the DOM on client navigation back to the public site.
-   The workspace is a small post office: sage walls, a bottle-green sorting frame, white paper with
-   an ink edge. Yellow still means only "waiting for your yes"; red ink is only a postmark or a ledger rule. */
+   The workspace is a small post office printed in black on white: white paper, black ink, a black
+   sorting frame. Yellow is the only colour and means "waiting for your yes". Red is only a real error.
+   Everything else is told apart by weight, fill and line, never by hue. */
 body:has([data-fresh-console]) {
-  --bg: #d9e4df; --bg-side: #eef4f1; --bg-2: #f8fbf9; --bg-3: #e6eeea; --bg-4: #cbd9d3;
-  --fg: #14261f; --fg-2: #2f443b; --muted: #485c54; --faint: #55695f;
-  --line: #c9d6d0; --line-2: #a8bbb2; --line-3: #71897e; --line-strong: #869c92; --grid: #c9d6d0; --dot: #a8bbb2;
-  --signal-soft: #e2eafa; --signal-line: #a9bdec;
-  --ok: #08653e; --ok-soft: #dcf0e4; --warn: #6b4e00; --danger: #a81c30;
-  --hover-tint: rgba(20, 48, 42, .07); --tile-bg: var(--bg-2); --mini-bg: var(--bg-2); --nav-glass: var(--bg);
-  --picked: var(--bg-2); --edge: #14302a; --post: #9c2b1b;
-  --rail: #14302a; --frame: #1e463c; --frame-line: #7fa396; --hole: #0f251e;
-  --plate: #a9c0b8; --plate-ink: #14261f; --plate-on: #f8fbf9; --plate-on-ink: #14261f;
-  --sheet-1: #f8fbf9; --sheet-2: #c5d5cf; --sheet-3: #e3ebe7; --sheet-4: #afc4bc;
+  --bg: #ffffff; --bg-side: #ffffff; --bg-2: #ffffff; --bg-3: #f3f3f3; --bg-4: #e4e4e4;
+  --fg: #0b0b0b; --fg-2: #333333; --muted: #5a5a5a; --faint: #6b6b6b;
+  --line: #e0e0e0; --line-2: #c6c6c6; --line-3: #8a8a8a; --line-strong: #8f8f8f; --grid: #e4e4e4; --dot: #c6c6c6;
+  --signal: #0b0b0b; --signal-2: #333333; --signal-ink: #ffffff; --signal-soft: #ececec; --signal-line: #8a8a8a; --blue: #0b0b0b;
+  --series-1: #0b0b0b; --series-2: #8a8a8a; --stamp-edge: 0 0 1px rgb(0 0 0 / .8);
+  --ok: #0b0b0b; --ok-soft: #f3f3f3; --ok-line: #c6c6c6;
+  --warn: #0b0b0b; --warn-soft: #fff8d9; --warn-line: #d9b400; --wait-dot: #ffd21f; --danger: #b3152b;
+  --orange: #6b6b6b; --orange-ink: #0b0b0b; --orange-soft: #fff8d9;
+  --ring-soft: rgba(11, 11, 11, .16);
+  --hover-tint: rgba(11, 11, 11, .05); --tile-bg: var(--bg-2); --mini-bg: var(--bg-2); --nav-glass: var(--bg);
+  --picked: var(--bg-3); --edge: #0b0b0b; --post: #0b0b0b; --letter: #ffffff;
+  --rail: #0b0b0b; --frame: #0b0b0b; --frame-line: #6e6e6e; --hole: #000000;
+  --plate: #2b2b2b; --plate-ink: #ffffff; --plate-on: #ffffff; --plate-on-ink: #0b0b0b;
+  --sheet-1: #ffffff; --sheet-2: #bdbdbd; --sheet-3: #e2e2e2; --sheet-4: #9a9a9a;
 }
 :root[data-theme="dark"] body:has([data-fresh-console]) {
-  --bg: #0f1b17; --bg-side: #13221d; --bg-2: #182822; --bg-3: #21352d; --bg-4: #2d463c;
-  --fg: #e9f1ed; --fg-2: #c5d3cc; --muted: #9aaea5; --faint: #8b9f96;
-  --line: #273c34; --line-2: #385147; --line-3: #5a766a; --line-strong: #456055; --grid: #273c34; --dot: #385147;
-  --signal-soft: #1b2c48; --signal-line: #36507c;
-  --ok: #5fd39a; --ok-soft: #14301f; --warn: #ffd84a; --danger: #ff8593;
-  --hover-tint: rgba(233, 241, 237, .06);
-  --edge: #4d685d; --post: #ff917c;
-  --rail: #0a1310; --frame: #17362e; --frame-line: #4d776a; --hole: #08120f;
-  --plate: #2d463c; --plate-ink: #e9f1ed; --plate-on: #e9f1ed; --plate-on-ink: #14261f;
-  --sheet-1: #dfe9e4; --sheet-2: #93aaa0; --sheet-3: #bccdc5; --sheet-4: #7b9489;
+  --bg: #0b0b0b; --bg-side: #111111; --bg-2: #151515; --bg-3: #212121; --bg-4: #303030;
+  --fg: #f7f7f7; --fg-2: #d2d2d2; --muted: #a6a6a6; --faint: #989898;
+  --line: #2a2a2a; --line-2: #3d3d3d; --line-3: #6e6e6e; --line-strong: #666666; --grid: #2a2a2a; --dot: #3d3d3d;
+  --signal: #f7f7f7; --signal-2: #d2d2d2; --signal-ink: #0b0b0b; --signal-soft: #2a2a2a; --signal-line: #6e6e6e; --blue: #f7f7f7;
+  --series-1: #f7f7f7; --series-2: #8a8a8a; --stamp-edge: 0 1px 1px rgb(0 0 0 / .4);
+  --ok: #f7f7f7; --ok-soft: #212121; --ok-line: #3d3d3d;
+  --warn: #f7f7f7; --warn-soft: #2b2508; --warn-line: #8a7210; --danger: #ff8593;
+  --orange: #989898; --orange-ink: #f7f7f7; --orange-soft: #2b2508;
+  --ring-soft: rgba(247, 247, 247, .24);
+  --hover-tint: rgba(255, 255, 255, .06);
+  --edge: #6e6e6e; --post: #f7f7f7; --letter: #ededed;
+  --rail: #000000; --frame: #1c1c1c; --frame-line: #6e6e6e; --hole: #000000;
+  --plate: #353535; --plate-ink: #ffffff; --plate-on: #ffffff; --plate-on-ink: #0b0b0b;
 }
 body:has([data-fresh-console]) {
   --surface: var(--bg-side); --c-r: 4px; --menu-r: 6px; --menu-item-r: 3px; --input-line: var(--line-strong);
@@ -88,7 +96,16 @@ body:has([data-fresh-console]) {
   body:has([data-fresh-console]) :is(.input,.textarea,.select) { font-size:16px; }
 }
 
-/* Tables are ruled like a ledger: a double red line under the headings, one beside the names. */
+/* Tables are ruled like a ledger: a double line under the headings, one beside the names. */
 [data-workspace] table:not([data-plain]) { --rule: color-mix(in srgb, var(--post) 45%, transparent); }
 [data-workspace] table:not([data-plain]) thead th { border-bottom: 3px double var(--post) !important; color: var(--fg); font-weight: 600; }
 @media(min-width:761px) { [data-workspace] table:not([data-plain]) :is(thead th, tbody td, tbody th):first-child:not(:last-child):not([colspan]) { border-right: 1px solid var(--rule); } }
+
+/* With no link blue, a text link is shown by its line. */
+[data-workspace] :is(.link, .link-muted) { text-decoration-color: currentColor; }
+[data-workspace] :is(.link, .link-muted):hover { text-decoration-thickness: 2px; }
+
+/* A status is told by its dot: filled is running, yellow waits for you, hollow is quiet. */
+[data-workspace] .tag > i { width: 8px; height: 8px; }
+[data-workspace] .tag:not(.tag-ok, .tag-warn, .tag-danger) > i { background: none; box-shadow: inset 0 0 0 1.5px var(--line-3); }
+[data-workspace] .tag-warn > i { background: var(--wait-dot); box-shadow: 0 0 0 1px var(--fg); }

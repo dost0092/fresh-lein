@@ -60,7 +60,7 @@
 .sendLine { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 14px; color: var(--fg-2); }
 .sendLine i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--muted); }
 .sendLine[data-tone="ok"] i { background: var(--ok); }
-.sendLine[data-tone="wait"] i { background: var(--warn); }
+.sendLine[data-tone="wait"] i { background: var(--wait-dot, var(--warn)); box-shadow: 0 0 0 1px var(--warn); }
 .record {
   display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;
   border: 1px solid var(--line-2); border-radius: var(--c-r); padding: 16px 20px;
