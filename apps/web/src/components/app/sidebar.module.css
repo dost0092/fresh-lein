@@ -1,14 +1,10 @@
 .side {
-  /* The black end wall. It keeps its own light ink in both themes, so everything inside reads from these. */
-  --bg: #0b0b0b; --bg-side: var(--rail); --bg-2: #1c1c1c; --bg-3: #2a2a2a; --bg-4: #3a3a3a;
-  --fg: #ffffff; --fg-2: #dcdcdc; --muted: #a8a8a8; --line: #2e2e2e; --line-2: #444444; --line-3: #7a7a7a;
-  --signal: #ffffff; --signal-ink: #0b0b0b; --warn: #ffd84a; --hover-tint: rgb(255 255 255 / .08);
+  --bg-side: var(--rail);
   color: var(--fg);
   position: sticky; top: 0; height: 100dvh; width: 232px; flex: none; z-index: 40;
   display: flex; flex-direction: column; gap: 8px; padding: 10px;
-  background: var(--bg-side);
+  background: var(--bg-side); border-right: 1px solid var(--line-2);
 }
-:global([data-theme="dark"]) .side { border-right: 1px solid var(--line); }
 .side > * { flex-shrink: 0; }
 .side :is(a, button):focus-visible, .mobileBar :is(a, button):focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
 .accountBtn, .group, .tool, .menuBtn, .popItem {
@@ -25,8 +21,8 @@
   display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px;
   border-radius: var(--c-r); font-size: 14px; font-weight: 550;
 }
-.newBtn { padding: 0 6px 0 5px; margin-bottom: 4px; color: var(--bg); background: var(--fg); transition: background-color .15s; }
-.side .newBtn:hover { background: color-mix(in srgb, var(--fg) 84%, var(--bg)); color: var(--bg); }
+.newBtn { padding: 0 6px 0 5px; margin-bottom: 4px; color: var(--fg); background: var(--bg); border: 1px solid var(--fg); transition: background-color .15s; }
+.side .newBtn:hover { background: var(--bg-3); color: var(--fg); }
 .newBtn span:nth-child(2) { flex: 1; }
 .newPlus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--c-r); background: color-mix(in srgb, currentColor 14%, transparent); }
 .kbd, .newKey {
