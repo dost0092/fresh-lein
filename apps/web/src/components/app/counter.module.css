@@ -23,9 +23,9 @@
 .pile h3 a { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 450; font-stretch: 100%; letter-spacing: 0; color: var(--fg-2); }
 .pile h3 a:hover { color: var(--signal); }
 .pile ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-/* Envelopes keep the colour of the campaign's paper, so their ink stays dark in both themes. */
-.envelope { position: relative; display: grid; align-content: end; justify-items: center; gap: 1px; width: 100%; height: 112px; padding: 0 12px 12px; border: 1px solid #14302a; border-radius: 2px; color: #14261f; font: inherit; text-align: center; cursor: pointer; overflow: hidden; transition: transform .18s var(--ease-out); }
-.envelope svg { position: absolute; inset: 0 0 auto; width: 100%; height: 54px; fill: rgb(255 255 255 / .28); stroke: #14302a; stroke-width: 1; }
+/* Envelopes stay white with black ink in both themes. */
+.envelope { position: relative; display: grid; align-content: end; justify-items: center; gap: 1px; width: 100%; height: 112px; padding: 0 12px 12px; border: 1px solid #0b0b0b; border-radius: 2px; background: var(--letter); color: #0b0b0b; font: inherit; text-align: center; cursor: pointer; overflow: hidden; transition: transform .18s var(--ease-out); }
+.envelope svg { position: absolute; inset: 0 0 auto; width: 100%; height: 54px; fill: none; stroke: #0b0b0b; stroke-width: 1; }
 .envelope :is(b, small) { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 1.35; }
 .envelope b { font-size: 15px; font-weight: 640; }
 .envelope:hover { transform: translateY(-3px); }
@@ -33,14 +33,14 @@
 .stamps { min-width: 0; }
 .stamps h2 { margin: 0; font-size: clamp(23px, 2.2vw, 30px); font-weight: 640; font-stretch: 110%; letter-spacing: -.035em; line-height: 1.12; }
 .stamps > p { margin: 8px 0 18px; max-width: 42ch; font-size: 15px; line-height: 1.5; color: var(--fg-2); }
-.sheet { display: grid; grid-template-columns: repeat(10, 1fr); max-width: 400px; }
+.sheet { display: grid; grid-template-columns: repeat(10, 1fr); max-width: 400px; filter: drop-shadow(var(--stamp-edge)); }
 /* Each stamp is white paper bitten by round holes; neighbours share the holes, like a real sheet. */
-.sheet span { aspect-ratio: 5 / 6; padding: 4px; background: radial-gradient(circle at 4px 4px, transparent 1.7px, #fdfdfb 2.1px) -4px -4px / 8px 8px round; }
-.sheet svg { width: 100%; height: 100%; background: #254db5; overflow: hidden; }
-.plane { fill: #fdfdfb; }
-.sheet [data-used] svg { background: #a8bbb2; }
+.sheet span { aspect-ratio: 5 / 6; padding: 4px; background: radial-gradient(circle at 4px 4px, transparent 1.7px, #ffffff 2.1px) -4px -4px / 8px 8px round; }
+.sheet svg { width: 100%; height: 100%; background: #0b0b0b; overflow: hidden; }
+.plane { fill: #ffffff; }
+.sheet [data-used] svg { background: #d6d6d6; }
 .sheet [data-used] .plane { opacity: .7; }
-.cancel { fill: none; stroke: #14261f; stroke-width: 2.2; }
+.cancel { fill: none; stroke: #0b0b0b; stroke-width: 2.2; }
 .stamps ul { margin: 20px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); font-size: 14px; }
 .stamps li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-2); }
 .stamps li a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }

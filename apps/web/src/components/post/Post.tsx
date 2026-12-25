@@ -48,7 +48,7 @@ export function Envelope({ look, to, where, from, company, mark, className = "" 
 }) {
   const line = (v: string | undefined, label: string) => v ? <span>{v}</span> : <span className={s.blank}>{label}</span>;
   return (
-    <div className={`${s.envelope} ${className}`} style={{ background: look.paper }}>
+    <div className={`${s.envelope} ${className}`} style={{ background: `var(--letter, ${look.paper})` }}>
       <div className={s.from}><small>From</small>{line(from, "Your name")}{line(company, "Your company")}</div>
       <div className={s.corner}><Stamp key={look.stamp} name={look.stamp} className={s.stuck} />{mark && <Postmark {...mark} className={s.struck} />}</div>
       <div className={s.to}><small>To</small><b>{line(to, "Who you want to reach")}</b>{line(where, "Where they are")}</div>

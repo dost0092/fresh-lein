@@ -1,13 +1,14 @@
 .side {
-  /* The green end wall. It keeps its own light ink in both themes, so everything inside reads from these. */
-  --bg: #14302a; --bg-side: var(--rail); --bg-2: #1b3d34; --bg-3: #24493f; --bg-4: #31594d;
-  --fg: #f3f8f5; --fg-2: #d6e4dd; --muted: #a3bdb2; --line: #2c5146; --line-2: #3a6456; --line-3: #6f9486;
-  --signal: #bcd0ff; --warn: #ffd84a; --hover-tint: rgb(255 255 255 / .08);
+  /* The black end wall. It keeps its own light ink in both themes, so everything inside reads from these. */
+  --bg: #0b0b0b; --bg-side: var(--rail); --bg-2: #1c1c1c; --bg-3: #2a2a2a; --bg-4: #3a3a3a;
+  --fg: #ffffff; --fg-2: #dcdcdc; --muted: #a8a8a8; --line: #2e2e2e; --line-2: #444444; --line-3: #7a7a7a;
+  --signal: #ffffff; --signal-ink: #0b0b0b; --warn: #ffd84a; --hover-tint: rgb(255 255 255 / .08);
   color: var(--fg);
   position: sticky; top: 0; height: 100dvh; width: 232px; flex: none; z-index: 40;
   display: flex; flex-direction: column; gap: 8px; padding: 10px;
   background: var(--bg-side);
 }
+:global([data-theme="dark"]) .side { border-right: 1px solid var(--line); }
 .side > * { flex-shrink: 0; }
 .side :is(a, button):focus-visible, .mobileBar :is(a, button):focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
 .accountBtn, .group, .tool, .menuBtn, .popItem {
