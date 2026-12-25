@@ -138,7 +138,7 @@ function Performance() {
     <>
       <DemoBanner show={demo} />
       {!cur.length ? (
-        <Section title="Outreach" note="all time">
+        <Section title="Outreach" note="All time">
           <Overview label="All-time outreach" items={[
             { label: "Emails sent", icon: "send", value: data.contacted.toLocaleString(), href: "/app/campaigns" },
             { label: "Replies", icon: "reply", tone: "violet", value: data.replied.toLocaleString(), href: "/app/inbox" },
@@ -194,12 +194,12 @@ function Performance() {
         </Panel>
       </Section>
 
-      <Section title="Outreach breakdown" note="all time, every campaign">
+      <Section title="Outreach breakdown" note="All time, every campaign">
         <Panel>
           {funnel.map((f, i) => (
             <Field key={f.key} label={f.label} help={i === 0 ? "Includes follow-ups" : funnel[i - 1].value ? `${pctStr(f.value / funnel[i - 1].value)} of ${funnel[i - 1].label.toLowerCase()}` : undefined}>
               <span className={a.bar} aria-hidden="true"><i style={{ width: `${Math.min(100, (f.value / top) * 100)}%` }} /></span>
-              <span className={sheet.value}>{f.value.toLocaleString()}</span>
+              <span className={`${sheet.value} ${a.count}`}>{f.value.toLocaleString()}</span>
             </Field>
           ))}
           <div className={sheet.cardFoot}><span>{data.deliveryTracked === false ? "Delivery and opens aren’t reported." : "Some mail apps hide opens."}</span><span>{pctStr(data.interested / top)} interested per email</span></div>
@@ -208,7 +208,7 @@ function Performance() {
 
       <Section title="Estimated cost" note="All campaigns">
         <Panel>
-          <Field label="Email cost" help="Before free credits and plan discounts."><span className={sheet.value}>${data.spendUsd.toLocaleString()}</span></Field>
+          <Field label="Email cost" help="Before free credits and plan discounts."><span className={sheet.value}>${data.spendUsd.toFixed(2)}</span></Field>
           <Field label="Cost per reply"><span className={sheet.value}>{data.replied ? `$${(data.spendUsd / data.replied).toFixed(2)}` : "–"}</span></Field>
           <Field label="Cost per interested person" help="What one real conversation costs you."><span className={sheet.value}>{data.interested ? `$${(data.spendUsd / data.interested).toFixed(2)}` : "–"}</span></Field>
         </Panel>

@@ -77,3 +77,13 @@ Show the people and places FreshLien users write to. Never caption one with a na
 - Numbers and rows show from the first frame. No counting up, no rows arriving one by one.
 - A page has a line under its title only when it says something the title does not.
 - No small label above a page title. On Autopilot, what needs you comes first, then where everything else is, then starting something new.
+
+## App rules from the December critique
+
+- Two lines in one chart never share a colour: volume is `--series-2` (grey), the line that matters is solid ink. A comparison with an earlier period is dashed.
+- The same word means the same count. "Interested" is everyone who said yes; the pigeonhole on Home counts only those with no call booked, and says so.
+- The next thing to do is on screen without scrolling at 1280x800: Home shows "Read and approve", Inbox shows the reply and Send.
+- People waiting for an answer come first in a list. "Answer" is a solid button; every other next step is an outline.
+- State is said once per page. A campaign shows one status line under its name, not a badge and a line.
+- Money always has two decimals. Dates are "Dec 13". Notes beside a heading start with a capital.
+- On a phone, tabs wrap; they never run off the edge.

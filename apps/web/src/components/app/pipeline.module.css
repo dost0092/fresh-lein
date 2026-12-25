@@ -45,8 +45,8 @@
 .next { display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); padding: 0 10px; border-radius: var(--c-r); font-size: 14px; font-weight: 550; border: 1px solid var(--line); color: var(--fg-2); background: var(--bg-2); white-space: nowrap; }
 a.next { color: var(--fg); border-color: var(--line-2); }
 a.next:hover { background: var(--bg-3); }
-.next[data-tone="due"] { color: var(--fg); border-color: var(--line-3); }
-.next[data-tone="due"]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ask); }
+.next[data-tone="due"] { color: var(--ask-ink); background: var(--ask); border-color: var(--ask); }
+a.next[data-tone="due"]:hover { background: var(--ask-2); }
 .camp { font-size: 14px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .when { font-size: 14px; color: var(--muted); }
 .pick { display: flex; align-items: center; }
@@ -75,3 +75,4 @@ a.next:hover { background: var(--bg-3); }
 @media (max-width:760px) {
   .next { max-width: 100%; height: auto; min-height: 32px; white-space: normal; }
 }
+@media (max-width: 760px) { .whoText small { white-space: normal; } }

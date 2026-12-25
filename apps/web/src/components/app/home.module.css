@@ -123,3 +123,4 @@
 }
 @media (max-width: 1000px) { .desk { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .blankLetter, .emptyHole { padding: 20px; } }
+@media (min-width: 1101px) { .write .brief { grid-template-rows: auto auto 1fr; } }

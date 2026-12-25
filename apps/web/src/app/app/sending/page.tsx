@@ -105,9 +105,11 @@ export default function SendingPage() {
   }
 
   const d = o?.data;
+  // The sample shows working mailboxes, so the line at the top has to say the same.
+  const state = o?.demo && d ? { tag: "Sending", text: `${d.mailboxes.length} sample mailboxes, up to ${d.mailboxes.reduce((n, m) => n + (m.daily_limit ?? 0), 0)} emails a day.` } : setup;
   // Money and mailbox detail belong to whoever runs the account, never to a client.
   const operator = o !== null && o.operator !== false;
-  const chart = (d?.usage ?? []).map((u) => ({ x: u.date, label: new Date(`${u.date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }), emails: u.emails_sent }));
+  const chart = (d?.usage ?? []).map((u) => ({ x: u.date, label: new Date(`${u.date}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }), emails: u.emails_sent }));
 
   const matches = (blocked ?? []).filter(row => row.value.toLowerCase().includes(query.trim().toLowerCase()));
   const blockedPanel = (
@@ -146,12 +148,12 @@ export default function SendingPage() {
       <section className={p.status} aria-live="polite">
         <Stamp name="mailboxes" />
         <div>
-          <h2>{setup.loading ? "Checking your mailboxes" : setup.tag}</h2>
-          <p>{setup.loading ? "One moment." : setup.text}</p>
+          <h2>{setup.loading ? "Checking your mailboxes" : state.tag}</h2>
+          <p>{setup.loading ? "One moment." : state.text}</p>
         </div>
       </section>
 
-      <Section title="Never email these" id="do-not-contact" note={blocked?.length ? undefined : "competitors, clients, anyone who said no"}>
+      <Section title="Never email these" id="do-not-contact" note={blocked?.length ? undefined : "Competitors, clients, anyone who said no"}>
         {blockedPanel}
       </Section>
 
@@ -168,7 +170,7 @@ export default function SendingPage() {
         <Panel><Blank icon="mail" title="No sending account yet">You set campaigns up by hand for now. Once the sending key is on the server, your balance and mailboxes show up here.</Blank></Panel>
       ) : o?.error ? <InlineError title="Couldn’t load sending" onRetry={load}>{o.error}</InlineError> : (
         <>
-          <Section title="Sending account" note="only admins see this">
+          <Section title="Sending account" note="Only admins see this">
             <Panel>
               <Figures items={[
                 { label: "Balance", value: d ? money(d.balanceUsd) : <Skeleton w={80} h={22} />, hint: d ? (d.sendStatus === "ok" ? "Sending normally" : d.sendStatus === "no_funds" ? "Top up to keep sending" : "Add a card to keep sending") : "" },
@@ -197,8 +199,8 @@ export default function SendingPage() {
                         const [tone, label] = BOX[m.status] ?? ["neutral", m.status];
                         return (
                           <tr key={m.email}>
-                            <td><div className={s.cellMain}>{m.email}</div><div className={s.cellSub}>{m.kind === "own" ? "Your domain" : "Shared pool"}{m.ready_on ? ` · full volume ${new Date(m.ready_on).toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : ""}</div></td>
-                            <td><StatusDot tone={tone} label={label} pulse={m.status === "sending"} /></td>
+                            <td><div className={s.cellMain}>{m.email}</div><div className={s.cellSub}>{m.kind === "own" ? "Your domain" : "Shared pool"}{m.ready_on ? ` · full volume ${new Date(m.ready_on).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}</div></td>
+                            <td><StatusDot tone={tone} label={label} /></td>
                             <td className={sheet.r}><div className={s.cellMain}>{m.daily_limit ?? "Not set"}</div>{m.emails_sent_14d != null && <div className={s.cellSub}>{m.emails_sent_14d.toLocaleString()} in 14d</div>}</td>
                           </tr>
                         );

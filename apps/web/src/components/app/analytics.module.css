@@ -23,3 +23,5 @@
 .scroller [aria-sort] { color:var(--signal); }
 .bar i { min-width:0; }
 .chartBar { flex-wrap:wrap; }
+/* Same width for every number, so the bars start on one line. */
+@media (min-width: 761px) { .count { min-width: 5ch; text-align: right; } }

@@ -12,7 +12,7 @@
 .track { border-radius: 4px; height: 8px; background: var(--line-2); overflow: hidden; }
 .track span { display: block; height: 100%; }
 .usage small, .head small, .planText small, .price { font-size: 14px; line-height: 20px; color: var(--muted); }
-.plans { display: grid; border-radius: var(--c-r); background: var(--bg-2); border: 1px solid var(--line); min-width: 0; }
+.plans { display: grid; border-radius: var(--c-r); background: var(--bg-2); border: 1px solid var(--edge); min-width: 0; }
 .plan { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px; }
 .plan .stamp { --w: 62px; }
 .plan + .plan { border-top: 1px solid var(--line); }

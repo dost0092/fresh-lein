@@ -232,3 +232,6 @@
 .nameCell > div { min-width: 0; }
 .nameCell > input { margin: 0; }
 @media (min-width: 1181px) { .campaignList thead th:first-child { width: 36%; } }
+/* Numbers sit close together so the campaign name keeps one line on a laptop. */
+@media (min-width: 1181px) { .campaignList :is(th, td):nth-child(n + 3) { padding-inline: 8px; } .campaignList :is(th, td):last-child { padding-right: 16px; } .campaignList .cellSub { text-wrap: pretty; } }
+@media (max-width: 760px) { .demoBanner { flex-wrap: nowrap; padding: 8px 10px 8px 14px; } .demoBanner > .demoTag { display: none; } .demoBanner > span { flex: 1; min-width: 0; } .demoBanner > button { flex: none; } }

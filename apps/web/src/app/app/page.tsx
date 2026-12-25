@@ -116,7 +116,7 @@ function CampaignList({ list, reload }: { list: Campaign[]; reload: () => void }
 }
 
 type Place = "approve" | "answer" | "sent" | "replies" | "interested" | "call" | "demo" | "won";
-const PLACES: [Place, string][] = [["approve", "To approve"], ["answer", "Needs reply"], ["sent", "Emails sent"], ["replies", "All replies"], ["interested", "Interested"], ["call", "Call booked"], ["demo", "Demo"], ["won", "Won"]];
+const PLACES: [Place, string][] = [["approve", "To approve"], ["answer", "Needs reply"], ["sent", "Emails sent"], ["replies", "All replies"], ["interested", "Interested, no call yet"], ["call", "Call booked"], ["demo", "Demo"], ["won", "Won"]];
 /** What an empty pigeonhole says. */
 const EMPTY: Record<Exclude<Place, "sent">, [string, string]> = {
   approve: ["Nothing to approve", "New campaigns wait here until you’ve read the emails and said yes."],

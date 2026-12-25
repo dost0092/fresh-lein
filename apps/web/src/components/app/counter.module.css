@@ -61,3 +61,10 @@
 }
 @keyframes lay { from { transform: translateY(-8px); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .envelope { transition: none; } .envelope:hover { transform: none; } }
+/* A short laptop screen: a tighter letter, so "Read and approve" is there without scrolling. */
+@media (min-width: 1001px) and (max-height: 920px) {
+  .letter { gap: 14px; padding: 20px 24px; }
+  .letter header { min-height: 84px; }
+  .letter .corner { --w: 68px; }
+  .words { --lh: 25px; font-size: 16px; }
+}
