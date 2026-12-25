@@ -1,7 +1,33 @@
 /* Scoped to the workspace, including portalled controls. The layout marker
-   leaves the DOM on client navigation back to the public site. */
+   leaves the DOM on client navigation back to the public site.
+   The workspace is a small post office: sage walls, a bottle-green sorting frame, white paper with
+   an ink edge. Yellow still means only "waiting for your yes"; red ink is only a postmark or a ledger rule. */
 body:has([data-fresh-console]) {
-  --surface: var(--bg-side); --input-line: var(--line-strong);
+  --bg: #d9e4df; --bg-side: #eef4f1; --bg-2: #f8fbf9; --bg-3: #e6eeea; --bg-4: #cbd9d3;
+  --fg: #14261f; --fg-2: #2f443b; --muted: #485c54; --faint: #55695f;
+  --line: #c9d6d0; --line-2: #a8bbb2; --line-3: #71897e; --line-strong: #869c92; --grid: #c9d6d0; --dot: #a8bbb2;
+  --signal-soft: #e2eafa; --signal-line: #a9bdec;
+  --ok: #08653e; --ok-soft: #dcf0e4; --warn: #6b4e00; --danger: #a81c30;
+  --hover-tint: rgba(20, 48, 42, .07); --tile-bg: var(--bg-2); --mini-bg: var(--bg-2); --nav-glass: var(--bg);
+  --picked: var(--bg-2); --edge: #14302a; --post: #9c2b1b;
+  --rail: #14302a; --frame: #1e463c; --frame-line: #7fa396; --hole: #0f251e;
+  --plate: #a9c0b8; --plate-ink: #14261f; --plate-on: #f8fbf9; --plate-on-ink: #14261f;
+  --sheet-1: #f8fbf9; --sheet-2: #c5d5cf; --sheet-3: #e3ebe7; --sheet-4: #afc4bc;
+}
+:root[data-theme="dark"] body:has([data-fresh-console]) {
+  --bg: #0f1b17; --bg-side: #13221d; --bg-2: #182822; --bg-3: #21352d; --bg-4: #2d463c;
+  --fg: #e9f1ed; --fg-2: #c5d3cc; --muted: #9aaea5; --faint: #8b9f96;
+  --line: #273c34; --line-2: #385147; --line-3: #5a766a; --line-strong: #456055; --grid: #273c34; --dot: #385147;
+  --signal-soft: #1b2c48; --signal-line: #36507c;
+  --ok: #5fd39a; --ok-soft: #14301f; --warn: #ffd84a; --danger: #ff8593;
+  --hover-tint: rgba(233, 241, 237, .06);
+  --edge: #4d685d; --post: #ff917c;
+  --rail: #0a1310; --frame: #17362e; --frame-line: #4d776a; --hole: #08120f;
+  --plate: #2d463c; --plate-ink: #e9f1ed; --plate-on: #e9f1ed; --plate-on-ink: #14261f;
+  --sheet-1: #dfe9e4; --sheet-2: #93aaa0; --sheet-3: #bccdc5; --sheet-4: #7b9489;
+}
+body:has([data-fresh-console]) {
+  --surface: var(--bg-side); --c-r: 4px; --menu-r: 6px; --menu-item-r: 3px; --input-line: var(--line-strong);
   /* Launching, approving and sending are the moments that wait for a person. */
   --execute: var(--ask); --execute-hover: var(--ask-2); --execute-ink: var(--ask-ink);
   --lav: var(--signal-soft); --lav-ink: var(--signal); --lav-2: var(--signal-line);
@@ -33,14 +59,15 @@ body:has([data-fresh-console]) {
 }
 [data-workspace] .btn-run { color: var(--execute-ink); background: var(--execute); }
 [data-workspace] .btn-run:not(:disabled):hover { background: var(--execute-hover); }
-[data-workspace] :is(.card,.panel) { border-radius: 10px; box-shadow: none; }
+[data-workspace] :is(.card,.panel) { border-radius: var(--c-r); box-shadow: none; }
+[data-workspace] .btn-lg { border-radius: var(--c-r); }
 [data-workspace] .kbd { border-radius: 4px; background: var(--bg-3); box-shadow: none; }
 
 /* The workspace uses one spacing scale across sheets, independent tools and overlays. */
 body:has([data-fresh-console]) {
-  --r-sm:6px; --r-md:8px; --r-lg:10px; --table-radius:10px; --radius:10px;
+  --r-sm:4px; --r-md:4px; --r-lg:4px; --table-radius:4px; --radius:4px; --radius-sm:4px;
   --space-2:calc(var(--unit) * 2); --space-3:calc(var(--unit) * 3); --space-4:calc(var(--unit) * 4);
-  --list-padding:10px; --list-height:60px; --page-spacing:28px; --page-max:1180px;
+  --list-padding:10px; --list-height:60px; --page-spacing:32px; --page-max:1240px;
 }
 [data-workspace] { --nav-height:34px; }
 /* Laptops: tighter rows, so every page stays in view. */
@@ -60,3 +87,8 @@ body:has([data-fresh-console]) {
 @media(max-width:760px) {
   body:has([data-fresh-console]) :is(.input,.textarea,.select) { font-size:16px; }
 }
+
+/* Tables are ruled like a ledger: a double red line under the headings, one beside the names. */
+[data-workspace] table:not([data-plain]) { --rule: color-mix(in srgb, var(--post) 45%, transparent); }
+[data-workspace] table:not([data-plain]) thead th { border-bottom: 3px double var(--post) !important; color: var(--fg); font-weight: 600; }
+@media(min-width:761px) { [data-workspace] table:not([data-plain]) :is(thead th, tbody td, tbody th):first-child:not(:last-child):not([colspan]) { border-right: 1px solid var(--rule); } }

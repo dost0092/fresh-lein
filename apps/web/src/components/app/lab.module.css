@@ -1,10 +1,10 @@
-.lab { display: grid; gap: 16px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.lab { display: grid; gap: 16px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: var(--c-r); background: var(--bg-2); }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .head h2 { margin: 4px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
 .verdict { margin: 0; font-size: 16px; line-height: 1.55; color: var(--fg-2); max-width: 820px; }
 .verdict b { color: var(--fg); font-weight: 600; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.panel { display: grid; gap: 10px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); min-width: 0; }
+.panel { display: grid; gap: 10px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: var(--c-r); background: var(--bg); min-width: 0; }
 .panel h3 { margin: 0; font-size: 14px; font-weight: 500; color: var(--fg-2); }
 .tableWrap { overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }

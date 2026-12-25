@@ -2,30 +2,30 @@
 
 import { Select } from "@/components/ui/Select";
 import { RefreshCw, ListFilter, ChevronRight, Check } from "lucide-react";
-import { Overview, companyCount } from "@/components/app/Overview";
+import { Counter, StampSheet, type Letter } from "@/components/app/Counter";
+import { SortingFrame, type Hole } from "@/components/app/SortingFrame";
 
 import { WatchButton } from "@/components/Walkthrough";
-import { Stamp } from "@/components/post/Post";
 import { Glide } from "@/components/ui/Glide";
 import { GoalMark } from "@/components/app/GoalMark";
 import { HomeActivity } from "@/components/app/HomeActivity";
+import { Engine } from "@/components/app/Engine";
 import { AutopilotBrief } from "@/components/app/AutopilotBrief";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { DemoBanner, timeAgo, useSourced } from "@/components/app/ui";
-import { Blank, Lead, Notice, Panel, Row, Section, Sheet, sheet } from "@/components/app/Sheet";
+import { DemoBanner, useSourced } from "@/components/app/ui";
+import { Blank, Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
 import { refreshAccount, useAccount, useHomeShape } from "@/components/app/useAccount";
 import { useJourney, type JourneyStep } from "@/components/app/useJourney";
 import { Skeleton, useToast } from "@/components/ui/kit";
-import { Person, workDomain } from "@/components/ui/Identity";
+import { kindOf, stageNames, stageOf, type Kind } from "@/lib/stages";
 
 import { workspaceFetch } from "@/lib/sampleClient";
 import { SETUP_PROMISE, dueWord, overdue } from "@/lib/setup";
 import type { Campaign, Reply } from "@/lib/types";
 import h from "@/components/app/home.module.css";
 
-const PER_PAGE = 4;
 const STOP_COPY: Record<string, string> = { out_of_emails: "Paused: out of emails" };
 
 function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
@@ -71,18 +71,6 @@ function CampaignRow({ c, onChange }: { c: Campaign; onChange: () => void }) {
 
 const STATUS_WORD: Record<Campaign["status"], string> = { queued: "Warming up", setup: "Warming up", active: "Running", launching: "Starting", review: "In review", paused: "Paused", draft: "Draft", stopped: "Stopped", failed: "Needs attention" };
 
-function ReplyRow({ r }: { r: Reply }) {
-  return (
-    <li>
-      <Row href={`/app/inbox?id=${encodeURIComponent(r.id)}`}
-        lead={r.locked ? <Lead icon="lock" tone="quiet" /> : <Person name={r.name} company={workDomain(r.email)} size={32} />}
-        title={r.locked ? "Locked reply" : r.name}
-        detail={r.locked ? r.teaser : r.snippet || "No text"}
-        aside={<time>{timeAgo(r.receivedAt)}</time>} />
-    </li>
-  );
-}
-
 function Journey({ steps, pending }: { steps: JourneyStep[]; pending: boolean }) {
   const done = steps.filter(step => step.done).length;
   const current = pending ? -1 : steps.findIndex(step => !step.done);
@@ -127,6 +115,19 @@ function CampaignList({ list, reload }: { list: Campaign[]; reload: () => void }
   </>;
 }
 
+type Place = "approve" | "answer" | "sent" | "replies" | "interested" | "call" | "demo" | "won";
+const PLACES: [Place, string][] = [["approve", "To approve"], ["answer", "Needs reply"], ["sent", "Emails sent"], ["replies", "All replies"], ["interested", "Interested"], ["call", "Call booked"], ["demo", "Demo"], ["won", "Won"]];
+/** What an empty pigeonhole says. */
+const EMPTY: Record<Exclude<Place, "sent">, [string, string]> = {
+  approve: ["Nothing to approve", "New campaigns wait here until you’ve read the emails and said yes."],
+  answer: ["Every reply is answered", "The next person who writes back lands here."],
+  replies: ["No replies yet", "The first one lands here. It usually takes a few days of sending."],
+  interested: ["Nobody here yet", "People who want to hear more are sorted into this one."],
+  call: ["No calls booked yet", "Move someone here from the inbox once a call is on the calendar."],
+  demo: ["Nobody here yet", "Demos, viewings and due diligence go here."],
+  won: ["Nothing won yet", "It will feel good when this one fills up."],
+};
+
 function Home() {
   const { account, loaded, project } = useAccount();
   const campaigns = useSourced<Campaign[]>("/api/campaigns");
@@ -148,9 +149,8 @@ function Home() {
   }, [campaigns.data, project]);
   const ids = new Set(list.map((c) => c.id));
   const conversations = (replies.data ?? []).filter((r) => ids.has(r.campaignId));
-  const recent = conversations.slice(0, 6);
   const unanswered = conversations.filter((r) => !r.locked && r.needsReply && !["unsubscribe", "not_now"].includes(r.sentiment));
-  const totals = list.reduce((a, c) => ({ sent: a.sent + c.contacted, replies: a.replies + c.replies, hot: a.hot + c.interested }), { sent: 0, replies: 0, hot: 0 });
+  const sent = list.reduce((n, c) => n + c.contacted, 0);
   const locked = conversations.filter((r) => r.locked).length;
   const running = list.filter((c) => c.status === "active" || c.status === "launching" || (c.status === "review" && c.autopilot));
   const reviews = list.filter((c) => c.status === "review" && !c.autopilot);
@@ -162,31 +162,31 @@ function Home() {
   const steps = journey.steps;
   const allDone = steps.every((t) => t.done);
 
-  const [page, setPage] = useState(0);
-  useEffect(() => setPage(0), [project?.id]);
   const checking = !loaded || campaigns.loading;
   const missing = campaigns.error || list.some((c) => c.metricsUnavailable);
-  const show = (n: number) => checking ? null : missing ? undefined : n.toLocaleString();
-  const tasks: { icon: Parameters<typeof Icon>[0]["name"]; campaign?: Campaign; person?: Reply; title: string; note: string; href: string }[] = [];
-  if (account.signedIn && account.balance <= 0 && list.length)
-    tasks.push({ icon: "billing", title: "Add emails", note: "No emails left in your account", href: "/app/billing#emails" });
-  for (const c of reviews) tasks.push({ icon: "people", campaign: c, title: "Review campaign", note: c.name, href: `/app/campaigns/${c.id}` });
-  for (const c of failed) tasks.push({ icon: "alert", title: c.status === "failed" ? "Check campaign" : "Review draft", note: c.name, href: `/app/campaigns/${c.id}` });
-  if (locked && !account.paid) tasks.push({ icon: "lock", title: "Unlock replies", note: `${locked} waiting in your inbox`, href: "/app/billing" });
-  for (const r of unanswered) tasks.push({ icon: "reply", person: r, title: r.name, note: r.subject || r.campaignName, href: `/app/inbox?id=${encodeURIComponent(r.id)}` });
-  const lastPage = Math.max(0, Math.ceil(tasks.length / PER_PAGE) - 1);
-  const currentPage = Math.min(page, lastPage);
-  const offset = currentPage * PER_PAGE;
-  const automatic = running.filter(c => c.autopilot).length;
-  const metrics = [
-    { label: "Active campaigns", tone: "amber", value: checking ? null : campaigns.error ? undefined : running.length, hint: checking || campaigns.error ? undefined : `${automatic} on Autopilot`, icon: "campaign", href: "/app/campaigns" },
-    { label: "Emails sent", value: show(totals.sent), hint: list.length && list.every(c => c.peopleFound != null) && !missing ? `${list.reduce((n,c) => n + (c.peopleFound ?? 0), 0).toLocaleString()} matches found` : "View analytics", icon: "send", href: "/app/analytics" },
-    { label: "Replies", value: show(totals.replies), hint: totals.sent && !missing ? `${(100 * totals.replies / totals.sent).toFixed(1)}% reply rate` : "View inbox", icon: "reply", tone: "violet", href: "/app/inbox" },
-    { label: "Interested", value: show(totals.hot), hint: "See who", tone: "green", icon: "leads", href: "/app/leads" },
-  ] as const;
+
+  // The frame: what waits for you first, then where every other letter has got to.
+  const goalOf = (id: string) => list.find((c) => c.id === id)?.goal;
+  const asLetters = (rs: Reply[]): Letter[] => rs.map((r) => ({ id: r.id, reply: r, goal: goalOf(r.campaignId) }));
+  const at = (stage: string) => conversations.filter((r) => stageOf(r) === stage);
+  const piles: Record<Place, Letter[]> = {
+    approve: reviews.map((c) => ({ id: c.id, campaign: c, goal: c.goal })),
+    answer: asLetters(unanswered), sent: [], replies: asLetters(conversations),
+    interested: asLetters(at("interested")), call: asLetters(at("call")), demo: asLetters(at("diligence")), won: asLetters(at("won")),
+  };
+  const reading = checking || (replies.loading && !replies.data);
+  const count = (place: Place) => reading ? null : place === "sent" ? (missing ? undefined : sent)
+    : place === "approve" ? (campaigns.error ? undefined : reviews.length) : replies.error ? undefined : piles[place].length;
+  const kinds: Kind[] = [...new Set(conversations.map((r) => kindOf(goalOf(r.campaignId), project?.vertical)))];
+  if (!kinds.length) kinds.push(kindOf(project?.goal, project?.vertical));
+  const holes: Hole<Place>[] = PLACES.map(([id, label]) => ({ id, label: id === "demo" ? stageNames("diligence", kinds) : id === "won" ? stageNames("won", kinds) : label, n: count(id), waiting: id === "approve" || id === "answer" }));
+  const [chosen, setChosen] = useState<Place>();
+  useEffect(() => setChosen(undefined), [project?.id]);
+  const place = chosen ?? (reviews.length ? "approve" : unanswered.length ? "answer" : conversations.length ? "replies" : "sent");
+  const needs = [reviews.length && `${reviews.length} ${reviews.length === 1 ? "campaign" : "campaigns"} to approve`, unanswered.length && `${unanswered.length} ${unanswered.length === 1 ? "reply" : "replies"} to answer`].filter(Boolean).join(" and ");
   const shape = useHomeShape();
   const expectWork = shape !== "new";
-  const hasWork = (checking && expectWork) || list.length > 0 || recent.length > 0 || campaigns.error || replies.error;
+  const hasWork = (checking && expectWork) || list.length > 0 || conversations.length > 0 || campaigns.error || replies.error;
 
 
   const demo = checking ? shape === "sample" : campaigns.demo || replies.demo;
@@ -197,9 +197,9 @@ function Home() {
   return (
     <Sheet
       width="wide"
-      title="Autopilot"
-      sub={checking && !fresh ? "\u00a0" : fresh ? (account.ready.sending ? "Start with a website or a brief. Review the audience and first email before sending." : `Drop in your website. We find who to email, write to them and start ${SETUP_PROMISE}.`) : automatic ? `${automatic} ${automatic === 1 ? "campaign is" : "campaigns are"} running on Autopilot.`
-        : project ? project.name : "Review campaign activity and respond to leads."}
+      title={fresh ? "Start your first campaign" : "Today’s post"}
+      sub={fresh ? (account.ready.sending ? "Give us a website or a brief. You check the audience and the first email before anything sends." : `Drop in your website. We find who to email, write to them and start ${SETUP_PROMISE}.`)
+        : reading || campaigns.error || replies.error ? "\u00a0" : needs ? `${needs}.` : "Nothing needs you right now."}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
       </>}>
@@ -214,81 +214,44 @@ function Home() {
         <b>{inSetup.length === 1 ? `“${inSetup[0].name}” is warming up.` : `${inSetup.length} campaigns are warming up.`}</b> {inSetup.some((c) => overdue(c.intake?.dueAt)) ? "It’s taking longer than usual. We’re on it." : `It starts ${dueWord(inSetup[0].intake?.dueAt)}.`}
       </Notice>}
 
-      <div className={h.workspace}>
-        <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
-        {!hasWork && onboarding ? onboarding : <section className={h.queue} aria-label="Review queue">
-          <header><h2>Review queue</h2>
-            {!checking && !replies.loading && !campaigns.error && !replies.error && <span data-none={!tasks.length || undefined}>{tasks.length}</span>}
-            <div className={h.pager}>
-              {lastPage > 0 && <>
-                <span aria-live="polite">{currentPage + 1} / {lastPage + 1}</span>
-                <button type="button" disabled={!currentPage} aria-label="Previous review items" onClick={() => setPage(currentPage - 1)}><Icon name="arrow-left" size="xs" /></button>
-                <button type="button" disabled={currentPage === lastPage} aria-label="Next review items" onClick={() => setPage(currentPage + 1)}><Icon name="arrow-right" size="xs" /></button>
-              </>}
-              <button type="button" className={h.refresh} aria-label="Refresh this list" title="Refresh this list" disabled={checking || replies.loading} onClick={() => { setPage(0); campaigns.reload(); replies.reload(); }}><RefreshCw size={14} aria-hidden className={checking || replies.loading ? "spin" : undefined} /></button>
-            </div>
-          </header>
-          {checking || replies.loading ? <div className={h.pad}><Skeleton h={36} /><Skeleton h={36} /></div> : <>
-            {(campaigns.error || replies.error) && <p role="alert" className={h.pad}>Some items couldn’t load. Refresh to try again.</p>}
-            {tasks.length ? <ul aria-label="Items to review">{tasks.slice(offset, offset + PER_PAGE).map((task) => (
-              <li key={task.href}><Link href={task.href}>
-                {task.person ? <Person name={task.person.name} company={workDomain(task.person.email)} size={36} />
-                  : task.campaign ? <GoalMark goal={task.campaign.goal} />
-                  : <span className={h.taskIcon}><Icon name={task.icon} size="sm" /></span>}
-                <span><b>{task.title}</b><small>{task.note}</small></span>
-                <Icon name="chevron-right" size="xs" />
-              </Link></li>
-            ))}</ul> : !campaigns.error && !replies.error &&
-              <div className={h.clear}>
-                <Stamp name="mailboxes" className={h.clearDoor} /><b>All caught up</b>
-                <small>New replies and campaign approvals will appear here.</small>
-              </div>}
-          </>}
-          <Link className={h.alerts} href="/app/integrations?connect=slack">
-            <Icon name="integrations" size="sm" /> Get replies in Slack <Icon name="arrow-right" size="xs" />
-          </Link>
-        </section>}
-      </div>
+      {account.signedIn && account.balance <= 0 && list.length > 0 && <Notice tone="warn" icon="billing" action={<Link className="btn btn-ghost btn-xs" href="/app/billing#emails">Add emails</Link>}>
+        <b>You’re out of emails.</b> Campaigns wait until you add more.
+      </Notice>}
+      {failed.length > 0 && <Notice tone="warn" icon="alert" action={<Link className="btn btn-ghost btn-xs" href={failed.length === 1 ? `/app/campaigns/${failed[0].id}` : "/app/campaigns"}>Take a look</Link>}>
+        <b>{failed.length === 1 ? `“${failed[0].name}” isn’t running.` : `${failed.length} campaigns aren’t running.`}</b> {failed[0].status === "draft" && failed.length === 1 ? "It’s still a draft." : "Something needs a check."}
+      </Notice>}
+      {locked > 0 && !account.paid && <Notice icon="lock" action={<Link className="btn btn-ghost btn-xs" href="/app/billing">Unlock</Link>}>
+        <b>{locked} {locked === 1 ? "reply is" : "replies are"} locked.</b> A paid plan opens every reply.
+      </Notice>}
 
-      {hasWork && <Section title="Outreach overview"
-        note={checking || replies.loading || replies.error || campaigns.error ? undefined : `${companyCount(conversations).toLocaleString()} ${companyCount(conversations) === 1 ? "company" : "companies"} in recent replies`}
-        more={{ href: "/app/pipeline", label: "Open pipeline" }}>
-        <div className={h.results}>
-          <Overview label="Outreach overview" items={metrics} />
-          <HomeActivity inProject={!!project} />
+      {hasWork && <>
+        <SortingFrame label="Where your letters are" holes={holes} value={chosen ?? (reading ? undefined : place)} onPick={setChosen} />
+        <div className={h.desk}>
+          <div className={h.front}>
+            {reading ? <div className={h.blankLetter}><Skeleton w="46%" h={28} /><Skeleton w="90%" h={14} /><Skeleton w="82%" h={14} /><Skeleton w="60%" h={14} /></div>
+              : (place === "approve" || place === "sent" ? campaigns.error : replies.error) ? <Notice tone="warn" action={<button type="button" className="btn btn-ghost btn-xs" onClick={() => { campaigns.reload(); replies.reload(); }}>Try again</button>}>This pile couldn’t load.</Notice>
+              : place === "sent" ? <Section title="What’s going out" more={{ href: "/app/campaigns", label: "All campaigns" }}><Panel>
+                  {list.length ? <CampaignList key={project?.id} list={list} reload={campaigns.reload} />
+                    : <Blank icon="campaign" title="No campaigns in this project" actions={<Link href="/app/new" className="btn btn-outline btn-sm">New campaign</Link>} />}
+                </Panel></Section>
+              : piles[place].length ? <Counter key={place} letters={piles[place]} title={place === "approve" ? "Also waiting for you" : "Next in the pile"}
+                  more={place === "approve" ? { href: "/app/campaigns", label: "All campaigns" } : place === "answer" || place === "replies" ? { href: "/app/inbox", label: "Open inbox" } : { href: "/app/pipeline", label: "Open pipeline" }} />
+              : <div className={h.emptyHole}><b>{EMPTY[place][0]}</b><p>{EMPTY[place][1]}</p></div>}
+          </div>
+          {!checking && !campaigns.error && <StampSheet campaigns={campaigns.data ?? []} />}
         </div>
+      </>}
+
+      <div className={fresh ? h.workspace : h.write}>
+        <AutopilotBrief key={project?.id} owner={account.email} project={project?.id ?? ""} ready={loaded} canSearch={account.ready.sending} />
+        {fresh && onboarding}
+      </div>
+      {fresh && !checking && <Engine />}
+
+      {hasWork && <Section title="What went out and what came back" more={{ href: "/app/analytics", label: "Analytics" }}>
+        <HomeActivity inProject={!!project} />
       </Section>}
       {missing && <Notice tone="warn">Some totals are missing. Refresh to try again.</Notice>}
-
-      {hasWork ? (
-        <div className={sheet.cols}>
-          <Section title="Campaigns" note={project ? `in ${project.name}` : undefined} more={{ href: "/app/campaigns", label: "All campaigns" }}>
-            <Panel>
-              {campaigns.loading ? (
-                <div className={h.pad}><Skeleton h={40} /><Skeleton h={40} /></div>
-              ) : campaigns.error ? (
-                <p className={h.pad}>{campaigns.error}</p>
-              ) : list.length ? (
-                <CampaignList key={project?.id} list={list} reload={campaigns.reload} />
-              ) : (
-                <Blank icon="campaign" title="No campaigns in this project" actions={<Link href="/app/new" className="btn btn-outline btn-sm">New campaign</Link>} />
-              )}
-            </Panel>
-          </Section>
-
-          <Section title="Latest replies" more={{ href: "/app/inbox", label: "Inbox" }}>
-            <Panel>
-              {replies.loading ? (
-                <div className={h.pad}><Skeleton h={40} /><Skeleton h={40} /><Skeleton h={40} /></div>
-              ) : replies.error ? <p className={h.pad}>{replies.error}</p> : recent.length ? (
-                <ul className={sheet.rows}>{recent.map((r) => <ReplyRow key={r.id} r={r} />)}</ul>
-              ) : (
-                <Blank icon="inbox" title="No replies yet">The first one lands here.</Blank>
-              )}
-            </Panel>
-          </Section>
-        </div>
-      ) : null}
       {hasWork && onboarding}
     </Sheet>
   );

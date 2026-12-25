@@ -18,6 +18,9 @@ export function stageLabel(stage: Stage, kind: Kind) {
   return ({ replied: "Replied", interested: "Interested", call: "Call booked", passed: "Passed" } as const)[stage];
 }
 
+/** A stage's name over people from several kinds of campaign: "Demo / Due diligence". */
+export const stageNames = (stage: Stage, kinds: Kind[]) => [...new Set(kinds.map((k) => stageLabel(stage, k)))].join(" / ");
+
 export const kindOf = (goal: Goal | undefined, vertical?: string): Kind =>
   goal === "investors" ? "raise" : vertical === "real_estate" ? "property" : vertical === "fundraising" && !goal ? "raise" : "sales";
 

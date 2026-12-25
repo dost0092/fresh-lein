@@ -1,13 +1,18 @@
 .side {
+  /* The green end wall. It keeps its own light ink in both themes, so everything inside reads from these. */
+  --bg: #14302a; --bg-side: var(--rail); --bg-2: #1b3d34; --bg-3: #24493f; --bg-4: #31594d;
+  --fg: #f3f8f5; --fg-2: #d6e4dd; --muted: #a3bdb2; --line: #2c5146; --line-2: #3a6456; --line-3: #6f9486;
+  --signal: #bcd0ff; --warn: #ffd84a; --hover-tint: rgb(255 255 255 / .08);
+  color: var(--fg);
   position: sticky; top: 0; height: 100dvh; width: 232px; flex: none; z-index: 40;
   display: flex; flex-direction: column; gap: 8px; padding: 10px;
-  border-right: 1px solid var(--line); background: var(--bg-side);
+  background: var(--bg-side);
 }
 .side > * { flex-shrink: 0; }
 .side :is(a, button):focus-visible, .mobileBar :is(a, button):focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
 .accountBtn, .group, .tool, .menuBtn, .popItem {
   display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 8px;
-  background: transparent; border: none; border-radius: 6px;
+  background: transparent; border: none; border-radius: var(--c-r);
   font: inherit; text-align: left; color: var(--fg); cursor: pointer;
 }
 .accountBtn { height: 44px; }
@@ -17,12 +22,12 @@
 .switchText small, .switchChev { font-size: 14px; color: var(--muted); }
 .newBtn {
   display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px;
-  border-radius: 6px; font-size: 14px; font-weight: 550;
+  border-radius: var(--c-r); font-size: 14px; font-weight: 550;
 }
 .newBtn { padding: 0 6px 0 5px; margin-bottom: 4px; color: var(--bg); background: var(--fg); transition: background-color .15s; }
 .side .newBtn:hover { background: color-mix(in srgb, var(--fg) 84%, var(--bg)); color: var(--bg); }
 .newBtn span:nth-child(2) { flex: 1; }
-.newPlus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: color-mix(in srgb, currentColor 14%, transparent); }
+.newPlus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--c-r); background: color-mix(in srgb, currentColor 14%, transparent); }
 .kbd, .newKey {
   font: 12px/16px var(--font-sans); color: var(--muted); padding: 0 4px;
   border-radius: 4px; border: 1px solid var(--line); background: var(--bg-2);
@@ -30,12 +35,6 @@
 .nav {
   display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1;
   overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; scroll-padding: 6px;
-  /* A soft edge appears only while there is more to scroll to. */
-  background:
-    linear-gradient(var(--bg-side) 40%, transparent) 0 0 / 100% 28px no-repeat local,
-    linear-gradient(transparent, var(--bg-side) 60%) 0 100% / 100% 28px no-repeat local,
-    linear-gradient(var(--line-2), transparent) 0 0 / 100% 8px no-repeat scroll,
-    linear-gradient(transparent, var(--line-2)) 0 100% / 100% 8px no-repeat scroll;
 }
 .group { height: 24px; justify-content: space-between; font-size: 14px; font-weight: 400; color: var(--muted); }
 .group > :global(.icon) { opacity: 0; transition: opacity .15s; }
@@ -43,16 +42,16 @@
 .newKey { border: 0; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
 .link {
   display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px;
-  border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--fg-2);
+  border-radius: var(--c-r); font-size: 14px; font-weight: 500; color: var(--fg-2);
 }
 .link > :global(.icon), .popItem > :global(.icon) { color: var(--muted); flex: none; }
 .link span:first-of-type { flex: 1; min-width: 0; }
 .side :is(.link, .group, .accountBtn, .tool, .popItem, .menuBtn):hover, .accountBtn[aria-expanded="true"], .popItem:focus-visible {
   background: var(--hover-tint); color: var(--fg);
 }
-.badge { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 6px; background: var(--ask); color: var(--ask-ink); font: 650 12px/1 var(--font-sans); }
+.badge { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--c-r); background: var(--ask); color: var(--ask-ink); font: 650 12px/1 var(--font-sans); }
 .accountLinks { border-top: 1px solid var(--line); padding-top: 8px; }
-.usage { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; color: var(--muted); }
+.usage { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--c-r); background: var(--bg); font-size: 14px; color: var(--muted); }
 .usage strong { font-weight: 600; color: var(--fg); }
 .usage[data-low] strong { color: var(--warn); }
 .usage a { color: var(--signal); font-weight: 500; }
@@ -81,7 +80,7 @@
 .popLabel { margin: 6px 8px 2px; font-size: 14px; font-weight: 500; color: var(--muted); }
 .popItem, .menuRow { display: flex; align-items: center; gap: 8px; height: var(--menu-item); padding-inline: 10px; border-radius: var(--menu-item-r); font-size: 14px; font-weight: 500; color: var(--fg-2); }
 .popName { flex: 1; min-width: 0; }
-.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: var(--bg-3); border: 1px solid var(--line); }
+.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--c-r); background: var(--bg-3); border: 1px solid var(--line); }
 .seg button { width: 28px; height: 22px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--muted); cursor: pointer; }
 .seg button[aria-checked="true"] { background: var(--bg-2); color: var(--fg); border-color: var(--line-2); }
 .upgrade, .upgrade > :global(.icon) { color: var(--signal); }
@@ -95,7 +94,7 @@
   .mobileBar, .drawerHead {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 44px;
   }
-  .mobileBar { position: sticky; top: 0; z-index: 30; padding: 4px 6px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+  .mobileBar { position: sticky; top: 0; z-index: 30; padding: 4px 6px; border-bottom: 1px solid var(--edge); background: var(--bg); }
   .mobileBar > a { min-height: 44px; margin-right: auto; }
   .drawerHead { padding-left: 8px; }
   .side { position: fixed; left: 0; top: 0; width: min(312px, 90vw); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
@@ -117,7 +116,7 @@
 }
 @media print { .side, .scrim, .mobileBar { display: none !important; } }
 
-.side .link, .side .newBtn { border-radius:8px; }
+.side .link, .side .newBtn { border-radius:var(--c-r); }
 .side .link { gap:10px; }
 @media(min-width:901px) and (min-height:820px) {
   .side .link { height:32px; }
@@ -125,8 +124,8 @@
 }
 
 .side .link, .side .newBtn { border-radius:var(--r-sm); }
-.side .linkOn, .side .linkOn:hover { background:var(--bg-4); color:var(--fg); }
-.side .linkOn > :global(.icon) { color:var(--fg); }
+.side .linkOn, .side .linkOn:hover { background:var(--plate-on); color:var(--plate-on-ink); }
+.side .linkOn > :global(.icon) { color:inherit; }
 .side .group { font-size:14px; font-weight:500; }
 .side .newBtn { box-shadow:none; }
 @media(min-width:901px) {

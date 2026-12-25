@@ -1,7 +1,7 @@
 /* ── The bar above every app page ───────────────────────────── */
 .bar {
   position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 20px 0 24px;
-  border-bottom: 1px solid var(--line); background: var(--bg);
+  border-bottom: 1px solid var(--line-2); background: var(--bg);
 }
 .crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; flex: none; font-size: 14px; color: var(--muted); white-space: nowrap; }
 .crumbs a { color: var(--muted); transition: color var(--dur-fast) var(--ease-out); }
@@ -20,7 +20,7 @@
 
 .right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
 .chip {
-  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--line-2);
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; border-radius: var(--c-r); border: 1px solid var(--line-2);
   background: var(--bg-2); color: var(--fg-2); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap;
   transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
@@ -36,7 +36,7 @@
 button.status { font-family: inherit; cursor: pointer; }
 .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: pulse 2s var(--ease-out) infinite; }
 .status[data-tone="sample"] { border-color: var(--line-2); background: var(--bg-3); color: var(--fg-2); }
-.help { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.help { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--c-r); background: none; color: var(--muted); cursor: pointer; }
 .help:hover { color: var(--fg); background: var(--bg-3); }
 .ring { flex: none; }
 .ring circle:last-child { transition: stroke-dashoffset .6s var(--ease-out); }
@@ -44,7 +44,7 @@ button.status { font-family: inherit; cursor: pointer; }
 .setup { position: relative; }
 .pop {
   position: absolute; top: calc(100% + 8px); right: 0; width: 380px; z-index: 50; padding: 16px; display: grid; gap: 14px;
-  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: var(--shadow-lg);
+  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--c-r); box-shadow: var(--shadow-lg);
   opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), visibility 0s linear var(--dur);
 }
 .pop[data-open="true"] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
@@ -55,7 +55,7 @@ button.status { font-family: inherit; cursor: pointer; }
 .popTitle { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
 .popSub { margin: 3px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.step { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; transition: background-color var(--dur-fast) var(--ease-out); }
+.step { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: var(--c-r); transition: background-color var(--dur-fast) var(--ease-out); }
 .step:hover { background: var(--hover-tint); }
 .tick { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line-3); display: grid; place-items: center; flex: none; color: #fff; }
 [data-done] .tick { background: var(--ok); border-color: var(--ok); }
@@ -72,7 +72,7 @@ button.status { font-family: inherit; cursor: pointer; }
 @media print { .bar { display: none !important; } }
 
 .tutorial {
-  display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; min-height: 32px;
+  display: inline-flex; align-items: center; gap: 6px; border-radius: var(--c-r); min-height: 32px;
   color: var(--fg-2); background: var(--bg); border: 1px solid var(--line-2);
   padding: 0 10px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
 }
@@ -83,7 +83,7 @@ button.status { font-family: inherit; cursor: pointer; }
 .sidebarToggle {
   display: grid; place-items: center; flex: none; width: 32px; height: 32px;
   margin-left: -10px; margin-right: -6px; color: var(--muted);
-  border: 0; border-radius: 6px; background: none; cursor: pointer;
+  border: 0; border-radius: var(--c-r); background: none; cursor: pointer;
 }
 .sidebarToggle:hover { color: var(--fg); background: var(--bg-3); }
 @media (min-width: 901px) and (max-width: 1100px) {

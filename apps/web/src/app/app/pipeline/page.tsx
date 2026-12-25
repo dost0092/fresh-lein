@@ -12,7 +12,8 @@ import { DemoBanner, downloadFile, fullDate, timeAgo, toCsv, useSourced } from "
 import { useAccount } from "@/components/app/useAccount";
 import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
-import { STATUS_OF, kindOf, stageLabel, stageOf, type Kind, type Stage } from "@/lib/stages";
+import { SortingFrame, type Hole } from "@/components/app/SortingFrame";
+import { STATUS_OF, kindOf, stageLabel, stageNames, stageOf, type Kind, type Stage } from "@/lib/stages";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/pipeline.module.css";
 import { Blank, Find, Notice, Panel, Section, Sheet, sheet, WaitingRows } from "@/components/app/Sheet";
@@ -57,7 +58,7 @@ export default function PipelinePage() {
   const kindFor = (r: Reply): Kind => kindOf(campaigns.data?.find((c) => c.id === r.campaignId)?.goal, project?.vertical);
   const kinds = [...new Set(scoped.map(kindFor))];
   if (!kinds.length) kinds.push(kindOf(project?.goal, project?.vertical));
-  const L = Object.fromEntries(ORDER.map((st) => [st, [...new Set(kinds.map((k) => stageLabel(st, k)))].join(" / ")])) as Record<Stage, string>;
+  const L = Object.fromEntries(ORDER.map((st) => [st, stageNames(st, kinds)])) as Record<Stage, string>;
   const stageFor = (r: Reply) => moved[r.id] ?? stageOf(r);
   const q = query.trim().toLowerCase();
   const needsAnswer = (r: Reply) => r.needsReply && !r.locked && r.sentiment !== "unsubscribe" && stageFor(r) !== "passed";
@@ -144,17 +145,9 @@ export default function PipelinePage() {
       )}
 
       {(replies.data?.length ?? 0) >= 40 && <small className={sheet.rowAside}>Based on the latest 40 conversations across all projects.</small>}
+      <SortingFrame small label="Filter by stage" value={only ?? "all"} onPick={(id) => setOnly(id === "all" || id === only ? null : id)}
+        holes={[{ id: "all", label: "Everyone", n: rows.length }, ...stages.map((st): Hole<Stage | "all"> => ({ id: st, label: L[st], n: counts.get(st) ?? 0, waiting: rows.some((r) => stageFor(r) === st && needsAnswer(r)) }))]} />
       <Panel>
-      <div className={sheet.toolbar}>
-        <div className={s.stages} role="group" aria-label="Filter by stage">
-          <button type="button" aria-pressed={!only} onClick={() => setOnly(null)}>All <span>{rows.length.toLocaleString()}</span></button>
-          {stages.map(st => (
-            <button key={st} type="button" title={`${L[st]} · ${counts.get(st) ?? 0} of ${rows.length}`} aria-pressed={only === st} onClick={() => setOnly(only === st ? null : st)}>
-              {L[st]} <span>{(counts.get(st) ?? 0).toLocaleString()}</span>
-            </button>
-          ))}
-        </div>
-      </div>
       <div className={sheet.toolbar}>
         <button className="btn btn-ghost btn-sm" aria-pressed={dueOnly} onClick={() => {setDueOnly(!dueOnly); setOnly(null);}}>
           <Icon name={dueOnly ? "check" : "reply"} size="sm" />Needs reply ({due})

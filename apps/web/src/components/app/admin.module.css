@@ -13,7 +13,7 @@
 .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
 .body h3 { margin: 0; font-size: 14px; font-weight: 600; }
 .brief { display: grid; align-content: start; gap: 10px; padding: 16px; border-right: 1px solid var(--line); min-width: 0; }
-.brief pre { margin: 0; padding: 12px; max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font: inherit; font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.brief pre { margin: 0; padding: 12px; max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: var(--c-r); background: var(--bg); font: inherit; font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .brief small, .hint { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .controls { display: grid; align-content: start; gap: 12px; padding: 16px; min-width: 0; }
 .controls h3:not(:first-child) { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--line); }

@@ -1,0 +1,44 @@
+.frame {
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; padding: 24px 20px 20px;
+  background: var(--frame); border: 1px solid var(--edge); border-radius: var(--c-r);
+  box-shadow: inset 0 0 0 5px var(--frame), inset 0 0 0 6px var(--frame-line);
+}
+.hole { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: center; cursor: pointer; }
+.mouth {
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; width: 100%; height: 124px; padding: 0 8px 5px; overflow: hidden;
+  border: 1.5px solid var(--frame-line); border-radius: 999px 999px 0 0; background: var(--hole);
+  transition: border-color .15s;
+}
+.mouth i { flex: none; display: block; height: 7px; background: var(--sheet); transition: transform .2s var(--ease-out); }
+.mouth i[data-top] { background: var(--ask); height: 9px; }
+.hole:hover .mouth, .hole[aria-pressed="true"] .mouth { border-color: var(--sheet-1); }
+/* The top letter lifts a little, as if you had a finger under it. */
+.hole:hover .mouth i:first-child { transform: translateY(-4px); }
+.plate { display: grid; justify-items: center; align-content: start; gap: 1px; flex: 1; min-height: 62px; padding: 7px 4px 8px; background: var(--plate); color: var(--plate-ink); font-size: 14px; font-weight: 600; line-height: 1.2; transition: background-color .15s; }
+.plate b { font-size: 26px; font-weight: 640; font-stretch: 108%; letter-spacing: -.03em; line-height: 1.1; }
+.plate b[data-late] { font-size: 15px; letter-spacing: 0; line-height: 1.9; }
+.hole[aria-pressed="true"] .plate { background: var(--plate-on); color: var(--plate-on-ink); }
+.hole:hover:not([aria-pressed="true"]) .plate { background: color-mix(in srgb, var(--plate) 70%, var(--plate-on)); }
+:global([data-theme="dark"]) .hole:hover:not([aria-pressed="true"]) .plate { background: color-mix(in srgb, var(--plate) 88%, var(--plate-on)); }
+.frame .hole:focus-visible { outline: 3px solid var(--ask); outline-offset: 4px; border-radius: 0; }
+.wait { width: 30px; height: 22px; margin: 3px 0; opacity: .5; }
+
+.frame[data-small] { padding: 18px 18px 16px; }
+.frame[data-small] .mouth { height: 88px; }
+.frame[data-small] .plate { min-height: 54px; }
+.frame[data-small] .plate b { font-size: 21px; }
+
+/* A small laptop: eight plates in a row can't hold their names, so they stand four and four. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .frame, .frame[data-small] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mouth, .frame[data-small] .mouth { height: 76px; }
+  .mouth i { height: 5px; } .mouth i[data-top] { height: 7px; }
+}
+@media (max-width: 900px) {
+  .frame, .frame[data-small] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; padding: 16px 14px 14px; }
+  .mouth, .frame[data-small] .mouth { height: 62px; padding-inline: 6px; }
+  .mouth i { height: 5px; } .mouth i[data-top] { height: 7px; }
+  .plate, .frame[data-small] .plate { min-height: 52px; padding: 6px 1px; font-stretch: 90%; letter-spacing: -.02em; }
+  .plate b, .frame[data-small] .plate b { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .mouth i { transition: none; } }

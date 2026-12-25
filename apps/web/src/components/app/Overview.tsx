@@ -34,8 +34,3 @@ export function Overview({ label, items }: { label: string; items: readonly Item
     </div>
   );
 }
-
-/** Count named companies in the visible records only. Never guess from an address. */
-export function companyCount(records: readonly { company?: string; locked?: boolean }[]) {
-  return new Set(records.filter(r => !r.locked).map(r => r.company?.trim().replace(/\s+/g, " ").toLowerCase()).filter(Boolean)).size;
-}

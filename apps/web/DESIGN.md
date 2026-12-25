@@ -1,6 +1,6 @@
 # FreshLien design
 
-Direction: a street of doors. Every buyer is behind one, FreshLien finds the right door, and it opens. On the public site that means real photographed doors at one scale on one pavement, white by day and dark by night. In the app it stays quiet: ink on white with FreshLien blue. The product is the email a person reads before it goes out, so that email is always shown. Tokens live in `src/app/globals.css` (shared) and `src/app/console.css` (app sizes). This file says how to use them.
+Direction: a street of doors. Every buyer is behind one, FreshLien finds the right door, and it opens. On the public site that means real photographed doors at one scale on one pavement, white by day and dark by night. Inside the app you are in the post office behind the street: sage walls, a bottle-green sorting frame, white paper with an ink edge. The product is the email a person reads before it goes out, so that email is always shown. Tokens live in `src/app/globals.css` (shared) and `src/app/console.css` (app sizes). This file says how to use them.
 
 ## Colour
 | Token | Meaning |
@@ -10,6 +10,9 @@ Direction: a street of doors. Every buyer is behind one, FreshLien finds the rig
 | `--fg` / `--bg` | Ink and ground. An ink fill is the main action. |
 | `--signal` | FreshLien blue, the second colour: links, focus, charts, the chosen row, and a yes. |
 | `--blue` | The same blue for large areas with white text (sign-in). Same in both themes. |
+| `--rail` `--frame` `--hole` `--plate` | App only, set in `console.css`. The green sidebar, the sorting frame, its pigeonholes and their name plates. |
+| `--edge` | App only. The ink line around a sheet of paper: letters, lists, the inbox. |
+| `--post` | App only. Red ink: a postmark, or a ledger rule. Never a button, never an error. |
 | `--ok` `--warn` `--danger` | Status only, always beside a word. |
 
 ## Type
@@ -31,12 +34,18 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `landing/Network`: `Integrations` puts a brass doorbell beside a plain list of tools; `Network` is the short row.
 - `Booking` on `/book`: one frame, three panes. The knocker and the promise on the left, the month in the middle, times on the right; the form then takes the last two. Yellow only on Next and Book.
 - `auth/AuthShell`: the door opens when the email address is complete.
-- `app/Engine`: what happens after approval, as plain rows. No pictures: the envelope above it carries the page.
 - `.btn-primary`: main action. `.btn-ask`: approves or sends. One of each per view at most.
 - `components/post/Post`: inside the app a campaign is a letter. `Stamp`, `Postmark` and `Envelope`; `GOAL_POST` gives each kind of person its stamp and paper colour. Paper is never yellow. Doors belong to the public site and the scan; stamps and envelopes to campaigns.
 - `components/GoalPicker`: six stamps in a row, each with its name under it.
 - `app/Compose` and `app/new`: one question a screen (Who, What you offer, Read and send) beside an envelope that fills in as you answer. One yellow button, at the end.
 - `app/WarmUp`: a sent campaign before its first email. The envelope is postmarked with the real time it arrived; steps move only on the campaign’s real status, and past the hour it says it is taking longer.
+- `app/SortingFrame`: the app's signature. One arched pigeonhole for each place a letter can be, with a stack that shows how full it is. The top letter is yellow only where someone waits for you. Used on Autopilot (what needs you, then every stage) and on Pipeline (the stage filter). Every number is real; do not use it for anything that is not letters.
+- `app/Counter`: the letter in front of you on ruled paper, with its stamp and, once it has travelled, a red postmark with the real time. The rest wait as envelopes in their campaign's paper colour.
+- `app/Counter` `StampSheet`: today's sending limit as a sheet of stamps. Used ones are cancelled. Past 60 a day one stamp stands for several emails, and it says so.
+- `app/ReviewPanel`: approving a campaign. The postmark strikes the stamp only after the server says yes, then the letter leaves.
+- `app/Engine` `Round`: steps on one line. Solid while we work, broken while we wait, red where it comes to you.
+- Tables are ruled like a ledger (`console.css`): a double red line under the headings, one beside the names. `data-plain` turns it off, as in the PDF report.
+- Names of pages and stages stay plain (Inbox, Pipeline, Needs reply). The post office is in how it looks, not in new words to learn.
 - `components/app/GoalMark`: a campaign’s stamp, the same on every page. Faded when the campaign is off.
 - `Sheet.WaitingRows`: lists load as the shape of a list, never as one grey slab. A number that can’t be read says “Updating”, never a dash.
 - `Tag`: a dot and a word. No filled pill.
@@ -46,7 +55,7 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `components/ui/Identity` and `ui/kit` Avatar: a company's own logo, or initials on one neutral.
 
 ## Controls
-Every button, field and dropdown is 32, 40 or 48px tall (`--c-sm`, `--c-md`, `--c-lg`), radius `--c-r`, weight 550. On phones the small and medium sizes grow for touch. Do not set a control's height by hand.
+Every button, field and dropdown is 32, 40 or 48px tall (`--c-sm`, `--c-md`, `--c-lg`), radius `--c-r` (8px on the site, 4px in the app, because paper has corners), weight 550. On phones the small and medium sizes grow for touch. Do not set a control's height by hand.
 - `components/ui/Select`: the only dropdown. Never use a native `<select>`.
 - Menus and popup lists use `--menu-r`, `--menu-pad`, `--menu-item` and `--menu-item-r`.
 
@@ -65,4 +74,4 @@ Show the people and places FreshLien users write to. Never caption one with a na
 - The sidebar has the logo at the top and Plan & billing, Settings, Log out and the account at the bottom. Log out is always visible.
 - Numbers and rows show from the first frame. No counting up, no rows arriving one by one.
 - A page has a line under its title only when it says something the title does not.
-- No small label above a page title. On Autopilot, work comes first and totals second.
+- No small label above a page title. On Autopilot, what needs you comes first, then where everything else is, then starting something new.
