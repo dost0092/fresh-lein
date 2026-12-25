@@ -1,6 +1,6 @@
 .backdrop {
   position: fixed; inset: 0; width: min(580px, calc(100% - 24px)); height: fit-content;
-  margin: min(14dvh, 120px) auto auto; padding: 0; border: 1px solid var(--line-2); border-radius: 8px;
+  margin: min(14dvh, 120px) auto auto; padding: 0; border: 1px solid var(--line-2); border-radius: var(--c-r);
   color: var(--fg); background: var(--bg-2); box-shadow: var(--shadow-lg); overflow: hidden;
 }
 .backdrop::backdrop { background: rgb(0 0 0 / .33); }

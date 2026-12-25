@@ -1,0 +1,63 @@
+.counter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; }
+
+/* The letter: white paper, an ink edge, ruled lines. */
+.letter { display: grid; align-content: start; gap: 22px; padding: clamp(20px, 2.6vw, 34px); background: var(--bg-2); border: 1px solid var(--edge); border-radius: 2px; }
+.letter header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; min-height: 104px; }
+.letter header > div:first-child { min-width: 0; }
+.letter h2 { margin: 0; font-size: clamp(23px, 2.2vw, 30px); font-weight: 640; font-stretch: 110%; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.letter header p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.corner { position: relative; flex: none; --w: 84px; }
+/* Two classes, so it always beats the postmark's own size and ink. */
+.mark { display: block; }
+.corner .mark { position: absolute; top: 34px; right: 26px; width: 158px; rotate: -10deg; color: var(--post); }
+.words {
+  --lh: 32px; max-width: 64ch; max-height: calc(var(--lh) * 9); overflow-y: auto; white-space: pre-line; overflow-wrap: anywhere; font-size: 17px; line-height: var(--lh); color: var(--fg);
+  background: repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), var(--line) calc(var(--lh) - 1px) var(--lh)) local;
+}
+.words b { font-weight: 640; }
+.wait { display: grid; gap: 18px; padding: 8px 0 20px; }
+.letter footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.letter footer span { font-size: 14px; color: var(--muted); }
+
+.pile h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; font-size: 18px; font-weight: 640; font-stretch: 108%; letter-spacing: -.025em; }
+.pile h3 a { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 450; font-stretch: 100%; letter-spacing: 0; color: var(--fg-2); }
+.pile h3 a:hover { color: var(--signal); }
+.pile ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+/* Envelopes keep the colour of the campaign's paper, so their ink stays dark in both themes. */
+.envelope { position: relative; display: grid; align-content: end; justify-items: center; gap: 1px; width: 100%; height: 112px; padding: 0 12px 12px; border: 1px solid #14302a; border-radius: 2px; color: #14261f; font: inherit; text-align: center; cursor: pointer; overflow: hidden; transition: transform .18s var(--ease-out); }
+.envelope svg { position: absolute; inset: 0 0 auto; width: 100%; height: 54px; fill: rgb(255 255 255 / .28); stroke: #14302a; stroke-width: 1; }
+.envelope :is(b, small) { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 1.35; }
+.envelope b { font-size: 15px; font-weight: 640; }
+.envelope:hover { transform: translateY(-3px); }
+
+.stamps { min-width: 0; }
+.stamps h2 { margin: 0; font-size: clamp(23px, 2.2vw, 30px); font-weight: 640; font-stretch: 110%; letter-spacing: -.035em; line-height: 1.12; }
+.stamps > p { margin: 8px 0 18px; max-width: 42ch; font-size: 15px; line-height: 1.5; color: var(--fg-2); }
+.sheet { display: grid; grid-template-columns: repeat(10, 1fr); max-width: 400px; }
+/* Each stamp is white paper bitten by round holes; neighbours share the holes, like a real sheet. */
+.sheet span { aspect-ratio: 5 / 6; padding: 4px; background: radial-gradient(circle at 4px 4px, transparent 1.7px, #fdfdfb 2.1px) -4px -4px / 8px 8px round; }
+.sheet svg { width: 100%; height: 100%; background: #254db5; overflow: hidden; }
+.plane { fill: #fdfdfb; }
+.sheet [data-used] svg { background: #a8bbb2; }
+.sheet [data-used] .plane { opacity: .7; }
+.cancel { fill: none; stroke: #14261f; stroke-width: 2.2; }
+.stamps ul { margin: 20px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); font-size: 14px; }
+.stamps li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-2); }
+.stamps li a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.stamps li a:hover { color: var(--signal); }
+.stamps li span { flex: none; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .letter { gap: 16px; }
+  .letter header { gap: 14px; min-height: 0; }
+  .corner { --w: 64px; }
+  .corner .mark { width: 104px; right: 18px; top: 30px; }
+  .words { --lh: 29px; font-size: 16px; }
+  .letter footer :global(.btn) { width: 100%; }
+  .pile ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .letter { animation: lay .22s var(--ease-out); }
+}
+@keyframes lay { from { transform: translateY(-8px); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .envelope { transition: none; } .envelope:hover { transform: none; } }

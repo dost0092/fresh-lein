@@ -176,7 +176,7 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
         <DemoBanner show={Boolean(local?.demo) || isSampleId(id)} spaced />
         {c.metricsUnavailable && <p className={s.note} role="alert">Performance data couldn’t load. <button className="btn btn-ghost btn-xs" onClick={remote.reload}>Try again</button></p>}
         {c.status === "review" && (
-          <ReviewPanel key={id} automatic={!!c.autopilot} id={id} onApproved={(demo) => {
+          <ReviewPanel key={id} automatic={!!c.autopilot} id={id} goal={goal} onApproved={(demo) => {
             ws.patchCampaign(id, { status: "active" });
             remote.setData((l) => l?.map((x) => (x.id === id ? { ...x, status: "active" } : x)) ?? null);
             setNote(demo ? "Sample: approval is only shown here." : "Approved. The first emails go out within the day.");

@@ -12,14 +12,14 @@
 }
 
 /* List */
-.list { overflow-y: auto; display: flex; flex-direction: column; align-self: start; max-height: 100%; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); scrollbar-width: thin; }
+.list { overflow-y: auto; display: flex; flex-direction: column; align-self: start; max-height: 100%; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg-2); scrollbar-width: thin; }
 .listTop { position: sticky; top: 0; z-index: 2; display: grid; gap: 10px; padding: 12px; background: var(--bg-2); border-bottom: 1px solid var(--line); }
 .search { display: flex; align-items: center; gap: 8px; height: var(--c-sm); padding: 0 10px; border-radius: var(--c-r); background: var(--bg-2); color: var(--muted); border: 1px solid var(--line-2); transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
 .search:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--signal-soft); }
 .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 14px; color: var(--fg); }
 .search input::placeholder { color: var(--faint); }
-.folders { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--bg-3); overflow-x: auto; scrollbar-width: none; }
-.folder { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 26px; padding: 0 5px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color var(--dur-fast), background-color var(--dur-fast); }
+.folders { display: flex; gap: 2px; padding: 3px; border-radius: var(--c-r); background: var(--bg-3); overflow-x: auto; scrollbar-width: none; }
+.folder { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 26px; padding: 0 5px; border: 0; border-radius: var(--c-r); background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color var(--dur-fast), background-color var(--dur-fast); }
 .folder span { font-size: 14px; color: var(--faint); }
 .folder:hover { color: var(--fg); }
 .folder { flex: 1 0 auto; }
@@ -49,12 +49,12 @@
 .position { align-self: center; margin-right: 6px; white-space: nowrap; font-size: 14px; color: var(--muted); }
 .readerHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; padding: 2px 2px 0; }
 .nav { display: inline-flex; gap: 2px; }
-.nav button, .back { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--fg-2); cursor: pointer; }
+.nav button, .back { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 0; border-radius: var(--c-r); background: none; color: var(--fg-2); cursor: pointer; }
 .nav button:hover:not(:disabled), .back:hover { background: var(--bg-3); color: var(--fg); }
 .nav button:disabled { color: var(--faint); cursor: default; }
 .back { display: none; }
 
-.subject { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
+.subject { margin: 0; font-size: 25px; line-height: 1.2; letter-spacing: -0.035em; font-weight: 640; font-stretch: 110%; text-wrap: balance; }
 .labels { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; }
 .campaign { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; color: var(--muted); }
 
@@ -64,7 +64,7 @@
 .collapsed {
   opacity: .85;
   display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 10px 14px;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); font: inherit; text-align: left; color: inherit; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--c-r); background: var(--bg-2); font: inherit; text-align: left; color: inherit; cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 .collapsed:hover { border-color: var(--line-3); }
@@ -72,26 +72,26 @@
 .collapsedText { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .collapsed time { font-size: 14px; color: var(--muted); white-space: nowrap; }
 
-.mail { border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); padding: 18px 20px 22px; box-shadow: 0 1px 2px rgba(19, 26, 22, .03); }
-.mail[data-dir="received"] { border-color: var(--line-2); }
+.mail { border: 1px solid var(--line); border-radius: var(--c-r); background: var(--bg-2); padding: 18px 20px 22px; box-shadow: 0 1px 2px rgba(19, 26, 22, .03); }
+.mail[data-dir="received"] { border-color: var(--edge); }
 .mailHead { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: start; }
 .from { display: grid; gap: 2px; min-width: 0; }
 .fromLine { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 14px; }
 .fromLine b { font-weight: 600; }
 .addr { font-size: 14px; color: var(--muted); }
-.sentTag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--bg-3); color: var(--fg-2); font-size: 14px; font-weight: 500; }
+.sentTag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: var(--c-r); background: var(--bg-3); color: var(--fg-2); font-size: 14px; font-weight: 500; }
 .toLine { justify-self: start; display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; }
 .toLine:hover { color: var(--fg); }
 .toLine[aria-expanded="true"] :global(.icon) { transform: rotate(180deg); }
 .when { font-size: 14px; color: var(--fg-2); white-space: nowrap; }
 .when span { color: var(--muted); }
-.details { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 12px; margin: 12px 0 0 48px; padding: 10px 12px; border-radius: 8px; background: var(--bg-3); font-size: 14px; }
+.details { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 12px; margin: 12px 0 0 48px; padding: 10px 12px; border-radius: var(--c-r); background: var(--bg-3); font-size: 14px; }
 .details dt { color: var(--muted); }
 .details dd { margin: 0; color: var(--fg); overflow-wrap: anywhere; }
 .body { margin: 16px 0 0 48px; white-space: pre-wrap; font-size: 14.5px; line-height: 1.65; color: var(--fg); max-width: 72ch; text-wrap: pretty; overflow-wrap: anywhere; }
 
 /* Composer */
-.compose { margin: 14px 0 0; border: 1px solid var(--line-2); border-radius: 12px; animation: rowIn .2s var(--ease-out) backwards; background: var(--bg-2); overflow: hidden; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.compose { margin: 14px 0 0; border: 1px solid var(--edge); border-radius: var(--c-r); animation: rowIn .2s var(--ease-out) backwards; background: var(--bg-2); overflow: hidden; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 .compose:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--ring-soft); }
 .composeLabel { display: inline-flex; align-items: center; gap: 7px; color: var(--fg-2); font-weight: 500; }
 .composeTo { margin-left: auto; min-width: 0; color: var(--muted); }
@@ -109,8 +109,9 @@
 .sigToggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--fg-2); cursor: pointer; }
 .sigToggle input { accent-color: var(--signal); }
 
-.body[data-dir="received"] { font-size: 17px; line-height: 1.55; }
-.agentNote { border-radius: 10px; margin-top: 14px; }
+/* What they wrote sits on ruled paper, the same as on the counter. */
+.body[data-dir="received"] { --lh: 32px; font-size: 17px; line-height: var(--lh); background: repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), var(--line) calc(var(--lh) - 1px) var(--lh)); }
+.agentNote { border-radius: var(--c-r); margin-top: 14px; }
 @media (max-width: 1240px) { .mailbox { grid-template-columns: 310px minmax(0, 1fr); gap: 14px; } .folder { flex: none; } }
 @media (max-width: 860px) {
   .page { padding: 20px 16px 80px; }
@@ -133,14 +134,14 @@
 
 /* ── Locked reply (free accounts, after the first two) ── */
 .lockAvatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-3); color: var(--muted); flex: none; }
-.locked { display: grid; justify-items: start; gap: 12px; max-width: 520px; margin: 48px auto; padding: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.locked { display: grid; justify-items: start; gap: 12px; max-width: 520px; margin: 48px auto; padding: 28px; border: 1px solid var(--line); border-radius: var(--c-r); background: var(--bg-2); }
 .locked h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
 .locked p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
 .locked .lockWhat { color: var(--fg-2); }
 .locked .lockWhat b { color: var(--fg); font-weight: 600; }
-.lockMark { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; background: var(--orange-soft); color: var(--orange-ink); }
+.lockMark { width: 44px; height: 44px; border-radius: var(--c-r); display: grid; place-items: center; background: var(--orange-soft); color: var(--orange-ink); }
 .lockActions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-.lockFacts { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 8px; width: 100%; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.lockFacts { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 8px; width: 100%; border-radius: var(--c-r); background: var(--bg); border: 1px solid var(--line); }
 .lockFacts li { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; color: var(--fg); line-height: 1.45; }
 .lockFacts :global(.icon) { color: var(--ok); margin-top: 3px; flex: none; }
 .locked .lockMeta { font-family: var(--font-mono); font-size: 14px;  color: var(--muted); }

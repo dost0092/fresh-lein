@@ -15,6 +15,7 @@ import { Blank, Find, Panel, Section, Seg, Sheet, sheet } from "@/components/app
 import { Engine } from "@/components/app/Engine";
 import { useWorkspace } from "@/lib/workspace";
 import { workspaceFetch } from "@/lib/sampleClient";
+import { dueWord } from "@/lib/setup";
 import type { Campaign } from "@/lib/types";
 import s from "@/components/app/app.module.css";
 import controls from "@/components/app/canvas.module.css";
@@ -30,6 +31,15 @@ function sortValue(c: Row, key: Column) {
   if (c.metricsUnavailable) return;
   if (key === "rate") return c.contacted ? c.replies / c.contacted : undefined;
   return c[key];
+}
+
+/** What happens to this campaign next, in a few words. */
+function nextFor(c: Campaign) {
+  if (c.stopReason === "out_of_emails") return "Waits for more emails";
+  if (c.status === "queued" || c.status === "setup") return c.intake?.dueAt ? `Starts ${dueWord(c.intake.dueAt)}` : "Being set up";
+  if (c.status === "review" && !c.autopilot) return "Read the emails, then approve";
+  if (group(c) === "live") return c.dailyPace ? `Up to ${c.dailyPace} emails a day` : "Emails go out each day";
+  return c.status === "paused" ? "Nothing goes out" : c.status === "stopped" ? "Finished" : "Open it to see why";
 }
 
 function group(c: Campaign): Exclude<Filter, "all"> {
@@ -186,7 +196,7 @@ export default function CampaignsPage() {
                         </div>
                         </div>
                       </td>
-                      <td><StatusBadge automatic={c.autopilot} status={c.status} /></td>
+                      <td><StatusBadge automatic={c.autopilot} status={c.status} /><div className={s.cellSub}>{nextFor(c)}</div></td>
                       {hasPeople && <td data-metric="People" className={sheet.r}>
                         {c.peopleFound != null ? c.peopleFound.toLocaleString() : c.volume ? <>{c.sending}<span className={s.cellSub}> / {c.volume}</span>{c.locked ? <span className="badge" style={{ marginLeft: 6 }} title="Waiting for more emails"><Icon name="lock" size="xs" /> {c.locked}</span> : null}</> : <span className="muted">Finding</span>}
                       </td>}

@@ -40,7 +40,7 @@
 .site { position: relative; }
 .site input { width: 100%; padding-right: 44px; }
 .fields .site input { min-height: 54px; font-size: 19px; }
-.site button { position: absolute; right: 8px; top: 9px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.site button { position: absolute; right: 8px; top: 9px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: var(--c-r); background: none; color: var(--muted); cursor: pointer; }
 .site button:hover { background: var(--hover-tint); color: var(--fg); }
 .others { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .text { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 0; border: 0; background: none; color: var(--signal); font: inherit; font-size: 15px; cursor: pointer; }
@@ -64,7 +64,7 @@
 .control small, .switch small, .send > small { font-size: 14px; line-height: 1.45; color: var(--muted); font-weight: 400; }
 .switch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding-top: 16px; border-top: 1px solid var(--line); cursor: pointer; }
 .switch b { font-size: 15px; font-weight: 550; } .switch small { display: block; margin-top: 2px; }
-.switch input { appearance: none; position: relative; width: 42px; height: 24px; margin: 0; border-radius: 12px; background: var(--line-3); cursor: pointer; transition: background-color .15s; }
+.switch input { appearance: none; position: relative; width: 42px; height: 24px; margin: 0; border-radius: var(--c-r); background: var(--line-3); cursor: pointer; transition: background-color .15s; }
 .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .switch input:checked { background: var(--signal); } .switch input:checked::after { transform: translateX(18px); background: var(--signal-ink); }
 .go { display: grid; gap: 10px; }

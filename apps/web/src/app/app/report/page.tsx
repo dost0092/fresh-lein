@@ -80,7 +80,7 @@ export default function Report() {
 
         <section className={r.section}>
           <h3>Campaigns</h3>
-          <table className={r.table}>
+          <table data-plain="" className={r.table}>
             <thead><tr><th>Campaign</th><th>Status</th><th className={r.n}>Sent</th><th className={r.n}>Replies</th><th className={r.n}>Interested</th></tr></thead>
             <tbody>
               {list.map((c, index) => (
@@ -93,7 +93,7 @@ export default function Report() {
 
         {!summary && <section className={r.section}>
           <h3>Interested people</h3>
-          <table className={r.table}>
+          <table data-plain="" className={r.table}>
             <thead><tr><th>Name</th><th>Company</th><th>Campaign</th><th>Status</th></tr></thead>
             <tbody>
               {(leads.data ?? []).map((l) => (

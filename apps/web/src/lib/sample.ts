@@ -157,6 +157,9 @@ export function sampleFor(url: string): unknown {
 export const isSampleId = (id: unknown): boolean => typeof id === "string" && id.startsWith("sample-");
 
 /** Answers a request about a sample record. Returns undefined for everything real. */
+/** Sample campaigns approved on this page. A reload puts them back. */
+const approved = new Set<string>();
+
 export function sampleResponse(url: string, init?: RequestInit): unknown {
   let body: { campaignId?: string; reply?: Reply; mode?: string; subject?: string; body?: string } = {};
   if (typeof init?.body === "string") { try { body = JSON.parse(init.body); } catch { /* not JSON */ } }
@@ -169,8 +172,9 @@ export function sampleResponse(url: string, init?: RequestInit): unknown {
     return { draft: row?.draft ?? `Hi ${first},\n\nThanks for your reply. I'll follow up here with the details you asked for.`, demo: true };
   }
   const c = campaigns().find((x) => x.id === id);
+  if (path === `/api/campaigns/${id}` && typeof init?.body === "string" && init.body.includes('"approve"')) approved.add(id!);
   if (path.endsWith("/status")) {
-    const line = c?.status === "active" ? { state: "sending", tone: "ok", text: `Sending up to ${c.dailyPace} emails a day.`, sendingNow: true }
+    const line = c && (c.status === "active" || approved.has(c.id)) ? { state: "sending", tone: "ok", text: `Sending up to ${c.dailyPace} emails a day.`, sendingNow: true }
       : c?.status === "review" ? { state: "review", tone: "wait", text: "Waiting for your approval.", sendingNow: false }
       : { state: "paused", tone: "stop", text: "Paused. Nothing is going out.", sendingNow: false };
     return { data: line, demo: true };

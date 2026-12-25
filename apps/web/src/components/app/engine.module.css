@@ -1,7 +1,9 @@
 .watch { border: 0; background: none; font: inherit; cursor: pointer; }
-.steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.steps li { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
-.steps b { font-weight: 600; }
-.steps span { color: var(--fg-2); }
-.foot { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
-@media (max-width: 640px) { .steps li { grid-template-columns: minmax(0, 1fr); } }
+.round { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.round li { display: grid; align-content: start; gap: 3px; padding: 14px 24px 0 0; border-top: 3px solid var(--fg); font-size: 15px; line-height: 1.45; }
+.round li[data-wait] { border-top-style: dashed; }
+.round li[data-end] { border-top-color: var(--post); }
+.round b { font-size: 16px; font-weight: 640; letter-spacing: -.015em; }
+.round span { color: var(--fg-2); }
+.foot { margin: 20px 0 0; font-size: 15px; color: var(--muted); }
+@media (max-width: 860px) { .round { grid-auto-flow: row; gap: 18px; } .round li { padding-right: 0; } }
