@@ -42,3 +42,11 @@
   .plate b, .frame[data-small] .plate b { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .mouth i { transition: none; } }
+/* On a laptop the letter under the frame has to show its button, so the arches are lower. */
+@media (min-width: 1181px) and (max-height: 920px) {
+  .frame:not([data-small]) { padding: 16px 18px 14px; }
+  .frame:not([data-small]) .mouth { height: 80px; }
+  .frame:not([data-small]) .mouth i { height: 5px; } .frame:not([data-small]) .mouth i[data-top] { height: 7px; }
+  .frame:not([data-small]) .plate { min-height: 58px; padding-block: 5px 6px; }
+  .frame:not([data-small]) .plate b { font-size: 22px; }
+}

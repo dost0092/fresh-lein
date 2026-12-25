@@ -85,7 +85,7 @@ export default function LeadsPage() {
                   options={[["recent", "Newest first"], ["old", "Oldest first"], ["name", "Name A–Z"], ["company", "Company A–Z"]]} />
                 {(q || company || campaign || status) && <button className="btn btn-quiet btn-xs" onClick={clear}>Clear ({shown.length} shown)</button>}
               </div>
-              <Find value={q} onChange={setQ} placeholder="Search people or companies" />
+              <Find value={q} onChange={setQ} placeholder="Name or company" />
             </div>
           )}
           {error ? <div style={{ padding: 16 }}><InlineError title="Couldn’t load leads">{error}</InlineError></div>

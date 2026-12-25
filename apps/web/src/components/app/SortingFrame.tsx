@@ -5,7 +5,7 @@ export type Hole<T extends string> = {
   label: string;
   /** null while it loads, undefined when the number can’t be read right now. */
   n: number | null | undefined;
-  /** Letters here wait for the user, so the top one is yellow. */
+  /** Letters here wait for the user, so the top one is solid. */
   waiting?: boolean;
 };
 

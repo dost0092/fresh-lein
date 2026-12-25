@@ -21,3 +21,4 @@
   .filters { width: 100%; }
   .filters button { flex-basis: 100%; }
 }
+@media (min-width: 1200px) { .lead { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 250px) 96px 48px auto; } }

@@ -18,8 +18,8 @@
 .search:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--signal-soft); }
 .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 14px; color: var(--fg); }
 .search input::placeholder { color: var(--faint); }
-.folders { display: flex; gap: 2px; padding: 3px; border-radius: var(--c-r); background: var(--bg-3); overflow-x: auto; scrollbar-width: none; }
-.folder { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 26px; padding: 0 5px; border: 0; border-radius: var(--c-r); background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color var(--dur-fast), background-color var(--dur-fast); }
+.folders { display: flex; gap: 1px; padding: 3px; border-radius: var(--c-r); background: var(--bg-3); overflow-x: auto; scrollbar-width: none; }
+.folder { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 26px; padding: 0 4px; border: 0; border-radius: var(--c-r); background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color var(--dur-fast), background-color var(--dur-fast); }
 .folder span { font-size: 14px; color: var(--faint); }
 .folder:hover { color: var(--fg); }
 .folder { flex: 1 0 auto; }
@@ -174,3 +174,23 @@
   .mailbox { grid-template-columns: minmax(0, 1fr); }
   .locked { margin-block: 0; padding: 16px; max-width: 100%; overflow-wrap: anywhere; }
 }
+
+/* A laptop is short: give the height to the thread and the answer, not to the page title. */
+@media (min-width: 861px) and (max-height: 900px) {
+  .page { padding-top: 16px; padding-bottom: 16px; }
+  .page .head { align-items: center; margin-bottom: 12px; }
+  .page .head h1 { font-size: 26px; }
+  .mailbox { height: calc(100dvh - 162px); min-height: 480px; }
+  .listTop { padding: 8px; gap: 8px; }
+  .subject { font-size: 21px; }
+  .readerHead { gap: 4px 12px; }
+  .thread { padding-top: 10px; gap: 8px; }
+  .collapsed { padding-block: 5px; }
+  .mail { padding: 12px 16px 14px; }
+  .body { margin-top: 8px; }
+  .body[data-dir="received"] { --lh: 27px; font-size: 16px; }
+  .compose { margin-top: 8px; }
+  .editor { min-height: 150px; padding-block: 6px; }
+}
+@media (min-width: 861px) { .folder { font-stretch: 88%; letter-spacing: -.02em; } }
+@media (max-width: 860px) { .folders { flex-wrap: wrap; } }

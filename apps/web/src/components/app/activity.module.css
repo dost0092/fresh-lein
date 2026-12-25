@@ -1,5 +1,5 @@
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
-.rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); overflow: auto; max-height: 640px; scrollbar-width: thin; }
+.rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg-2); overflow: auto; max-height: 640px; scrollbar-width: thin; }
 .side { min-width: 0; scroll-margin-top: 72px; }
 .rows li { animation: in .45s var(--ease-out) backwards; }
 .rows li:nth-child(2) { animation-delay: .07s; } .rows li:nth-child(3) { animation-delay: .14s; } .rows li:nth-child(n+4) { animation-delay: .21s; }
@@ -13,7 +13,7 @@
 .who small { font-size: 14px; color: var(--muted); }
 .who b, .who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lock { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-3); color: var(--muted); }
-.mail { min-width: 0; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--bg-2); overflow: hidden; box-shadow: var(--shadow); animation: in .45s var(--ease-out) backwards; }
+.mail { min-width: 0; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg-2); overflow: hidden; box-shadow: var(--shadow); animation: in .45s var(--ease-out) backwards; }
 .mailHead { display: flex; align-items: center; gap: 6px; margin: 0; padding: 11px 18px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 14px; color: var(--muted); }
 .mailHead > :global(.icon) { color: var(--signal); }
 .mailHead b { font-weight: 500; color: var(--fg); }

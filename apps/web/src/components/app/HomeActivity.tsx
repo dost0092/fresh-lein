@@ -8,7 +8,7 @@ import h from "./home.module.css";
 
 const day = (iso: string, weekday?: "short") => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday, month: "short", day: "numeric" });
 const SERIES: Series[] = [
-  { key: "sent", label: "Emails sent", color: "var(--series-1)" },
+  { key: "sent", label: "Emails sent", color: "var(--series-2)" },
   { key: "replies", label: "Replies", color: "var(--fg)", area: false },
 ];
 

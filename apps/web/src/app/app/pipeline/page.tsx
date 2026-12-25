@@ -68,7 +68,9 @@ export default function PipelinePage() {
     const recent = Date.parse(b.receivedAt) - Date.parse(a.receivedAt);
     return order === "recent" ? recent : -recent;
   }) }))
-    .filter((g) => g.list.length && (!only || g.st === only));
+    .filter((g) => g.list.length && (!only || g.st === only))
+    // Stages with someone waiting on an answer come first.
+    .sort((a, b) => Number(b.list.some(needsAnswer)) - Number(a.list.some(needsAnswer)));
 
   const stages: Stage[] = ["replied", "interested", "call", "diligence", "won", "passed"];
   const counts = new Map<Stage, number>();

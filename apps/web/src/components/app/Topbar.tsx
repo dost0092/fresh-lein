@@ -40,23 +40,23 @@ function Setup() {
     document.addEventListener("pointerdown", down); document.addEventListener("keydown", key);
     return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key); };
   }, [open]);
-  if (!setup.ready) return null;
   const { steps, done } = setup;
-  const all = done === steps.length;
+  // Once everything is done there is nothing left to say here.
+  if (!setup.ready || done === steps.length) return null;
   const next = steps.find((t) => !t.done);
   return (
     <div className={s.setup} ref={wrap} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <button className={s.chip} aria-expanded={open} aria-haspopup="dialog" aria-controls="setup-checklist" onClick={() => setOpen(!open)}>
         <Ring value={done / steps.length} />
-        <span className={all ? s.ok : s.warnText}>{all ? "Setup complete" : `Setup ${done}/${steps.length}`}</span>
-        {!all && <span className={s.chipSub}>{next?.title}</span>}
+        <span className={s.warnText}>{`Setup ${done}/${steps.length}`}</span>
+        <span className={s.chipSub}>{next?.title}</span>
       </button>
       <div className={s.pop} id="setup-checklist" role="dialog" aria-label="Setup" data-open={open} inert={!open}>
         <div className={s.popHead}>
           <div className={s.bigRing}><Ring value={done / steps.length} /><b className="num">{Math.round((done / steps.length) * 100)}%</b></div>
           <div>
-            <p className={s.popTitle}>{all ? "You're fully set up" : "On the way to your first reply"}</p>
-            <p className={s.popSub}>{all ? "Campaigns run by themselves. Replies come in sorted." : "A few steps, then you say go."}</p>
+            <p className={s.popTitle}>On the way to your first reply</p>
+            <p className={s.popSub}>A few steps, then you say go.</p>
           </div>
         </div>
         <ol className={s.steps}>

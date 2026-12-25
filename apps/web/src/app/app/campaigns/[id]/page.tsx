@@ -31,10 +31,10 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0
 type SendLine = { state: string; tone: "ok" | "wait" | "stop"; text: string; sendingNow: boolean };
 
 /** One sentence on whether this campaign is sending right now, and why not when it isn't. */
-function SendingNow({ id }: { id: string }) {
+function SendingNow({ id, fallback }: { id: string; fallback: React.ReactNode }) {
   const line = useSourced<SendLine | null>(`/api/campaigns/${id}/status`);
   const d = line.data;
-  if (!d) return null;
+  if (!d) return <div className={s.sendLine}>{fallback}</div>;
   return (
     <p className={s.sendLine} data-tone={d.tone} role="status">
       <i aria-hidden />{d.text}
@@ -155,10 +155,9 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
               try { await navigator.clipboard.writeText(id); setNote("Campaign ID copied."); }
               catch { setNote("Unable to copy. Select the campaign ID manually."); }
             }}><span>{id}</span><Icon name="copy" size="xs" /></button>}
-            <SendingNow key={`${id}-${c.status}-${c.autopilot}`} id={id} />
+            <SendingNow key={`${id}-${c.status}-${c.autopilot}`} id={id} fallback={<StatusBadge automatic={c.autopilot} status={c.status} />} />
           </div>
           <div className={s.actions}>
-            <StatusBadge automatic={c.autopilot} status={c.status} />
             <label className="btn btn-ghost btn-sm" style={{ gap: 8 }} title="Autopilot approves new people and keeps sending at your daily pace">
               <input type="checkbox" checked={c.autopilot === true} disabled={busy} onChange={(e) => setAutopilot(e.target.checked)} /> Autopilot
             </label>
@@ -167,7 +166,6 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
                 {c.status === "paused" ? <><Icon name="play" size="sm" /> Resume</> : <><Icon name="pause" size="sm" /> Pause</>}
               </button>
             )}
-            <Link href="/app/report" className="btn btn-ghost btn-sm"><Icon name="file" size="sm" /> Account report</Link>
             <button className="btn btn-quiet btn-sm" onClick={archive} disabled={busy} aria-live="polite">
               <Icon name="archive" size="sm" />{confirmArchive ? "Click again to archive" : "Archive"}
             </button>
