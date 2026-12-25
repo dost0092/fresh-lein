@@ -65,7 +65,7 @@
 .switch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding-top: 16px; border-top: 1px solid var(--line); cursor: pointer; }
 .switch b { font-size: 15px; font-weight: 550; } .switch small { display: block; margin-top: 2px; }
 .switch input { appearance: none; position: relative; width: 42px; height: 24px; margin: 0; border-radius: var(--c-r); background: var(--line-3); cursor: pointer; transition: background-color .15s; }
-.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); transition: transform .15s; }
 .switch input:checked { background: var(--signal); } .switch input:checked::after { transform: translateX(18px); background: var(--signal-ink); }
 .go { display: grid; gap: 10px; }
 .go p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }

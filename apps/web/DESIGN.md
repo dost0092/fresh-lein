@@ -1,6 +1,6 @@
 # FreshLien design
 
-Direction: a street of doors. Every buyer is behind one, FreshLien finds the right door, and it opens. On the public site that means real photographed doors at one scale on one pavement, white by day and dark by night. Inside the app you are in the post office behind the street, printed in black on white: white paper, black ink, a black sorting frame and sidebar. The app has no hue except yellow for what waits for you, and red for a real error. The photographs on the stamps are its only pictures. The product is the email a person reads before it goes out, so that email is always shown. Tokens live in `src/app/globals.css` (shared) and `src/app/console.css` (app sizes and colours). This file says how to use them.
+Direction: a street of doors. Every buyer is behind one, FreshLien finds the right door, and it opens. On the public site that means real photographed doors at one scale on one pavement, white by day and dark by night. Inside the app you are in the post office behind the street, printed in black on white. Light is fully white and dark is fully black, sidebar and sorting frame included. The app has no hue at all, yellow included: solid ink (black, or white in dark) marks what waits for you and what is selected. Red is only a real error. Photographs and logos keep their colours. The photographs on the stamps are its only pictures. The product is the email a person reads before it goes out, so that email is always shown. Tokens live in `src/app/globals.css` (shared) and `src/app/console.css` (app sizes and colours). This file says how to use them.
 
 ## Colour
 | Token | Meaning |
@@ -10,7 +10,7 @@ Direction: a street of doors. Every buyer is behind one, FreshLien finds the rig
 | `--fg` / `--bg` | Ink and ground. An ink fill is the main action. |
 | `--signal` | FreshLien blue on the public site: links, focus, charts. In the app it is black (white in dark). |
 | `--blue` | The same blue for large areas with white text (sign-in). Same in both themes. |
-| `--rail` `--frame` `--hole` `--plate` | App only, set in `console.css`. The black sidebar, the sorting frame, its pigeonholes and their name plates. |
+| `--rail` `--frame` `--hole` `--plate` | App only, set in `console.css`. The sidebar, the sorting frame, its pigeonholes and their name plates. |
 | `--edge` | App only. The ink line around a sheet of paper: letters, lists, the inbox. |
 | `--post` | App only. The ink of a postmark or a ledger rule: black, white in dark. |
 | `--ok` `--warn` `--danger` | Status only, always beside a word. |
@@ -26,7 +26,7 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `landing/Welcome`: the last section is the yellow room behind the door.
 - Rejected by the owner, do not bring back: a map of coloured tiles, a blue frame, a sky with paper planes, stock photographs with invented replies, floating cards, a centred headline over a screenshot, an empty centred headline.
 - `scan/Scan`: three steps and no more, each one a door on a pavement (`scan/Steps`): Your business, Who buys, First email. A door is shut while it waits, ajar with a live line beside it while it works, and open when it is done, with what was found standing in it (your logo, matching companies' logos, a letter). The doors are also the way back between steps, and the page moves on by itself until someone picks one. One step shows at a time, on the page itself, as plain rows. The email is the only thing with a surface, and it is written in front of you once. Show only what really happened: no invented quotes, timers or "spots left". The same component runs in the app from New campaign.
-- `doors/Doorway`: the one door part, used everywhere. Closed it is a photograph; open it swings back on a yellow room. Yellow behind a door always means "someone said yes" or "you chose this". `lib/doorArt.ts` says which door belongs to which goal; keep them the same on every page.
+- `doors/Doorway`: the one door part, used everywhere. Closed it is a photograph; open it swings back on a yellow room (grey inside the app, `--doorlight`). Yellow behind a door always means "someone said yes" or "you chose this". `lib/doorArt.ts` says which door belongs to which goal; keep them the same on every page.
 - `landing/Journey`: a street that follows the scroll, from your website to a booked call. Four steps.
 - `landing/Trusted`: the moving strip under the street. Customer logos when `customers` in `lib/proof.ts` has entries; until then, the founder's own client history: a small grey landmark (`landing/Landmark`) and one line of text for each region, as quiet as a logo row. The owner rejected blue plates and large coloured icons with big numbers. Never show firms that are not customers.
 - `landing/DealRoomIntro`: the Data Room is a door you can shut.
@@ -35,17 +35,17 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `Booking` on `/book`: one frame, three panes. The knocker and the promise on the left, the month in the middle, times on the right; the form then takes the last two. Yellow only on Next and Book.
 - `auth/AuthShell`: the door opens when the email address is complete.
 - `.btn-primary`: main action. `.btn-ask`: approves or sends. One of each per view at most.
-- `components/post/Post`: inside the app a campaign is a letter. `Stamp`, `Postmark` and `Envelope`; `GOAL_POST` gives each kind of person its stamp and paper colour. Coloured paper is for the public site; in the app `--letter` makes every envelope white. Paper is never yellow. Doors belong to the public site and the scan; stamps and envelopes to campaigns.
+- `components/post/Post`: inside the app a campaign is a letter. `Stamp`, `Postmark` and `Envelope`; `GOAL_POST` gives each kind of person its stamp and paper colour. Coloured paper is for the public site; in the app `--letter` makes every envelope white, or black with white lines in dark. Paper is never yellow. Doors belong to the public site and the scan; stamps and envelopes to campaigns.
 - `components/GoalPicker`: six stamps in a row, each with its name under it.
-- `app/Compose` and `app/new`: one question a screen (Who, What you offer, Read and send) beside an envelope that fills in as you answer. One yellow button, at the end.
+- `app/Compose` and `app/new`: one question a screen (Who, What you offer, Read and send) beside an envelope that fills in as you answer. One solid button, at the end (`--ask` is black in the app, white in dark).
 - `app/WarmUp`: a sent campaign before its first email. The envelope is postmarked with the real time it arrived; steps move only on the campaign’s real status, and past the hour it says it is taking longer.
-- `app/SortingFrame`: the app's signature. One arched pigeonhole for each place a letter can be, with a stack that shows how full it is. The top letter is yellow only where someone waits for you. Used on Autopilot (what needs you, then every stage) and on Pipeline (the stage filter). Every number is real; do not use it for anything that is not letters.
-- `app/Counter`: the letter in front of you on ruled paper, with its stamp and, once it has travelled, a black postmark with the real time. The rest wait as white envelopes.
+- `app/SortingFrame`: the app's signature. One arched pigeonhole for each place a letter can be, with a stack that shows how full it is. The top letter is solid ink only where someone waits for you. Used on Autopilot (what needs you, then every stage) and on Pipeline (the stage filter). Every number is real; do not use it for anything that is not letters.
+- `app/Counter`: the letter in front of you on ruled paper, with its stamp and, once it has travelled, a postmark with the real time. The rest wait as plain envelopes.
 - `app/Counter` `StampSheet`: today's sending limit as a sheet of stamps. Used ones are cancelled. Past 60 a day one stamp stands for several emails, and it says so.
 - `app/ReviewPanel`: approving a campaign. The postmark strikes the stamp only after the server says yes, then the letter leaves.
 - `app/Engine` `Round`: steps on one line. Solid while we work, broken while we wait, solid again where it comes to you.
-- Tables are ruled like a ledger (`console.css`): a double black line under the headings, one beside the names. `data-plain` turns it off, as in the PDF report.
-- Status is a dot, never a hue: filled is running, yellow waits for you, hollow is quiet.
+- Tables are ruled like a ledger (`console.css`): a double line under the headings, one beside the names. `data-plain` turns it off, as in the PDF report.
+- Status is a dot, never a hue: filled is running, a ringed dot waits for you, hollow is quiet.
 - Rejected by the owner for the app: green walls, coloured envelopes, red ink.
 - Names of pages and stages stay plain (Inbox, Pipeline, Needs reply). The post office is in how it looks, not in new words to learn.
 - `components/app/GoalMark`: a campaign’s stamp, the same on every page. Faded when the campaign is off.
