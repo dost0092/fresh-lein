@@ -2,8 +2,8 @@
 
 import { Select } from "@/components/ui/Select";
 import { RefreshCw, ListFilter, ChevronRight, Check } from "lucide-react";
-import { Counter, StampSheet, type Letter } from "@/components/app/Counter";
-import { SortingFrame, type Hole } from "@/components/app/SortingFrame";
+import { DoorLetter, Pile, StampSheet, type Letter } from "@/components/app/Counter";
+import { DoorRow, type House } from "@/components/app/DoorRow";
 
 import { WatchButton } from "@/components/Walkthrough";
 import { Glide } from "@/components/ui/Glide";
@@ -15,7 +15,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, useSourced } from "@/components/app/ui";
-import { Blank, Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
+import { Blank, Notice, Panel, Section, Sheet, sheet, WaitingRows } from "@/components/app/Sheet";
 import { refreshAccount, useAccount, useHomeShape } from "@/components/app/useAccount";
 import { useJourney, type JourneyStep } from "@/components/app/useJourney";
 import { Skeleton, useToast } from "@/components/ui/kit";
@@ -24,6 +24,7 @@ import { kindOf, stageNames, stageOf, type Kind } from "@/lib/stages";
 import { workspaceFetch } from "@/lib/sampleClient";
 import { SETUP_PROMISE, dueWord, overdue } from "@/lib/setup";
 import type { Campaign, Reply } from "@/lib/types";
+import type { DoorName } from "@/lib/doorArt";
 import h from "@/components/app/home.module.css";
 
 const STOP_COPY: Record<string, string> = { out_of_emails: "Paused: out of emails" };
@@ -115,13 +116,12 @@ function CampaignList({ list, reload }: { list: Campaign[]; reload: () => void }
   </>;
 }
 
-type Place = "approve" | "answer" | "sent" | "replies" | "interested" | "call" | "demo" | "won";
-const PLACES: [Place, string][] = [["approve", "To approve"], ["answer", "Needs reply"], ["sent", "Emails sent"], ["replies", "All replies"], ["interested", "Interested, no call yet"], ["call", "Call booked"], ["demo", "Demo"], ["won", "Won"]];
-/** What an empty pigeonhole says. */
-const EMPTY: Record<Exclude<Place, "sent">, [string, string]> = {
+type Place = "approve" | "answer" | "interested" | "call" | "demo" | "won";
+const PLACES: [Place, string, DoorName][] = [["approve", "To approve", "pink"], ["answer", "Needs reply", "navy"], ["interested", "Interested, no call yet", "signal"], ["call", "Call booked", "lagoon"], ["demo", "Demo", "teal"], ["won", "Won", "ruby"]];
+/** What an empty room says. */
+const EMPTY: Record<Place, [string, string]> = {
   approve: ["Nothing to approve", "New campaigns wait here until you’ve read the emails and said yes."],
   answer: ["Every reply is answered", "The next person who writes back lands here."],
-  replies: ["No replies yet", "The first one lands here. It usually takes a few days of sending."],
   interested: ["Nobody here yet", "People who want to hear more are sorted into this one."],
   call: ["No calls booked yet", "Move someone here from the inbox once a call is on the calendar."],
   demo: ["Nobody here yet", "Demos, viewings and due diligence go here."],
@@ -171,18 +171,21 @@ function Home() {
   const at = (stage: string) => conversations.filter((r) => stageOf(r) === stage);
   const piles: Record<Place, Letter[]> = {
     approve: reviews.map((c) => ({ id: c.id, campaign: c, goal: c.goal })),
-    answer: asLetters(unanswered), sent: [], replies: asLetters(conversations),
+    answer: asLetters(unanswered),
     interested: asLetters(at("interested")), call: asLetters(at("call")), demo: asLetters(at("diligence")), won: asLetters(at("won")),
   };
   const reading = checking || (replies.loading && !replies.data);
-  const count = (place: Place) => reading ? null : place === "sent" ? (missing ? undefined : sent)
-    : place === "approve" ? (campaigns.error ? undefined : reviews.length) : replies.error ? undefined : piles[place].length;
+  const count = (place: Place) => reading ? null : place === "approve" ? (campaigns.error ? undefined : reviews.length) : replies.error ? undefined : piles[place].length;
   const kinds: Kind[] = [...new Set(conversations.map((r) => kindOf(goalOf(r.campaignId), project?.vertical)))];
   if (!kinds.length) kinds.push(kindOf(project?.goal, project?.vertical));
-  const holes: Hole<Place>[] = PLACES.map(([id, label]) => ({ id, label: id === "demo" ? stageNames("diligence", kinds) : id === "won" ? stageNames("won", kinds) : label, n: count(id), waiting: id === "approve" || id === "answer" }));
+  const houses: House<Place>[] = PLACES.map(([id, label, door]) => ({ id, door, label: id === "demo" ? stageNames("diligence", kinds) : id === "won" ? stageNames("won", kinds) : label, n: count(id), waiting: id === "approve" || id === "answer" ? count(id) ?? 0 : 0 }));
   const [chosen, setChosen] = useState<Place>();
-  useEffect(() => setChosen(undefined), [project?.id]);
-  const place = chosen ?? (reviews.length ? "approve" : unanswered.length ? "answer" : conversations.length ? "replies" : "sent");
+  const [picked, setPicked] = useState("");
+  useEffect(() => { setChosen(undefined); setPicked(""); }, [project?.id]);
+  const place = chosen ?? (reviews.length ? "approve" : unanswered.length ? "answer" : at("interested").length ? "interested" : at("call").length ? "call" : "approve");
+  const letters = piles[place];
+  const now = letters.find((l) => l.id === picked) ?? letters[0];
+  const broken = place === "approve" ? campaigns.error : replies.error;
   const needs = [reviews.length && `${reviews.length} ${reviews.length === 1 ? "campaign" : "campaigns"} to approve`, unanswered.length && `${unanswered.length} ${unanswered.length === 1 ? "reply" : "replies"} to answer`].filter(Boolean).join(" and ");
   const shape = useHomeShape();
   const expectWork = shape !== "new";
@@ -197,9 +200,12 @@ function Home() {
   return (
     <Sheet
       width="wide"
-      title={fresh ? "Start your first campaign" : "Today’s post"}
+      title={fresh ? "Start your first campaign" : <span className={h.headline}>{reading ? "Today" : campaigns.error || replies.error ? "Today" : needs ? `${needs}.` : "Nothing needs you right now."}</span>}
       sub={fresh ? (account.ready.sending ? "Give us a website or a brief. You check the audience and the first email before anything sends." : `Drop in your website. We find who to email, write to them and start ${SETUP_PROMISE}.`)
-        : reading || campaigns.error || replies.error ? "\u00a0" : needs ? `${needs}.` : "Nothing needs you right now."}
+        : reading ? "\u00a0" : <>
+          {!missing && <><Link className="link" href="/app/campaigns">{sent.toLocaleString()} {sent === 1 ? "email" : "emails"} sent</Link>, </>}
+          <Link className="link" href="/app/inbox">{replies.error ? "Open inbox" : `${conversations.length.toLocaleString()} ${conversations.length === 1 ? "reply" : "replies"}`}</Link>
+        </>}
       actions={<>
         <WatchButton className="btn btn-ghost btn-sm"><Icon name="play" size="sm" />How it works</WatchButton>
       </>}>
@@ -225,18 +231,22 @@ function Home() {
       </Notice>}
 
       {hasWork && <>
-        <SortingFrame label="Where your letters are" holes={holes} value={chosen ?? (reading ? undefined : place)} onPick={setChosen} />
+        <DoorRow label="Where your letters are" houses={houses} value={place} onPick={(id) => { setChosen(id); setPicked(""); }}>
+          {reading ? <div className={h.room}><Skeleton w="46%" h={24} /><Skeleton w="90%" h={13} /><Skeleton w="82%" h={13} /><Skeleton w="60%" h={13} /></div>
+            : broken ? <div className={h.room}><b>This couldn’t load</b><button type="button" className="btn btn-ghost btn-sm" onClick={() => { campaigns.reload(); replies.reload(); }}>Try again</button></div>
+            : now ? <DoorLetter letter={now} />
+            : <div className={h.room}><b>{EMPTY[place][0]}</b><p>{EMPTY[place][1]}</p></div>}
+        </DoorRow>
         <div className={h.desk}>
           <div className={h.front}>
-            {reading ? <div className={h.blankLetter}><Skeleton w="46%" h={28} /><Skeleton w="90%" h={14} /><Skeleton w="82%" h={14} /><Skeleton w="60%" h={14} /></div>
-              : (place === "approve" || place === "sent" ? campaigns.error : replies.error) ? <Notice tone="warn" action={<button type="button" className="btn btn-ghost btn-xs" onClick={() => { campaigns.reload(); replies.reload(); }}>Try again</button>}>This pile couldn’t load.</Notice>
-              : place === "sent" ? <Section title="What’s going out" more={{ href: "/app/campaigns", label: "All campaigns" }}><Panel>
-                  {list.length ? <CampaignList key={project?.id} list={list} reload={campaigns.reload} />
-                    : <Blank icon="campaign" title="No campaigns in this project" actions={<Link href="/app/new" className="btn btn-outline btn-sm">New campaign</Link>} />}
-                </Panel></Section>
-              : piles[place].length ? <Counter key={place} letters={piles[place]} title={place === "approve" ? "Also waiting for you" : "Next in the pile"}
-                  more={place === "approve" ? { href: "/app/campaigns", label: "All campaigns" } : place === "answer" || place === "replies" ? { href: "/app/inbox", label: "Open inbox" } : { href: "/app/pipeline", label: "Open pipeline" }} />
-              : <div className={h.emptyHole}><b>{EMPTY[place][0]}</b><p>{EMPTY[place][1]}</p></div>}
+            {!reading && !broken && <Pile letters={letters} now={now?.id} title={place === "approve" ? "Also waiting for you" : "Next in the pile"} onPick={setPicked}
+              more={place === "approve" ? { href: "/app/campaigns", label: "All campaigns" } : place === "answer" ? { href: "/app/inbox", label: "Open inbox" } : { href: "/app/pipeline", label: "Open pipeline" }} />}
+            <Section title="What’s going out" more={{ href: "/app/campaigns", label: "All campaigns" }}><Panel>
+              {checking ? <WaitingRows label="Loading campaigns" />
+                : campaigns.error ? <Notice tone="warn" action={<button type="button" className="btn btn-ghost btn-xs" onClick={campaigns.reload}>Try again</button>}>Campaigns couldn’t load.</Notice>
+                : list.length ? <CampaignList key={project?.id} list={list} reload={campaigns.reload} />
+                : <Blank icon="campaign" title="No campaigns in this project" actions={<Link href="/app/new" className="btn btn-outline btn-sm">New campaign</Link>} />}
+            </Panel></Section>
           </div>
           {!checking && !campaigns.error && <StampSheet campaigns={campaigns.data ?? []} />}
         </div>

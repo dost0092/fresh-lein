@@ -1,0 +1,43 @@
+/* The homepage street inside the app: the same doors on the same pavement. The room behind an open door is ink, not yellow. */
+.street { position: relative; margin-inline: calc(-1 * var(--gutter)); container-type: inline-size; }
+.row { --h: clamp(250px, min(43svh, 27.4cqw), 400px); --floor: 74px; --open: 340px; }
+.street[data-small] .row { --h: clamp(170px, min(27svh, 18cqw), 230px); --open: 236px; }
+.row { display: flex; gap: clamp(10px, 1.2vw, 18px); padding: 26px var(--gutter) 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; }
+.row::-webkit-scrollbar { display: none; }
+.house { flex: 0 0 calc(var(--h) * var(--ratio)); min-width: 0; transition: flex .7s cubic-bezier(.16, 1, .3, 1); }
+.house[data-open] { flex: 1 0 var(--open); }
+.way { position: relative; height: var(--h); perspective: 1500px; }
+.light { position: absolute; inset: 0; background: var(--room-ink); opacity: 0; transition: opacity .2s .35s; }
+.house[data-open] .light { opacity: 1; transition-delay: 0s; }
+.house[data-arch] .light { border-radius: 60px 60px 0 0; }
+.light::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: calc(var(--floor) + 1px); background: inherit; clip-path: polygon(0 0, 100% 0, 104% 100%, 28px 100%); }
+
+.leaf { position: absolute; inset: 0 auto 0 0; width: calc(var(--h) * var(--ratio)); padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 0 50%; transition: transform .9s cubic-bezier(.16, 1, .3, 1), filter .3s; }
+.leaf img { display: block; width: 100%; height: 100%; }
+.leaf:focus-visible { outline-offset: 3px !important; }
+.house[data-open] .leaf { transform: rotateY(-62deg); filter: brightness(.82); }
+@media (hover: hover) {
+  .house:not([data-open]) .leaf:hover { transform: rotateY(-13deg); }
+  .house:not([data-open]):has(.leaf:hover) .light { opacity: 1; transition-delay: 0s; }
+  .house:not([data-open]) .light::after { opacity: 0; }
+}
+
+.inside { position: absolute; inset: 0 0 0 auto; width: calc(100% - var(--h) * var(--ratio) * .5); padding: 20px 20px 10px 14px; color: var(--room-text); animation: read .4s .2s backwards; }
+.street[data-small] .inside { padding-left: 14px; display: grid; align-content: center; gap: 12px; padding-block: 12px; font-size: 16px; line-height: 1.4; }
+.street[data-small] .inside > * { margin: 0; justify-self: start; }
+.street[data-small] .inside b { display: block; font-size: 22px; font-weight: 640; font-stretch: 110%; letter-spacing: -.03em; line-height: 1.15; }
+@keyframes read { from { opacity: 0; transform: translateX(-8px); } }
+
+.name { position: relative; display: grid; align-content: start; justify-items: start; height: var(--floor); margin: 0; padding-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--fg); }
+.name b { font-size: 24px; font-weight: 650; font-stretch: 110%; letter-spacing: -.03em; line-height: 1.15; }
+.name b[data-late] { font-size: 15px; letter-spacing: 0; line-height: 1.84; }
+.house[data-open] .name { padding-left: calc(var(--h) * var(--ratio) * .5 + 14px); color: var(--room-text); }
+.wait { width: 30px; height: 20px; margin: 4px 0; }
+
+:root[data-theme="dark"] .house:not([data-open]) .leaf { filter: brightness(.72) saturate(.94); }
+:root[data-theme="dark"] .house:not([data-open]) .leaf:hover { filter: brightness(.95); }
+@media (max-width: 760px) {
+  .row { --h: 330px; --open: min(300px, 78vw); }
+  .street[data-small] .row { --h: 190px; --open: 230px; }
+}
+@media (prefers-reduced-motion: reduce) { .house, .light, .leaf { transition: none; } .inside { animation: none; } }

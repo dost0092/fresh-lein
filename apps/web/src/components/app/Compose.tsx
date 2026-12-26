@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { Notice } from "@/components/app/Sheet";
-import { Envelope, GOAL_POST, Stamp } from "@/components/post/Post";
+import { Doorway } from "@/components/doors/Doorway";
+import { Envelope, GOAL_POST } from "@/components/post/Post";
+import { GOAL_DOOR } from "@/lib/doorArt";
 import { goalIds, goals, type OutreachGoal } from "@/lib/outreach";
 import { PRICE_PER_EMAIL } from "@/lib/plans";
 import { SETUP_PROMISE } from "@/lib/setup";
@@ -24,13 +26,13 @@ export function ComposeSteps({ at, onGo, disabled }: { at: 0 | 1 | 2 | 3; onGo?:
   );
 }
 
-/** Six kinds of people, six stamps. The one you pick goes on the envelope. */
-export function StampPicker({ value, onPick }: { value: OutreachGoal | null; onPick: (goal: OutreachGoal) => void }) {
+/** Six kinds of people, six doors. The one you pick opens. */
+export function DoorPicker({ value, onPick }: { value: OutreachGoal | null; onPick: (goal: OutreachGoal) => void }) {
   return (
-    <div className={s.stamps} role="group" aria-label="Who should hear from you?">
+    <div className={s.doors} role="group" aria-label="Who should hear from you?">
       {goalIds.map(id => (
         <button key={id} type="button" aria-pressed={value === id} onClick={() => onPick(id)}>
-          <Stamp name={GOAL_POST[id].stamp} />
+          <span className={s.step}><Doorway door={GOAL_DOOR[id]} open={value === id} className={s.door} /></span>
           <span><b>{goals[id].label}</b><small>{goals[id].hint}</small></span>
         </button>
       ))}

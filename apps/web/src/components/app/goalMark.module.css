@@ -1,2 +1,4 @@
-.mark { --w: 34px; flex: none; display: grid; place-items: center; width: 34px; }
-.mark[data-off] { opacity: .55; filter: grayscale(.8); }
+/* A door standing on its own bit of pavement. */
+.mark { --h: 42px; flex: none; display: grid; justify-items: center; align-items: end; width: 34px; height: calc(var(--h) + 4px); padding-bottom: 4px; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% 4px no-repeat; }
+.mark img { display: block; width: auto; height: var(--h); }
+.mark[data-off] { opacity: .5; filter: grayscale(.9); }

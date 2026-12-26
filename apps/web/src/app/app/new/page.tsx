@@ -15,7 +15,7 @@ import { useProfile } from "@/components/app/useProfile";
 import { Notice, Panel, Section, Sheet, sheet } from "@/components/app/Sheet";
 import { productDomain } from "@/lib/productDomain";
 import { Flag, Person as PersonMark } from "@/components/ui/Identity";
-import { ComposeSteps, StampPicker } from "@/components/app/Compose";
+import { ComposeSteps, DoorPicker } from "@/components/app/Compose";
 import { BLANK_POST, Envelope, GOAL_POST } from "@/components/post/Post";
 import c from "@/components/app/compose.module.css";
 import { BriefFacts } from "@/components/app/BriefFacts";
@@ -457,7 +457,7 @@ function NewCampaign() {
       <div className={c.desk} data-step={ask}>
         {ask === "who" ? <section className={c.ask} key="who">
           <h2>Who should hear from you?</h2>
-          <StampPicker value={picked ? intent : null} onPick={(goal) => { setPicked(true); chooseGoal(goal); setAsk("what"); window.scrollTo({ top: 0 }); }} />
+          <DoorPicker value={picked ? intent : null} onPick={(goal) => { setPicked(true); chooseGoal(goal); setAsk("what"); window.scrollTo({ top: 0 }); }} />
         </section> : <form className={c.ask} key="what" onSubmit={build}>
           <h2>{QUESTION[intent]}</h2>
           <p>{intent === "customers" ? "Give us your website. We read it and tell you who’s likely to buy." : "Your website, a sentence, or both. Plain words are fine."}</p>
@@ -550,7 +550,7 @@ function Waiting() {
     <Sheet title="New campaign" actions={<span className="btn btn-ghost btn-sm" style={{ visibility: "hidden" }}>Tutorial</span>}>
       <ComposeSteps at={0} />
       <div className={c.desk} data-step="who" inert aria-busy="true">
-        <div className={c.ask}><h2>Who should hear from you?</h2><StampPicker value={null} onPick={() => {}} /></div>
+        <div className={c.ask}><h2>Who should hear from you?</h2><DoorPicker value={null} onPick={() => {}} /></div>
         <aside><Envelope look={BLANK_POST} /></aside>
       </div>
     </Sheet>

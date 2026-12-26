@@ -1,10 +1,13 @@
-.fit { container-type: inline-size; margin-inline: -8px; }
-.row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.row button { --w: min(74px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 9px; min-width: 0; padding: 10px 6px; border: 0; border-radius: var(--c-r); background: none; color: var(--fg-2); font: inherit; cursor: pointer; }
-.row button > :first-child { transition: transform .2s var(--ease-out); }
-.row button:hover > :first-child, .row button[aria-pressed="true"] > :first-child { transform: rotate(-4deg); }
-.row button[aria-pressed="true"] { background: var(--picked, var(--signal-soft)); color: var(--fg); }
-.row b { font-size: 14px; font-weight: 550; line-height: 1.2; text-align: center; }
-.row button[aria-pressed="true"] b { font-weight: 650; }
-/* Three across wherever six would squeeze the names. */
-@container (max-width: 520px) { .row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fit { container-type: inline-size; }
+.row { --h: 150px; --floor: 46px; --spill: 46px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-top: 12px; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; }
+.row button { display: grid; grid-template-rows: var(--h) var(--floor); justify-items: center; min-width: 0; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; }
+.door { --room: calc(var(--h) * var(--ratio)); }
+.row button:not([aria-pressed="true"]):hover .door > span:last-child { transform: rotateY(-22deg); }
+.row button:not([aria-pressed="true"]):hover .door > span:first-child { opacity: 1; transition-delay: 0s; }
+.row button:not([aria-pressed="true"]) .door > span:first-child::after { opacity: 0; }
+.row b { position: relative; align-self: center; padding-inline: 2px; font-size: 14px; font-weight: 600; font-stretch: 92%; line-height: 1.15; text-align: center; }
+.row button[aria-pressed="true"] b { color: var(--room-text); }
+/* Three across, on two pavements, wherever six would squeeze the names. */
+@container (max-width: 440px) { .row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat, linear-gradient(var(--pave), var(--pave)) 0 calc(12px + var(--h)) / 100% var(--floor) no-repeat; } }
+.door > span:first-child::after { clip-path: none; top: calc(100% - 1px); }
+@container (min-width: 800px) { .row { --h: clamp(200px, 32svh, 290px); --floor: 60px; --spill: 60px; } .row b { font-size: 17px; font-stretch: 100%; } }
