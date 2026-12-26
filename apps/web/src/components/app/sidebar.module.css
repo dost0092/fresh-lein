@@ -121,7 +121,7 @@
 }
 
 .side .link, .side .newBtn { border-radius:var(--r-sm); }
-.side .linkOn, .side .linkOn:hover { background:var(--plate-on); color:var(--plate-on-ink); }
+.side .linkOn, .side .linkOn:hover { background:var(--fg); color:var(--bg); }
 .side .linkOn > :global(.icon) { color:inherit; }
 .side .group { font-size:14px; font-weight:500; }
 .side .newBtn { box-shadow:none; }

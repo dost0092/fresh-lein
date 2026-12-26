@@ -5,7 +5,7 @@
 
 .roomHead { display: flex; align-items: center; gap: 14px; padding: 4px 0 18px; flex-wrap: wrap; }
 .roomDoor { --h: 60px; --room: 44px; }
-.roomHead h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.03em; }
+.roomHead h1 { margin: 0; font-size: clamp(28px, 3vw, 44px); font-weight: 660; font-stretch: 110%; letter-spacing: -.04em; line-height: 1.04; }
 .roomHead p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 .headActions { margin-left: auto; display: flex; gap: 8px; }
 
@@ -27,7 +27,7 @@
 .contents { position: relative; }
 .contents[data-drag]::after { content: "Drop to upload"; position: absolute; inset: 40px 0 0; display: grid; place-items: center; border: 2px dashed var(--signal); border-radius: 8px; background: color-mix(in srgb, var(--signal) 8%, var(--bg)); color: var(--signal); font-weight: 600; z-index: 5; }
 .panes { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
-.folders { border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); overflow: hidden; }
+.folders { border: 0; border-top: 2px solid var(--edge); border-bottom: 1px solid var(--line-2); border-radius: 0; background: none; overflow: hidden; }
 .foldersHead { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px; border-bottom: 1px solid var(--line); }
 .foldersHead h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
 .foldersHead span { font-size: 12px; color: var(--muted); }

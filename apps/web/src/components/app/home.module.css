@@ -105,15 +105,18 @@
 
 /* The counter on the left, today's stamps on the right. */
 .desk { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(270px, 1fr); gap: 36px 44px; align-items: start; }
-.front { min-width: 0; }
-.blankLetter { display: grid; align-content: start; gap: 18px; min-height: 340px; padding: 34px; background: var(--bg-2); border: 1px solid var(--edge); border-radius: 2px; }
-.emptyHole { padding: 34px; min-height: 200px; border: 1px dashed var(--line-3); border-radius: 2px; }
-.emptyHole b { font-size: 24px; font-weight: 640; font-stretch: 110%; letter-spacing: -.03em; }
-.emptyHole p { margin: 8px 0 0; max-width: 46ch; font-size: 16px; line-height: 1.5; color: var(--fg-2); }
+.front { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; min-width: 0; }
+.headline { display: block; max-width: 15em; color: var(--fg) !important; }
+.room { display: grid; align-content: center; gap: 12px; height: 100%; }
+.room b { font-size: 24px; font-weight: 650; font-stretch: 110%; letter-spacing: -.035em; line-height: 1.1; }
+.room p { margin: 0; max-width: 40ch; font-size: 16px; line-height: 1.45; }
+.room :global(.btn) { justify-self: start; }
 .write { padding-top: 28px; border-top: 1px solid var(--line-2); }
 .write .brief { padding: 0; border: 0; background: none; box-shadow: none; }
-.brief h2 { font-size: 24px; font-weight: 640; font-stretch: 110%; }
-.composer, .setup { border-color: var(--edge); }
+.brief h2 { font-size: clamp(24px, 2.6vw, 36px); font-weight: 660; font-stretch: 110%; letter-spacing: -.04em; }
+.setup { border-color: var(--edge); }
+/* The homepage field: square, with an ink edge. */
+.composer { border: 2px solid var(--edge); border-radius: 3px; }
 .activity { padding-top: 4px; }
 @media (min-width: 1101px) {
   .write .brief { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 44px; }
@@ -122,5 +125,8 @@
   .write .composer { align-self: start; width: 100%; }
 }
 @media (max-width: 1000px) { .desk { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) { .blankLetter, .emptyHole { padding: 20px; } }
 @media (min-width: 1101px) { .write .brief { grid-template-rows: auto auto 1fr; } }
+/* A new account starts on the street: the whole width, nothing beside it. */
+.workspace { grid-template-columns: minmax(0, 1fr); }
+.workspace .brief { padding-right: 0; }
+.workspace .composer { width: 100%; max-width: 760px; }

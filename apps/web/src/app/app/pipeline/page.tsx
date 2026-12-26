@@ -12,13 +12,17 @@ import { DemoBanner, downloadFile, fullDate, timeAgo, toCsv, useSourced } from "
 import { useAccount } from "@/components/app/useAccount";
 import { Skeleton, useToast } from "@/components/ui/kit";
 import { Person, workDomain } from "@/components/ui/Identity";
-import { SortingFrame, type Hole } from "@/components/app/SortingFrame";
+import { DoorRow } from "@/components/app/DoorRow";
+import type { DoorName } from "@/lib/doorArt";
 import { STATUS_OF, kindOf, stageLabel, stageNames, stageOf, type Kind, type Stage } from "@/lib/stages";
 import type { Campaign, Reply } from "@/lib/types";
 import s from "@/components/app/pipeline.module.css";
 import { Blank, Find, Notice, Panel, Section, Sheet, sheet, WaitingRows } from "@/components/app/Sheet";
 
 const ORDER: Stage[] = ["won", "diligence", "call", "interested", "replied", "passed"];
+
+/** Interested, call and won stand behind the same doors as on Autopilot. */
+const DOOR: Record<Stage | "all", DoorName> = { all: "azure", replied: "navy", interested: "signal", call: "lagoon", diligence: "teal", won: "ruby", passed: "oak" };
 
 type Next = { text: string; icon: IconName; href?: string; tone: "due" | "go" | "calm" };
 function nextFor(r: Reply, stage: Stage, property: boolean): Next {
@@ -80,6 +84,7 @@ export default function PipelinePage() {
   }
   const waiting = scoped.filter(needsAnswer);
   const due = waiting.length;
+  const here = (id: Stage | "all") => id === "all" ? waiting : waiting.filter((r) => stageFor(r) === id);
 
   async function move(r: Reply, to: Stage) {
     const from = stageFor(r);
@@ -140,15 +145,14 @@ export default function PipelinePage() {
           </Section>
         </>
       ) : (<>
-      {due > 0 && (
-        <Notice icon="reply" action={<Link href={`/app/inbox?id=${encodeURIComponent(waiting[0].id)}`} className="btn btn-ask btn-xs">Answer now<Icon name="arrow-right" size="xs" /></Link>}>
-          <b>{due} {due === 1 ? "person is" : "people are"} waiting on you.</b> Open the first conversation to respond.
-        </Notice>
-      )}
-
       {(replies.data?.length ?? 0) >= 40 && <small className={sheet.rowAside}>Based on the latest 40 conversations across all projects.</small>}
-      <SortingFrame small label="Filter by stage" value={only ?? "all"} onPick={(id) => setOnly(id === "all" || id === only ? null : id)}
-        holes={[{ id: "all", label: "Everyone", n: rows.length }, ...stages.map((st): Hole<Stage | "all"> => ({ id: st, label: L[st], n: counts.get(st) ?? 0, waiting: rows.some((r) => stageFor(r) === st && needsAnswer(r)) }))]} />
+      <DoorRow small label="Filter by stage" value={only ?? "all"} onPick={(id) => setOnly(id === "all" || id === only ? null : id)}
+        houses={(["all", ...stages] as const).map((id) => ({ id, door: DOOR[id], label: id === "all" ? "Everyone" : L[id], n: id === "all" ? rows.length : counts.get(id) ?? 0, waiting: here(id).length }))}>
+        {here(only ?? "all").length ? <>
+          <p><b>{here(only ?? "all").length} {here(only ?? "all").length === 1 ? "person is" : "people are"} waiting on you.</b></p>
+          <Link href={`/app/inbox?id=${encodeURIComponent(here(only ?? "all")[0].id)}`} className="btn btn-ghost btn-sm">Answer now<Icon name="arrow-right" size="xs" /></Link>
+        </> : <p>Nobody here is waiting for an answer.</p>}
+      </DoorRow>
       <Panel>
       <div className={sheet.toolbar}>
         <button className="btn btn-ghost btn-sm" aria-pressed={dueOnly} onClick={() => {setDueOnly(!dueOnly); setOnly(null);}}>

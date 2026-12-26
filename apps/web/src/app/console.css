@@ -14,10 +14,8 @@ body:has([data-fresh-console]) {
   --orange: #6b6b6b; --orange-ink: #000000; --orange-soft: #f3f3f3;
   --ring-soft: rgba(11, 11, 11, .16);
   --hover-tint: rgba(11, 11, 11, .05); --tile-bg: var(--bg-2); --mini-bg: var(--bg-2); --nav-glass: var(--bg);
-  --picked: var(--bg-3); --edge: #000000; --post: #000000; --letter: #ffffff; --letter-ink: #000000; --letter-line: #000000; --letter-crease: #c6c6c6; --doorlight: #e4e4e4; --doorlight-ink: #000000;
-  --rail: #ffffff; --frame: #ffffff; --frame-line: #8a8a8a; --hole: #ffffff;
-  --plate: #f0f0f0; --plate-ink: #000000; --plate-on: #000000; --plate-on-ink: #ffffff;
-  --sheet-1: #d4d4d4; --sheet-2: #b4b4b4; --sheet-3: #c6c6c6; --sheet-4: #a2a2a2;
+  --picked: var(--bg-3); --edge: #000000; --post: #000000; --letter: #ffffff; --letter-ink: #000000; --letter-line: #000000; --letter-crease: #c6c6c6; --doorlight: #000000; --doorlight-ink: #ffffff; --room-ink: #000000; --room-text: #ffffff; --pave: #dcdcdc;
+  --rail: #ffffff;
   --ask: #000000; --ask-2: #333333; --ask-ink: #ffffff;
 }
 :root[data-theme="dark"] body:has([data-fresh-console]) {
@@ -31,14 +29,12 @@ body:has([data-fresh-console]) {
   --orange: #989898; --orange-ink: #ffffff; --orange-soft: #171717;
   --ring-soft: rgba(247, 247, 247, .24);
   --hover-tint: rgba(255, 255, 255, .06);
-  --edge: #8a8a8a; --post: #ffffff; --letter: #000000; --letter-ink: #ffffff; --letter-line: #8a8a8a; --letter-crease: #3d3d3d; --doorlight: #2a2a2a; --doorlight-ink: #ffffff;
-  --rail: #000000; --frame: #000000; --frame-line: #6e6e6e; --hole: #000000;
-  --plate: #1f1f1f; --plate-ink: #ffffff; --plate-on: #ffffff; --plate-on-ink: #000000;
+  --edge: #8a8a8a; --post: #ffffff; --letter: #000000; --letter-ink: #ffffff; --letter-line: #8a8a8a; --letter-crease: #3d3d3d; --doorlight: #ffffff; --doorlight-ink: #000000; --room-ink: #ffffff; --room-text: #000000; --pave: #1f1f1f;
+  --rail: #000000;
   --wait-dot: #ffffff; --ask: #ffffff; --ask-2: #d2d2d2; --ask-ink: #000000;
-  --sheet-1: #5e5e5e; --sheet-2: #424242; --sheet-3: #505050; --sheet-4: #383838;
 }
 body:has([data-fresh-console]) {
-  --surface: var(--bg-side); --c-r: 4px; --menu-r: 6px; --menu-item-r: 3px; --input-line: var(--line-strong);
+  --surface: var(--bg-side); --c-r: 8px; --menu-r: 6px; --menu-item-r: 3px; --input-line: var(--line-strong);
   /* Launching, approving and sending are the moments that wait for a person. */
   --execute: var(--ask); --execute-hover: var(--ask-2); --execute-ink: var(--ask-ink);
   --lav: var(--signal-soft); --lav-ink: var(--signal); --lav-2: var(--signal-line);

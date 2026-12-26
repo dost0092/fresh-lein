@@ -1,5 +1,5 @@
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
-.rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg-2); overflow: auto; max-height: 640px; scrollbar-width: thin; }
+.rows { border: 0; border-top: 2px solid var(--edge); border-bottom: 1px solid var(--line-2); border-radius: 0; background: none; list-style: none; margin: 0; padding: 0; overflow: auto; max-height: 640px; scrollbar-width: thin; }
 .side { min-width: 0; scroll-margin-top: 72px; }
 .rows li { animation: in .45s var(--ease-out) backwards; }
 .rows li:nth-child(2) { animation-delay: .07s; } .rows li:nth-child(3) { animation-delay: .14s; } .rows li:nth-child(n+4) { animation-delay: .21s; }
