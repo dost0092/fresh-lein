@@ -1,37 +1,59 @@
 /* Scoped to the workspace, including portalled controls. The layout marker
    leaves the DOM on client navigation back to the public site.
-   The workspace is the inside of the homepage street, in black on white. Light is fully white and dark is
-   fully black, sidebar included. There is no hue: solid ink means "waiting for your yes",
-   and everything else is told apart by weight, fill and line. Red is only a real error. */
+   The workspace is the inside of the homepage street, kept calm: white (or black) ground, pale lines, soft ink.
+   Colour comes from the doors. Yellow is only what waits for your yes, blue is what is on or measured,
+   teal is what is running, and initials take a pale tint. Red is only a real error. */
 body:has([data-fresh-console]) {
-  --bg: #ffffff; --bg-side: #ffffff; --bg-2: #ffffff; --bg-3: #f3f3f3; --bg-4: #e4e4e4;
-  --fg: #000000; --fg-2: #333333; --muted: #5a5a5a; --faint: #6b6b6b;
-  --line: #e0e0e0; --line-2: #c6c6c6; --line-3: #8a8a8a; --line-strong: #8f8f8f; --grid: #e4e4e4; --dot: #c6c6c6;
-  --signal: #000000; --signal-2: #333333; --signal-ink: #ffffff; --signal-soft: #ececec; --signal-line: #8a8a8a; --blue: #000000;
-  --series-1: #000000; --series-2: #8a8a8a; --stamp-edge: 0 0 1px rgb(0 0 0 / .8);
-  --ok: #000000; --ok-soft: #f3f3f3; --ok-line: #c6c6c6;
-  --warn: #000000; --warn-soft: #f3f3f3; --warn-line: #8a8a8a; --wait-dot: #000000; --danger: #b3152b;
+  --bg: #ffffff; --bg-side: #ffffff; --bg-2: #ffffff; --bg-3: #f7f6f4; --bg-4: #ececea;
+  --fg: #1d1d1f; --fg-2: #3f3f43; --muted: #626267; --faint: #6e6e73;
+  --line: #ebebe9; --line-2: #dededb; --line-3: #b4b4b0; --line-strong: #8f8f8c; --grid: #ececea; --dot: #d2d2ce;
+  --signal: #2b5797; --signal-2: #21467c; --signal-ink: #ffffff; --signal-soft: #edf2f9; --signal-line: #a9bfdf; --blue: #2b5797;
+  --series-1: #2b5797; --series-2: #b0b0ab; --stamp-edge: 0 0 1px rgb(0 0 0 / .45);
+  --ok: #23705f; --ok-soft: #ebf5f2; --ok-line: #b9dad1;
+  --warn: #6b4e00; --warn-soft: #fff8dc; --warn-line: #ead48a; --wait-dot: #f0b400; --danger: #b3152b;
   --orange: #6b6b6b; --orange-ink: #000000; --orange-soft: #f3f3f3;
-  --ring-soft: rgba(11, 11, 11, .16);
-  --hover-tint: rgba(11, 11, 11, .05); --tile-bg: var(--bg-2); --mini-bg: var(--bg-2); --nav-glass: var(--bg);
-  --picked: var(--bg-3); --edge: #000000; --post: #000000; --letter: #ffffff; --letter-ink: #000000; --letter-line: #000000; --letter-crease: #c6c6c6; --doorlight: #000000; --doorlight-ink: #ffffff; --room-ink: #000000; --room-text: #ffffff; --pave: #dcdcdc;
+  --ring-soft: rgba(43, 87, 151, .2);
+  --hover-tint: rgba(29, 29, 31, .045); --tile-bg: var(--bg-2); --mini-bg: var(--bg-2); --nav-glass: var(--bg);
+  --picked: var(--bg-3); --edge: #dededb; --post: #4a4a4f; --letter: #ffffff; --letter-ink: #1d1d1f; --letter-line: #cfcfcb; --letter-crease: #e3e3e0; --doorlight: #ffdb57; --doorlight-ink: #1a1600; --room-ink: #ffdb57; --room-text: #1a1600; --pave: #dcdcdc;
   --rail: #ffffff;
-  --ask: #000000; --ask-2: #333333; --ask-ink: #ffffff;
+  --ask: #ffd21f; --ask-2: #f5c400; --ask-ink: #1a1600;
+  --nav-on: #f3f2ef;
+  --t1: #dce8f8;
+  --t1-ink: #234a80;
+  --t2: #d9efea;
+  --t2-ink: #1d5d4f;
+  --t3: #fae0d8;
+  --t3-ink: #8a3420;
+  --t4: #f7e0ea;
+  --t4-ink: #86294f;
+  --t5: #f3e6d2;
+  --t5-ink: #70490f;
 }
 :root[data-theme="dark"] body:has([data-fresh-console]) {
   --bg: #000000; --bg-side: #000000; --bg-2: #000000; --bg-3: #171717; --bg-4: #2a2a2a;
-  --fg: #ffffff; --fg-2: #d2d2d2; --muted: #a6a6a6; --faint: #989898;
-  --line: #2a2a2a; --line-2: #3d3d3d; --line-3: #6e6e6e; --line-strong: #666666; --grid: #2a2a2a; --dot: #3d3d3d;
-  --signal: #ffffff; --signal-2: #d2d2d2; --signal-ink: #000000; --signal-soft: #2a2a2a; --signal-line: #6e6e6e; --blue: #ffffff;
-  --series-1: #ffffff; --series-2: #8a8a8a; --stamp-edge: 0 1px 1px rgb(0 0 0 / .4);
-  --ok: #ffffff; --ok-soft: #171717; --ok-line: #3d3d3d;
-  --warn: #ffffff; --warn-soft: #171717; --warn-line: #6e6e6e; --danger: #ff8593;
+  --fg: #f2f2f0; --fg-2: #d2d2d2; --muted: #a6a6a6; --faint: #989898;
+  --line: #222224; --line-2: #303033; --line-3: #5a5a5e; --line-strong: #666666; --grid: #222224; --dot: #3d3d3d;
+  --signal: #9dbdeb; --signal-2: #bcd2f2; --signal-ink: #0c1a2e; --signal-soft: #16202e; --signal-line: #3f5b85; --blue: #9dbdeb;
+  --series-1: #8fb4e8; --series-2: #6f6f73; --stamp-edge: 0 1px 1px rgb(0 0 0 / .4);
+  --ok: #7cccb8; --ok-soft: #10211d; --ok-line: #28493f;
+  --warn: #f1cf62; --warn-soft: #231d0a; --warn-line: #574a1c; --danger: #ff8593;
   --orange: #989898; --orange-ink: #ffffff; --orange-soft: #171717;
-  --ring-soft: rgba(247, 247, 247, .24);
+  --ring-soft: rgba(157, 189, 235, .28);
   --hover-tint: rgba(255, 255, 255, .06);
-  --edge: #8a8a8a; --post: #ffffff; --letter: #000000; --letter-ink: #ffffff; --letter-line: #8a8a8a; --letter-crease: #3d3d3d; --doorlight: #ffffff; --doorlight-ink: #000000; --room-ink: #ffffff; --room-text: #000000; --pave: #1f1f1f;
+  --edge: #303033; --post: #c9c9c5; --letter: #000000; --letter-ink: #f2f2f0; --letter-line: #4a4a4e; --letter-crease: #2a2a2d; --doorlight: #f6cf45; --doorlight-ink: #1a1600; --room-ink: #f6cf45; --room-text: #1a1600; --pave: #1f1f1f;
   --rail: #000000;
-  --wait-dot: #ffffff; --ask: #ffffff; --ask-2: #d2d2d2; --ask-ink: #000000;
+  --wait-dot: #ffd21f; --ask: #ffd21f; --ask-2: #ffdd55; --ask-ink: #1a1600;
+  --nav-on: #1c1c1e;
+  --t1: #1b2a40;
+  --t1-ink: #aecaf0;
+  --t2: #15302a;
+  --t2-ink: #93d6c5;
+  --t3: #3a201a;
+  --t3-ink: #f2b3a2;
+  --t4: #371c29;
+  --t4-ink: #efaeca;
+  --t5: #32260f;
+  --t5-ink: #e6c68d;
 }
 body:has([data-fresh-console]) {
   --surface: var(--bg-side); --c-r: 8px; --menu-r: 12px; --menu-item-r: 8px; --input-line: var(--line-strong);
@@ -96,7 +118,7 @@ body:has([data-fresh-console]) {
 }
 
 /* Tables: one line under the headings, like every list. */
-[data-workspace] table:not([data-plain]) thead th { border-bottom: 1px solid var(--line-3); color: var(--fg); font-weight: 600; }
+[data-workspace] table:not([data-plain]) thead th { border-bottom: 1px solid var(--line-2); color: var(--fg-2); font-weight: 600; }
 
 /* With no link blue, a text link is shown by its line. */
 [data-workspace] :is(.link, .link-muted) { text-decoration-color: currentColor; }
@@ -105,5 +127,5 @@ body:has([data-fresh-console]) {
 /* A status is told by its dot: filled is running, a ringed dot waits for you, hollow is quiet. */
 [data-workspace] .tag > i { width: 8px; height: 8px; }
 [data-workspace] .tag:not(.tag-ok, .tag-warn, .tag-danger) > i { background: none; box-shadow: inset 0 0 0 1.5px var(--line-3); }
-[data-workspace] .tag-warn > i { width: 6px; height: 6px; margin-inline: 1px; background: var(--wait-dot); box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 3.5px var(--fg); }
+[data-workspace] .tag-warn > i { width: 6px; height: 6px; margin-inline: 1px; background: var(--wait-dot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wait-dot) 28%, transparent); }
 [data-workspace] .tag-warn { font-weight: 600; gap: 9px; }

@@ -1,5 +1,5 @@
 /* The approval: the letter on the counter, the people it goes to, and the round it makes. */
-.panel { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(270px, 1fr); gap: 32px 44px; margin-bottom: 36px; }
+.panel { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(270px, 1fr); gap: 32px 44px; margin-bottom: 36px; --letter-btn: var(--ask); --letter-btn-ink: var(--ask-ink); --letter-btn-2: var(--ask-2); }
 .panel > ol { grid-column: 1 / -1; }
 .letter { composes: letter from "./counter.module.css"; }
 .words { composes: words from "./counter.module.css"; }

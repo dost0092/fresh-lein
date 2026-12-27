@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Icon, IconTile, type IconName } from "@/components/Icon";
 import { Sparkline } from "./charts";
+import { tint } from "@/lib/tint";
 import s from "./ui.module.css";
 import tabs from "./tabs.module.css";
 
@@ -130,7 +131,7 @@ export function Tag({ tone = "neutral", live, children }: { tone?: TagTone; live
 
 export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
-  return <span className={s.avatar} style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden>{ini}</span>;
+  return <span className={s.avatar} style={{ width: size, height: size, fontSize: Math.round(size * 0.36), ...tint(name) }} aria-hidden>{ini}</span>;
 }
 
 /** Search field; "/" focuses it from anywhere on the page. */

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { tint } from "@/lib/tint";
 import s from "./identity.module.css";
 
 // Real things, never stand-ins: a company's own logo, a country's flag, a person's photo.
@@ -32,7 +33,7 @@ export function CompanyLogo({ domain, name = "", size = 28, square = true }: { d
   const style = { width: size, height: size, borderRadius: square ? Math.round(size * 0.26) : "50%" };
   if (!d || failed) {
     const label = name || domainOf(domain) || "?";
-    return <span className={s.mono} style={{ ...style, fontSize: Math.round(size * 0.4) }} aria-hidden>{label.replace(/^the\s+/i, "")[0]?.toUpperCase()}</span>;
+    return <span className={s.mono} style={{ ...style, fontSize: Math.round(size * 0.4), ...tint(label) }} aria-hidden>{label.replace(/^the\s+/i, "")[0]?.toUpperCase()}</span>;
   }
   return (
     <span className={s.logo} style={style}>
@@ -51,7 +52,7 @@ export function Person({ name, photo, company, size = 32 }: { name: string; phot
       {photo && !failed
         // eslint-disable-next-line @next/next/no-img-element
         ? <img className={s.photo} src={photo} alt="" width={size} height={size} referrerPolicy="no-referrer" onError={() => setFailed(true)} />
-        : <span className={s.ini} style={{ fontSize: Math.round(size * 0.36) }} aria-hidden>{initials(name)}</span>}
+        : <span className={s.ini} style={{ fontSize: Math.round(size * 0.36), ...tint(name) }} aria-hidden>{initials(name)}</span>}
       {company && <span className={s.badge} style={{ width: badge, height: badge }}><CompanyLogo domain={company} size={badge - 4} /></span>}
     </span>
   );
