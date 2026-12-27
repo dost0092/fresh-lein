@@ -186,7 +186,7 @@
      · Geist Mono, small caps, for ledger labels
    Indigo is for the one action that matters on a screen; the orange dot marks a person. */
 /* Page titles match the homepage hero. */
-.main h1 { font-weight: 600; letter-spacing: -0.045em; overflow-wrap: anywhere;
+.main h1 { font-weight: 660; font-stretch: 110%; letter-spacing: -0.04em; overflow-wrap: anywhere;
   font-optical-sizing: auto; font-variant-numeric: lining-nums;
 }
 .main h1 em { font-style: italic; color: var(--muted); }

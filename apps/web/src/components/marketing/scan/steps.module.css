@@ -1,6 +1,6 @@
 /* Three doors on one pavement: the steps of a scan, and the way between them. */
-.street { --h: 148px; --room: 104px; --floor: 34px; --pave: #d9dce0; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; }
-:root[data-theme="dark"] .street { --pave: #252b30; }
+.street { --h: 148px; --room: 104px; --floor: 34px; --pave: #dcdcdc; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; }
+:root[data-theme="dark"] .street { --pave: #1f1f1f; }
 .street ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 1264px; margin: auto; padding: 0; list-style: none; }
 .street .step { display: grid; grid-template-columns: var(--room) minmax(0, 1fr); gap: 20px; width: 100%; padding: 0 0 var(--floor); border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .step:disabled { cursor: default; }
@@ -31,7 +31,7 @@
   .words b { font-size: 16px; }
   .door { --spill: 0px; }
   .line, .long { display: none; } .short { display: inline; }
-  .street { --name: #14171c; } :root[data-theme="dark"] .street { --name: #eef1f3; }
+  .street { --name: #000000; } :root[data-theme="dark"] .street { --name: #ffffff; }
   .words b, .step[data-state="shut"] b { color: var(--name); }
 }
 @media (prefers-reduced-motion: no-preference) { .line svg { animation: turn 1.4s linear infinite; } }

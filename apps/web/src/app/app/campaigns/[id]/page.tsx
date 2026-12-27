@@ -23,6 +23,7 @@ import { WaitingRows } from "@/components/app/Sheet";
 import { Overview } from "@/components/app/Overview";
 import { CampaignActivity } from "@/components/app/CampaignActivity";
 import s from "@/components/app/canvas.module.css";
+import t from "@/components/ui/tabs.module.css";
 
 
 type NodeId = "activity" | "brief" | "audience" | "emails" | "sending" | "replies";
@@ -195,9 +196,9 @@ export default function CampaignCanvas({ params }: { params: Promise<{ id: strin
           { label: "Replies", icon: "reply", value: c.metricsUnavailable ? undefined : c.replies, hint: c.metricsUnavailable ? "Unavailable" : rate, select: () => setOpen("replies"), selected: open === "replies" },
           { label: "Interested", icon: "leads", value: c.metricsUnavailable ? undefined : c.interested, hint: "See who", select: () => setOpen("activity"), selected: open === "activity" },
         ]} />}
-        <nav className={s.flow} aria-label="Campaign details">
+        <nav className={t.strip} aria-label="Campaign details">
           {nodes.map((n) => (
-            <button type="button" key={n.id} className={s.node} title={n.hint} aria-pressed={open === n.id} aria-controls="node-panel" onClick={() => setOpen(n.id)}>{n.name}</button>
+            <button type="button" key={n.id} className={t.tab} title={n.hint} aria-pressed={open === n.id} aria-controls="node-panel" onClick={() => setOpen(n.id)}>{n.name}</button>
           ))}
         </nav>
         <section id="node-panel" aria-label="Selected campaign details" className={open === "activity" ? s.open : s.panel}>

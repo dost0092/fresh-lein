@@ -18,13 +18,6 @@
 .search:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--signal-soft); }
 .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 14px; color: var(--fg); }
 .search input::placeholder { color: var(--faint); }
-.folders { display: flex; gap: 1px; padding: 3px; border-radius: var(--c-r); background: var(--bg-3); overflow-x: auto; scrollbar-width: none; }
-.folder { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 26px; padding: 0 4px; border: 0; border-radius: var(--c-r); background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color var(--dur-fast), background-color var(--dur-fast); }
-.folder span { font-size: 14px; color: var(--faint); }
-.folder:hover { color: var(--fg); }
-.folder { flex: 1 0 auto; }
-.folder[aria-pressed="true"] { background: var(--bg-2); box-shadow: 0 1px 2px rgb(16 24 64 / .12); color: var(--fg); font-weight: 500; }
-.folder[aria-pressed="true"] span { color: var(--muted); }
 
 .row {
   position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px;
@@ -109,8 +102,8 @@
 .sigToggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--fg-2); cursor: pointer; }
 .sigToggle input { accent-color: var(--signal); }
 
-/* What they wrote sits on ruled paper, the same as on the counter. */
-.body[data-dir="received"] { --lh: 32px; font-size: 17px; line-height: var(--lh); background: repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), var(--line) calc(var(--lh) - 1px) var(--lh)); }
+/* What they wrote is the largest text in the thread. */
+.body[data-dir="received"] { font-size: 17px; line-height: 1.6; }
 .agentNote { border-radius: var(--c-r); margin-top: 14px; }
 @media (max-width: 1240px) { .mailbox { grid-template-columns: 310px minmax(0, 1fr); gap: 14px; } .folder { flex: none; } }
 @media (max-width: 860px) {
@@ -162,9 +155,7 @@
 .order label { flex: none; }
 .campaign { min-width: 0; overflow-wrap: anywhere; }
 .campaign:hover { color: var(--signal); }
-.folder:focus-visible { outline-offset: -2px; }
 @media (max-width:760px) {
-  .folder { height: 36px; padding-inline: 9px; }
   .search { height: 40px; }
   .search input { font-size: 16px; }
 }
@@ -188,9 +179,15 @@
   .collapsed { padding-block: 5px; }
   .mail { padding: 12px 16px 14px; }
   .body { margin-top: 8px; }
-  .body[data-dir="received"] { --lh: 27px; font-size: 16px; }
+  .body[data-dir="received"] { font-size: 16px; }
   .compose { margin-top: 8px; }
   .editor { min-height: 150px; padding-block: 6px; }
 }
-@media (min-width: 861px) { .folder { font-stretch: 88%; letter-spacing: -.02em; } }
-@media (max-width: 860px) { .folders { flex-wrap: wrap; } }
+.listTop .folders { flex-wrap: wrap; gap: 0 16px; }
+/* The preview runs under the status, so you can read what they wrote. */
+.row > :first-child { grid-row: 1 / 3; }
+.row:not([aria-hidden]) { row-gap: 2px; }
+.row :is(.rowMain, .rowMeta) { display: contents; }
+.rowSnippet { grid-area: 2 / 2 / 3 / 4; padding-right: 48px; }
+.rowMeta > :first-child { grid-area: 1 / 3; justify-self: end; }
+.rowMeta > time { grid-area: 2 / 3; justify-self: end; font-size: 14px; color: var(--muted); }

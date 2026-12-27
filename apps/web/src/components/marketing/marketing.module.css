@@ -25,7 +25,7 @@
 /* ── Nav ─────────────────────────────────────────────────── */
 /* Logo, then the menus; Log in, Book a call and Start free on the right. */
 .nav {
-  position: sticky; top: 0; z-index: 50; background-color: var(--bg-2); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 50; background-color: var(--nav-glass); border-bottom: 1px solid var(--line);
   transition: background-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
 .navScrolled {

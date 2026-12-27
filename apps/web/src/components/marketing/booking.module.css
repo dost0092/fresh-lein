@@ -70,7 +70,7 @@
 .done p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--fg-2); overflow-wrap: anywhere; }
 .done p b { color: var(--fg); font-weight: 600; }
 .doneActions { display: flex; flex-wrap: wrap; gap: 8px; }
-.restart { padding: 0; border: 0; background: none; color: var(--signal); font: inherit; font-size: 15px; cursor: pointer; }
+.restart { padding: 0; border: 0; background: none; text-decoration: underline 1.5px; text-underline-offset: 5px; color: var(--signal); font: inherit; font-size: 15px; cursor: pointer; }
 .restart:hover { text-decoration: underline; }
 
 @media (max-width: 1080px) {

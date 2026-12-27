@@ -14,6 +14,7 @@ import { useToast } from "@/components/ui/kit";
 import a from "@/components/app/app.module.css";
 import { CompanyLogo } from "@/components/ui/Identity";
 import s from "@/components/app/integrations.module.css";
+import t from "@/components/ui/tabs.module.css";
 
 const NOTIFY = "fl-notify.v1";
 const mcpTools = ["list_campaigns", "get_replies", "get_hot_leads", "get_analytics", "search_people"];
@@ -145,9 +146,9 @@ export default function Integrations() {
       </div>
 
       <div className={s.toolbar}>
-        <TabStrip className={s.tabs} label="Category">
+        <TabStrip className={t.strip} label="Category">
           {CATS.map((c) => (
-            <button key={c} role="tab" tabIndex={cat === c ? 0 : -1} aria-selected={cat === c} className={s.tab} onClick={() => setCat(c)}>
+            <button key={c} role="tab" tabIndex={cat === c ? 0 : -1} aria-selected={cat === c} className={t.tab} onClick={() => setCat(c)}>
               {c}{c === "Connected" && rows.length ? <span className={s.count}>{rows.length}</span> : null}
             </button>
           ))}
@@ -174,7 +175,7 @@ export default function Integrations() {
               {row?.last_ok_at && !row.last_error && <p className={s.ok}>Last delivered {ago(row.last_ok_at)}</p>}
               <div className={s.foot}>
                 {i.connect ? (
-                  <button className={`btn btn-sm ${row ? "btn-ghost" : "btn-signal"}`} onClick={() => openSheet(i)} disabled={!signedIn} title={signedIn ? undefined : "Sign in to connect"}>
+                  <button className={`btn btn-sm ${row ? "btn-ghost" : "btn-outline"}`} onClick={() => openSheet(i)} disabled={!signedIn} title={signedIn ? undefined : "Sign in to connect"}>
                     {row ? <><Icon name="settings" size="sm" />Manage</> : <><Icon name="plus" size="sm" />Connect</>}
                   </button>
                 ) : (

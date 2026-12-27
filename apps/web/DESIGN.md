@@ -8,11 +8,11 @@ Direction: a street of doors. Every buyer is behind one, FreshLien finds the rig
 | `--ask` | The yes. On the public site, the room behind an open door. In the app, only what waits for the user: approve, launch, send, unanswered count. |
 | `--k1` to `--k5` | Marketing illustrations only. Text on them is always `--k-ink`. In the app, initials and icons are neutral. |
 | `--fg` / `--bg` | Ink and ground. An ink fill is the main action. |
-| `--signal` | FreshLien blue on the public site: links, focus, charts. In the app it is black (white in dark). |
-| `--blue` | The same blue for large areas with white text (sign-in). Same in both themes. |
+| `--signal` | The same ink on the site and in the app: links, focus, charts. A link is told by its underline, never by blue. |
+| `--blue` | FreshLien blue, for the logo and large marketing areas only. |
 | `--rail` `--pave` `--room-ink` `--room-text` | App only, set in `console.css`. The sidebar, the pavement, and the room behind an open door with its text. |
 | `--edge` | App only. The ink line around a sheet of paper: letters, lists, the inbox. |
-| `--post` | App only. The ink of a postmark or a ledger rule: black, white in dark. |
+| `--post` | App only. The ink of a postmark: black, white in dark. |
 | `--ok` `--warn` `--danger` | Status only, always beside a word. |
 
 ## Type
@@ -51,13 +51,14 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `components/app/GoalMark`: a campaign’s door (`CAMPAIGN_DOOR`), the same on every page and on the site. Faded when the campaign is off.
 - `Sheet.WaitingRows`: lists load as the shape of a list, never as one grey slab. A number that can’t be read says “Updating”, never a dash.
 - `Tag`: a dot and a word. No filled pill.
-- `components/app/Overview`: figures sit on the page between two hairlines, never in cards.
+- `components/app/Overview`: figures are written on one line, the number and then what it counts. No tiles, no dividers. An underlined label can be clicked.
+- `components/ui/tabs.module.css`: the one tab style. Words on the page, the chosen one underlined. No grey pill trays.
 - `Blank` with `photo`: the first empty state on a page, with an open door or a street photo. Filtered lists and small panels stay plain.
 - `components/ui/Glide` (AutoAnimate): a list whose rows glide to their new place when they are filtered or move stage. Use it for lists, not for page loads.
 - `components/ui/Identity` and `ui/kit` Avatar: a company's own logo, or initials on one neutral.
 
 ## Controls
-Every button, field and dropdown is 32, 40 or 48px tall (`--c-sm`, `--c-md`, `--c-lg`), radius `--c-r` (8px on the site, 4px in the app, because paper has corners), weight 550. On phones the small and medium sizes grow for touch. Do not set a control's height by hand.
+Every button, field and dropdown is 32, 40 or 48px tall (`--c-sm`, `--c-md`, `--c-lg`), radius `--c-r` (8px, site and app), weight 550. On phones the small and medium sizes grow for touch. Do not set a control's height by hand.
 - `components/ui/Select`: the only dropdown. Never use a native `<select>`.
 - Menus and popup lists use `--menu-r`, `--menu-pad`, `--menu-item` and `--menu-item-r`.
 
@@ -85,6 +86,7 @@ Show the people and places FreshLien users write to. Never caption one with a na
 - The same word means the same count. "Interested" is everyone who said yes; the door on Home counts only those with no call booked, and says so.
 - The next thing to do is on screen without scrolling at 1280x800: Home shows "Read and approve", Inbox shows the reply and Send.
 - People waiting for an answer come first in a list. "Answer" is a solid button; every other next step is an outline.
+- The site and the app share one ground (white, or black in dark), one ink and one pavement (#dcdcdc / #1f1f1f). Yellow belongs to the site alone.
 - State is said once per page. A campaign shows one status line under its name, not a badge and a line.
 - Money always has two decimals. Dates are "Dec 13". Notes beside a heading start with a capital.
 - On a phone, tabs wrap; they never run off the edge.

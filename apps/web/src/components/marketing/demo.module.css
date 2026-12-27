@@ -21,7 +21,7 @@
 
 .booking { padding: clamp(20px, 3vw, 40px) 0 72px; background: var(--bg); }
 .others { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 10px 32px; margin-top: 24px; font-size: 15px; color: var(--muted); }
-.others summary { color: var(--signal); cursor: pointer; }
+.others summary { text-decoration: underline 1.5px; text-underline-offset: 5px; color: var(--signal); cursor: pointer; }
 .others details[open] { order: 3; flex: 1 0 100%; max-width: 600px; }
 .others details .card { margin-top: 14px; }
 

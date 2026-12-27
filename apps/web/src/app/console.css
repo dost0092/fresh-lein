@@ -1,7 +1,7 @@
 /* Scoped to the workspace, including portalled controls. The layout marker
    leaves the DOM on client navigation back to the public site.
-   The workspace is a small post office printed in black on white. Light is fully white and dark is
-   fully black, sidebar and sorting frame included. There is no hue: solid ink means "waiting for your yes",
+   The workspace is the inside of the homepage street, in black on white. Light is fully white and dark is
+   fully black, sidebar included. There is no hue: solid ink means "waiting for your yes",
    and everything else is told apart by weight, fill and line. Red is only a real error. */
 body:has([data-fresh-console]) {
   --bg: #ffffff; --bg-side: #ffffff; --bg-2: #ffffff; --bg-3: #f3f3f3; --bg-4: #e4e4e4;
@@ -34,7 +34,7 @@ body:has([data-fresh-console]) {
   --wait-dot: #ffffff; --ask: #ffffff; --ask-2: #d2d2d2; --ask-ink: #000000;
 }
 body:has([data-fresh-console]) {
-  --surface: var(--bg-side); --c-r: 8px; --menu-r: 6px; --menu-item-r: 3px; --input-line: var(--line-strong);
+  --surface: var(--bg-side); --c-r: 8px; --menu-r: 12px; --menu-item-r: 8px; --input-line: var(--line-strong);
   /* Launching, approving and sending are the moments that wait for a person. */
   --execute: var(--ask); --execute-hover: var(--ask-2); --execute-ink: var(--ask-ink);
   --lav: var(--signal-soft); --lav-ink: var(--signal); --lav-2: var(--signal-line);
@@ -72,7 +72,7 @@ body:has([data-fresh-console]) {
 
 /* The workspace uses one spacing scale across sheets, independent tools and overlays. */
 body:has([data-fresh-console]) {
-  --r-sm:4px; --r-md:4px; --r-lg:4px; --table-radius:4px; --radius:4px; --radius-sm:4px;
+  --r-sm:8px; --r-md:8px; --r-lg:8px; --table-radius:8px; --radius:8px; --radius-sm:8px;
   --space-2:calc(var(--unit) * 2); --space-3:calc(var(--unit) * 3); --space-4:calc(var(--unit) * 4);
   --list-padding:10px; --list-height:60px; --page-spacing:32px; --page-max:1240px;
 }
@@ -95,10 +95,8 @@ body:has([data-fresh-console]) {
   body:has([data-fresh-console]) :is(.input,.textarea,.select) { font-size:16px; }
 }
 
-/* Tables are ruled like a ledger: a double line under the headings, one beside the names. */
-[data-workspace] table:not([data-plain]) { --rule: color-mix(in srgb, var(--post) 45%, transparent); }
-[data-workspace] table:not([data-plain]) thead th { border-bottom: 3px double var(--post) !important; color: var(--fg); font-weight: 600; }
-@media(min-width:761px) { [data-workspace] table:not([data-plain]) :is(thead th, tbody td, tbody th):first-child:not(:last-child):not([colspan]) { border-right: 1px solid var(--rule); } }
+/* Tables: one line under the headings, like every list. */
+[data-workspace] table:not([data-plain]) thead th { border-bottom: 1px solid var(--line-3); color: var(--fg); font-weight: 600; }
 
 /* With no link blue, a text link is shown by its line. */
 [data-workspace] :is(.link, .link-muted) { text-decoration-color: currentColor; }

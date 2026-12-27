@@ -8,6 +8,7 @@ import { Envelope, GOAL_POST } from "@/components/post/Post";
 import { Doorway } from "@/components/doors/Doorway";
 import { DOOR_RATIO, type DoorName } from "@/lib/doorArt";
 import s from "./sheet.module.css";
+import t from "@/components/ui/tabs.module.css";
 
 export { s as sheet };
 
@@ -74,8 +75,8 @@ function Toc({ items }: { items: TocItem[] }) {
   return (
     <nav ref={nav} className={s.toc} aria-label="On this page">
       {items.map((x) => (
-        <a key={x.id} href={`#${x.id}`} className={s.tocLink} aria-current={active === x.id || undefined}>
-          <Icon name={x.icon} size="sm" />{x.label}
+        <a key={x.id} href={`#${x.id}`} className={t.tab} aria-current={active === x.id || undefined}>
+          {x.label}
         </a>
       ))}
     </nav>
@@ -182,14 +183,14 @@ export function Blank({ icon, title, children, actions, photo }: { photo?: strin
   );
 }
 
-/** A segmented filter. */
+/** Words to switch or filter a view; the chosen one is underlined. */
 export function Seg<T extends string>({ value, options, onChange, label }: {
   value: T; options: { id: T; label: string; n?: number }[]; onChange: (v: T) => void; label: string;
 }) {
   return (
-    <div className={s.seg} role="group" aria-label={label}>
+    <div className={t.strip} role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.id} type="button" aria-pressed={o.id === value} onClick={() => onChange(o.id)}>
+        <button key={o.id} type="button" className={t.tab} aria-pressed={o.id === value} onClick={() => onChange(o.id)}>
           {o.label}{o.n !== undefined && <em>{o.n}</em>}
         </button>
       ))}

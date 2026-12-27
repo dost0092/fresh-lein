@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { Icon, IconTile, type IconName } from "@/components/Icon";
 import { Sparkline } from "./charts";
 import s from "./ui.module.css";
+import tabs from "./tabs.module.css";
 
 // ── Card ──────────────────────────────────────────────────
 
@@ -67,9 +68,9 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   value: T; options: { value: T; label: React.ReactNode }[]; onChange: (v: T) => void; label: string;
 }) {
   return (
-    <div className={s.seg} role="radiogroup" aria-label={label}>
+    <div className={tabs.strip} role="radiogroup" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={`${s.segBtn} ${value === o.value ? s.segOn : ""}`} onClick={() => onChange(o.value)}>{o.label}</button>
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={tabs.tab} onClick={() => onChange(o.value)}>{o.label}</button>
       ))}
     </div>
   );

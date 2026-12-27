@@ -1,6 +1,6 @@
 /* ── A street of doors on one pavement. Yellow is the open doorway, the yes. ── */
-.street { --h: clamp(290px, 41.5svh, 480px); --pave: #d9dce0; --name: #14171c; position: relative; overflow: hidden; }
-:root[data-theme="dark"] .street { --pave: #252b30; --name: #eef1f3; }
+.street { --h: clamp(290px, 41.5svh, 480px); --pave: #dcdcdc; --name: #000000; position: relative; overflow: hidden; }
+:root[data-theme="dark"] .street { --pave: #1f1f1f; --name: #ffffff; }
 .row { position: relative; display: flex; justify-content: center; gap: clamp(12px, 1.6vw, 26px); padding: 38px 32px 0; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% 86px no-repeat; }
 .house, .neighbour { flex: none; }
 .neighbour { width: calc(var(--h) * var(--ratio)); }
