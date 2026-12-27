@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { WS_EVENT, WS_KEY, pullAccount, pushWorkspace } from "./accountSync";
 import type { PlanId } from "./plans";
+import type { Prefs } from "./prefs";
 import type { Board, Campaign, Deal, Person, Proposal } from "./types";
 
 export type LocalCampaign = Campaign & {
@@ -22,6 +23,8 @@ type State = {
   emailsUsed: number;
   onboarded: boolean;
   boards: Board[];
+  /** How the app behaves for this person: see lib/prefs. */
+  prefs?: Partial<Prefs>;
   /** Latest Deal Room link the user generated; wrapped into every campaign. */
   room?: { url: string; issuedAt: string; sources: string[] };
 };
@@ -60,10 +63,12 @@ export function useWorkspace() {
   }, []);
 
   const update = useCallback((fn: (s: State) => State) => write(fn(read())), []);
+  const patchPrefs = useCallback((patch: Partial<Prefs>) => update((s) => ({ ...s, prefs: { ...s.prefs, ...patch } })), [update]);
 
   return {
     ...state,
     ready,
+    patchPrefs,
     setPlan: (plan: PlanId) => update((s) => ({ ...s, plan })),
     setOnboarded: () => update((s) => ({ ...s, onboarded: true })),
     addCampaign: (c: LocalCampaign) => update((s) => ({ ...s, campaigns: [c, ...s.campaigns], emailsUsed: s.emailsUsed + (c.demo ? 0 : c.sending) })),

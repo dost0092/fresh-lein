@@ -5,7 +5,7 @@ import {
   ArrowDownRight, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BarChart3, Bell, Building2, CalendarDays, Clock3, Video, ChevronLeft, Check, ChevronDown, ChevronRight,
   Circle, CircleAlert, CircleCheck, CircleDashed, CircleDot, Cloud, Command, Copy, CornerDownLeft, CreditCard, Download,
   FileSpreadsheet, FileText, FileUp, Flame, Gauge, Globe, Hand, Handshake, Hash, Home, Inbox, Info, KanbanSquare, KeyRound,
-  Loader2, Lock, Mail, MailCheck, Maximize2, Megaphone, Menu, MessageSquare, Minus, Moon, Pause, PenLine, Play, PlugZap, Plus,
+  Loader2, Lock, Mail, MailCheck, Maximize2, Megaphone, Menu, MessageSquare, Minus, Monitor, Moon, Pause, PenLine, Play, PlugZap, Plus,
   Printer, Radar, Repeat2, Rocket, RotateCcw, Search, Send, Settings, ShieldAlert, ShieldCheck, Sparkles, Square, SquareTerminal,
   Stamp, Sun, Target, LogOut, Ban, Phone, AtSign, Archive, StickyNote, Tag, Upload, TrendingUp, User, Users, Vault, Wallet, Webhook, Workflow, X, Zap, Folder, Eye, Trash2, MoreHorizontal, Presentation, Link2, type LucideIcon,
 } from "lucide-react";
@@ -74,6 +74,7 @@ export const icons = {
   menu: Menu,
   expand: Maximize2,
   moon: Moon,
+  monitor: Monitor,
   sun: Sun,
   mail: Mail,
   "mail-check": MailCheck,

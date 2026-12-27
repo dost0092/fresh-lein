@@ -11,14 +11,17 @@ import { useWorkspace } from "@/lib/workspace";
 import { allNav } from "./nav";
 import { useAccount } from "./useAccount";
 import { openGuide } from "./Guide";
+import { openShortcuts } from "./Shortcuts";
+import { SETTINGS } from "./settingsIndex";
+import { chooseTheme } from "@/components/ThemeToggle";
 import s from "./palette.module.css";
 
-type Kind = "Help" | "Page" | "Action" | "Campaign" | "Lead";
+type Kind = "Help" | "Page" | "Action" | "Campaign" | "Lead" | "Setting";
 type Cmd = { id: string; label: string; sub?: string; kind: Kind; icon: IconName; keywords: string; run: () => void };
 
 const RECENT = "fl-palette-recent.v1";
-const GROUPS: Kind[] = ["Campaign", "Lead", "Page", "Action", "Help"];
-const GROUP_LABEL: Record<Kind, string> = { Campaign: "Campaigns", Lead: "People", Page: "Navigation", Action: "Quick actions", Help: "Help" };
+const GROUPS: Kind[] = ["Campaign", "Lead", "Page", "Action", "Setting", "Help"];
+const GROUP_LABEL: Record<Kind, string> = { Campaign: "Campaigns", Lead: "People", Page: "Navigation", Action: "Quick actions", Setting: "Settings", Help: "Help" };
 
 const shortcuts: Record<string, string> = {
   "/app": "A", "/app/campaigns": "C", "/app/inbox": "I",
@@ -92,18 +95,18 @@ export function CommandPalette() {
       { id: "upgrade", label: "Add emails", kind: "Action", icon: "upgrade", keywords: "upgrade pro scale billing", run: go("/app/billing#emails") },
       {
         id: "theme", label: "Switch theme", kind: "Action", icon: "moon", keywords: "appearance mode theme", run: () => {
-          const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-          document.documentElement.dataset.theme = next;
-          try { localStorage.setItem("fl-theme", next); } catch { /* ignore */ }
+          chooseTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
         },
       },
       { id: "guide", label: "Open the setup guide", kind: "Help", icon: "info", keywords: "get started onboarding tutorial help", run: openGuide },
+      { id: "shortcuts", label: "Keyboard shortcuts", kind: "Help", icon: "command", keywords: "keys hotkeys commands", run: openShortcuts },
       { id: "team", label: "Talk to the team", kind: "Help", icon: "calendar", keywords: "book demo support", run: go("/demo") },
       {
         id: "logout", label: "Log out", kind: "Action", icon: "logout", keywords: "logout sign out",
         run: () => document.querySelector<HTMLFormElement>("#workspace-logout")?.requestSubmit(),
       },
       ...allNav.filter((n) => !n.adminOnly || account.operator).map((n): Cmd => ({ id: n.href, label: n.label, kind: "Page", icon: n.icon, keywords: n.keywords ?? "", run: go(n.href) })),
+      ...SETTINGS.map((x): Cmd => ({ id: `set:${x.tab}:${x.label}`, label: x.label, kind: "Setting", icon: "settings", keywords: x.keywords, run: go(`/app/settings?tab=${x.tab}`) })),
       ...campaigns.map((c): Cmd => ({ id: `c:${c.id}`, label: c.name, sub: `${c.contacted.toLocaleString()} contacted · ${c.replies} replies`, kind: "Campaign", icon: "campaign", keywords: c.status, run: go(`/app/campaigns/${c.id}`) })),
       ...(remote?.leads ?? []).map((l): Cmd => ({ id: `l:${l.id}`, label: l.name, sub: [l.title, l.company].filter(Boolean).join(" · "), kind: "Lead", icon: "people", keywords: `${l.email ?? ""} ${l.campaignName}`, run: go(remote?.replies.some((r) => r.id === l.id) ? `/app/inbox?id=${encodeURIComponent(l.id)}` : "/app/leads") })),
       ...(remote?.replies ?? []).filter((r) => !r.locked && !remote?.leads.some((l) => l.id === r.id || (l.email && l.email === r.email))).map((r): Cmd => ({ id: `l:${r.id}`, label: r.name, sub: [r.title, r.company].filter(Boolean).join(" · "), kind: "Lead", icon: "people", keywords: `${r.email ?? ""} ${r.campaignName}`, run: go(`/app/inbox?id=${encodeURIComponent(r.id)}`) })),
@@ -240,7 +243,7 @@ export function CommandPalette() {
                     <span className={s.icon}><Icon name={c.icon} size="sm" /></span>
                     <span className={s.label}><span>{c.kind === "Page" && "Go to "}<b>{c.label}</b></span>{c.sub && <small>{c.sub}</small>}</span>
                     <span className={s.hint}>
-                      {shortcuts[c.id] ? <><kbd>G</kbd><kbd>{shortcuts[c.id]}</kbd></> : c.id === "new" ? <kbd>C</kbd> : null}
+                      {c.id === "shortcuts" ? <kbd>?</kbd> : shortcuts[c.id] ? <><kbd>G</kbd><kbd>{shortcuts[c.id]}</kbd></> : c.id === "new" ? <kbd>C</kbd> : null}
                     </span>
                     <Icon name="enter" size="sm" className={s.enter} />
                   </div>

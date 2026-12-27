@@ -76,6 +76,11 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   );
 }
 
+/** On or off, applied at once. */
+export function Switch({ checked, onChange, label, describedBy, disabled }: { checked: boolean; onChange: (on: boolean) => void; label: string; describedBy?: string; disabled?: boolean }) {
+  return <input type="checkbox" role="switch" className={s.switch} aria-label={label} aria-describedby={describedBy} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />;
+}
+
 export type Tone = "ok" | "warn" | "danger" | "neutral";
 
 export function StatusDot({ tone, label, pulse }: { tone: Tone; label: React.ReactNode; pulse?: boolean }) {

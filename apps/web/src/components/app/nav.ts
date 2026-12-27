@@ -45,7 +45,7 @@ export const primaryNav: NavItem[] = navGroups.flatMap((g) => g.items);
 
 export const accountItems: NavItem[] = [
   { href: "/app/billing", label: "Plan & billing", icon: "billing", keywords: "upgrade price emails buy top up credits" },
-  { href: "/app/settings", label: "Settings", icon: "settings", keywords: "profile company offer signature pace" },
+  { href: "/app/settings", label: "Settings", icon: "settings", keywords: "profile company offer signature preferences account" },
 ];
 
 export const allNav: NavItem[] = [...primaryNav, ...accountItems];

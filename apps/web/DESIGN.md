@@ -90,3 +90,13 @@ Show the people and places FreshLien users write to. Never caption one with a na
 - State is said once per page. A campaign shows one status line under its name, not a badge and a line.
 - Money always has two decimals. Dates are "Dec 13". Notes beside a heading start with a capital.
 - On a phone, tabs wrap; they never run off the edge.
+
+## Settings and small details
+
+- Settings shows one section at a time (`?tab=`), named in plain words. Every setting has a line in `components/app/settingsIndex.ts`, so search finds it by what it does.
+- A setting is a row: name and one short line on the left, one control on the right. A choice saves the moment it is made. Typed text waits for Save, and that bar appears only when something changed.
+- On or off is `Switch` in `ui/kit`. Never add a setting that does nothing yet.
+- Show what a setting does where you can: the example reply changes as you pick a greeting or sign-off.
+- Sending waits a few seconds and offers Undo and Send now. Leaving the page sends it; it is never lost.
+- Press ? for the shortcuts. A new shortcut goes in `components/app/Shortcuts.tsx` in the same change.
+- Log out ends this browser's session only. Log out everywhere is its own row in Settings, Account.

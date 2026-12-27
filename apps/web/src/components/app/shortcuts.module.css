@@ -1,0 +1,14 @@
+.dialog { width: min(720px, calc(100% - 24px)); max-height: min(640px, calc(100dvh - 32px)); margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); color: var(--fg); box-shadow: var(--shadow-lg); }
+.dialog::backdrop { background: rgb(0 0 0 / .33); }
+.inner { padding: 20px 24px 28px; }
+.inner header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.inner h2 { margin: 0; font-size: 22px; font-weight: 650; font-stretch: 110%; letter-spacing: -.035em; }
+/* The long list takes the right side, the two short ones share the left. */
+.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+.groups section:last-child { grid-column: 2; grid-row: 1 / span 2; }
+.groups h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.groups dl { margin: 0; border-top: 1px solid var(--edge); }
+.groups dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.groups dd { display: flex; gap: 4px; margin: 0; }
+.groups kbd { min-width: 24px; padding: 0 6px; text-align: center; font: 12px/22px var(--font-mono); border: 1px solid var(--line-2); border-radius: 4px; }
+@media (max-width: 640px) { .inner { padding: 16px 16px 24px; } .groups { grid-template-columns: minmax(0, 1fr); } .groups section:last-child { grid-column: auto; grid-row: auto; } }

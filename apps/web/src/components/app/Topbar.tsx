@@ -92,7 +92,7 @@ function Status() {
 }
 
 /** The bar above every app page: where you are, search, setup progress, help. */
-export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void }) {
+export function Topbar({ collapsed, toggle, replies }: { collapsed: boolean; toggle: () => void; /** Shown in the browser tab, so you see it from another one. */ replies: number }) {
   const path = usePathname();
   const named = usePageName(path);
   const [modifier, setModifier] = useState("⌘");
@@ -102,14 +102,14 @@ export function Topbar({ collapsed, toggle }: { collapsed: boolean; toggle: () =
   const here = crumbs.filter((c) => c.label !== "Details").at(-1)?.label;
   useEffect(() => {
     if (!here) return;
-    const name = `${here} · FreshLien`;
+    const name = `${replies ? `(${replies}) ` : ""}${here} · FreshLien`;
     // The router writes the layout title at its own time after navigation; ours goes back on top.
     const put = () => { if (document.title !== name) document.title = name; };
     put();
     const seen = new MutationObserver(put);
     seen.observe(document.head, { childList: true, subtree: true, characterData: true });
     return () => seen.disconnect();
-  }, [here, path]);
+  }, [here, path, replies]);
   return (
     <header className={s.bar}>
       <button type="button" id="sidebar-toggle" className={s.sidebarToggle} onClick={toggle}
