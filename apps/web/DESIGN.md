@@ -1,18 +1,19 @@
 # FreshLien design
 
-Direction: a street of doors. Every buyer is behind one, FreshLien finds the right door, and it opens. On the public site that means real photographed doors at one scale on one pavement, white by day and dark by night. Inside the app you are on the same street, with your own people behind the doors, and everything around it is black on white. Light is fully white and dark is fully black, sidebar included. The app has no hue at all, yellow included: solid ink (black, or white in dark) marks what waits for you and what is selected. Red is only a real error. Photographs and logos keep their colours. The doors are its only large pictures, with stamps on letters and prices. The product is the email a person reads before it goes out, so that email is always shown. Tokens live in `src/app/globals.css` (shared) and `src/app/console.css` (app sizes and colours). This file says how to use them.
+Direction: a street of doors. Every buyer is behind one, FreshLien finds the right door, and it opens. On the public site that means real photographed doors at one scale on one pavement, white by day and dark by night. Inside the app you are on the same street, calmer: a white or black ground, pale lines, soft ink, and a little colour taken from the doors. Yellow marks only what waits for you, blue is what is on or measured, teal is what is running, and initials take a pale tint. Never a coloured page, sidebar or envelope. Red is only a real error. Photographs and logos keep their colours. The doors are its only large pictures, with stamps on letters and prices. The product is the email a person reads before it goes out, so that email is always shown. Tokens live in `src/app/globals.css` (shared) and `src/app/console.css` (app sizes and colours). This file says how to use them.
 
 ## Colour
 | Token | Meaning |
 |---|---|
 | `--ask` | The yes. On the public site, the room behind an open door. In the app, only what waits for the user: approve, launch, send, unanswered count. |
-| `--k1` to `--k5` | Marketing illustrations only. Text on them is always `--k-ink`. In the app, initials and icons are neutral. |
-| `--fg` / `--bg` | Ink and ground. An ink fill is the main action. |
-| `--signal` | The same ink on the site and in the app: links, focus, charts. A link is told by its underline, never by blue. |
+| `--k1` to `--k5` | Marketing illustrations only. Text on them is always `--k-ink`. Never used in the app. |
+| `--t1` to `--t5` | App only. Pale door tints behind initials, always with their own `-ink`. Picked by `lib/tint.ts`, so a name keeps its colour. |
+| `--fg` / `--bg` | Ink and ground. The app’s ink is a soft near-black. An ink fill is the main action. |
+| `--signal` | Ink on the site. In the app, door blue: switches, focus, charts, progress and the icon of the open page. A text link is still told by its underline. |
 | `--blue` | FreshLien blue, for the logo and large marketing areas only. |
 | `--rail` `--pave` `--room-ink` `--room-text` | App only, set in `console.css`. The sidebar, the pavement, and the room behind an open door with its text. |
-| `--edge` | App only. The ink line around a sheet of paper: letters, lists, the inbox. |
-| `--post` | App only. The ink of a postmark: black, white in dark. |
+| `--edge` | App only. The one pale line above a list or around a letter. Always 1px. Never ink. |
+| `--post` | App only. The soft grey of a postmark. |
 | `--ok` `--warn` `--danger` | Status only, always beside a word. |
 
 ## Type
@@ -26,7 +27,7 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `landing/Welcome`: the last section is the yellow room behind the door.
 - Rejected by the owner, do not bring back: a map of coloured tiles, a blue frame, a sky with paper planes, stock photographs with invented replies, floating cards, a centred headline over a screenshot, an empty centred headline.
 - `scan/Scan`: three steps and no more, each one a door on a pavement (`scan/Steps`): Your business, Who buys, First email. A door is shut while it waits, ajar with a live line beside it while it works, and open when it is done, with what was found standing in it (your logo, matching companies' logos, a letter). The doors are also the way back between steps, and the page moves on by itself until someone picks one. One step shows at a time, on the page itself, as plain rows. The email is the only thing with a surface, and it is written in front of you once. Show only what really happened: no invented quotes, timers or "spots left". The same component runs in the app from New campaign.
-- `doors/Doorway`: the one door part, used everywhere. Closed it is a photograph; open it swings back on a yellow room (ink inside the app, `--doorlight`). Yellow behind a door always means "someone said yes" or "you chose this". `lib/doorArt.ts` says which door belongs to which goal; keep them the same on every page.
+- `doors/Doorway`: the one door part, used everywhere. Closed it is a photograph; open it swings back on a yellow room (`--doorlight`). Yellow behind a door always means "someone said yes" or "you chose this". `lib/doorArt.ts` says which door belongs to which goal; keep them the same on every page.
 - `landing/Journey`: a street that follows the scroll, from your website to a booked call. Four steps.
 - `landing/Trusted`: the moving strip under the street. Customer logos when `customers` in `lib/proof.ts` has entries; until then, the founder's own client history: a small grey landmark (`landing/Landmark`) and one line of text for each region, as quiet as a logo row. The owner rejected blue plates and large coloured icons with big numbers. Never show firms that are not customers.
 - `landing/DealRoomIntro`: the Data Room is a door you can shut.
@@ -37,16 +38,16 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `.btn-primary`: main action. `.btn-ask`: approves or sends. One of each per view at most.
 - `components/post/Post`: inside the app a campaign is a letter. `Stamp`, `Postmark` and `Envelope`; `GOAL_POST` gives each kind of person its stamp and paper colour. Coloured paper is for the public site; in the app `--letter` makes every envelope white, or black with white lines in dark. Paper is never yellow. Doors are for people and kinds of people; stamps and envelopes are for the letters themselves.
 - `components/GoalPicker` and `DoorPicker` in New campaign: six doors, one for each kind of person (`GOAL_DOOR`). The chosen one is open.
-- `app/Compose` and `app/new`: one question a screen (Who, What you offer, Read and send) beside an envelope that fills in as you answer. One solid button, at the end (`--ask` is black in the app, white in dark).
+- `app/Compose` and `app/new`: one question a screen (Who, What you offer, Read and send) beside an envelope that fills in as you answer. One solid button, at the end (`--ask`, yellow).
 - `app/WarmUp`: a sent campaign before its first email. The envelope is postmarked with the real time it arrived; steps move only on the campaign’s real status, and past the hour it says it is taking longer.
-- `app/DoorRow`: the app’s signature, and the same street as the homepage: photographed doors on one pavement, the count and name written on the pavement. The open door shows the actual letter and its one button. The room is ink with paper text in light, the reverse in dark (`--room-ink`, `--room-text`), never yellow. Autopilot has a door for each place a person can be; Pipeline has the small street, where opening a door filters the list.
+- `app/DoorRow`: the app’s signature, and the same street as the homepage: photographed doors on one pavement, the count and name written on the pavement. The open door shows the actual letter and its one button. The room is the same yellow as the homepage (`--room-ink`, `--room-text`). Autopilot has a door for each place a person can be; Pipeline has the small street, where opening a door filters the list.
 - `app/Counter`: `DoorLetter` is the letter written on the wall of the open room; `Pile` is the rest, as plain envelopes under the street. Picking one brings it to the door.
 - `app/Counter` `StampSheet`: today's sending limit as a sheet of stamps. Used ones are cancelled. Past 60 a day one stamp stands for several emails, and it says so.
 - `app/ReviewPanel`: approving a campaign. The postmark strikes the stamp only after the server says yes, then the letter leaves.
 - `app/Engine` `Round`: steps on one line. Solid while we work, broken while we wait, solid again where it comes to you.
-- Tables are ruled like a ledger (`console.css`): a double line under the headings, one beside the names. `data-plain` turns it off, as in the PDF report.
-- Status is a dot, never a hue: filled is running, a ringed dot waits for you, hollow is quiet.
-- Rejected by the owner for the app: green walls, coloured envelopes, red ink.
+- Tables are ruled like a ledger (`console.css`): one pale line under the headings. `data-plain` turns it off, as in the PDF report.
+- Status is a dot and a word: teal is running, yellow waits for you, hollow is quiet.
+- Rejected by the owner for the app: green walls, coloured envelopes, red ink, and later black slabs and thick black lines (“too blackish”).
 - Names of pages and stages stay plain (Inbox, Pipeline, Needs reply). The post office is in how it looks, not in new words to learn.
 - `components/app/GoalMark`: a campaign’s door (`CAMPAIGN_DOOR`), the same on every page and on the site. Faded when the campaign is off.
 - `Sheet.WaitingRows`: lists load as the shape of a list, never as one grey slab. A number that can’t be read says “Updating”, never a dash.
@@ -77,16 +78,16 @@ Show the people and places FreshLien users write to. Never caption one with a na
 - The sidebar has the logo at the top and Plan & billing, Settings, Log out and the account at the bottom. Log out is always visible.
 - Numbers and rows show from the first frame. No counting up, no rows arriving one by one.
 - A page has a line under its title only when it says something the title does not.
-- Page titles in the app are set like the homepage headline (660, 110% wide, tight), and on Autopilot the title is what needs you. Lists lie on the page under one ink line; no boxes around them.
+- Page titles in the app are set like the homepage headline (660, 110% wide, tight), and on Autopilot the title is what needs you. Lists lie on the page under one pale line; no boxes around them.
 - No small label above a page title. On Autopilot, what needs you comes first, then where everything else is, then starting something new.
 
 ## App rules from the December critique
 
-- Two lines in one chart never share a colour: volume is `--series-2` (grey), the line that matters is solid ink. A comparison with an earlier period is dashed.
+- Two lines in one chart never share a colour: volume is `--series-2` (grey), the line that matters is solid blue. A comparison with an earlier period is dashed.
 - The same word means the same count. "Interested" is everyone who said yes; the door on Home counts only those with no call booked, and says so.
 - The next thing to do is on screen without scrolling at 1280x800: Home shows "Read and approve", Inbox shows the reply and Send.
 - People waiting for an answer come first in a list. "Answer" is a solid button; every other next step is an outline.
-- The site and the app share one ground (white, or black in dark), one ink and one pavement (#dcdcdc / #1f1f1f). Yellow belongs to the site alone.
+- The site and the app share one ground (white, or black in dark), one pavement (#dcdcdc / #1f1f1f) and one yellow.
 - State is said once per page. A campaign shows one status line under its name, not a badge and a line.
 - Money always has two decimals. Dates are "Dec 13". Notes beside a heading start with a capital.
 - On a phone, tabs wrap; they never run off the edge.

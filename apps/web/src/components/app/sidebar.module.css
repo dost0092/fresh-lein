@@ -21,7 +21,7 @@
   display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px;
   border-radius: var(--c-r); font-size: 14px; font-weight: 550;
 }
-.newBtn { padding: 0 6px 0 5px; margin-bottom: 4px; color: var(--fg); background: var(--bg); border: 1px solid var(--fg); transition: background-color .15s; }
+.newBtn { padding: 0 6px 0 5px; margin-bottom: 4px; color: var(--fg); background: var(--bg); border: 1px solid var(--line-2); transition: background-color .15s; }
 .side .newBtn:hover { background: var(--bg-3); color: var(--fg); }
 .newBtn span:nth-child(2) { flex: 1; }
 .newPlus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--c-r); background: color-mix(in srgb, currentColor 14%, transparent); }
@@ -121,8 +121,8 @@
 }
 
 .side .link, .side .newBtn { border-radius:var(--r-sm); }
-.side .linkOn, .side .linkOn:hover { background:var(--fg); color:var(--bg); }
-.side .linkOn > :global(.icon) { color:inherit; }
+.side .linkOn, .side .linkOn:hover { background:var(--nav-on); color:var(--fg); }
+.side .linkOn > :global(.icon) { color:var(--signal); }
 .side .group { font-size:14px; font-weight:500; }
 .side .newBtn { box-shadow:none; }
 @media(min-width:901px) {

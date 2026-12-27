@@ -1,6 +1,6 @@
 .watch { border: 0; background: none; font: inherit; cursor: pointer; }
 .round { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-.round li { display: grid; align-content: start; gap: 3px; padding: 14px 24px 0 0; border-top: 3px solid var(--fg); font-size: 15px; line-height: 1.45; }
+.round li { display: grid; align-content: start; gap: 3px; padding: 14px 24px 0 0; border-top: 2px solid var(--signal); font-size: 15px; line-height: 1.45; }
 .round li[data-wait] { border-top-style: dashed; }
 .round li[data-end] { border-top-color: var(--post); }
 .round b { font-size: 16px; font-weight: 640; letter-spacing: -.015em; }

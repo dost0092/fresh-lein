@@ -232,7 +232,7 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
 @media (max-width: 760px) { .empty[data-photo] > .post { min-height: 0; padding: 18px; } }
 
 /* Like the homepage: lists lie on the page under one ink line. No boxes. */
-.card { border-width:2px 0 1px; border-color:var(--edge) transparent var(--line-2); border-radius:0; background:none; }
+.card { border-width:1px 0 1px; border-color:var(--edge) transparent var(--line-2); border-radius:0; background:none; }
 .sectionHead h2 { font-size:clamp(22px, 2vw, 28px); font-weight:650; font-stretch:110%; letter-spacing:-.035em; }
 .sub { margin-top:12px; font-size:17px; }
 .body { gap:clamp(24px, 2.6vw, 36px); }

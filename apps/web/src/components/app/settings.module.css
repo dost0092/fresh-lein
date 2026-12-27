@@ -1,7 +1,7 @@
 .body { display: grid; align-content: start; min-width: 0; max-width: 820px; gap: 32px; grid-template-columns: minmax(0, 1fr); }
 .body [hidden] { display: none; }
 .project { overflow-wrap: anywhere; }
-.card { border: 0; border-top: 2px solid var(--edge); border-bottom: 1px solid var(--line-2); border-radius: 0; background: none; min-width: 0; }
+.card { border: 0; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--line-2); border-radius: 0; background: none; min-width: 0; }
 .who, .row { display: grid; align-items: center; gap: 16px; padding: 12px 16px; }
 .who { grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; }
 .whoText, .rowText { display: grid; gap: 4px; min-width: 0; }
