@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, timeAgo } from "@/components/app/ui";
 import { AreaChart } from "@/components/ui/charts";
@@ -11,6 +11,7 @@ import type { SendingOverview } from "@/lib/sending";
 import type { Analytics } from "@/lib/types";
 import { sampleFor } from "@/lib/sample";
 import { SAMPLE_EVENT, accountIsEmpty, sampleHidden } from "@/lib/sampleClient";
+import { inBatches, readBlockFile } from "@/lib/blockFile";
 import { sampleSending } from "@/lib/sampleRoom";
 import { Stamp } from "@/components/post/Post";
 import s from "@/components/app/app.module.css";
@@ -34,6 +35,8 @@ export default function SendingPage() {
   const [savingSender, setSavingSender] = useState(false);
   const [block, setBlock] = useState("");
   const [blocking, setBlocking] = useState(false);
+  const [found, setFound] = useState<{ file: string; emails: string[]; domains: string[] } | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const [listError, setListError] = useState(false);
   const [blockErr, setBlockErr] = useState("");
   const [connecting, setConnecting] = useState(false);
@@ -94,6 +97,36 @@ export default function SendingPage() {
     }
   }
 
+  async function readFile(file: File | undefined) {
+    if (!file) return;
+    setBlockErr(""); setFound(null);
+    if (file.size > 5_000_000) { setBlockErr("That file is over 5 MB. Keep only the email and website columns and try again."); return; }
+    const list = readBlockFile(await file.text().catch(() => ""));
+    if (!list.emails.length && !list.domains.length) { setBlockErr(`No email addresses or websites in ${file.name}. Save the sheet as CSV and try again.`); return; }
+    setFound({ file: file.name, ...list });
+  }
+
+  async function blockFound() {
+    if (!found) return;
+    setBlocking(true); setBlockErr("");
+    const total = found.emails.length + found.domains.length;
+    try {
+      for (const text of inBatches([...found.domains, ...found.emails])) {
+        const r = await fetch("/api/sending/suppress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+        if (!r.ok) throw new Error();
+      }
+      setFound(null); setQuery("");
+      const at = new Date().toISOString();
+      const added: Blocked[] = [...found.domains.map((value) => ({ kind: "domain" as const, value, created_at: at })), ...found.emails.map((value) => ({ kind: "email" as const, value, created_at: at }))];
+      setBlocked((x) => { const have = new Set(added.map((a) => a.value)); return [...added, ...(x ?? []).filter((b) => !have.has(b.value))]; });
+      toast({ tone: "ok", title: `${total.toLocaleString("en-US")} added to do-not-contact`, body: "Never emailed by any campaign." });
+    } catch {
+      setBlockErr("Only part of the file went through. Press “Block them all” again: nobody is added twice.");
+    } finally {
+      setBlocking(false);
+    }
+  }
+
   async function connect() {
     setConnecting(true);
     const r = await fetch("/api/sending/live", { method: "POST" }).catch(() => null);
@@ -117,7 +150,16 @@ export default function SendingPage() {
       <form onSubmit={addBlock} className={s.blockForm}>
         <input className="input" value={block} aria-invalid={blockErr ? true : undefined} onChange={(e) => { setBlock(e.target.value); setBlockErr(""); }} placeholder="competitor.com, jane@client.com" aria-label="Emails or domains to block" />
         <button className="btn btn-signal btn-sm" type="submit" disabled={blocking || !block.trim()}>{blocking ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="block" size="sm" />}Block</button>
+        <input ref={picker} type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ""; }} />
+        <button className="btn btn-ghost btn-sm" type="button" disabled={blocking} onClick={() => picker.current?.click()}><Icon name="upload" size="sm" />Add from a file</button>
       </form>
+      {found && (
+        <div className={p.found} role="status">
+          <p><b>{[found.emails.length && `${found.emails.length.toLocaleString("en-US")} ${found.emails.length === 1 ? "person" : "people"}`, found.domains.length && `${found.domains.length.toLocaleString("en-US")} ${found.domains.length === 1 ? "company" : "companies"}`].filter(Boolean).join(" and ")}</b> in {found.file}, like {[...found.domains, ...found.emails].slice(0, 2).join(" and ")}.</p>
+          <button className="btn btn-quiet btn-sm" type="button" disabled={blocking} onClick={() => setFound(null)}>Cancel</button>
+          <button className="btn btn-signal btn-sm" type="button" disabled={blocking} onClick={() => void blockFound()}>{blocking ? "Blocking…" : "Block them all"}</button>
+        </div>
+      )}
       {blockErr && <p className="field-error" role="alert" style={{ margin: "0 16px 12px" }}><Icon name="alert" size="sm" />{blockErr}</p>}
       {listError ? <div role="alert" style={{ padding: 16 }}>Couldn’t load blocked contacts. <button className="btn btn-ghost btn-xs" onClick={() => void load()}>Retry</button></div> : blocked === null ? <div style={{ padding: 16 }}><Skeleton h={60} /></div> : blocked.length === 0 ? (
         <Blank icon="block" title="Nobody blocked yet">Competitors, current clients, anyone who said no. Add a domain to block a whole company.</Blank>

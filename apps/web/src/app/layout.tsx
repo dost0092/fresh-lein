@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 // Runs before paint: sets the theme (no flash), marks JS as on (enables scroll-in reveals,
 // with a 3s fallback that shows everything if the app never hydrates) and collapses the
 // announcement bar if it was dismissed.
-const headScript = `(function(){var d=document.documentElement;d.classList.add('fl-js');setTimeout(function(){if(!window.__flReveal)d.classList.add('fl-reveal-all')},3000);try{var t=localStorage.getItem('fl-theme');d.dataset.theme=t==='dark'?'dark':'light';if(localStorage.getItem(${JSON.stringify(ANNOUNCEMENT.key)}))d.classList.add('fl-announce-off')}catch(e){if(!d.dataset.theme)d.dataset.theme='light'}})()`;
+const headScript = `(function(){var d=document.documentElement;d.classList.add('fl-js');setTimeout(function(){if(!window.__flReveal)d.classList.add('fl-reveal-all')},3000);try{var t=localStorage.getItem('fl-theme');if(t==='system'){d.dataset.themeChoice=t;var m=matchMedia('(prefers-color-scheme: dark)');m.addEventListener('change',function(){if(d.dataset.themeChoice==='system')d.dataset.theme=m.matches?'dark':'light'});d.dataset.theme=m.matches?'dark':'light'}else d.dataset.theme=t==='dark'?'dark':'light';if(localStorage.getItem(${JSON.stringify(ANNOUNCEMENT.key)}))d.classList.add('fl-announce-off')}catch(e){if(!d.dataset.theme)d.dataset.theme='light'}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -5,7 +5,9 @@ import { allowSample } from "@/lib/sampleClient";
 import { SIDEBAR_COOKIE, rememberCookie } from "@/lib/sidebar";
 import { DensityProvider, useDensity } from "./Density";
 import { Sidebar } from "./Sidebar";
+import { Shortcuts } from "./Shortcuts";
 import { Topbar } from "./Topbar";
+import { useReplies } from "./useReplies";
 import s from "./app.module.css";
 
 const preference = "freshlien.sidebar.hidden";
@@ -19,6 +21,7 @@ function Frame({ children, samples, startHidden }: FrameProps) {
   // Before any child loads its data. Browser only: on the server this module is shared by everyone.
   if (typeof window !== "undefined") allowSample(samples);
   const [hidden, setHidden] = useState(startHidden);
+  const replies = useReplies();
   useEffect(() => {
     // The choice used to live in localStorage: move it to the cookie once.
     try {
@@ -45,11 +48,12 @@ function Frame({ children, samples, startHidden }: FrameProps) {
   return (
     <div className={s.shell} data-workspace data-density={compact ? "compact" : "standard"}>
       <a className="workspace-skip" href="#workspace-main">Skip to workspace</a>
-      <Sidebar collapsed={hidden} />
+      <Sidebar collapsed={hidden} replies={replies} />
       <main tabIndex={-1} id="workspace-main" className={s.main}>
-        <Topbar collapsed={hidden} toggle={toggle} />
+        <Topbar collapsed={hidden} toggle={toggle} replies={replies} />
         {children}
       </main>
+      <Shortcuts />
     </div>
   );
 }

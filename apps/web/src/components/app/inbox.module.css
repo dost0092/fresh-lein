@@ -93,6 +93,9 @@
 .composeHead :global(.icon) { color: var(--muted); }
 .k { color: var(--muted); margin-right: 4px; }
 .agentNote { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 16px; background: var(--bg-3); color: var(--fg-2); font-size: 14px; font-weight: 500; border-bottom: 1px solid var(--signal-line); }
+.sendingNote { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding: 12px 16px; border: 1px solid var(--line-2); border-radius: var(--c-r); font-size: 15px; }
+.sendingNote p { margin: 0; font-weight: 550; }
+.sendingNote > span { min-width: 2ch; margin-right: auto; color: var(--muted); }
 .editor { display: block; width: 100%; min-height: 220px; padding: 10px 16px; border: 0; outline: none; resize: vertical; background: none; font: inherit; font-size: 14.5px; line-height: 1.65; color: var(--fg); }
 .editor::placeholder { color: var(--faint); }
 .drafting { display: grid; gap: 10px; padding: 16px; min-height: 150px; align-content: start; }

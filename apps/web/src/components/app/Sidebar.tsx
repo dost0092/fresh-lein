@@ -10,6 +10,8 @@ import { useTheme } from "@/components/ThemeToggle";
 import { clearLocalAccount } from "@/lib/accountSync";
 import { openPalette } from "./CommandPalette";
 import { openGuide } from "./Guide";
+import { openShortcuts } from "./Shortcuts";
+import { needsAnswer } from "./useReplies";
 import { accountItems, isActive, navGroups, type NavItem } from "./nav";
 import { useAccount } from "./useAccount";
 import { useProfile } from "./useProfile";
@@ -20,7 +22,7 @@ import s from "./sidebar.module.css";
 /** Replies waiting on an answer. The sample counts only where the page says it is a sample. */
 export function useReplyCount({ sample = false }: { sample?: boolean } = {}) {
   const { data } = useSourced<Reply[]>("/api/inbox", { sample });
-  return (Array.isArray(data) ? data : []).filter((r) => r.needsReply && !r.locked && !["unsubscribe", "not_now"].includes(r.sentiment)).length;
+  return (Array.isArray(data) ? data : []).filter(needsAnswer).length;
 }
 
 function menuItems(root: HTMLElement | null) {
@@ -87,7 +89,7 @@ function Usage({ onNavigate }: { onNavigate: () => void }) {
 function AccountRow({ onNavigate, modifier }: { onNavigate: () => void; modifier: string }) {
   const { profile } = useProfile();
   const { account, plan, project, pickProject } = useAccount();
-  const { theme, set } = useTheme();
+  const { choice, set } = useTheme();
   const m = usePopover();
   const name = profile.name || account.name || "Your account";
   const email = account.email || profile.email;
@@ -147,15 +149,17 @@ function AccountRow({ onNavigate, modifier }: { onNavigate: () => void; modifier
         <Link href="/app/settings" role="menuitem" className={s.popItem} onClick={close}><Icon name="settings" size="sm" /><span className={s.popName}>Settings</span><kbd className={s.kbd}>{modifier},</kbd></Link>
         <Link href="/app/billing" role="menuitem" className={s.popItem} onClick={close}><Icon name="billing" size="sm" /><span className={s.popName}>Plan &amp; billing</span></Link>
         <div className={s.menuRow} role="group" aria-label="Appearance">
-          <Icon name={theme === "dark" ? "moon" : "sun"} size="sm" /><span className={s.popName}>Appearance</span>
+          <Icon name={choice === "system" ? "monitor" : choice === "dark" ? "moon" : "sun"} size="sm" /><span className={s.popName}>Appearance</span>
           <span className={s.seg}>
-            <button role="menuitemradio" aria-checked={theme === "light"} onClick={() => set("light")} title="Light mode" aria-label="Light"><Icon name="sun" size="xs" /></button>
-            <button role="menuitemradio" aria-checked={theme === "dark"} onClick={() => set("dark")} title="Dark mode" aria-label="Dark"><Icon name="moon" size="xs" /></button>
+            <button role="menuitemradio" aria-checked={choice === "light"} onClick={() => set("light")} title="Light mode" aria-label="Light"><Icon name="sun" size="xs" /></button>
+            <button role="menuitemradio" aria-checked={choice === "dark"} onClick={() => set("dark")} title="Dark mode" aria-label="Dark"><Icon name="moon" size="xs" /></button>
+            <button role="menuitemradio" aria-checked={choice === "system"} onClick={() => set("system")} title="Match this device" aria-label="Match this device"><Icon name="monitor" size="xs" /></button>
           </span>
         </div>
         <div className={s.popSep} />
         <button role="menuitem" className={s.popItem} onClick={() => { close(); openGuide(); }}><Icon name="info" size="sm" /><span className={s.popName}>How FreshLien works</span></button>
-        <button role="menuitem" className={s.popItem} onClick={() => { close(); openPalette(); }}><Icon name="command" size="sm" /><span className={s.popName}>Search and shortcuts</span><kbd className={s.kbd}>{modifier}K</kbd></button>
+        <button role="menuitem" className={s.popItem} onClick={() => { close(); openPalette(); }}><Icon name="search" size="sm" /><span className={s.popName}>Search</span><kbd className={s.kbd}>{modifier}K</kbd></button>
+        <button role="menuitem" className={s.popItem} onClick={() => { close(); openShortcuts(); }}><Icon name="command" size="sm" /><span className={s.popName}>Keyboard shortcuts</span><kbd className={s.kbd}>?</kbd></button>
         <Link href="/book" role="menuitem" className={s.popItem} onClick={close}><Icon name="calendar" size="sm" /><span className={s.popName}>Talk to the team</span></Link>
         {!account.paid && account.signedIn && (
           <Link href="/app/billing#plans" role="menuitem" className={`${s.popItem} ${s.upgrade}`} onClick={close}><Icon name="upgrade" size="sm" /><span className={s.popName}>Upgrade plan</span></Link>
@@ -186,14 +190,13 @@ function NavGroup({ group, replies, operator, close }: {
   );
 }
 
-export function Sidebar({ collapsed }: { collapsed: boolean }) {
+export function Sidebar({ collapsed, replies }: { collapsed: boolean; replies: number }) {
   const path = usePathname();
   const operator = Boolean(useAccount().account.operator);
   const [modifier, setModifier] = useState("⌘");
   useEffect(() => {
     if (!/Mac|iPhone|iPad|iPod/.test(navigator.platform)) setModifier("Ctrl+");
   }, []);
-  const replies = useReplyCount({ sample: true });
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const opener = useRef<HTMLButtonElement>(null);

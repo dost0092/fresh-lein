@@ -1,6 +1,7 @@
 "use client";
 
 import { workspaceFetch } from "@/lib/sampleClient";
+import { readPrefs } from "@/lib/prefs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -147,6 +148,8 @@ function NewCampaign() {
   useEffect(() => {
     if (!loaded || initialized.current) return;
     initialized.current = true;
+    const usual = readPrefs();
+    setPace(usual.pace); setAutopilot(usual.autopilot);
     const q = new URLSearchParams(window.location.search);
     const fresh = q.get("project") === "new";
     setNewProject(fresh);

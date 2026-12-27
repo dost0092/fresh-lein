@@ -6,6 +6,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, fullDate, timeAgo, useSourced } from "@/components/app/ui";
 import { profileText, useProfile } from "@/components/app/useProfile";
+import { markAnswered } from "@/components/app/useReplies";
+import { endsWithSignoff, inYourWords, readPrefs } from "@/lib/prefs";
+import { holdSend, secondsLeft, sendAllHeld, sendNow, undoSend } from "@/lib/holdSend";
 import { useTyped } from "@/components/app/motion";
 import { LeadTools } from "@/components/app/LeadTools";
 import { isSampleId } from "@/lib/sample";
@@ -53,7 +56,7 @@ function withSignature(body: string, signature: string, on: boolean) {
   if (!text || !on || !sig) return text;
   const last = text.split(/\r?\n/).at(-1)?.trim().toLowerCase();
   if (last && sig.toLowerCase().split(/\r?\n/).some((l) => l.trim() === last)) return text;
-  return `${text}\n\n${sig}`;
+  return `${text}${endsWithSignoff(text) ? "\n" : "\n\n"}${sig}`;
 }
 
 /** Older replies may arrive without the thread: show what we have as one received email. */
@@ -122,6 +125,25 @@ function Message({ m, r, me, open, onToggle }: {
   );
 }
 
+/** A sent reply waits here for a few seconds, in case you spot something. */
+function SendingNote({ id, name }: { id: string; name: string }) {
+  const [left, setLeft] = useState(() => secondsLeft(id));
+  useEffect(() => {
+    const timer = setInterval(() => setLeft(secondsLeft(id)), 250);
+    return () => clearInterval(timer);
+  }, [id]);
+  return (
+    <div className={s.sendingNote}>
+      <p role="status">Sending your reply to {name}</p>
+      {left > 0 && <>
+        <span aria-hidden="true">{left}</span>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => undoSend(id)}>Undo</button>
+        <button type="button" className="btn btn-quiet btn-sm" onClick={() => sendNow(id)}>Send now</button>
+      </>}
+    </div>
+  );
+}
+
 export default function InboxPage() {
   const { profile } = useProfile();
   const [filter, setFilter] = useState<Filter>("all");
@@ -142,6 +164,7 @@ export default function InboxPage() {
   const camps = useSourced<Campaign[]>("/api/campaigns");
   const me = { name: profile.name || "You", email: profile.email, avatar: account.avatar };
   function updateReply(id: string, patch: Partial<Reply>) {
+    if (patch.needsReply !== undefined) markAnswered(id, !patch.needsReply);
     setData(prev => prev?.map(r => r.id === id ? { ...r, ...patch } : r) ?? null);
   }
   const all = data ?? [];
@@ -179,6 +202,12 @@ export default function InboxPage() {
       setMobileOpen(true);
     }
   }, [requested, selected, data]);
+
+  // Leaving the inbox or closing the tab sends what is still waiting.
+  useEffect(() => {
+    window.addEventListener("pagehide", sendAllHeld);
+    return () => { window.removeEventListener("pagehide", sendAllHeld); sendAllHeld(); };
+  }, []);
 
   // j / k move through the list, r jumps to the reply box — like a mail client.
   useEffect(() => {
@@ -322,7 +351,7 @@ export default function InboxPage() {
 
               {current.sentiment === "unsubscribe"
                 ? <p className={s.agentNote}>This contact unsubscribed. Replies are disabled.</p>
-                : deliveries[current.id] === "sending" ? <p role="status" className={s.agentNote}>Sending reply to {current.name}…</p>
+                : deliveries[current.id] === "sending" ? <SendingNote key={current.id} id={current.id} name={current.name} />
                 : <ReplyComposer sent={deliveries[current.id] === "sent"}
                     onDelivery={(status) => {
                       setDeliveries(prev => ({ ...prev, [current.id]: status }));
@@ -352,7 +381,7 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
   const insert = useRef("");
   const [draft, setDraft] = useState(() => drafts.get(current.id) ?? "");
   const [agentDrafted, setAgentDrafted] = useState(false);
-  const [useSig, setUseSig] = useState(true);
+  const [useSig, setUseSig] = useState(() => readPrefs().signature);
   const [state, setState] = useState<"idle" | "drafting" | "sending" | "sent">(sent ? "sent" : "idle");
   const [note, setNote] = useState("");
   const [run, setRun] = useState(0);
@@ -370,6 +399,7 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
     }
     if (sent || requested.current || drafts.has(current.id)) return;
     requested.current = true;
+    if (!readPrefs().autoDraft) { if (extra) { drafts.set(current.id, extra); setDraft(extra); } return; }
     void makeDraft();
     // The parent keys this composer by reply ID.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -385,7 +415,8 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
       if (!res.ok || typeof json?.draft !== "string" || !json.draft.trim()) {
         throw new Error(json?.error || "No draft available. Write a reply or try again.");
       }
-      const text = insert.current ? `${json.draft.trim()}\n\n${insert.current}` : json.draft;
+      const words = inYourWords(json.draft, readPrefs(), profile.name, useSig && Boolean(signature));
+      const text = insert.current ? `${words}\n\n${insert.current}` : words;
       if (insert.current) drafts.set(current.id, text);
       setDraft(text);
       setAgentDrafted(true);
@@ -406,7 +437,8 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
     setState("sending"); setNote("");
     try {
       const body = withSignature(draft, signature, useSig);
-      const res = await workspaceFetch("/api/inbox/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: current.campaignId, personId: current.personId, body }) });
+      if (!(await holdSend(current.id, readPrefs().undoSeconds))) { onDelivery(); return; }
+      const res = await workspaceFetch("/api/inbox/send", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: current.campaignId, personId: current.personId, body }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't send.");
       drafts.delete(current.id);

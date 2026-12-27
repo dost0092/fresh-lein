@@ -6,8 +6,27 @@ import { Tooltip } from "@/components/ui/Tooltip";
 
 function subscribeTheme(notify: () => void) {
   const observer = new MutationObserver(notify);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-theme-choice"] });
   return () => observer.disconnect();
+}
+
+export type ThemeChoice = "light" | "dark" | "system";
+
+const DARK = "(prefers-color-scheme: dark)";
+let followed = false;
+/** "system" follows the computer, now and when it changes. */
+export function chooseTheme(next: ThemeChoice) {
+  const root = document.documentElement;
+  if (next === "system") {
+    // The script in the page head follows it from the next visit on; this covers the first one.
+    if (!followed && root.dataset.themeChoice !== "system") {
+      followed = true;
+      matchMedia(DARK).addEventListener("change", (e) => { if (root.dataset.themeChoice === "system") root.dataset.theme = e.matches ? "dark" : "light"; });
+    }
+    root.dataset.themeChoice = "system";
+  } else delete root.dataset.themeChoice;
+  root.dataset.theme = next === "system" ? (matchMedia(DARK).matches ? "dark" : "light") : next;
+  try { localStorage.setItem("fl-theme", next); } catch { /* storage unavailable */ }
 }
 
 export function useTheme() {
@@ -16,12 +35,14 @@ export function useTheme() {
     () => document.documentElement.dataset.theme === "light" ? "light" : "dark",
     () => "dark",
   );
-  const set = (next: "light" | "dark") => {
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("fl-theme", next); } catch { /* storage unavailable */ }
-  };
+  const choice = useSyncExternalStore<ThemeChoice>(
+    subscribeTheme,
+    () => document.documentElement.dataset.themeChoice === "system" ? "system" : document.documentElement.dataset.theme === "light" ? "light" : "dark",
+    () => "light",
+  );
+  const set = chooseTheme;
   const toggle = () => set(theme === "dark" ? "light" : "dark");
-  return { theme, toggle, set };
+  return { theme, choice, toggle, set };
 }
 
 export function ThemeToggle({ className = "btn btn-quiet btn-sm btn-icon" }: { className?: string }) {
