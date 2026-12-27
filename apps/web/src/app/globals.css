@@ -10,29 +10,29 @@
 
 :root, :root[data-theme="light"] {
   --bg: #ffffff;
-  --bg-side: #f5f7f5;
+  --bg-side: #f6f6f6;
   --bg-2: #ffffff;
-  --bg-3: #f0f3f1;
-  --bg-4: #e4e9e6;
-  --fg: #131a16;
-  --fg-2: #38423d;
-  --muted: #5f6a64;
-  --faint: #68736d;
-  --line: #e5e9e6;
-  --line-2: #d5dbd7;
-  --line-3: #aeb7b1;
-  --line-strong: #c6cdc8;
-  --dot: #d5dbd7;
+  --bg-3: #f3f3f3;
+  --bg-4: #e4e4e4;
+  --fg: #000000;
+  --fg-2: #333333;
+  --muted: #5a5a5a;
+  --faint: #6b6b6b;
+  --line: #e5e5e5;
+  --line-2: #d4d4d4;
+  --line-3: #adadad;
+  --line-strong: #c4c4c4;
+  --dot: #d4d4d4;
 
-  /* Main actions are ink (see .btn-primary). --signal is FreshLien blue, the second colour: links, focus, anything selected, progress, charts. */
-  --signal: #254db5;
-  --signal-2: #1d409b;
+  /* One ink for text, buttons, links and focus, here and in the app. Links are told by their underline. */
+  --signal: #000000;
+  --signal-2: #333333;
   --signal-ink: #ffffff;
-  --signal-soft: #edf3ff;
-  --signal-line: #b9caf3;
-  --lav: #f0f3f1;
-  --lav-2: #e4e9e6;
-  --lav-ink: #131a16;
+  --signal-soft: #efefef;
+  --signal-line: #b4b4b4;
+  --lav: #f3f3f3;
+  --lav-2: #e4e4e4;
+  --lav-ink: #000000;
 
   --ok: #0b7a4b;
   --ok-soft: #e3f5ea;
@@ -44,48 +44,48 @@
   --danger-soft: #fdecee;
   --danger-line: #f1b7bf;
 
-  --series-1: #254db5;
-  --series-2: #8b968f;
-  --grid: #e5e9e6;
+  --series-1: #000000;
+  --series-2: #8a8a8a;
+  --grid: #e5e5e5;
 
   --shadow: 0 1px 2px rgba(19, 26, 22, 0.05);
   --shadow-lg: 0 2px 6px rgba(19, 26, 22, 0.05), 0 16px 40px -8px rgba(19, 26, 22, 0.14);
   --shadow-hover: 0 1px 2px rgba(19, 26, 22, 0.05), 0 10px 24px -10px rgba(19, 26, 22, 0.16);
   --hover-tint: rgba(19, 26, 22, 0.045);
-  --ring-soft: rgba(37, 77, 181, 0.16);
+  --ring-soft: rgba(0, 0, 0, 0.14);
   --nav-glass: #ffffff;
-  --announce-bg: #131a16;
+  --announce-bg: #000000;
   --announce-fg: #ffffff;
   --tile-bg: #ffffff;
-  --band: #131a16;
-  --band-line: #323c37;
+  --band: #000000;
+  --band-line: #333333;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #101412;
-  --bg-side: #0b0e0c;
-  --bg-2: #171c19;
-  --bg-3: #202622;
-  --bg-4: #2b332e;
-  --fg: #f0f4f1;
-  --fg-2: #c6cfca;
-  --muted: #98a49d;
-  --faint: #7f8b84;
-  --line: #242b27;
-  --line-2: #333c37;
-  --line-3: #56615b;
-  --line-strong: #3b4540;
-  --dot: #2b332e;
+  --bg: #000000;
+  --bg-side: #0c0c0c;
+  --bg-2: #0c0c0c;
+  --bg-3: #191919;
+  --bg-4: #262626;
+  --fg: #ffffff;
+  --fg-2: #d2d2d2;
+  --muted: #a6a6a6;
+  --faint: #989898;
+  --line: #262626;
+  --line-2: #363636;
+  --line-3: #636363;
+  --line-strong: #474747;
+  --dot: #262626;
 
-  --signal: #99baff;
-  --signal-2: #bed3ff;
-  --signal-ink: #101412;
-  --signal-soft: #19243b;
-  --signal-line: #334b75;
-  --lav: #202622;
-  --lav-2: #2b332e;
-  --lav-ink: #f0f4f1;
+  --signal: #ffffff;
+  --signal-2: #d2d2d2;
+  --signal-ink: #000000;
+  --signal-soft: #222222;
+  --signal-line: #5c5c5c;
+  --lav: #191919;
+  --lav-2: #262626;
+  --lav-ink: #ffffff;
 
   --ok: #5fd39a;
   --ok-soft: #14301f;
@@ -97,21 +97,21 @@
   --danger-soft: #391a1f;
   --danger-line: #6b2d36;
 
-  --series-1: #99baff;
-  --series-2: #7f8b84;
-  --grid: #242b27;
+  --series-1: #ffffff;
+  --series-2: #8a8a8a;
+  --grid: #262626;
 
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.3), 0 18px 44px -8px rgba(0, 0, 0, 0.6);
   --shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 24px -10px rgba(0, 0, 0, 0.7);
   --hover-tint: rgba(240, 244, 241, 0.06);
-  --ring-soft: rgba(153, 186, 255, 0.24);
-  --nav-glass: #101412;
-  --announce-bg: #202622;
-  --announce-fg: #f0f4f1;
-  --tile-bg: #202622;
-  --band: #0b0e0c;
-  --band-line: #2b332e;
+  --ring-soft: rgba(255, 255, 255, 0.22);
+  --nav-glass: #000000;
+  --announce-bg: #191919;
+  --announce-fg: #ffffff;
+  --tile-bg: #191919;
+  --band: #0c0c0c;
+  --band-line: #262626;
   color-scheme: dark;
 }
 
@@ -262,7 +262,7 @@ code, .mono { font-family: var(--font-mono); }
 :is(a, button, .arrow-host):is(:hover, :focus-visible):not(:disabled) .arrow-icon .arrow-head { transform: translateX(3px); }
 
 /* Text links: no underline at rest, a 1px underline on hover. */
-.link { color: var(--fg); text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out); }
+.link { color: var(--fg); text-decoration: underline 1px var(--line-3); text-underline-offset: 3px; transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out); }
 .link:hover { text-decoration-color: currentColor; }
 .link-muted { color: var(--muted); }
 .link-muted:hover { color: var(--fg); }

@@ -26,6 +26,10 @@
 .street[data-small] .inside { padding-left: 14px; display: grid; align-content: center; gap: 12px; padding-block: 12px; font-size: 16px; line-height: 1.4; }
 .street[data-small] .inside > * { margin: 0; justify-self: start; }
 .street[data-small] .inside b { display: block; font-size: 22px; font-weight: 640; font-stretch: 110%; letter-spacing: -.03em; line-height: 1.15; }
+/* Narrow doors: room for a stage name on three lines. */
+.street[data-small] .row { --floor: 94px; }
+.street[data-small] .house:not([data-open]) .name { font-stretch: 84%; }
+.street[data-small] .house:not([data-open]) .name b { font-stretch: 110%; }
 @keyframes read { from { opacity: 0; transform: translateX(-8px); } }
 
 .name { position: relative; display: grid; align-content: start; justify-items: start; height: var(--floor); margin: 0; padding-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--fg); }

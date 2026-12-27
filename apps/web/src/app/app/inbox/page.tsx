@@ -18,6 +18,7 @@ import { Person, workDomain } from "@/components/ui/Identity";
 import { useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/inbox.module.css";
 import { PageTitle, Blank, Panel, Section, sheet, WaitingRows } from "@/components/app/Sheet";
+import t from "@/components/ui/tabs.module.css";
 
 type Filter = "all" | "waiting" | Reply["sentiment"];
 const FILTERS: { key: Filter; label: string }[] = [
@@ -234,9 +235,9 @@ export default function InboxPage() {
               <Icon name="search" size="sm" />
               <input type="search" value={query} onChange={(e) => { setSelected(null); setQuery(e.target.value); }} placeholder="Search name, company or text" aria-label="Search conversations" />
             </label>
-            <div className={s.folders} role="group" aria-label="Filter conversations">
+            <div className={`${t.strip} ${s.folders}`} role="group" aria-label="Filter conversations">
               {FILTERS.map((f) => (
-                <button key={f.key} type="button" aria-pressed={filter === f.key} className={s.folder} onClick={() => { setFilter(f.key); setSelected(null); }}>
+                <button key={f.key} type="button" aria-pressed={filter === f.key} className={t.tab} onClick={() => { setFilter(f.key); setSelected(null); }}>
                   {f.label}<span className="tnum">{counts[f.key] ?? 0}</span>
                 </button>
               ))}

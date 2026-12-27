@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import s from "./overview.module.css";
 
@@ -22,7 +21,6 @@ export function Overview({ label, items }: { label: string; items: readonly Item
         const content = <>
           <span className={s.caption}>
             {item.label}
-            {item.href && <span className={s.go}><Icon name="arrow-right" size="xs" /></span>}
           </span>
           {item.value === null ? <span className={`skel ${s.wait}`} aria-label="Loading" /> : <strong data-late={item.value === undefined || undefined}>{item.value === undefined ? "Updating" : item.value}</strong>}
           {item.hint != null && item.value != null && <span className={s.hint}>{item.hint}</span>}

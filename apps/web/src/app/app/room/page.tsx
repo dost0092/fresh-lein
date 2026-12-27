@@ -21,6 +21,7 @@ import { VerifiedNumbers } from "@/components/room/VerifiedNumbers";
 import { FOLDERS, KIND_LABEL, OUTLINES, fileType, fmtBytes, fmtDuration, type RoomCard, type RoomFull, type RoomItem, type RoomKind } from "@/lib/rooms";
 import a from "@/components/app/app.module.css";
 import s from "@/components/room/dataroom.module.css";
+import strip from "@/components/ui/tabs.module.css";
 
 type Tab = "room" | "share" | "analytics" | "verified";
 const PREVIEW_LABEL = "Preview (you)";
@@ -560,21 +561,14 @@ function DataRoom() {
             </div>
           </div>
 
-          <TabStrip className={s.tabs} label="Data Room">
+          <TabStrip className={`${strip.strip} ${s.tabs}`} label="Data Room">
             {TABS.map((t) => (
-              <button key={t.k} role="tab" tabIndex={tab === t.k ? 0 : -1} aria-selected={tab === t.k} className={s.tab} onClick={() => go({ tab: t.k })}>
+              <button key={t.k} role="tab" tabIndex={tab === t.k ? 0 : -1} aria-selected={tab === t.k} className={strip.tab} onClick={() => go({ tab: t.k })}>
                 {t.label}{t.n ? <em>{t.n}</em> : null}
               </button>
             ))}
           </TabStrip>
 
-          {tab === "room" && <div style={{ marginBottom: 18 }}>
-            <Overview label="Room overview" items={[
-              { label: "Files", icon: "folder", value: room.items.length.toLocaleString() },
-              { label: "Share links", icon: "link", tone: "violet", value: shown.links.length.toLocaleString(), select: () => go({ tab: "share" }) },
-              { label: "Visits", icon: "eye", tone: "green", value: shown.visits.length.toLocaleString(), select: () => go({ tab: "analytics" }) },
-            ]} />
-          </div>}
           {tab === "room" && <RoomTab key={room.id} room={room} act={act} reload={loadRoom} />}
           {tab === "share" && <ShareTab key={room.id} room={shown} act={act} forWho={(params.get("for") ?? "").slice(0, 80)} reply={params.get("reply") ?? ""} />}
           {tab === "analytics" && <AnalyticsTab room={shown} />}

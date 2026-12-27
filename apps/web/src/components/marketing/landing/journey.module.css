@@ -2,8 +2,8 @@
 .section { padding: clamp(72px, 9vw, 136px) 0 0; }
 .section h2, .section h1 { max-width: 14em; }
 .journey { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 88px); align-items: start; }
-.stage { --h: min(62svh, 600px); --floor: 74px; --spill: 74px; --pave: #d9dce0; position: sticky; margin-left: calc(-32px - max(0px, (100vw - 1328px) / 2)); top: calc(50svh - var(--h) / 2 - 20px); height: calc(var(--h) + var(--floor) + 40px); overflow: hidden; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; }
-:root[data-theme="dark"] .stage { --pave: #252b30; }
+.stage { --h: min(62svh, 600px); --floor: 74px; --spill: 74px; --pave: #dcdcdc; position: sticky; margin-left: calc(-32px - max(0px, (100vw - 1328px) / 2)); top: calc(50svh - var(--h) / 2 - 20px); height: calc(var(--h) + var(--floor) + 40px); overflow: hidden; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; }
+:root[data-theme="dark"] .stage { --pave: #1f1f1f; }
 /* Far away first, so you see the street. Then one door fills the view. */
 .street { position: absolute; left: 50%; bottom: var(--floor); display: flex; justify-content: center; gap: calc(var(--h) * .055); width: 0; transform-origin: 50% 100%; transition: transform 1.1s cubic-bezier(.3, 0, .1, 1); }
 .stage[data-at="0"] .street { transform: scale(.6); }

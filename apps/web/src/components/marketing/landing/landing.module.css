@@ -15,7 +15,7 @@
 .textLink {
   display: inline-flex; align-items: center; gap: 6px; width: fit-content;
   font-size: 14px; font-weight: 600; color: var(--signal);
-  text-decoration: underline 1px transparent; text-underline-offset: 4px;
+  text-decoration: underline 1px var(--line-3); text-underline-offset: 4px;
   transition: text-decoration-color var(--dur-fast) var(--ease-out);
 }
 .textLink:hover { text-decoration-color: currentColor; }

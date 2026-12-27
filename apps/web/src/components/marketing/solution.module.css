@@ -1,11 +1,11 @@
-.hero, .people { --pave: #d9dce0; --floor: 84px; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; overflow: hidden; }
-:root[data-theme="dark"] :is(.hero, .people) { --pave: #252b30; }
+.hero, .people { --pave: #dcdcdc; --floor: 84px; background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat; overflow: hidden; }
+:root[data-theme="dark"] :is(.hero, .people) { --pave: #1f1f1f; }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(32px, 5vw, 88px); align-items: center; }
 .copy { padding: 48px 0 calc(var(--floor) + 32px); }
 .copy h1 { margin: 0; font-size: clamp(42px, 5.6vw, 84px); font-weight: 660; font-stretch: 110%; letter-spacing: -.042em; line-height: .97; text-wrap: balance; }
 .copy > p { max-width: 38ch; margin: 24px 0 0; font-size: 19px; line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
 .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 30px; }
-.watch { min-height: 44px; padding: 0; border: 0; background: none; color: var(--signal); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.watch { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline 1.5px; text-underline-offset: 5px; color: var(--signal); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .watch:hover { text-decoration: underline; text-underline-offset: 4px; }
 /* Room is kept for the open door, so nothing moves when it swings. */
 .door { --h: clamp(440px, 66svh, 620px); --spill: 84px; --room: calc(var(--h) * .86); width: var(--room); padding: 56px 0 var(--floor); box-sizing: content-box; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.48; }

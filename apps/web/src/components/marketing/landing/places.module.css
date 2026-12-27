@@ -8,7 +8,7 @@
 .row article:nth-child(3) img { height: clamp(260px, 33vw, 464px); object-position: 74% 40%; }
 .row h3 { margin: 22px 0 0; font-size: clamp(22px, 2vw, 28px); font-weight: 620; font-stretch: 106%; letter-spacing: -.02em; line-height: 1.15; }
 .row p { max-width: 38ch; margin: 8px 0 0; font-size: 17px; line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
-.row a { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-top: 8px; font-size: 16px; font-weight: 600; color: var(--signal); }
+.row a { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-top: 8px; font-size: 16px; font-weight: 600; text-decoration: underline 1.5px; text-underline-offset: 5px; color: var(--signal); }
 .row a:hover { text-decoration: underline; text-underline-offset: 4px; }
 :root[data-theme="dark"] .row img { filter: brightness(.82); }
 @media (max-width: 760px) { .row { grid-template-columns: 1fr; row-gap: 0; } .row article { display: block; } .row article + article { margin-top: 44px; } .row img, .row article:nth-child(n) img { display: block; height: 96vw; } }

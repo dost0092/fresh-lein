@@ -15,8 +15,8 @@
 .foot a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 
 /* A pavement with your door on it. */
-.right { --h: min(74svh, 780px); --floor: 14svh; --spill: 14svh; --room: calc(var(--h) * .7); --pave: #d9dce0; display: flex; align-items: flex-end; justify-content: center; gap: clamp(20px, 2.6vw, 44px); padding-bottom: var(--floor); overflow: hidden; border-left: 1px solid var(--line); background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat, var(--bg); }
-:root[data-theme="dark"] .right { --pave: #252b30; }
+.right { --h: min(74svh, 780px); --floor: 14svh; --spill: 14svh; --room: calc(var(--h) * .7); --pave: #dcdcdc; display: flex; align-items: flex-end; justify-content: center; gap: clamp(20px, 2.6vw, 44px); padding-bottom: var(--floor); overflow: hidden; border-left: 1px solid var(--line); background: linear-gradient(var(--pave), var(--pave)) 0 100% / 100% var(--floor) no-repeat, var(--bg); }
+:root[data-theme="dark"] .right { --pave: #1f1f1f; }
 .yours { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.45; }
 .yours small { font-size: 15px; font-weight: 600; }
 
