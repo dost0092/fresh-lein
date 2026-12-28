@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { Logo } from "@/components/Logo";
+import { Logo, LogoMark } from "@/components/Logo";
 import { CompanyLogo, Person } from "@/components/ui/Identity";
 import { useTheme } from "@/components/ThemeToggle";
 import { clearLocalAccount } from "@/lib/accountSync";
@@ -12,7 +12,7 @@ import { openPalette } from "./CommandPalette";
 import { openGuide } from "./Guide";
 import { openShortcuts } from "./Shortcuts";
 import { needsAnswer } from "./useReplies";
-import { accountItems, isActive, navGroups, type NavItem } from "./nav";
+import { accountItems, allNav, isActive, navGroups, rail, type NavItem, type RailEntry } from "./nav";
 import { useAccount } from "./useAccount";
 import { useProfile } from "./useProfile";
 import { useSourced } from "./ui";
@@ -86,7 +86,8 @@ function Usage({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-function AccountRow({ onNavigate, modifier }: { onNavigate: () => void; modifier: string }) {
+function AccountRow({ onNavigate, modifier, small }: { onNavigate: () => void; modifier: string; /** On the rail: only the picture. */ small?: boolean }) {
+  const id = useId();
   const { profile } = useProfile();
   const { account, plan, project, pickProject } = useAccount();
   const { choice, set } = useTheme();
@@ -109,15 +110,15 @@ function AccountRow({ onNavigate, modifier }: { onNavigate: () => void; modifier
   };
   return (
     <div className={s.account} ref={m.wrap}>
-      <button ref={m.trigger} className={s.accountBtn} aria-haspopup="menu" aria-expanded={m.open} aria-controls="account-menu"
+      <button ref={m.trigger} className={s.accountBtn} aria-haspopup="menu" aria-expanded={m.open} aria-controls={id} aria-label={small ? `${name}, account menu` : undefined}
         onClick={() => toggle()} onKeyDown={e => {
           if (!m.open && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); toggle(e.key === "ArrowUp"); }
         }}>
-        <Person name={name} photo={account.avatar} size={28} />
-        <span className={s.switchText}><b>{name}</b><small>{project?.name || "Personal workspace"}</small></span>
-        <Icon name="chevron-down" size="sm" className={s.switchChev} />
+        <Person name={name} photo={account.avatar} size={small ? 36 : 28} />
+        {!small && <span className={s.switchText}><b>{name}</b><small>{project?.name || "Personal workspace"}</small></span>}
+        {!small && <Icon name="chevron-down" size="sm" className={s.switchChev} />}
       </button>
-      <div ref={menu} id="account-menu" aria-label="Account" className={s.menu} role="menu" data-open={m.open} inert={!m.open} onKeyDown={m.onMenuKey}>
+      <div ref={menu} id={id} aria-label="Account" className={s.menu} role="menu" data-open={m.open} inert={!m.open} onKeyDown={m.onMenuKey}>
         <div className={s.menuProfile}>
           <div className={s.menuWho}>
             <Person name={name} photo={account.avatar} size={36} />
@@ -190,6 +191,87 @@ function NavGroup({ group, replies, operator, close }: {
   );
 }
 
+const pageOf = (href: string) => allNav.find((n) => n.href === href)!;
+
+/** One place on the rail: an icon on a soft tile, its name under it. */
+function RailLink({ item, badge }: { item: NavItem; badge?: number }) {
+  const on = isActive(usePathname(), item.href);
+  return (
+    <Link href={item.href} className={s.spot} aria-current={on ? "page" : undefined}>
+      <span className={s.tile}><Icon name={item.icon} size="lg" />{badge ? <i className={s.dotCount} aria-hidden="true">{badge > 99 ? "99+" : badge}</i> : null}</span>
+      <span className={s.spotName}>{item.label}</span>
+      {badge ? <span className="sr-only">, {badge} need an answer</span> : null}
+    </Link>
+  );
+}
+
+/** A place that holds a few pages. They open in a panel beside the rail. */
+function RailMenu({ entry, operator }: { entry: Extract<RailEntry, { label: string }>; operator: boolean }) {
+  const path = usePathname();
+  const m = usePopover();
+  const id = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const pages = entry.pages.map((p) => ({ ...pageOf(p.href), line: p.line })).filter((p) => !p.adminOnly || operator);
+  const on = pages.some((p) => isActive(path, p.href));
+  // The rail can scroll, so the panel is placed from the button and kept on screen.
+  useLayoutEffect(() => {
+    if (!m.open || !panel.current || !m.trigger.current) return;
+    const at = m.trigger.current.getBoundingClientRect();
+    panel.current.style.left = `${at.right + 12}px`;
+    panel.current.style.top = `${Math.max(12, Math.min(at.top - 8, innerHeight - panel.current.offsetHeight - 12))}px`;
+  }, [m.open, m.trigger]);
+  return (
+    <div ref={m.wrap}>
+      <button ref={m.trigger} type="button" className={s.spot} data-on={on || undefined} aria-expanded={m.open} aria-controls={id} onClick={() => m.setOpen(!m.open)}>
+        <span className={s.tile}><Icon name={entry.icon} size="lg" /></span>
+        <span className={s.spotName}>{entry.label}</span>
+      </button>
+      <div ref={panel} id={id} className={s.fly} data-open={m.open} inert={!m.open} role="group" aria-label={entry.label}>
+        {pages.map((p) => (
+          <Link key={p.href} href={p.href} aria-current={isActive(path, p.href) ? "page" : undefined} onClick={() => m.setOpen(false)}>
+            <b>{p.label}</b><small>{p.line}</small>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RailBalance() {
+  const { account, loaded } = useAccount();
+  if (!loaded || !account.signedIn) return null;
+  const n = account.balance;
+  return (
+    <Link href={account.paid ? "/app/billing#emails" : "/app/billing#plans"} className={s.balance} data-low={n < 20 || undefined}
+      title={`${n.toLocaleString()} emails left. See plans.`} aria-label={`${n.toLocaleString()} emails left. Plan and billing`}>
+      <b>{n >= 10000 ? `${Math.floor(n / 1000)}k` : n.toLocaleString()}</b><span>emails left</span>
+    </Link>
+  );
+}
+
+function Rail({ collapsed, replies, operator, modifier }: { collapsed: boolean; replies: number; operator: boolean; modifier: string }) {
+  const path = usePathname();
+  return (
+    <aside id="workspace-rail" className={s.rail} data-collapsed={collapsed} aria-label="Workspace">
+      <Link href="/app" className={s.mark} aria-label="FreshLien, go to Autopilot"><LogoMark size={36} /></Link>
+      <nav className={s.railNav} aria-label="Pages">
+        <Link href="/app/new" className={`${s.spot} ${s.spotNew}`} aria-current={path === "/app/new" ? "page" : undefined} aria-label="New campaign" title="New campaign (C)">
+          <span className={s.tile}><Icon name="plus" size="lg" /></span><span className={s.spotName}>New</span>
+        </Link>
+        {rail.map((e) => "href" in e
+          ? <RailLink key={e.href} item={pageOf(e.href)} badge={e.href === "/app/inbox" ? replies : undefined} />
+          : <RailMenu key={e.label} entry={e} operator={operator} />)}
+      </nav>
+      <div className={s.railFoot}>
+        <RailBalance />
+        <RailLink item={pageOf("/app/settings")} />
+        <button type="submit" form="workspace-logout" className={`${s.spot} ${s.spare}`}><span className={s.tile}><Icon name="logout" size="lg" /></span><span className={s.spotName}>Log out</span></button>
+        <AccountRow onNavigate={() => {}} modifier={modifier} small />
+      </div>
+    </aside>
+  );
+}
+
 export function Sidebar({ collapsed, replies }: { collapsed: boolean; replies: number }) {
   const path = usePathname();
   const operator = Boolean(useAccount().account.operator);
@@ -234,12 +316,12 @@ export function Sidebar({ collapsed, replies }: { collapsed: boolean; replies: n
         <button className={s.menuBtn} onClick={openPalette} aria-label="Search"><Icon name="search" size="md" /></button>
       </header>
       <div className={s.scrim} data-open={open} onClick={close} aria-hidden="true" />
-      <aside id="workspace-sidebar" className={s.side} data-collapsed={collapsed} data-open={open} aria-label="Workspace">
+      <Rail collapsed={collapsed} replies={replies} operator={operator} modifier={modifier} />
+      <aside id="workspace-sidebar" className={s.side} data-open={open} aria-label="Workspace menu">
         <div className={s.drawerHead}>
           <Logo href="/app" size={26} onNavigate={close} />
           <button ref={dismiss} type="button" className={s.menuBtn} onClick={close} aria-label="Close menu"><Icon name="x" size="md" /></button>
         </div>
-        <div className={s.brand}><Logo href="/app" size={24} /></div>
         <Link href="/app/new" aria-current={path === "/app/new" ? "page" : undefined} className={s.newBtn} onClick={close} title="New campaign (C)"><span className={s.newPlus}><Icon name="plus" size="sm" /></span><span>New campaign</span><kbd className={s.newKey}>C</kbd></Link>
         <nav className={s.nav} aria-label="Pages">
           {navGroups.map(g => <NavGroup key={g.label} group={g} operator={operator} close={close} replies={replies} />)}

@@ -7,7 +7,7 @@ import {
   FileSpreadsheet, FileText, FileUp, Flame, Gauge, Globe, Hand, Handshake, Hash, Home, Inbox, Info, KanbanSquare, KeyRound,
   Loader2, Lock, Mail, MailCheck, Maximize2, Megaphone, Menu, MessageSquare, Minus, Monitor, Moon, Pause, PenLine, Play, PlugZap, Plus,
   Printer, Radar, Repeat2, Rocket, RotateCcw, Search, Send, Settings, ShieldAlert, ShieldCheck, Sparkles, Square, SquareTerminal,
-  Stamp, Sun, Target, LogOut, Ban, Phone, AtSign, Archive, StickyNote, Tag, Upload, TrendingUp, User, Users, Vault, Wallet, Webhook, Workflow, X, Zap, Folder, Eye, Trash2, MoreHorizontal, Presentation, Link2, type LucideIcon,
+  Stamp, Sun, Target, LogOut, Ban, Phone, AtSign, Archive, StickyNote, Tag, Upload, TrendingUp, User, Users, FolderLock, Wallet, Webhook, Workflow, X, Zap, Folder, Eye, Trash2, MoreHorizontal, Presentation, Link2, type LucideIcon,
 } from "lucide-react";
 
 export const icons = {
@@ -25,7 +25,7 @@ export const icons = {
   "shield-alert": ShieldAlert,
   export: Download,
   integrations: PlugZap,
-  "deal-room": Vault,
+  "deal-room": FolderLock,
   "pitch-lab": BarChart3,
   agent: SquareTerminal,
   settings: Settings,

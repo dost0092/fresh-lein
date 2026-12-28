@@ -1,9 +1,12 @@
 import { isOperator } from "@/lib/account";
+import { hasExplee } from "@/lib/explee";
 import { sendingOverview, setSenderName } from "@/lib/sending";
 
 /** Balance, spend, mailboxes and sender name of the sending account (operator only). */
 export async function GET() {
   if (!(await isOperator())) return Response.json({ operator: false });
+  // Not connected yet is a state the page explains, not a failure.
+  if (!hasExplee()) return Response.json({ operator: true, error: "Sending isn't connected on the server yet." });
   try {
     return Response.json({ operator: true, ...(await sendingOverview()) });
   } catch (e) {

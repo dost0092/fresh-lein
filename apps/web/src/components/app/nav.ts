@@ -48,6 +48,25 @@ export const accountItems: NavItem[] = [
   { href: "/app/settings", label: "Settings", icon: "settings", keywords: "profile company offer signature preferences account" },
 ];
 
+/** The desktop rail: the pages used every day, then three small menus for the rest. Every page above is in it once. */
+export type RailEntry = { href: string } | { label: string; icon: IconName; pages: { href: string; line: string }[] };
+export const rail: RailEntry[] = [
+  { href: "/app" }, { href: "/app/campaigns" }, { href: "/app/inbox" }, { href: "/app/pipeline" }, { href: "/app/leads" },
+  { label: "Materials", icon: "folder", pages: [
+    { href: "/app/room/deck", line: "Answer a few questions, get slides" },
+    { href: "/app/room", line: "Share files with one private link" },
+  ] },
+  { label: "Reports", icon: "pitch-lab", pages: [
+    { href: "/app/analytics", line: "Emails sent, replies and trends" },
+    { href: "/app/report", line: "One page to share or print" },
+  ] },
+  { label: "More", icon: "more", pages: [
+    { href: "/app/admin", line: "Every client and campaign" },
+    { href: "/app/integrations", line: "Send replies to your other tools" },
+    { href: "/app/sending", line: "Mailboxes, and who to never email" },
+  ] },
+];
+
 export const allNav: NavItem[] = [...primaryNav, ...accountItems];
 
 const EXTRA: Record<string, string> = { canvas: "Canvas", agent: "Autopilot chat", new: "New campaign", welcome: "Welcome" };

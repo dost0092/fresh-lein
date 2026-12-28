@@ -245,3 +245,9 @@ a.row:hover, button.row:hover { background: color-mix(in srgb, var(--bg-3) 55%, 
   .toc[class] > *:hover { background:var(--hover-tint); }
   .toc[class] > *:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]) { background:var(--nav-on); }
 }
+/* The buttons stand on the title's line on every page, whether or not a sentence follows it. */
+@media (min-width: 761px) {
+  .head:not(:has(.eyebrow)) { align-items:flex-start; }
+  .head:not(:has(.eyebrow)) .headActions { min-height:clamp(32px, min(3vw, 5.4svh), 44px); }
+  .headActions > :not(:global(.btn)):not(:last-child) { margin-right:14px; }
+}

@@ -139,7 +139,7 @@ export default function SendingPage() {
 
   const d = o?.data;
   // The sample shows working mailboxes, so the line at the top has to say the same.
-  const state = o?.demo && d ? { tag: "Sending", text: `${d.mailboxes.length} sample mailboxes, up to ${d.mailboxes.reduce((n, m) => n + (m.daily_limit ?? 0), 0)} emails a day.` } : setup;
+  const state = o?.demo && d ? { tag: "Mailboxes ready", text: `${d.mailboxes.length} sample mailboxes, up to ${d.mailboxes.reduce((n, m) => n + (m.daily_limit ?? 0), 0)} emails a day.` } : setup;
   // Money and mailbox detail belong to whoever runs the account, never to a client.
   const operator = o !== null && o.operator !== false;
   const chart = (d?.usage ?? []).map((u) => ({ x: u.date, label: new Date(`${u.date}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }), emails: u.emails_sent }));
@@ -257,7 +257,7 @@ export default function SendingPage() {
           <Section title="Sender">
             <Panel>
               <Field label="Sender name" help="What people see in their inbox.">
-                <form onSubmit={saveSender} style={{ display: "flex", gap: 8, width: "100%", maxWidth: 320 }}>
+                <form onSubmit={saveSender} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", maxWidth: 320 }}>
                   <input className="input" value={sender} onChange={(e) => setSender(e.target.value)} placeholder="Jane from Acme" maxLength={60} aria-label="Sender name" style={{ flex: 1, minWidth: 0 }} />
                   <button className="btn btn-signal btn-sm" type="submit" disabled={savingSender || sender.trim().length < 2}>{savingSender ? <Icon name="loader" size="sm" className="spin" /> : "Save"}</button>
                 </form>
