@@ -5,10 +5,10 @@
   font-family: var(--font-sans); border-radius: inherit;
 }
 .kicker { font-size: 1.5cqw; font-weight: 600; color: #5f6a64; }
-.title { margin: 1.4cqw 0 0; font-size: 4.2cqw; line-height: 1.1; font-weight: 650; letter-spacing: -0.035em; max-width: 80%; text-wrap: balance; }
+.title { margin: 1.4cqw 0 0; font-size: 4.2cqw; line-height: 1.1; font-weight: 600; letter-spacing: 0; max-width: 80%; text-wrap: balance; }
 .stats { display: flex; gap: 2cqw; margin-top: 3.4cqw; }
 .stats div { flex: 1; display: grid; gap: .4cqw; padding: 2cqw 2.2cqw; border-radius: 1.4cqw; background: #9ccff7; }
-.stats b { font-size: 3.6cqw; font-weight: 650; letter-spacing: -0.04em; color: #131a16; line-height: 1; }
+.stats b { font-size: 3.6cqw; font-weight: 600; letter-spacing: 0; color: #131a16; line-height: 1; }
 .stats span { font-size: 1.5cqw; color: #131a16; }
 .lines { list-style: none; margin: 3cqw 0 0; padding: 0; display: grid; gap: 1.3cqw; max-width: 82%; }
 .lines li { position: relative; padding-left: 2.4cqw; font-size: 2.1cqw; line-height: 1.4; color: #38423d; }
@@ -21,7 +21,7 @@
 
 .cover { justify-content: center; background: #131a16; color: #fff; }
 .coverKicker { font-size: 1.5cqw; font-weight: 600; color: #b3bdb7; }
-.coverTitle { margin: 1.6cqw 0 0; font-size: 7cqw; line-height: 1; font-weight: 650; letter-spacing: -0.045em; }
+.coverTitle { margin: 1.6cqw 0 0; font-size: 7cqw; line-height: 1; font-weight: 600; letter-spacing: 0; }
 .coverLine { margin: 2cqw 0 0; font-size: 2.6cqw; line-height: 1.35; color: rgba(255, 255, 255, .82); max-width: 70%; }
 .coverFoot { position: absolute; left: 7cqw; bottom: 4cqw; font-size: 1.3cqw; color: rgba(255, 255, 255, .6); }
 .stats div:nth-child(2) { background: #a3dd9f; }

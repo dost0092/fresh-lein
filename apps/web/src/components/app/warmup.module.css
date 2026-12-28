@@ -1,7 +1,7 @@
 .warm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; padding: 8px 0 12px; }
-.words h2 { margin: 0; font-size: clamp(28px, 3vw, 38px); font-weight: 650; font-stretch: 106%; letter-spacing: -.035em; line-height: 1.08; }
+.words h2 { margin: 0; font-size: clamp(28px, 3vw, 38px); font-weight: var(--head); letter-spacing: var(--track-xl); line-height: 1.12; }
 .words p { margin: 10px 0 0; font-size: 17px; line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
-.words p b { color: var(--fg); font-weight: 620; }
+.words p b { color: var(--fg); font-weight: 600; }
 .words ol { margin: 22px 0 0; padding: 0; list-style: none; }
 .words li { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding-bottom: 16px; }
 /* The way from one step to the next; solid once it has been walked. */

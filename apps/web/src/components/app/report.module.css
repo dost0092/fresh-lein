@@ -9,17 +9,17 @@
   --p-line: #e5e9e6; --p-muted: #5f6a64;
 }
 .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--p-line); font-size: 14px; color: var(--p-muted); }
-.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #131a16; letter-spacing: -0.01em; font-size: 14px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #131a16; letter-spacing: 0; font-size: 14px; }
 .date { }
-.title { margin: 34px 0 6px; font-weight: 500; font-size: 20px; letter-spacing: -0.02em; line-height: 1.05; }
+.title { margin: 34px 0 6px; font-weight: 500; font-size: 20px; letter-spacing: var(--track-md); line-height: 1.05; }
 .lede { margin: 0 0 28px; font-size: 14px; color: var(--p-muted); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 34px; border-top: 1px solid var(--p-line); border-bottom: 1px solid var(--p-line); }
 .stats > div { padding: 14px 16px 16px 0; }
 .stats > div + div { padding-left: 16px; border-left: 1px solid var(--p-line); }
 .stats dt { font-size: 13px; color: var(--p-muted); }
-.stats dd { margin: 6px 0 0; font-size: 26px; font-weight: 560; letter-spacing: -0.03em; }
+.stats dd { margin: 6px 0 0; font-size: 26px; font-weight: 560; letter-spacing: var(--track-md); }
 .section { margin: 0 0 30px; break-inside: avoid; }
-.section h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: -0.005em; }
+.section h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: 0; }
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th { text-align: left; font-weight: 500; font-size: 13px; color: var(--p-muted); padding: 0 12px 8px 0; border-bottom: 1px solid var(--p-line); }
 .table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--p-line); vertical-align: top; }
@@ -57,8 +57,8 @@
 }
 
 .options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 24px; }
-.paper h2 { font-size: clamp(25px, 4vw, 34px); letter-spacing: -.045em; font-weight: 620; }
-.paper h3 { font-size: 15px; letter-spacing: -.02em; }
+.paper h2 { font-size: clamp(25px, 4vw, 34px); letter-spacing: var(--track-xl); font-weight: var(--head); }
+.paper h3 { font-size: 15px; letter-spacing: 0; }
 .paper tr { break-inside: avoid; }
 .stats dd { color: #131a16; }
 .table th.n { text-align: right; }

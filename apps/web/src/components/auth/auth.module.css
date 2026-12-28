@@ -5,13 +5,13 @@
 .form { width: 100%; max-width: 380px; display: grid; gap: 18px; }
 
 .eyebrow { margin: 0; font-size: 15px; font-weight: 550; color: var(--muted); }
-.title { font-size: 38px; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1.05; font-weight: 640; margin: 10px 0 0; text-wrap: balance; }
+.title { font-size: 38px; letter-spacing: var(--track-xl); line-height: 1.12; font-weight: var(--head); margin: 10px 0 0; text-wrap: balance; }
 .title em { font-style: normal; font-weight: inherit; }
 .sub { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
 
-.or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12.5px; }
+.or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.foot { font-size: 12px; color: var(--muted); margin: 0; }
+.foot { font-size: 14px; color: var(--muted); margin: 0; }
 .foot a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 
 /* A pavement with your door on it. */
@@ -32,7 +32,7 @@
 .code { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .codeBox {
   height: 56px; width: 100%; text-align: center; font: inherit; font-size: 22px; font-weight: 600;
-  border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); color: var(--fg);
+  border: 1px solid var(--line-2); border-radius: var(--c-r); background: var(--bg); color: var(--fg);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .codeBox:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px var(--ring-soft, var(--signal-soft)); }

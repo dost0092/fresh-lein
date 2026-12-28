@@ -46,7 +46,7 @@
 .side :is(.link, .group, .accountBtn, .tool, .popItem, .menuBtn):hover, .accountBtn[aria-expanded="true"], .popItem:focus-visible {
   background: var(--hover-tint); color: var(--fg);
 }
-.badge { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--c-r); background: var(--ask); color: var(--ask-ink); font: 650 12px/1 var(--font-sans); }
+.badge { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--pill); background: var(--ask); color: var(--ask-ink); font: 650 12px/1 var(--font-sans); }
 .accountLinks { border-top: 1px solid var(--line); padding-top: 8px; }
 .usage { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--c-r); background: var(--bg); font-size: 14px; color: var(--muted); }
 .usage strong { font-weight: 600; color: var(--fg); }
@@ -78,7 +78,7 @@
 .popItem, .menuRow { display: flex; align-items: center; gap: 8px; height: var(--menu-item); padding-inline: 10px; border-radius: var(--menu-item-r); font-size: 14px; font-weight: 500; color: var(--fg-2); }
 .popName { flex: 1; min-width: 0; }
 .seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--c-r); background: var(--bg-3); border: 1px solid var(--line); }
-.seg button { width: 28px; height: 22px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--muted); cursor: pointer; }
+.seg button { width: 28px; height: 22px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 9px; background: none; color: var(--muted); cursor: pointer; }
 .seg button[aria-checked="true"] { background: var(--bg-2); color: var(--fg); border-color: var(--line-2); }
 .upgrade, .upgrade > :global(.icon) { color: var(--signal); }
 .mobileBar, .scrim, .drawerHead { display: none; }

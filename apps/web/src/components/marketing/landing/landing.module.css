@@ -38,7 +38,7 @@
 
 /* ── Cards ──────────────────────────────────────────────── */
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.card h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.card h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 0; }
 .card p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
 .card { display: grid; align-content: start; gap: 10px; padding: 24px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); }
 .cardLink { transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }

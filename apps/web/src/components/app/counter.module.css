@@ -1,18 +1,18 @@
 /* The letter is written on the wall of the room behind the door, like the example on the homepage. */
 .letter { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; height: 100%; }
-.letter h2 { margin: 0; font-size: 21px; font-weight: 650; font-stretch: 110%; letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere; }
+.letter h2 { margin: 0; font-size: 21px; font-weight: var(--head); letter-spacing: var(--track-md); line-height: 1.2; overflow-wrap: anywhere; }
 .letter header p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; margin: 3px 0 0; font-size: 14px; line-height: 1.35; color: color-mix(in srgb, currentColor 74%, transparent); }
 .words { align-self: start; max-width: 62ch; max-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 50%, transparent) transparent; white-space: pre-line; overflow-wrap: anywhere; font-size: clamp(14.5px, 1.95svh, 17px); line-height: 1.42; padding-bottom: 18px; mask: linear-gradient(#000 calc(100% - 26px), #0000); }
-.words b { font-weight: 640; }
+.words b { font-weight: 600; }
 .wait { display: grid; align-content: start; gap: 14px; opacity: .5; }
 .letter footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .letter { container-type: inline-size; }
 @container (max-width: 420px) { .letter footer span { display: none; } }
 .letter footer span { font-size: 14px; color: color-mix(in srgb, currentColor 74%, transparent); }
-.letter footer :global(.btn) { background: var(--letter-btn, var(--room-text)); color: var(--letter-btn-ink, #ffffff); font-weight: 620; }
+.letter footer :global(.btn) { background: var(--letter-btn, var(--room-text)); color: var(--letter-btn-ink, #ffffff); font-weight: 600; }
 .letter footer :global(.btn):hover { background: var(--letter-btn-2, #35300f); }
 
-.pile h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; font-size: 18px; font-weight: 640; font-stretch: 108%; letter-spacing: -.025em; }
+.pile h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; font-size: 18px; font-weight: var(--head); letter-spacing: var(--track-md); }
 .pile h3 a { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 450; font-stretch: 100%; letter-spacing: 0; color: var(--fg-2); }
 .pile h3 a:hover { color: var(--signal); }
 .pile ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -20,11 +20,11 @@
 .envelope { position: relative; display: grid; align-content: end; justify-items: center; gap: 1px; width: 100%; height: 112px; padding: 0 12px 12px; border: 1px solid var(--edge); border-radius: 2px; background: var(--letter); color: var(--fg); font: inherit; text-align: center; cursor: pointer; overflow: hidden; transition: transform .18s var(--ease-out); }
 .envelope svg { position: absolute; inset: 0 0 auto; width: 100%; height: 54px; fill: none; stroke: var(--edge); stroke-width: 1; }
 .envelope :is(b, small) { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 1.35; }
-.envelope b { font-size: 15px; font-weight: 640; }
+.envelope b { font-size: 15px; font-weight: 600; }
 .envelope:hover { transform: translateY(-3px); }
 
 .stamps { min-width: 0; }
-.stamps h2 { margin: 0; font-size: clamp(23px, 2.2vw, 30px); font-weight: 640; font-stretch: 110%; letter-spacing: -.035em; line-height: 1.12; }
+.stamps h2 { margin: 0; font-size: clamp(23px, 2.2vw, 30px); font-weight: var(--head); letter-spacing: var(--track-md); line-height: 1.2; }
 .stamps > p { margin: 8px 0 18px; max-width: 42ch; font-size: 15px; line-height: 1.5; color: var(--fg-2); }
 .sheet { display: grid; grid-template-columns: repeat(10, 1fr); max-width: 400px; filter: drop-shadow(var(--stamp-edge)); }
 /* Each stamp is white paper bitten by round holes; neighbours share the holes, like a real sheet. */

@@ -1,8 +1,8 @@
 /* ── First screen: the line on the left, the field on the right, the street below ── */
 .hero { padding: clamp(24px, 4.6svh, 60px) 0 0; }
 .top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 104px); align-items: end; }
-.hero h1 { max-width: 6.2em; margin: 0; font-size: clamp(56px, min(8.2vw, 13.6svh), 124px); font-weight: 660; font-stretch: 110%; line-height: .92; letter-spacing: -.04em; }
-.lead { margin: 0 0 22px; font-size: clamp(20px, 1.6vw, 23px); font-weight: 500; line-height: 1.35; letter-spacing: -.015em; color: var(--fg); text-wrap: balance; }
+.hero h1 { max-width: 6.2em; margin: 0; font-size: clamp(56px, min(7.6vw, 12.6svh), 116px); font-weight: var(--head); line-height: 1.02; letter-spacing: var(--track-xl); }
+.lead { margin: 0 0 22px; font-size: clamp(20px, 1.6vw, 23px); font-weight: 500; line-height: 1.35; letter-spacing: var(--track-md); color: var(--fg); text-wrap: balance; }
 .ask .row { margin-top: 0; }
 .ask .start { border-color: var(--fg); }
 @media (max-width: 860px) { .hero { padding-top: 32px; } .top { grid-template-columns: minmax(0, 1fr); } .hero h1 { font-size: clamp(60px, 17.5vw, 120px); } .lead { max-width: 620px; } }
@@ -10,14 +10,14 @@
 /* ── Website field ── */
 .start { margin-top: 0; }
 .row { display: flex; gap: 10px; margin-top: 28px; }
-.book { display: flex; flex: none; align-items: center; justify-content: center; padding: 0 22px; border: 1px solid currentColor; border-radius: 14px; color: inherit; font-size: 16px; font-weight: 550; white-space: nowrap; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.book { display: flex; flex: none; align-items: center; justify-content: center; padding: 0 22px; border: 1px solid currentColor; border-radius: var(--pill); color: inherit; font-size: 16px; font-weight: 550; white-space: nowrap; transition: background-color var(--dur-fast), color var(--dur-fast); }
 .book:hover { background: #fff; border-color: #fff; color: var(--blue); }
-.start { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--bg-2); }
+.start { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: var(--bg-2); }
 .start:focus-within { border-color: var(--signal); box-shadow: var(--focus-ring); }
 .start label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 12px; color: var(--muted); }
 .start input { width: 100%; min-width: 0; height: 48px; border: 0; outline: 0; background: none; color: var(--fg); font: inherit; font-size: 17px; }
 .start input::placeholder { color: var(--faint); }
-.start button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: 0; border-radius: var(--c-r); background: var(--fg); color: var(--bg); font-size: 16px; font-weight: 550; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-fast); }
+.start button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: 0; border-radius: var(--pill); background: var(--fg); color: var(--bg); font-size: 16px; font-weight: 550; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-fast); }
 .start button:hover { background: color-mix(in srgb, var(--fg) 84%, var(--bg)); }
 .start button:disabled { opacity: .6; cursor: progress; }
 .under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin-top: 12px; }
@@ -27,17 +27,18 @@
 .actions a { color: var(--muted); }
 .watch { display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; }
 .actions a:hover, .watch:hover { text-decoration: underline; text-underline-offset: 4px; }
-/* First screen only: square like the doors, and the button is an open doorway. */
-.doorway { gap: 0; padding: 0; border: 2px solid var(--fg); border-radius: 3px; }
-.doorway label { padding-left: 18px; }
-.doorway input { height: 58px; font-size: 18px; }
-.doorway button { align-self: stretch; height: auto; min-height: 58px; padding: 0 26px; border-left: 2px solid var(--fg); border-radius: 0; background: var(--ask); color: var(--ask-ink); font-size: 17px; font-weight: 620; }
+/* First screen only: one long pill to type in, with the yellow button resting inside it. */
+.doorway { gap: 8px; padding: 6px; border: 1.5px solid var(--fg); border-radius: var(--pill); }
+.doorway label { padding-left: 20px; }
+.doorway input { height: 52px; font-size: 18px; }
+.doorway button { height: 52px; padding: 0 26px; border-radius: var(--pill); background: var(--ask); color: var(--ask-ink); font-size: 17px; font-weight: 600; }
 .doorway button:hover { background: var(--ask-2); }
-.doorway button:focus-visible { outline-offset: -5px; outline-color: var(--ask-ink); }
+.doorway button:active:not(:disabled) { transform: scale(.98); }
+.doorway button:focus-visible { outline-offset: 2px; outline-color: var(--fg); }
 .plain { align-items: baseline; flex-wrap: nowrap; }
 .plain .help { line-height: 1.45; text-wrap: balance; }
 .plain .watch { flex: none; font-weight: 600; white-space: nowrap; text-decoration: underline 1.5px; text-underline-offset: 4px; }
 .plain .watch:hover { text-decoration-thickness: 2.5px; }
-@media (max-width: 480px) { .plain { flex-wrap: wrap; } .doorway button { border-left: 0; border-top: 2px solid var(--fg); } .doorway label { padding-left: 16px; } }
+@media (max-width: 480px) { .plain { flex-wrap: wrap; } .doorway { border-radius: 34px; } .doorway label { padding-left: 16px; } }
 @media (max-width: 620px) { .row { flex-direction: column; } .book { height: 52px; } }
 @media (max-width: 480px) { .start { flex-direction: column; align-items: stretch; } .start label { padding-left: 8px; } }

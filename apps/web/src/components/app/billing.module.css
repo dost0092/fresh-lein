@@ -1,9 +1,9 @@
-.head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
+.head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 20px; }
 .head > div { flex: 1 1 132px; display: grid; gap: 2px; }
 .head b, .planText b { font-size: 16px; font-weight: 600; }
 .mark { width: 32px; height: 32px; border-radius: var(--c-r); display: grid; place-items: center; flex: none; color: var(--fg-2); background: var(--bg-2); border: 1px solid var(--line); }
 .contact { text-decoration: underline; }
-.usage { display: grid; gap: 8px; padding: 16px; border-block: 1px solid var(--line); }
+.usage { display: grid; gap: 8px; padding: 16px 20px; border-block: 1px solid var(--line); }
 .legend { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; font-size: 14px; color: var(--fg-2); }
 .legend b { color: var(--fg); font-weight: 600; }
 .legend span { display: flex; align-items: center; gap: 4px; }
@@ -12,8 +12,8 @@
 .track { border-radius: 4px; height: 8px; background: var(--line-2); overflow: hidden; }
 .track span { display: block; height: 100%; }
 .usage small, .head small, .planText small, .price { font-size: 14px; line-height: 20px; color: var(--muted); }
-.plans { border: 0; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--line-2); border-radius: 0; background: none; display: grid; min-width: 0; }
-.plan { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px; }
+.plans { border: 1px solid var(--edge); border-radius: var(--panel-r); background: var(--bg-2); display: grid; min-width: 0; }
+.plan { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 20px; }
 .plan .stamp { --w: 62px; }
 .plan + .plan { border-top: 1px solid var(--line); }
 .planText { display: grid; gap: 4px; min-width: 0; }
@@ -23,7 +23,7 @@
 .planText li :global(.icon) { color: var(--ok); flex-shrink: 0; }
 .planSide { display: grid; justify-items: end; gap: 8px; }
 .price { white-space: nowrap; }
-.price b { font-size: 22px; letter-spacing: -.03em; font-weight: 600; color: var(--fg); }
+.price b { font-size: 22px; letter-spacing: var(--track-md); font-weight: 600; color: var(--fg); }
 .currentNote { font-size: 14px; color: var(--ok); }
 @media (max-width: 760px) {
   .plan { grid-template-columns: auto minmax(0, 1fr); padding: 12px; }

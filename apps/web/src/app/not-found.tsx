@@ -10,7 +10,7 @@ export default function NotFound() {
       <div style={{ maxWidth: 1200, width: "100%", margin: "0 auto" }}><Logo /></div>
       <div style={{ display: "grid", placeItems: "center", textAlign: "center" }}>
         <div style={{ display: "grid", gap: 20, justifyItems: "center", maxWidth: 520 }}>
-          <h1 style={{ margin: 0, fontStretch: "112%", fontWeight: 640, fontSize: "clamp(96px, 18vw, 200px)", lineHeight: .9, letterSpacing: "-0.04em" }}>404</h1>
+          <h1 style={{ margin: 0, fontWeight: "var(--head)", fontSize: "clamp(96px, 18vw, 200px)", lineHeight: 1, letterSpacing: "var(--track-xl)" }}>404</h1>
           <p className="lead" style={{ maxWidth: 420 }}>This page doesn’t exist. The link may be old, or the address has a typo.</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
             <Link href="/" className="btn btn-primary btn-lg">Back home <ArrowIcon size={11} /></Link>

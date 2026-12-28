@@ -469,9 +469,8 @@ export function AgentChat() {
               <h1 className={`${s.helloTitle} fade-up`}>{first ? `${first}, who do you want to reach?` : "Who do you want to reach?"}</h1>
               <p className="muted fade-up" style={{ margin: 0, maxWidth: 480 }}>Say it in your own words. Nothing sends until you approve.</p>
               <div className={s.suggestions}>
-                {suggestions.map(({ icon, title, text }) => (
+                {suggestions.map(({ title, text }) => (
                   <button key={title} className={s.suggestion} onClick={() => send(text)}>
-                    <span className={s.sugIcon}><Icon name={icon} size="md" /></span>
                     <strong>{title}</strong>
                     <span>{text}</span>
                     <Icon name="arrow-right" size="sm" className={s.sugArrow} />

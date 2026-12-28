@@ -17,10 +17,10 @@ Direction: a street of doors. Every buyer is behind one, FreshLien finds the rig
 | `--ok` `--warn` `--danger` | Status only, always beside a word. |
 
 ## Type
-Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at weight 620 to 640. Geist Mono is for code and keyboard hints. No uppercase labels, no serif, no `tabular-nums` (it slashes the zero in this face).
+Mona Sans at its normal width for everything. Headlines are medium (`--head`, 560), pulled in a little (`--track-xl` for page headlines, `--track-md` for smaller ones) with a line height of 1.02 to 1.2. Body text is 450 and opened a little (`--track-sm`); a word that matters is 600. Nothing is heavier than 600 except the logo. Do not bring back wide or heavy headlines. Geist Mono is for code and keyboard hints. No uppercase labels, no serif, no `tabular-nums` (it slashes the zero in this face).
 
 ## Components
-- `landing/Hero`: the line on the left, one sentence and the website field on the right. The sentence names all three jobs in plain words; the data searched (105M+ companies, 80M+ decision makers) is the small line under the field. The field is square like the doors and its button is a yellow doorway, with no icons. Do not bring back bold figures in a grey paragraph or a rounded field with a globe.
+- `landing/Hero`: the line on the left, one sentence and the website field on the right. The sentence names all three jobs in plain words; the data searched (105M+ companies, 80M+ decision makers) is the small line under the field. The field is one long pill with the yellow button resting inside it, with no icons; on a phone the button goes under the field, inside the same outline. Do not bring back bold figures in a grey paragraph or a globe in this field.
 - `landing/Street`, right under it: seven doors, each a kind of buyer. Investors stand in the centre and start open, with Property buyers and AI startups beside them, then Medical and Gyms, then Finance teams and Salons. Opening one shows an example email inside. The booking-app emails and the US Census counts come from the scan's own code (`lib/doors.ts`); the investor, property and finance emails are the published examples in `lib/site.ts`. The AI startup email is written in `lib/doors.ts`. The email behind a door is always written to the person named on it. Always say they are examples. Never show an invented reply. The door opening is the page's one big movement.
 - `landing/Places`: a shop, an office and a home at different heights on one ground line, for the three jobs.
 - `landing/Letterbox`: the approval step. The letter goes through the slot only after Approve. All positions are measured from the slot in the photo, so do not swap the photo without measuring again.
@@ -31,7 +31,7 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `landing/Journey`: a street that follows the scroll, from your website to a booked call. Four steps.
 - `landing/Trusted`: the moving strip under the street. Customer logos when `customers` in `lib/proof.ts` has entries; until then, the founder's own client history: a small grey landmark (`landing/Landmark`) and one line of text for each region, as quiet as a logo row. The owner rejected blue plates and large coloured icons with big numbers. Never show firms that are not customers.
 - `landing/DealRoomIntro`: the Data Room is a door you can shut.
-- `Prices`: four fixed columns, $150, $300, $500 and Custom, each under its own stamp. No slider: 8¢ an email is the whole explanation.
+- `Prices`: four fixed columns, $150, $300, $500 and Custom, each an outlined panel with its own stamp. No slider: 8¢ an email is the whole explanation.
 - `landing/Network`: `Integrations` puts a brass doorbell beside a plain list of tools; `Network` is the short row.
 - `Booking` on `/book`: one frame, three panes. The knocker and the promise on the left, the month in the middle, times on the right; the form then takes the last two. Yellow only on Next and Book.
 - `auth/AuthShell`: the door opens when the email address is complete.
@@ -45,7 +45,7 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `app/Counter` `StampSheet`: today's sending limit as a sheet of stamps. Used ones are cancelled. Past 60 a day one stamp stands for several emails, and it says so.
 - `app/ReviewPanel`: approving a campaign. The postmark strikes the stamp only after the server says yes, then the letter leaves.
 - `app/Engine` `Round`: steps on one line. Solid while we work, broken while we wait, solid again where it comes to you.
-- Tables are ruled like a ledger (`console.css`): one pale line under the headings. `data-plain` turns it off, as in the PDF report.
+- Tables are ruled like a ledger (`console.css`): one pale line under the headings, inside one outlined panel. `data-plain` turns it off, as in the PDF report.
 - Status is a dot and a word: teal is running, yellow waits for you, hollow is quiet.
 - Rejected by the owner for the app: green walls, coloured envelopes, red ink, and later black slabs and thick black lines (“too blackish”).
 - Names of pages and stages stay plain (Inbox, Pipeline, Needs reply). The post office is in how it looks, not in new words to learn.
@@ -53,18 +53,28 @@ Mona Sans for everything. Headlines are wide (`font-stretch` 108 to 116%) at wei
 - `Sheet.WaitingRows`: lists load as the shape of a list, never as one grey slab. A number that can’t be read says “Updating”, never a dash.
 - `Tag`: a dot and a word. No filled pill.
 - `components/app/Overview`: figures are written on one line, the number and then what it counts. No tiles, no dividers. An underlined label can be clicked.
-- `components/ui/tabs.module.css`: the one tab style. Words on the page, the chosen one underlined. No grey pill trays.
+- `components/ui/tabs.module.css`: the one tab style. Words on the page, the chosen one with a 3px ink line. Inbox folders are filters, so they are chips.
 - `Blank` with `photo`: the first empty state on a page, with an open door or a street photo. Filtered lists and small panels stay plain.
 - `components/ui/Glide` (AutoAnimate): a list whose rows glide to their new place when they are filtered or move stage. Use it for lists, not for page loads.
 - `components/ui/Identity` and `ui/kit` Avatar: a company's own logo, or initials on one neutral.
 
 ## Controls
-Every button, field and dropdown is 32, 40 or 48px tall (`--c-sm`, `--c-md`, `--c-lg`), radius `--c-r` (8px, site and app), weight 550. On phones the small and medium sizes grow for touch. Do not set a control's height by hand.
+Every button, field and dropdown is 32, 40 or 48px tall (`--c-sm`, `--c-md`, `--c-lg`). Shape says what a thing is:
+- Pill (`--pill`): anything you press, plus search fields and filter chips.
+- 12px (`--c-r`): anything you type or choose in, and rows inside a menu.
+- 20px (`--panel-r`): a panel, a letter, a menu, a framed list. 24px for the largest ones: prices, booking, the footer.
+- 4px (`--tag-r`): a small label.
+- Photographed doors stay square.
+
+A button shrinks very slightly while pressed. Panels have a pale outline, not a shadow; only things that float have a shadow.
+On phones the small and medium sizes grow for touch. Do not set a control's height by hand.
 - `components/ui/Select`: the only dropdown. Never use a native `<select>`.
 - Menus and popup lists use `--menu-r`, `--menu-pad`, `--menu-item` and `--menu-item-r`.
 
 ## Layout
-Prefer one bordered list with rows over a grid of equal cards. Do not nest cards. No gradients, no fake browser chrome.
+Prefer one bordered list with rows over a grid of equal cards. Do not nest cards. No gradients, no fake browser chrome. Space in steps of 4px, with 20px at the sides of a panel.
+
+The public site ends on one dark, rounded footer set in from the edges, the same in both themes.
 
 ## Photographs
 Show the people and places FreshLien users write to. Never caption one with a name, or place it so the person looks like a customer giving an endorsement. Sources and licences: `public/photos/CREDITS.md`.
@@ -78,7 +88,7 @@ Show the people and places FreshLien users write to. Never caption one with a na
 - The sidebar has the logo at the top and Plan & billing, Settings, Log out and the account at the bottom. Log out is always visible.
 - Numbers and rows show from the first frame. No counting up, no rows arriving one by one.
 - A page has a line under its title only when it says something the title does not.
-- Page titles in the app are set like the homepage headline (660, 110% wide, tight), and on Autopilot the title is what needs you. Lists lie on the page under one pale line; no boxes around them.
+- Page titles in the app are set like the homepage headline, and on Autopilot the title is what needs you. A long list sits in one outlined panel, never a box inside a box. In Inbox the list is a soft grey panel and the open row is white.
 - No small label above a page title. On Autopilot, what needs you comes first, then where everything else is, then starting something new.
 
 ## App rules from the December critique

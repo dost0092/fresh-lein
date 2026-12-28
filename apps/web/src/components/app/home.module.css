@@ -17,7 +17,7 @@
   box-shadow: var(--shadow);
 }
 .brief:focus-within { border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-soft); }
-.brief h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: -.03em; }
+.brief h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: 0; }
 .brief h2 :global(.icon) { color: var(--muted); }
 .brief textarea {
   width: 100%; min-height: 78px; resize: vertical; font: inherit;
@@ -47,9 +47,9 @@
 /* The composer: one question, one field, one action. */
 .workspace .brief { align-content:start; gap:16px; padding:clamp(16px,2vw,28px); }
 .brief:focus-within { border-color: var(--line); box-shadow: var(--shadow); }
-.brief h2 { margin:0; font-size:20px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; text-wrap: balance; }
+.brief h2 { margin:0; font-size:20px; font-weight: 600; letter-spacing: var(--track-md); line-height: 1.2; text-wrap: balance; }
 .composer {
-  display: grid; width: min(600px, 100%); padding: 6px; text-align: left; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--bg);
+  display: grid; width: min(600px, 100%); padding: 6px; text-align: left; border: 1px solid var(--line-2); border-radius: var(--panel-r); background: var(--bg);
   transition: border-color .15s, box-shadow .15s;
 }
 .composer:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 4px var(--signal-soft); }
@@ -61,7 +61,7 @@
 .bar { display: flex; align-items: center; gap: 8px; }
 .bar > :global(.btn) { margin-left: auto; min-height: var(--c-md); }
 .modes { display: flex; gap: 2px; }
-.modes button, .example { display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); padding: 0 10px; border: 0; border-radius: var(--c-r); background: none; font: inherit; font-size: 14px; color: var(--muted); white-space: nowrap; cursor: pointer; }
+.modes button, .example { display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); padding: 0 10px; border: 0; border-radius: var(--pill); background: none; font: inherit; font-size: 14px; color: var(--muted); white-space: nowrap; cursor: pointer; }
 .modes button:hover { color: var(--fg); }
 .modes button[aria-pressed="true"] { background: var(--bg-3); color: var(--fg); }
 .example { color: var(--signal); }
@@ -77,7 +77,7 @@
 /* Setup shares the review column until there is real campaign activity. */
 .setup { border:1px solid var(--line); border-radius:var(--r-lg); background:var(--bg-2); min-width:0; }
 .setup header { display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; padding:16px 20px; }
-.setup h2 { margin:0; font-size:15px; letter-spacing:-.02em; font-weight:600; }
+.setup h2 { margin:0; font-size:15px; letter-spacing: 0; font-weight:600; }
 .setup small, .filters { color:var(--muted); font-size:14px; line-height:1.45; }
 .setup progress { grid-column:1/-1; appearance:none; height:4px; width:100%; border:none; border-radius:2px; background:var(--bg-4); accent-color:var(--signal); }
 .setup progress::-webkit-progress-bar { background:var(--bg-4); }
@@ -108,15 +108,15 @@
 .front { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; min-width: 0; }
 .headline { display: block; max-width: 15em; color: var(--fg) !important; }
 .room { display: grid; align-content: center; gap: 12px; height: 100%; }
-.room b { font-size: 24px; font-weight: 650; font-stretch: 110%; letter-spacing: -.035em; line-height: 1.1; }
+.room b { font-size: 24px; font-weight: var(--head); letter-spacing: var(--track-md); line-height: 1.12; }
 .room p { margin: 0; max-width: 40ch; font-size: 16px; line-height: 1.45; }
 .room :global(.btn) { justify-self: start; }
 .write { padding-top: 28px; border-top: 1px solid var(--line-2); }
 .write .brief { padding: 0; border: 0; background: none; box-shadow: none; }
-.brief h2 { font-size: clamp(24px, 2.6vw, 36px); font-weight: 660; font-stretch: 110%; letter-spacing: -.04em; }
+.brief h2 { font-size: clamp(24px, 2.6vw, 36px); font-weight: var(--head); letter-spacing: var(--track-xl); }
 .setup { border-color: var(--edge); }
 /* The homepage field: square, with an ink edge. */
-.composer { border: 1px solid var(--edge); border-radius: 3px; }
+.composer { border: 1px solid var(--edge); border-radius: var(--panel-r); }
 .activity { padding-top: 4px; }
 @media (min-width: 1101px) {
   .write .brief { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 44px; }
