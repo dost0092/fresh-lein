@@ -64,6 +64,7 @@ export const rail: RailEntry[] = [
     { href: "/app/admin", line: "Every client and campaign" },
     { href: "/app/integrations", line: "Send replies to your other tools" },
     { href: "/app/sending", line: "Mailboxes, and who to never email" },
+    { href: "/app/settings", line: "Your profile, signature and alerts" },
   ] },
 ];
 
