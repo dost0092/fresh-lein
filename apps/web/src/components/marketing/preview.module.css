@@ -10,13 +10,13 @@
 .side { display: grid; gap: 20px; }
 .card { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); box-shadow: var(--shadow); padding: 22px 22px 18px; }
 .cardHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.cardHead h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.cardHead h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: 0; }
 .count { color: var(--muted); font-size: 13px; }
 
 .people { display: grid; margin: 0; padding: 0; list-style: none; }
 .people li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .people li:first-child { border-top: 0; padding-top: 0; }
-.avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--signal-soft); color: var(--signal); font-size: 12px; font-weight: 600; }
+.avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--signal-soft); color: var(--signal); font-size: 13px; font-weight: 600; }
 .who { display: grid; min-width: 0; }
 .who b { font-weight: 600; font-size: 14.5px; }
 .who small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

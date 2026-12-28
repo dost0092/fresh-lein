@@ -2,7 +2,7 @@
 .dialog::backdrop { background: rgb(0 0 0 / .33); }
 .inner { padding: 20px 24px 28px; }
 .inner header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-.inner h2 { margin: 0; font-size: 22px; font-weight: 650; font-stretch: 110%; letter-spacing: -.035em; }
+.inner h2 { margin: 0; font-size: 22px; font-weight: var(--head); letter-spacing: var(--track-md); }
 /* The long list takes the right side, the two short ones share the left. */
 .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
 .groups section:last-child { grid-column: 2; grid-row: 1 / span 2; }

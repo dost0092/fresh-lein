@@ -56,13 +56,13 @@ body:has([data-fresh-console]) {
   --t5-ink: #e6c68d;
 }
 body:has([data-fresh-console]) {
-  --surface: var(--bg-side); --c-r: 8px; --menu-r: 12px; --menu-item-r: 8px; --input-line: var(--line-strong);
+  --surface: var(--bg-side); --c-r: 12px; --menu-r: 12px; --menu-item-r: 8px; --input-line: var(--line-strong);
   /* Launching, approving and sending are the moments that wait for a person. */
   --execute: var(--ask); --execute-hover: var(--ask-2); --execute-ink: var(--ask-ink);
   --lav: var(--signal-soft); --lav-ink: var(--signal); --lav-2: var(--signal-line);
-  --shadow: none; --badge-radius: 6px;
+  --shadow: none; --badge-radius: var(--tag-r);
   --unit: 4px; --gutter: 32px; --control: var(--c-sm); --field-height: var(--c-md);
-  font: 400 14.5px/21px var(--font-sans);
+  font: 450 14.5px/22px var(--font-sans);
   background-color: var(--bg); color: var(--fg);
 }
 body:has([data-fresh-console]) :is(.btn-ghost,.btn-outline):not(:hover) { background: var(--bg-2); }
@@ -88,15 +88,14 @@ body:has([data-fresh-console]) {
 }
 [data-workspace] .btn-run { color: var(--execute-ink); background: var(--execute); }
 [data-workspace] .btn-run:not(:disabled):hover { background: var(--execute-hover); }
-[data-workspace] :is(.card,.panel) { border-radius: var(--c-r); box-shadow: none; }
-[data-workspace] .btn-lg { border-radius: var(--c-r); }
+[data-workspace] :is(.card,.panel) { border-radius: var(--panel-r); box-shadow: none; }
 [data-workspace] .kbd { border-radius: 4px; background: var(--bg-3); box-shadow: none; }
 
 /* The workspace uses one spacing scale across sheets, independent tools and overlays. */
 body:has([data-fresh-console]) {
-  --r-sm:8px; --r-md:8px; --r-lg:8px; --table-radius:8px; --radius:8px; --radius-sm:8px;
+  --r-sm:12px; --r-md:12px; --r-lg:var(--panel-r); --table-radius:12px; --radius:var(--panel-r); --radius-sm:12px;
   --space-2:calc(var(--unit) * 2); --space-3:calc(var(--unit) * 3); --space-4:calc(var(--unit) * 4);
-  --list-padding:10px; --list-height:60px; --page-spacing:32px; --page-max:1240px;
+  --list-padding:14px; --list-height:68px; --page-spacing:32px; --page-max:1240px;
 }
 [data-workspace] { --nav-height:34px; }
 /* Laptops: tighter rows, so every page stays in view. */

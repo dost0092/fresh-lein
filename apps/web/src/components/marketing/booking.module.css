@@ -1,5 +1,5 @@
 /* One frame, three panes: who you're meeting, the day, the time. The form takes the last two. */
-.card { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) 264px; min-height: min(620px, calc(100dvh - 190px)); overflow: hidden; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); text-align: left; scroll-margin-top: 84px; }
+.card { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) 264px; min-height: min(620px, calc(100dvh - 190px)); overflow: hidden; border: 1px solid var(--line-2); border-radius: 24px; background: var(--bg-2); text-align: left; scroll-margin-top: 84px; }
 .card[data-step="details"], .card[data-step="done"] { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); }
 .card > * { min-width: 0; }
 
@@ -8,7 +8,7 @@
 .info img { position: absolute; inset: 0 0 auto; width: 100%; height: 62%; object-fit: cover; object-position: 48% 40%; }
 .info::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#134a8c00 22%, #134a8c 56%); }
 .info > div { position: relative; z-index: 1; padding: 28px 26px 26px; }
-.info h1 { margin: 0; font-size: 35px; font-weight: 660; font-stretch: 108%; letter-spacing: -.038em; line-height: 1; text-wrap: balance; }
+.info h1 { margin: 0; font-size: 35px; font-weight: var(--head); letter-spacing: var(--track-xl); line-height: 1.12; text-wrap: balance; }
 .info p { margin: 14px 0 0; font-size: 16px; line-height: 1.45; text-wrap: pretty; }
 .info ul { display: grid; gap: 9px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 15px; }
 .info li { display: flex; gap: 10px; align-items: flex-start; line-height: 20px; }
@@ -18,8 +18,8 @@
 .cal { display: flex; flex-direction: column; padding: 26px clamp(20px, 2.6vw, 36px) 22px; }
 .cal > p { margin: 0 0 12px; color: var(--danger); }
 .calHead, .timesHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-bottom: 12px; }
-.calHead h2 { margin: 0; font-size: 22px; font-weight: 640; letter-spacing: -.025em; }
-.timesHead h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
+.calHead h2 { margin: 0; font-size: 22px; font-weight: var(--head); letter-spacing: var(--track-md); }
+.timesHead h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 0; }
 .calNav { display: flex; gap: 6px; }
 .navBtn { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-2); border-radius: 50%; background: none; color: var(--fg); cursor: pointer; }
 .navBtn:hover:not(:disabled) { border-color: var(--fg); }
@@ -27,9 +27,9 @@
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; justify-items: center; }
 .wd { padding-bottom: 6px; font-size: 14px; color: var(--muted); }
 .day, .skel { width: 100%; max-width: 58px; aspect-ratio: 1; border-radius: 50%; }
-.day { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
+.day { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 16px; }
 .day[data-open="false"] { opacity: .62; }
-.day[data-open="true"] { background: var(--signal-soft); color: var(--signal); font-weight: 620; cursor: pointer; }
+.day[data-open="true"] { background: var(--signal-soft); color: var(--signal); font-weight: 600; cursor: pointer; }
 .day[data-open="true"]:hover { box-shadow: inset 0 0 0 1.5px var(--signal); }
 .day[data-on="true"] { background: var(--signal); color: var(--signal-ink); }
 .day[data-today="true"]::after { content: ""; position: absolute; bottom: 14%; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
@@ -39,13 +39,13 @@
 .times { position: relative; border-left: 1px solid var(--line); }
 /* As tall as the month beside it, however many times there are. */
 .times { display: flex; flex-direction: column; height: 0; min-height: 100%; padding: 26px 20px 0; }
-.toggle { display: inline-flex; padding: 3px; border-radius: 8px; background: var(--bg-3); }
-.toggle button { height: 30px; padding: 0 9px; border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.toggle { display: inline-flex; padding: 3px; border-radius: var(--pill); background: var(--bg-3); }
+.toggle button { height: 30px; padding: 0 9px; border: 0; border-radius: var(--pill); background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
 .toggle button[aria-pressed="true"] { background: var(--bg-2); color: var(--fg); font-weight: 550; }
 .slotList { display: grid; align-content: start; gap: 8px; flex: 1; min-height: 0; overflow-y: auto; padding: 2px 4px 24px 2px; }
 .slotRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .slotRow[data-on] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.slot, .next, .slotSkel { height: 46px; border-radius: var(--c-r); }
+.slot, .next, .slotSkel { height: 46px; border-radius: var(--pill); }
 .slot { border: 1px solid var(--signal-line); background: none; color: var(--signal); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .slot:hover { border-color: var(--signal); box-shadow: inset 0 0 0 1px var(--signal); }
 .slotRow[data-on] .slot { border-color: transparent; background: var(--bg-3); color: var(--fg); box-shadow: none; }
@@ -56,7 +56,7 @@
 
 .form, .done { align-self: center; width: 100%; max-width: 580px; padding: 28px clamp(20px, 4vw, 56px); }
 .form { display: grid; gap: 16px; }
-.formTitle, .done h2 { margin: 0; font-size: 30px; font-weight: 650; font-stretch: 106%; letter-spacing: -.035em; line-height: 1.1; }
+.formTitle, .done h2 { margin: 0; font-size: 30px; font-weight: var(--head); letter-spacing: var(--track-md); line-height: 1.12; }
 .form :global(.label) { font-size: 15px; }
 .form :global(.label) i { margin-left: 4px; font-style: normal; font-weight: 400; color: var(--muted); }
 .form :is(input, textarea) { font-size: 16px; }

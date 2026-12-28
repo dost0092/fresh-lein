@@ -2,6 +2,8 @@
 .panel { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(270px, 1fr); gap: 32px 44px; margin-bottom: 36px; --letter-btn: var(--ask); --letter-btn-ink: var(--ask-ink); --letter-btn-2: var(--ask-2); }
 .panel > ol { grid-column: 1 / -1; }
 .letter { composes: letter from "./counter.module.css"; }
+.letter header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.letter header p { display: block; }
 .words { composes: words from "./counter.module.css"; }
 .corner { composes: corner from "./counter.module.css"; }
 .struck { composes: mark from "./counter.module.css"; }
@@ -9,13 +11,13 @@
 @keyframes strike { from { opacity: .2; transform: scale(1.6); } }
 
 .mailTabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.mailTab { height: 32px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--c-r); background: none; color: var(--fg-2); font: inherit; font-size: 14px; cursor: pointer; transition: border-color .15s, color .15s; }
+.mailTab { height: 32px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--pill); background: none; color: var(--fg-2); font: inherit; font-size: 14px; cursor: pointer; transition: border-color .15s, color .15s; }
 .mailTab:hover { border-color: var(--line-3); color: var(--fg); }
 .mailTab[aria-pressed="true"] { border-color: var(--edge); background: var(--bg-3); color: var(--fg); font-weight: 600; }
 .mailEmpty { margin: 0; font-size: 15px; color: var(--muted); }
 
 .people { min-width: 0; }
-.people h3 { margin: 0 0 12px; font-size: 20px; font-weight: 640; font-stretch: 108%; letter-spacing: -.025em; }
+.people h3 { margin: 0 0 12px; font-size: 20px; font-weight: var(--head); letter-spacing: var(--track-md); }
 .people ul { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow-y: auto; scrollbar-width: thin; border-top: 1px solid var(--line-2); }
 .people li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-2); min-width: 0; }
 .people li div { display: grid; min-width: 0; }

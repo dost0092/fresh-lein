@@ -24,11 +24,11 @@
 .stage[data-at="3"] .back { transform: translate(130%, 0) rotate(12deg); }
 .slip { display: grid; gap: 4px; font-size: 17px; line-height: 1.4; }
 .slip small { font-size: 14px; }
-.slip b { font-size: clamp(22px, 2.2vw, 32px); font-weight: 650; font-stretch: 106%; letter-spacing: -.025em; line-height: 1.1; }
+.slip b { font-size: clamp(22px, 2.2vw, 32px); font-weight: var(--head); letter-spacing: var(--track-md); line-height: 1.12; }
 
 .steps { margin: 0; padding: 0 0 12svh; list-style: none; }
 .steps li { display: grid; align-content: center; min-height: 74svh; scroll-margin-top: 10svh; }
-.steps h3 { margin: 0; font-size: clamp(28px, 3vw, 44px); font-weight: 640; font-stretch: 108%; letter-spacing: -.03em; line-height: 1.06; text-wrap: balance; color: var(--muted); transition: color .3s; }
+.steps h3 { margin: 0; font-size: clamp(28px, 3vw, 44px); font-weight: var(--head); letter-spacing: var(--track-xl); line-height: 1.12; text-wrap: balance; color: var(--muted); transition: color .3s; }
 .steps li[data-on] h3 { color: var(--fg); }
 .steps p { max-width: 32ch; margin: 14px 0 0; font-size: 19px; line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
 
@@ -43,4 +43,4 @@
 }
 @media (prefers-reduced-motion: reduce) { .street, .address, .paper { transition: none; } }
 .page { padding-top: clamp(48px, 6vw, 88px); }
-.page h1 { margin: 0; font-size: clamp(44px, 6.4vw, 96px); font-weight: 660; font-stretch: 110%; letter-spacing: -.042em; line-height: .95; text-wrap: balance; }
+.page h1 { margin: 0; font-size: clamp(44px, 6.4vw, 96px); font-weight: var(--head); letter-spacing: var(--track-xl); line-height: 1.02; text-wrap: balance; }

@@ -1,9 +1,9 @@
 .page { max-width: var(--page-max); margin: 0 auto; padding: var(--page-spacing) var(--gutter) 64px; display: grid; gap: 20px; }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
-.title { margin: 4px 0 6px; font-weight: 500; font-size: 20px; letter-spacing: -0.02em; line-height: 1.1; }
+.title { margin: 4px 0 6px; font-weight: 500; font-size: 20px; letter-spacing: var(--track-md); line-height: 1.1; }
 .sub { margin: 0; color: var(--muted); font-size: 14px; max-width: 560px; line-height: 1.5; }
 .headActions { display: flex; gap: 8px; align-items: center; }
-.search { display: flex; align-items: center; gap: 8px; height: var(--c-sm); padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--c-r); background: var(--bg-2); color: var(--muted); width: 240px; }
+.search { display: flex; align-items: center; gap: 8px; height: var(--c-sm); padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--pill); background: var(--bg-2); color: var(--muted); width: 240px; }
 .search:focus-within { border-color: var(--signal-line); box-shadow: 0 0 0 3px var(--signal-soft); }
 .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 14px; color: var(--fg); }
 
@@ -42,7 +42,7 @@
 .whoText b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .whoText small { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lockMark { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-3); color: var(--muted); flex: none; }
-.next { display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); padding: 0 10px; border-radius: var(--c-r); font-size: 14px; font-weight: 550; border: 1px solid var(--line); color: var(--fg-2); background: var(--bg-2); white-space: nowrap; }
+.next { display: inline-flex; align-items: center; gap: 6px; height: var(--c-sm); padding: 0 10px; border-radius: var(--pill); font-size: 14px; font-weight: 550; border: 1px solid var(--line); color: var(--fg-2); background: var(--bg-2); white-space: nowrap; }
 a.next { color: var(--fg); border-color: var(--line-2); }
 a.next:hover { background: var(--bg-3); }
 .next[data-tone="due"] { color: var(--ask-ink); background: var(--ask); border-color: var(--ask); }
@@ -54,7 +54,7 @@ a.next[data-tone="due"]:hover { background: var(--ask-2); }
 
 .pad { padding: 14px 16px; display: grid; gap: 8px; }
 .empty { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 56px 24px; }
-.empty h2 { margin: 4px 0 0; font-weight: 500; font-size: 22px; letter-spacing: -0.01em; }
+.empty h2 { margin: 4px 0 0; font-weight: 500; font-size: 22px; letter-spacing: var(--track-md); }
 .empty p { margin: 0; max-width: 440px; font-size: 14px; color: var(--muted); line-height: 1.55; }
 .emptyMark { width: 48px; height: 48px; border-radius: var(--c-r); display: grid; place-items: center; background: var(--bg-3); color: var(--fg-2); border: 1px solid var(--line); }
 .foot { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }

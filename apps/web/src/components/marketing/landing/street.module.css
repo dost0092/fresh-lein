@@ -24,11 +24,11 @@
 .inside { position: absolute; inset: 0 14px 0 auto; width: calc(100% - var(--h) * var(--ratio) * .5 - 24px); display: grid; align-content: center; gap: 10px; color: var(--ask-ink); font-size: clamp(14px, 1.9svh, 16.5px); line-height: 1.4; animation: read .5s .3s backwards; }
 .inside[hidden] { display: none; }
 .inside p { margin: 0; text-wrap: pretty; }
-.inside .to { font-weight: 650; }
+.inside .to { font-weight: 600; }
 @keyframes read { from { opacity: 0; transform: translateX(-8px); } }
 
 .name { position: relative; display: grid; align-content: start; height: 86px; margin: 0; padding-top: 14px; color: var(--name); font-size: 14px; line-height: 1.35; }
-.name strong { font-size: 17px; font-weight: 620; letter-spacing: -.01em; }
+.name strong { font-size: 17px; font-weight: 600; letter-spacing: 0; }
 .house[data-open] .name { padding-left: 28%; color: var(--ask-ink); }
 .source { margin: 12px 0 0; padding: 0 32px; text-align: center; font-size: 14px; color: var(--muted); }
 

@@ -16,7 +16,7 @@
 .menuText b { font-size: 15px; font-weight: 500; }
 .menuText small { font-size: 14px; color: var(--muted); }
 
-.goal { min-height: 34px; padding: 4px 12px; border: 1px solid var(--line-2); border-radius: var(--c-r); background: var(--bg-2); color: var(--fg-2); font: inherit; font-size: 14px; cursor: pointer; }
+.goal { min-height: 34px; padding: 4px 12px; border: 1px solid var(--line-2); border-radius: var(--pill); background: var(--bg-2); color: var(--fg-2); font: inherit; font-size: 14px; cursor: pointer; }
 .goal:hover { border-color: var(--line-3); color: var(--fg); }
 .goal[aria-pressed="true"] { border-color: var(--signal); background: var(--signal); color: var(--signal-ink); }
 
@@ -24,7 +24,7 @@
 .fileChip > span:nth-child(2) { display: grid; min-width: 0; line-height: 1.35; }
 .fileChip b { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fileChip small { font-size: 14px; color: var(--muted); }
-.fileChip button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 0; border-radius: var(--c-r); background: none; color: var(--muted); cursor: pointer; }
+.fileChip button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 0; border-radius: var(--pill); background: none; color: var(--muted); cursor: pointer; }
 .fileChip button:hover { background: var(--hover-tint); color: var(--fg); }
 .fileIcon { display: grid; place-items: center; width: 28px; }
 

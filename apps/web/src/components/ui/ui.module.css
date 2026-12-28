@@ -4,7 +4,7 @@
 .card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(19, 26, 22, .04); min-width: 0; display: flex; flex-direction: column; }
 .cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); min-height: 52px; flex-wrap: wrap; }
 .cardTitle { display: grid; gap: 2px; min-width: 0; }
-.cardTitle h3 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+.cardTitle h3 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: 0; }
 .cardTitle p { margin: 0; font-size: 14px; color: var(--muted); }
 .cardBody { padding: 16px; flex: 1; min-width: 0; }
 .cardFoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); background: color-mix(in srgb, var(--bg-3) 40%, transparent); border-radius: 0 0 var(--radius) var(--radius); }
@@ -20,7 +20,7 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .statOn::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--signal); }
 .statLabel { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 13px; font-weight: 500;  color: var(--muted); }
 .statRow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.statValue { font-size: 30px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
+.statValue { font-size: 30px; font-weight: 400; letter-spacing: var(--track-md); line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
 .statSub { font-size: 14px; color: var(--muted); }
 .statSpark { height: 28px; margin-top: 2px; color: var(--muted); min-width: 0; overflow: hidden; }
 .delta { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 6px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; }
@@ -93,19 +93,19 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .inlineError b { font-weight: 500; }
 .inlineError p { margin: 2px 0 0; color: var(--fg-2); }
 .inlineError .icon { margin-top: 2px; }
-.emptyIcon { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; border: 1px solid var(--line-2); background: var(--bg-3); color: var(--fg-2); margin-bottom: 4px; }
+.emptyIcon { width: 40px; height: 40px; border-radius: var(--c-r); display: grid; place-items: center; border: 1px solid var(--line-2); background: var(--bg-3); color: var(--fg-2); margin-bottom: 4px; }
 
 /* ── Toasts ──────────────────────────────────────────────── */
 .toasts { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 80; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); }
 .toast {
   display: grid; grid-template-columns: 16px 1fr auto auto; align-items: start; gap: 10px; padding: 12px 12px 12px 14px;
-  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: var(--shadow-lg); font-size: 14px;
+  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--c-r); box-shadow: var(--shadow-lg); font-size: 14px;
   animation: toastIn .22s var(--spring) both;
 }
 .toast p { margin: 0; color: var(--muted); font-size: 14px; }
 .toast b { font-weight: 500; }
 .toastIcon { margin-top: 2px; }
-.toastAction { align-self: center; height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--fg); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.toastAction { align-self: center; height: 26px; padding: 0 9px; border-radius: var(--pill); border: 1px solid var(--line-2); background: var(--bg-2); color: var(--fg); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
 .toastAction:hover { background: var(--bg-3); border-color: var(--line-3); }
 .toastClose { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px; border-radius: 4px; }
 .toastClose:hover { color: var(--fg); background: var(--bg-3); }
@@ -114,15 +114,15 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 /* ── Sticky save bar ─────────────────────────────────────── */
 .saveBar {
   position: sticky; bottom: 16px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 10px 10px 16px; border: 1px solid var(--line-2); border-radius: 8px; background: color-mix(in srgb, var(--bg-2) 92%, transparent);
+  padding: 10px 10px 10px 16px; border: 1px solid var(--line-2); border-radius: var(--c-r); background: color-mix(in srgb, var(--bg-2) 92%, transparent);
   backdrop-filter: blur(10px); box-shadow: var(--shadow-lg); font-size: 14px; animation: toastIn .2s var(--ease) both;
 }
 @media (max-width: 900px) { .saveBar { bottom: 74px; } }
 .saveBar span { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-2); }
 
 /* ── Avatar / search / toolbar ───────────────────────────── */
-.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--av-bg, var(--bg-4)); color: var(--av-fg, var(--fg-2)) !important; font-weight: 600; letter-spacing: -0.01em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 8%, transparent); }
-.search { display: flex; align-items: center; gap: 8px; height: var(--c-sm); padding: 0 6px 0 10px; border: 1px solid var(--line-2); border-radius: var(--c-r); background: var(--bg-2); color: var(--muted); min-width: 220px; transition: border-color .15s, box-shadow .15s; }
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--av-bg, var(--bg-4)); color: var(--av-fg, var(--fg-2)) !important; font-weight: 600; letter-spacing: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 8%, transparent); }
+.search { display: flex; align-items: center; gap: 8px; height: var(--c-sm); padding: 0 6px 0 10px; border: 1px solid var(--line-2); border-radius: var(--pill); background: var(--bg-2); color: var(--muted); min-width: 220px; transition: border-color .15s, box-shadow .15s; }
 .search:focus-within { border-color: var(--fg-2); box-shadow: 0 0 0 3px var(--signal-soft); }
 .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--fg); font: inherit; font-size: 14px; }
 .search input::placeholder { color: var(--faint); }
@@ -141,7 +141,7 @@ button.stat:hover { background: color-mix(in srgb, var(--bg-3) 55%, transparent)
 .rowLink:hover td { background: var(--hover-tint) !important; }
 
 /* The same switch as the send panel. */
-.switch { appearance: none; position: relative; flex: none; width: 42px; height: 24px; margin: 0; border-radius: var(--c-r); background: var(--line-3); cursor: pointer; transition: background-color .15s; }
+.switch { appearance: none; position: relative; flex: none; width: 42px; height: 24px; margin: 0; border-radius: var(--pill); background: var(--line-3); cursor: pointer; transition: background-color .15s; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); transition: transform .15s; }
 .switch:checked { background: var(--signal); }
 .switch:checked::after { transform: translateX(18px); background: var(--signal-ink); }

@@ -20,8 +20,8 @@
 .playBtn :global(.icon) { margin-left: 3px; fill: currentColor; }
 .cover:hover .playBtn, .cover:focus-visible .playBtn { transform: scale(1.06); }
 .coverText { display: grid; gap: 2px; justify-items: center; padding: 8px 14px; border-radius: 12px; background: rgba(19, 26, 22, .82); }
-.coverText b { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-.coverText small { font-size: 12.5px; color: rgba(255, 255, 255, .72); }
+.coverText b { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.coverText small { font-size: 13px; color: rgba(255, 255, 255, .72); }
 
 /* Chapters: numbered, with the time, the current one marked. */
 .chapters { list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
@@ -38,7 +38,7 @@
 .chTime { font-size: 13px; line-height: 20px; color: var(--faint); }
 .player[data-layout="below"] .chapter { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 10px; }
 .player[data-layout="below"] .chText small { display: none; }
-.player[data-layout="below"] .chText b { font-size: 12.5px; line-height: 1.35; }
+.player[data-layout="below"] .chText b { font-size: 13px; line-height: 1.35; }
 
 /* The "Watch how it works" button. */
 .watch {
@@ -49,7 +49,7 @@
 .watch:hover { border-color: var(--line-3); }
 .watchIcon { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--fg); color: var(--bg); }
 .watchIcon :global(.icon) { margin-left: 1px; fill: currentColor; }
-.watchLen { font-size: 12px; font-weight: 400; color: var(--muted); }
+.watchLen { font-size: 13px; font-weight: 400; color: var(--muted); }
 
 /* The dialog. */
 .scrim {
@@ -61,7 +61,7 @@
   background: var(--bg); border: 1px solid var(--line-2); box-shadow: var(--shadow-lg); animation: rise .22s var(--ease-out);
 }
 .dialogHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 2px 2px 14px; }
-.dialogHead h2 { margin: 0; font-weight: 600; font-size: 23px; letter-spacing: -0.04em; color: var(--fg); }
+.dialogHead h2 { margin: 0; font-weight: 600; font-size: 23px; letter-spacing: var(--track-md); color: var(--fg); }
 .dialogHead p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
 .close { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 9px; background: none; color: var(--muted); cursor: pointer; }
 .close:hover { background: var(--hover-tint); color: var(--fg); }

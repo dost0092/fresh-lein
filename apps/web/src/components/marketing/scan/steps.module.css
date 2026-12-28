@@ -13,7 +13,7 @@
 .step[data-state="ajar"] .door > :first-child::after { opacity: 0; }
 .step[data-state="ajar"] .door > :last-child { transform: rotateY(-24deg); filter: none; }
 .words { display: grid; align-content: center; gap: 5px; min-width: 0; }
-.words b { width: fit-content; border-bottom: 3px solid transparent; font-size: 21px; font-weight: 640; font-stretch: 106%; letter-spacing: -.025em; line-height: 1.25; }
+.words b { width: fit-content; border-bottom: 3px solid transparent; font-size: 21px; font-weight: var(--head); letter-spacing: var(--track-md); line-height: 1.25; }
 .step[aria-current] b { border-color: var(--fg); }
 .step:not([aria-current]):enabled:hover b { border-color: var(--line-3); }
 .step[data-state="shut"] b { color: var(--muted); }

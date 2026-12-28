@@ -2,7 +2,7 @@
 .button {
   display: inline-flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: var(--c-sm); padding: 0 10px;
   border: 1px solid var(--line-2); border-radius: var(--c-r); background: var(--bg-2); color: var(--fg);
-  font: 550 14px/1 var(--font-sans); letter-spacing: -.005em; text-align: left; white-space: nowrap; cursor: pointer;
+  font: 550 14px/1 var(--font-sans); letter-spacing: 0; text-align: left; white-space: nowrap; cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 .button[data-size="md"] { height: var(--c-md); padding: 0 12px; font-size: 14px; }
