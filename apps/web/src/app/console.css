@@ -15,7 +15,7 @@ body:has([data-fresh-console]) {
   --ring-soft: rgba(43, 87, 151, .2);
   --hover-tint: rgba(29, 29, 31, .045); --tile-bg: var(--bg-2); --mini-bg: var(--bg-2); --nav-glass: var(--bg);
   --picked: var(--bg-3); --edge: #dfe2e5; --post: #4a4a4f; --letter: #ffffff; --letter-ink: #1d1d1f; --letter-line: #ccd0d4; --letter-crease: #e2e5e8; --doorlight: #ffdb57; --doorlight-ink: #1a1600; --room-ink: #ffdb57; --room-text: #1a1600; --pave: #dcdcdc;
-  --rail: #ffffff; --rail-on: #e8ecf0;
+  --rail: #ffffff; --rail-on: #e4e9ed;
   --ask: #ffd21f; --ask-2: #f5c400; --ask-ink: #1a1600;
   --nav-on: #eff1f4;
   --t1: #dce8f8;

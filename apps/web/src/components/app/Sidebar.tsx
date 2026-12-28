@@ -114,7 +114,7 @@ function AccountRow({ onNavigate, modifier, small }: { onNavigate: () => void; m
         onClick={() => toggle()} onKeyDown={e => {
           if (!m.open && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); toggle(e.key === "ArrowUp"); }
         }}>
-        <Person name={name} photo={account.avatar} size={small ? 36 : 28} />
+        <Person name={name} photo={account.avatar} size={small ? 32 : 28} />
         {!small && <span className={s.switchText}><b>{name}</b><small>{project?.name || "Personal workspace"}</small></span>}
         {!small && <Icon name="chevron-down" size="sm" className={s.switchChev} />}
       </button>
@@ -253,10 +253,10 @@ function Rail({ collapsed, replies, operator, modifier }: { collapsed: boolean; 
   const path = usePathname();
   return (
     <aside id="workspace-rail" className={s.rail} data-collapsed={collapsed} aria-label="Workspace">
-      <Link href="/app" className={s.mark} aria-label="FreshLien, go to Autopilot"><LogoMark size={36} /></Link>
+      <Link href="/app" className={s.mark} aria-label="FreshLien, go to Autopilot"><LogoMark size={34} /></Link>
       <nav className={s.railNav} aria-label="Pages">
-        <Link href="/app/new" className={`${s.spot} ${s.spotNew}`} aria-current={path === "/app/new" ? "page" : undefined} aria-label="New campaign" title="New campaign (C)">
-          <span className={s.tile}><Icon name="plus" size="lg" /></span><span className={s.spotName}>New</span>
+        <Link href="/app/new" className={`${s.round} ${s.start}`} aria-current={path === "/app/new" ? "page" : undefined} aria-label="New campaign" title="New campaign (C)">
+          <Icon name="plus" size="lg" />
         </Link>
         {rail.map((e) => "href" in e
           ? <RailLink key={e.href} item={pageOf(e.href)} badge={e.href === "/app/inbox" ? replies : undefined} />
@@ -264,8 +264,6 @@ function Rail({ collapsed, replies, operator, modifier }: { collapsed: boolean; 
       </nav>
       <div className={s.railFoot}>
         <RailBalance />
-        <RailLink item={pageOf("/app/settings")} />
-        <button type="submit" form="workspace-logout" className={`${s.spot} ${s.spare}`}><span className={s.tile}><Icon name="logout" size="lg" /></span><span className={s.spotName}>Log out</span></button>
         <AccountRow onNavigate={() => {}} modifier={modifier} small />
       </div>
     </aside>
