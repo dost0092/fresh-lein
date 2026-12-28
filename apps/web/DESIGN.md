@@ -9,9 +9,9 @@ Direction: a street of doors. Every buyer is behind one, FreshLien finds the rig
 | `--k1` to `--k5` | Marketing illustrations only. Text on them is always `--k-ink`. Never used in the app. |
 | `--t1` to `--t5` | App only. Pale door tints behind initials, always with their own `-ink`. Picked by `lib/tint.ts`, so a name keeps its colour. |
 | `--fg` / `--bg` | Ink and ground. The app’s ink is a soft near-black. An ink fill is the main action. |
-| `--signal` | Ink on the site. In the app, door blue: switches, focus, charts, progress and the icon of the open page. A text link is still told by its underline. |
+| `--signal` | Ink on the site. In the app, door blue: switches, focus, charts and progress. A text link is still told by its underline. |
 | `--blue` | FreshLien blue, for the logo and large marketing areas only. |
-| `--rail` `--pave` `--room-ink` `--room-text` | App only, set in `console.css`. The sidebar, the pavement, and the room behind an open door with its text. |
+| `--rail` `--rail-on` `--pave` `--room-ink` `--room-text` | App only, set in `console.css`. The rail, its chosen tile, the pavement, and the room behind an open door with its text. |
 | `--edge` | App only. The one pale line above a list or around a letter. Always 1px. Never ink. |
 | `--post` | App only. The soft grey of a postmark. |
 | `--ok` `--warn` `--danger` | Status only, always beside a word. |
@@ -85,10 +85,11 @@ Show the people and places FreshLien users write to. Never caption one with a na
 ## Workspace rules
 
 - Every page uses the same width and top margin (`--page-max`, `--page-spacing` in `console.css`), so the left edge never moves between pages. The deck builder is the one exception.
-- The sidebar has the logo at the top and Plan & billing, Settings, Log out and the account at the bottom. Log out is always visible.
+- On a computer the way around is a slim white rail (92px) with one pale line beside it: an icon on a tile with its name under it. New first, then the five daily pages, then Materials, Reports and More, which open a small panel beside the rail. Emails left, Settings, Log out and the account sit at the bottom. The place you are in has a soft cool grey tile (`--rail-on`) and an ink icon. Greys in the app are neutral or slightly cool, never cream or beige. A new page goes into one of the three panels, not onto the rail. On a window under 675px tall Log out is only in the account menu.
+- On a phone the same pages are a full list with group names.
 - Numbers and rows show from the first frame. No counting up, no rows arriving one by one.
 - A page has a line under its title only when it says something the title does not.
-- Page titles in the app are set like the homepage headline, and on Autopilot the title is what needs you. A long list sits in one outlined panel, never a box inside a box. In Inbox the list is a soft grey panel and the open row is white.
+- Page titles in the app are set like the homepage headline, and on Autopilot the title is what needs you. A long list sits in one outlined panel, never a box inside a box. In Inbox the people are on a soft grey panel and the open one is a shade deeper (`--rail-on`); the emails have no boxes, only who, when and the words, and the answer stays in view under them.
 - No small label above a page title. On Autopilot, what needs you comes first, then where everything else is, then starting something new.
 
 ## App rules from the December critique

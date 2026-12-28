@@ -1,9 +1,8 @@
 .side {
-  --bg-side: var(--rail);
   color: var(--fg);
-  position: sticky; top: 0; height: 100dvh; width: 232px; flex: none; z-index: 40;
+  height: 100dvh; z-index: 40;
   display: flex; flex-direction: column; gap: 8px; padding: 10px;
-  background: var(--bg-side); border-right: 1px solid var(--line-2);
+  background: var(--bg);
 }
 .side > * { flex-shrink: 0; }
 .side :is(a, button):focus-visible, .mobileBar :is(a, button):focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
@@ -53,7 +52,6 @@
 .usage[data-low] strong { color: var(--warn); }
 .usage a { color: var(--signal); font-weight: 500; }
 .usage a:hover { text-decoration: underline; }
-.brand { display: flex; align-items: center; height: 36px; padding-left: 6px; }
 .tool, .menuBtn { width: 32px; height: 32px; justify-content: center; color: var(--muted); }
 
 /* The account sits at the bottom; its menu opens upwards. */
@@ -82,11 +80,7 @@
 .seg button[aria-checked="true"] { background: var(--bg-2); color: var(--fg); border-color: var(--line-2); }
 .upgrade, .upgrade > :global(.icon) { color: var(--signal); }
 .mobileBar, .scrim, .drawerHead { display: none; }
-@media (min-width: 901px) { .side[data-collapsed="true"] { display: none; } }
-@media (max-height: 820px) {
-  .side, .nav { gap: 4px; }
-  .accountLinks { padding-top: 4px; }
-}
+@media (min-width: 901px) { .side { display: none; } }
 @media (max-width: 900px) {
   .mobileBar, .drawerHead {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 44px;
@@ -95,7 +89,7 @@
   .mobileBar > a { min-height: 44px; margin-right: auto; }
   .drawerHead { padding-left: 8px; }
   .side { position: fixed; left: 0; top: 0; width: min(312px, 90vw); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-  .side:not([data-open="true"]), .brand, .kbd, .newKey { display: none; }
+  .side:not([data-open="true"]), .kbd, .newKey { display: none; }
   .scrim[data-open="true"] { display: block; position: fixed; inset: 0; z-index: 35; background: rgb(0 0 0 / .32); }
   .menu { max-height: calc(100dvh - 128px); width: 100%; }
   .menuBtn { width: 44px; }
@@ -111,25 +105,87 @@
   .nav { flex: none; overflow: visible; }
   .menu { width: 100%; }
 }
-@media print { .side, .scrim, .mobileBar { display: none !important; } }
+@media print { .rail, .side, .scrim, .mobileBar { display: none !important; } }
 
 .side .link, .side .newBtn { border-radius:var(--c-r); }
 .side .link { gap:10px; }
-@media(min-width:901px) and (min-height:820px) {
-  .side .link { height:32px; }
-  .side .newBtn { height:var(--c-md); }
-}
 
 .side .link, .side .newBtn { border-radius:var(--r-sm); }
 .side .linkOn, .side .linkOn:hover { background:var(--nav-on); color:var(--fg); }
-.side .linkOn > :global(.icon) { color:var(--signal); }
+.side .linkOn > :global(.icon) { color:var(--fg); }
 .side .group { font-size:14px; font-weight:500; }
 .side .newBtn { box-shadow:none; }
-@media(min-width:901px) {
-  .side .link { height:var(--nav-height); font-weight:450; }
-  .side .linkOn { font-weight:600; }
-}
-
 /* Log out is a form button that looks like the links above it. */
 .side button.link { width:100%; border:0; background:none; font-family:inherit; text-align:left; cursor:pointer; }
 .side button.link:hover { background:var(--hover-tint); }
+
+/* ── Desktop: a slim white rail, one pale line, then the page. ── */
+.rail {
+  position: sticky; top: 0; z-index: 40; flex: none; display: flex; flex-direction: column; align-items: center;
+  width: 92px; height: 100dvh; padding: 0 0 14px; border-right: 1px solid var(--line); background: var(--rail); color: var(--fg);
+}
+.rail[data-collapsed="true"] { display: none; }
+.mark { display: grid; place-items: center; flex: none; width: 48px; height: 52px; margin-bottom: 14px; border-radius: var(--c-r); } /* As tall as the top bar, so the two line up. */
+.railNav, .railFoot { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.railNav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.railFoot { flex: none; padding-top: 8px; }
+.spot {
+  display: grid; justify-items: center; align-content: start; gap: 2px; flex: none; width: 84px; height: 54px; padding: 0;
+  border: 0; border-radius: var(--c-r); background: none; color: var(--fg-2); font: inherit; text-align: center; cursor: pointer;
+}
+.tile { position: relative; display: grid; place-items: center; width: 44px; height: 34px; border-radius: var(--c-r); transition: background-color .15s, color .15s; }
+.spotName { font-size: 13px; line-height: 17px; font-weight: 450; letter-spacing: 0; white-space: nowrap; }
+.spot:hover, .spot[aria-expanded="true"] { color: var(--fg); }
+.spot:hover .tile, .spot[aria-expanded="true"] .tile { background: var(--hover-tint); }
+.spot:active .tile { transform: scale(.96); }
+.spot:is([aria-current], [data-on]) { color: var(--fg); }
+.spot:is([aria-current], [data-on]) .tile { background: var(--rail-on); }
+.spot:is([aria-current], [data-on]) .spotName { font-weight: 550; }
+.spotNew .tile, .spotNew:is(:hover, [aria-current]) .tile { width: 34px; border: 1px solid var(--line-3); border-radius: var(--pill); background: var(--bg); color: var(--fg); }
+.spotNew:hover .tile { border-color: var(--fg-2); }
+.spotNew { margin-bottom: 4px; }
+.rail :is(a, button):focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.dotCount {
+  position: absolute; top: -3px; right: -3px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: var(--pill); background: var(--ask); color: var(--ask-ink); font: 600 12px/1 var(--font-sans); box-shadow: 0 0 0 2px var(--rail);
+}
+.balance { display: grid; justify-items: center; width: 84px; padding: 5px 0; margin-bottom: 4px; border-radius: var(--c-r); color: var(--muted); font-size: 13px; line-height: 16px; letter-spacing: 0; }
+.balance b { font-size: 15px; line-height: 18px; font-weight: 600; color: var(--fg); }
+.balance[data-low] b { color: var(--warn); }
+.balance:hover { background: var(--hover-tint); }
+.rail .account { margin-top: 4px; }
+.rail .accountBtn { justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; }
+.rail .accountBtn:is(:hover, [aria-expanded="true"]) { background: var(--rail-on); }
+.rail .menu { left: calc(100% + 24px); bottom: 0; }
+.rail .menu, .fly { border-radius: 16px; }
+.rail .popItem:hover { background: var(--hover-tint); color: var(--fg); }
+
+.fly { position: fixed; z-index: 50; display: grid; gap: 2px; width: 288px; padding: 8px; border: 1px solid var(--line-2); background: var(--bg-2); box-shadow: var(--shadow-lg); }
+.fly:not([data-open="true"]) { display: none; }
+.fly a { display: grid; gap: 1px; padding: 9px 12px; border-radius: 10px; }
+.fly a:hover { background: var(--hover-tint); }
+.fly a[aria-current] { background: var(--rail-on); }
+.fly b { font-size: 15px; font-weight: 600; }
+.fly small { font-size: 14px; line-height: 19px; color: var(--muted); }
+.fly a[aria-current] small { color: var(--fg-2); }
+@media (prefers-reduced-motion: no-preference) { .fly[data-open="true"] { animation: fly .16s var(--ease-out); } }
+@keyframes fly { from { opacity: 0; transform: translateX(-6px); } }
+
+/* Laptops: the same places, a little closer. Log out leaves the rail only when there is no room; it is in the account menu too. */
+@media (max-height: 880px) {
+  .rail { padding-bottom: 4px; }
+  .mark { margin-bottom: 4px; }
+  .spot { height: 47px; gap: 0; }
+  .tile, .spotNew .tile, .spotNew:is(:hover, [aria-current]) .tile { height: 28px; }
+  .spotNew .tile, .spotNew:is(:hover, [aria-current]) .tile { width: 28px; }
+  .spotNew { margin-bottom: 0; }
+  .spotName { line-height: 15px; }
+  .dotCount { top: -1px; }
+  .railNav, .railFoot { gap: 0; }
+  .railFoot { padding-top: 2px; }
+  .rail .account { margin-top: 0; }
+  .balance { padding: 1px 0 3px; margin-bottom: 0; line-height: 15px; }
+}
+@media (max-height: 735px) { .spot { height: 44px; } .mark { margin-bottom: 0; } }
+@media (max-height: 675px) { .rail .spare { display: none; } }
+@media (max-width: 900px) { .rail { display: none; } }

@@ -2,7 +2,7 @@
 
 import { ViewSelect, RecordGuide } from "@/components/app/RecordTools";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBanner, fullDate, timeAgo, useSourced } from "@/components/app/ui";
 import { profileText, useProfile } from "@/components/app/useProfile";
@@ -20,7 +20,7 @@ import { Avatar, Empty, InlineError, Skeleton, Tag, useToast, type TagTone } fro
 import { Person, workDomain } from "@/components/ui/Identity";
 import { useAccount } from "@/components/app/useAccount";
 import s from "@/components/app/inbox.module.css";
-import { PageTitle, Blank, Panel, Section, sheet, WaitingRows } from "@/components/app/Sheet";
+import { PageTitle, Blank, Panel, Section, sheet } from "@/components/app/Sheet";
 import t from "@/components/ui/tabs.module.css";
 
 type Filter = "all" | "waiting" | Reply["sentiment"];
@@ -87,29 +87,23 @@ function Message({ m, r, me, open, onToggle }: {
   if (!open) {
     return (
       <button type="button" className={s.collapsed} onClick={onToggle} aria-expanded={false}>
-        <Person name={fromName} photo={mine ? me.avatar : undefined} company={mine ? undefined : workDomain(fromEmail)} size={28} />
+        <Person name={fromName} photo={mine ? me.avatar : undefined} size={40} />
         <b>{mine ? "You" : fromName}</b>
-        <span className={s.collapsedText}>{body.replace(/\s+/g, " ").slice(0, 160)}</span>
         <time dateTime={m.at} title={fullDate(m.at)}>{stamp(m.at)}</time>
+        <span className={s.collapsedText}>{body.replace(/\s+/g, " ").slice(0, 200)}</span>
       </button>
     );
   }
 
   return (
     <article className={s.mail} data-dir={m.direction}>
+      <Person name={fromName} photo={mine ? me.avatar : undefined} size={40} />
       <header className={s.mailHead}>
-        <Person name={fromName} photo={mine ? me.avatar : undefined} company={mine ? undefined : workDomain(fromEmail)} size={36} />
-        <div className={s.from}>
-          <div className={s.fromLine}>
-            <b>{fromName}</b>
-            {!mine && <span className={s.addr}>{[r.title, r.company].filter(Boolean).join(", ")}</span>}
-            {mine && <span className={s.sentTag}><Icon name="send" size="xs" />Sent</span>}
-          </div>
-          <button type="button" className={s.toLine} onClick={() => setDetails((v) => !v)} aria-expanded={details}>
-            to {mine ? toName : "me"} <Icon name="chevron-down" size="xs" />
-          </button>
-        </div>
-        <time className={s.when} dateTime={m.at} title={fullDate(m.at)}>{stamp(m.at)} <span>({timeAgo(m.at)} ago)</span></time>
+        <b>{mine ? "You" : fromName}</b>
+        <time dateTime={m.at} title={`${fullDate(m.at)} (${timeAgo(m.at)} ago)`}>{stamp(m.at)}</time>
+        <button type="button" className={s.toLine} onClick={() => setDetails((v) => !v)} aria-expanded={details}>
+          Details<Icon name="chevron-down" size="xs" />
+        </button>
       </header>
       {details && (
         <dl className={s.details}>
@@ -157,6 +151,7 @@ export default function InboxPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const reader = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const openedRequest = useRef(false);
   const editor = useRef<HTMLTextAreaElement>(null);
 
@@ -224,20 +219,31 @@ export default function InboxPage() {
 
   const empty = !loading && !error && !demo && (data?.length ?? 0) === 0;
   const subject = current?.subject ?? current?.messages?.find((m) => m.subject)?.subject?.replace(/^re:\s*/i, "");
-  const lastId = thread.at(-1)?.id;
+
+  // The newest email is what you came for: keep it in view, also while the draft below grows, until you scroll yourself.
+  const currentId = current?.id;
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const show = () => {
+      const last = box.lastElementChild as HTMLElement | null;
+      if (last) box.scrollTop = Math.min(last.offsetTop - 12, box.scrollHeight - box.clientHeight);
+    };
+    show();
+    const size = new ResizeObserver(show);
+    size.observe(box);
+    const stop = () => size.disconnect();
+    const events = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
+    events.forEach((e) => box.addEventListener(e, stop, { passive: true }));
+    return () => { stop(); events.forEach((e) => box.removeEventListener(e, stop)); };
+  }, [currentId]);
 
   return (
     <div className={s.page} data-narrow={empty || undefined}>
-      <header className={sheet.head}>
-        <div>
-          <PageTitle>Inbox</PageTitle>
-          {all.length >= 40 && <p className={sheet.sub}>Showing recent conversations.</p>}
-        </div>
-        {!empty && <span className={s.keys}><kbd className="kbd">j</kbd><kbd className="kbd">k</kbd> move <kbd className="kbd">r</kbd> reply</span>}
-      </header>
+      {empty && <header className={sheet.head}><PageTitle>Inbox</PageTitle></header>}
       <DemoBanner show={demo} spaced />
 
-      {loading && !data ? <WaitingRows label="Loading your replies" /> : empty ? (
+      {empty ? (
         <div className={sheet.body}>
           <Section>
             <Panel>
@@ -260,6 +266,11 @@ export default function InboxPage() {
       <div className={s.mailbox} data-open={mobileOpen && Boolean(current)}>
         <aside className={s.list} aria-label="Conversations">
           <div className={s.listTop}>
+            <div className={s.listHead}>
+              <PageTitle>Inbox</PageTitle>
+              <ViewSelect sort label="Sort conversations" value={order} onChange={setOrder}
+                options={[["priority", "Priority"], ["recent", "Newest first"], ["old", "Oldest first"]]} />
+            </div>
             <label className={s.search}>
               <Icon name="search" size="sm" />
               <input type="search" value={query} onChange={(e) => { setSelected(null); setQuery(e.target.value); }} placeholder="Search name, company or text" aria-label="Search conversations" />
@@ -271,15 +282,11 @@ export default function InboxPage() {
                 </button>
               ))}
             </div>
-            <div className={s.order}>
-              <span role="status">{list.length} {list.length === 1 ? "thread" : "threads"}</span>
-              <ViewSelect sort label="Sort conversations" value={order} onChange={setOrder}
-                options={[["priority", "Priority"], ["recent", "Newest first"], ["old", "Oldest first"]]} />
-            </div>
+            <span className="sr-only" role="status">{loading ? "Loading your replies" : `${list.length} ${list.length === 1 ? "conversation" : "conversations"}`}</span>
           </div>
 
-          {loading ? [0, 1, 2, 3].map((i) => (
-            <div key={i} className={s.row} aria-hidden="true"><Skeleton w={36} h={36} r={18} /><div style={{ display: "grid", gap: 8 }}><Skeleton w="50%" /><Skeleton w="80%" h={12} /><Skeleton h={12} /></div></div>
+          {loading && !data ? [0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className={s.row} aria-hidden="true"><Skeleton w={44} h={44} r={22} /><div style={{ display: "grid", gap: 9, gridColumn: "2 / 4" }}><Skeleton w="46%" /><Skeleton w="64%" h={12} /><Skeleton w="88%" h={12} /></div></div>
           )) : error ? <div style={{ padding: 12 }}><InlineError title="Couldn’t load replies" onRetry={reload}>{error}</InlineError></div>
           : list.length === 0 ? (
             <Empty icon="inbox" title={query ? "No matches" : filter === "all" ? "No replies yet" : "Nothing in this folder"}
@@ -288,21 +295,17 @@ export default function InboxPage() {
             </Empty>
           ) : list.map((r) => {
             const [tone, label] = SENTIMENT[r.sentiment];
-            const n = r.messages?.length ?? 1;
             return (
-              <button key={r.id} type="button" className={s.row} data-on={current?.id === r.id} data-new={r.sentiment === "interested" || r.sentiment === "question"} onClick={() => pick(r.id)}>
-                {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="sm" /></span> : <Person name={r.name} company={workDomain(r.email)} size={32} />}
-                <span className={s.rowMain}>
-                  <span className={s.rowTop}>
-                    <b>{r.locked && r.card ? r.card.who : r.name}</b>
-                    {n > 1 && <span className={s.rowCount} aria-label={`${n} messages`}>{n}</span>}
-                  </span>
-                  <span className={s.rowSnippet}>{r.locked ? (r.card?.facts[0] ?? r.teaser) : r.snippet}</span>
-                </span>
-                <span className={s.rowMeta}>
+              <button key={r.id} type="button" className={s.row} data-on={current?.id === r.id} onClick={() => pick(r.id)}>
+                {r.locked ? <span className={s.lockAvatar}><Icon name="lock" size="md" /></span> : <Person name={r.name} company={workDomain(r.email)} size={44} />}
+                <b className={s.rowName}>{r.locked && r.card ? r.card.who : r.name}</b>
+                <time dateTime={r.receivedAt} title={fullDate(r.receivedAt)}>{timeAgo(r.receivedAt)}</time>
+                <span className={s.rowState}>
                   {wantsCall(r) ? <Tag tone="ok">Wants a call</Tag> : <Tag tone={tone}>{label}</Tag>}
-                  <time dateTime={r.receivedAt} title={fullDate(r.receivedAt)}>{timeAgo(r.receivedAt)}</time>
+                  {!r.locked && r.company && <span>{r.company}</span>}
                 </span>
+                <span className={s.rowSnippet}>{r.locked ? (r.card?.facts[0] ?? r.teaser) : r.snippet}</span>
+                {waiting(r) && <span className={s.waits}><span className="sr-only">Needs your reply</span></span>}
               </button>
             );
           })}
@@ -329,22 +332,29 @@ export default function InboxPage() {
             <>
               <div className={s.readerHead}>
                 <button type="button" className={s.back} onClick={() => setMobileOpen(false)} aria-label="Back to inbox"><Icon name="arrow-left" size="sm" /></button>
-                <h2 className={s.subject}>{subject ?? `Conversation with ${current.name}`}</h2>
+                <span className={s.who}><Person name={current.name} company={workDomain(current.email)} size={64} /></span>
+                <div className={s.whoText}>
+                  <h2>{current.name}</h2>
+                  <p>
+                    {(current.title || current.company) && <span>{[current.title, current.company].filter(Boolean).join(", ")}</span>}
+                    <Link className={s.campaign} href={`/app/campaigns/${encodeURIComponent(current.campaignId)}`}><Icon name="campaign" size="sm" />{current.campaignName}</Link>
+                  </p>
+                </div>
                 <div className={s.nav}>
                   <span className={s.position}>{index + 1} of {list.length}</span>
                   <button type="button" aria-label="Previous conversation" disabled={index <= 0} onClick={() => pick(list[index - 1].id, false)}><Icon name="chevron-left" size="sm" /></button>
                   <button type="button" aria-label="Next conversation" disabled={index >= list.length - 1} onClick={() => pick(list[index + 1].id, false)}><Icon name="chevron-right" size="sm" /></button>
                 </div>
                 <div className={s.labels}>
-                  <Link className={s.campaign} href={`/app/campaigns/${encodeURIComponent(current.campaignId)}`}><Icon name="campaign" size="xs" />{current.campaignName}<Icon name="arrow-right" size="xs" /></Link>
                   <LeadTools key={current.id} reply={current} kind={kindOf(camps.data?.find((c) => c.id === current.campaignId)?.goal, project?.vertical)} onChange={patch => updateReply(current.id, patch)} />
                 </div>
               </div>
 
-              <div className={s.thread}>
-                {thread.map((m) => (
+              <div className={s.thread} ref={scroller} tabIndex={0} role="group" aria-label={`Emails with ${current.name}`}>
+                {subject && <p className={s.subject}><span>{subject}</span></p>}
+                {thread.map((m, i) => (
                   <Message key={m.id} m={m} r={current} me={me}
-                    open={m.id === lastId || expanded.has(m.id)}
+                    open={i >= thread.length - 3 || expanded.has(m.id)}
                     onToggle={() => setExpanded((prev) => { const n = new Set(prev); if (n.has(m.id)) n.delete(m.id); else n.add(m.id); return n; })} />
                 ))}
               </div>
@@ -359,6 +369,8 @@ export default function InboxPage() {
                     }}
                     key={current.id} current={current} editor={editor} drafts={drafts.current} />}
             </>
+          ) : loading && !data ? (
+            <div className={s.readerWait} aria-hidden="true"><Skeleton w={64} h={64} r={32} /><div><Skeleton w="38%" h={26} /><Skeleton w="56%" h={14} /></div></div>
           ) : !loading && !error && list.length > 0 && <Empty icon="reply" title={missing ? "This conversation is unavailable" : "Select a conversation"}>Pick one on the left to read the thread.</Empty>}
         </section>
       </div>
@@ -465,7 +477,7 @@ function ReplyComposer({ current, editor, drafts, sent, onDelivery }: {
           <Skeleton w="72%" h={12} /><Skeleton w="94%" h={12} /><Skeleton w="60%" h={12} />
         </div>
       ) : (
-        <textarea ref={editor} className={s.editor} rows={Math.min(18, Math.max(8, draft.split("\n").length + 2))} value={typed.text} readOnly={typed.typing} aria-busy={typed.typing} placeholder={`Write to ${current.name.split(" ")[0]}…`} aria-label={`Reply to ${current.name}`}
+        <textarea ref={editor} className={s.editor} rows={Math.min(12, Math.max(4, draft.split("\n").length + 1))} value={typed.text} readOnly={typed.typing} aria-busy={typed.typing} placeholder={`Write to ${current.name.split(" ")[0]}…`} aria-label={`Reply to ${current.name}`}
           disabled={state === "sending"} onChange={(e) => { sending.current = false; drafts.set(current.id, e.target.value); setDraft(e.target.value); setAgentDrafted(false); if (state === "sent") { onDelivery(); setState("idle"); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } }} />
       )}
