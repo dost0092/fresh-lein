@@ -71,12 +71,12 @@ export function HoldToStamp({ count, busy, onStamp }: { count: number; busy: boo
       onPointerDown={down} onPointerUp={up} onPointerLeave={up} onPointerCancel={up}
       onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); down(); } }}
       onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") up(); }}
-      aria-label={`Hold to approve and dispatch ${count}`}
+      aria-label={`Hold to approve and send ${count}`}
     >
       <span className={s.holdFill} style={{ transform: `scaleX(${p})` }} />
       <span className={s.holdLabel}>
         {busy ? <Icon name="loader" size="sm" className="spin" /> : <Icon name="approve" size="sm" />}
-        {busy ? "Dispatching…" : count ? `Hold to stamp ${count}` : "Nothing to stamp"}
+        {busy ? "Sending…" : count ? `Hold to approve ${count}` : "Nothing to approve"}
         {!busy && count > 0 && <span className={s.holdKbd}>⌘↵</span>}
       </span>
     </button>
@@ -103,7 +103,7 @@ export function Seal({ show, count, demo, onDone }: { show: boolean; count: numb
             transition={reduce ? { duration: 0.1 } : { type: "spring", stiffness: 700, damping: 22, mass: 0.6 }}
           >
             <span className={s.sealTop}>{demo ? "Demo · nothing sent" : "FreshLien"}</span>
-            <strong>{demo ? "Verified · not dispatched" : "Verified & dispatched"}</strong>
+            <strong>{demo ? "Approved, not sent" : "Approved and sent"}</strong>
             <span className={s.sealBottom}><span className="num">{count}</span> {count === 1 ? "email" : "emails"} · <span className="num">{now}</span></span>
           </motion.div>
         </motion.div>

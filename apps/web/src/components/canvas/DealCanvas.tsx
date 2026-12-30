@@ -52,7 +52,7 @@ function RadarNode({ data }: NodeProps<Node<RadarData>>) {
     <div className={`${s.node} ${s.radarNode}`}>
       <Handle type="target" position={Position.Left} className={s.handle} />
       <div className={s.nodeHead}>
-        <span className="label-mono"><Icon name="radar" size="xs" /> Live radar</span>
+        <span className="label-mono"><Icon name="radar" size="xs" /> Audience</span>
         {b.demo ? <span className="badge">Demo data</span> : <span className={`${s.pill} ${s.tone_ok}`}><i />Live</span>}
       </div>
       <div className={s.radarBig}><span className="num">{first?.value ?? b.matched.toLocaleString()}</span><span>people match</span></div>
@@ -143,7 +143,7 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
         }),
       });
       const json = await res.json() as { campaignId?: string; sending?: number; demo?: boolean; error?: string };
-      if (!res.ok || !json.campaignId) throw new Error(json.error ?? "Dispatch failed.");
+      if (!res.ok || !json.campaignId) throw new Error(json.error ?? "Couldn’t send these. Try again.");
       const sending = Math.min(want, batch.length);
       refreshAccount();
       const sent = batch.slice(0, sending);
@@ -162,13 +162,13 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
           subject: d.dossier?.draft.subject ?? board.proposal.sampleFirstEmail?.subject ?? board.proposal.name,
           demo: Boolean(json.demo),
           checks: [
-            { label: "Approved by you", state: "pass", detail: "hold-to-stamp" },
+            { label: "Approved by you", state: "pass", detail: "held to approve" },
             mx[i] ?? { label: "Recipient mail server", state: "pending", detail: "checked at send" },
             d.dossier?.signal.found
               ? { label: "Claim cited", state: "pass", detail: d.dossier.signal.source }
               : { label: "Claim cited", state: "pending", detail: "no public source" },
             ws.room ? { label: "Data Room linked", state: "pass", detail: ws.room.sources.join(" + ") } : { label: "Data Room linked", state: "pending", detail: "not verified yet" },
-            json.demo ? { label: "Handed to sender", state: "pending", detail: "demo — not sent" } : { label: "Handed to sender", state: "pass", detail: `campaign ${json.campaignId}` },
+            json.demo ? { label: "Handed to sender", state: "pending", detail: "demo, not sent" } : { label: "Handed to sender", state: "pass", detail: `campaign ${json.campaignId}` },
             { label: "Bounce check", state: "pending", detail: "reported 24–48h after send" },
           ],
         };
@@ -236,7 +236,7 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
         </div>
         <div className={s.tally} aria-label="Batch status">
           <span><i className={s.dotWarn} /><span className="num">{counts.approval ?? 0}</span> need approval</span>
-          <span><i className={s.dotOk} /><span className="num">{(counts.dispatched ?? 0) + (counts.replied ?? 0)}</span> dispatched</span>
+          <span><i className={s.dotOk} /><span className="num">{(counts.dispatched ?? 0) + (counts.replied ?? 0)}</span> sent</span>
           {(counts.locked ?? 0) > 0 && (
             <button className={s.tallyBtn} onClick={() => openUpgrade(`${counts.locked} drafts are approved and waiting. Upgrade to send them.`)}>
               <i className={s.dotNone} /><span className="num">{counts.locked}</span> locked <Icon name="arrow-right" size="xs" />
@@ -246,7 +246,7 @@ export function DealCanvas({ board, boards, onSwitch }: { board: Board; boards: 
         <div className={s.toolbarRight}>
           {undrafted.length > 0 && (
             <button className="btn btn-ghost btn-sm" onClick={draftAll} disabled={drafting.size > 0}>
-              {drafting.size > 0 ? <><Icon name="loader" size="sm" className="spin" /> Researching {drafting.size}…</> : <>Draft {undrafted.length} dossiers</>}
+              {drafting.size > 0 ? <><Icon name="loader" size="sm" className="spin" /> Researching {drafting.size}…</> : <>Write {undrafted.length} {undrafted.length === 1 ? "email" : "emails"}</>}
             </button>
           )}
           <HoldToStamp count={batch.length} busy={busy} onStamp={stamp} />

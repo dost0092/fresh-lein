@@ -4,7 +4,7 @@ import type { Board, DealState, IntakeResult } from "@/lib/types";
 export const STATE: Record<DealState, { label: string; tone: "ok" | "warn" | "danger" | "none" }> = {
   found: { label: "Found", tone: "none" },
   approval: { label: "Needs approval", tone: "warn" },
-  dispatched: { label: "Dispatched", tone: "ok" },
+  dispatched: { label: "Sent", tone: "ok" },
   replied: { label: "Replied", tone: "ok" },
   locked: { label: "Locked · plan limit", tone: "none" },
   bounced: { label: "Bounced", tone: "danger" },
