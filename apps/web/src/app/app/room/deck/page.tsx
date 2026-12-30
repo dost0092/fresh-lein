@@ -24,9 +24,8 @@ function Interview({ template, setTemplate, company, setCompany, tagline, setTag
   return (
     <div className={s.interview}>
       <div className={s.intHead}>
-        <p className={s.step}>Step 1 of 2</p>
         <PageTitle>Deck builder</PageTitle>
-        <p>One question per slide. Skip what you don’t know, you can fill it in later.</p>
+        <p>Step 1 of 2. One question per slide. Skip what you don’t know, you can fill it in later.</p>
       </div>
 
       <div className={s.templates} role="radiogroup" aria-label="Deck type">

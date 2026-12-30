@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { AdminCampaignCard } from "@/components/app/AdminCampaign";
 import { AdminClientCard } from "@/components/app/AdminClient";
 import { Overview } from "@/components/app/Overview";
+import { ViewSelect } from "@/components/app/RecordTools";
 import { Blank, Find, Notice, Panel, Row, Section, Seg, Sheet, WaitingRows } from "@/components/app/Sheet";
 import { Person } from "@/components/ui/Identity";
 import { InlineError, Skeleton, useToast } from "@/components/ui/kit";
@@ -84,7 +85,7 @@ function Admin() {
 
       <div className={a.tools}>
         <Seg label="Show" value={view} onChange={setView} options={[{ id: "campaigns", label: "Campaigns", n: campaigns.length }, { id: "clients", label: "Clients", n: clients.length }, { id: "calls", label: "Calls", n: bookings.length }]} />
-        {view === "campaigns" && <Seg label="Stage" value={stage} onChange={setStage} options={[{ id: "todo", label: "To set up" }, { id: "running", label: "Running" }, { id: "other", label: "Paused or stopped" }, { id: "all", label: "All" }]} />}
+        {view === "campaigns" && <ViewSelect label="Stage" value={stage} onChange={(v) => setStage(v as Stage)} options={[["todo", "To set up"], ["running", "Running"], ["other", "Paused or stopped"], ["all", "All stages"]]} />}
         {view !== "calls" && <Find value={q} onChange={setQ} placeholder={view === "clients" ? "Find a client" : "Find a campaign or client"} />}
       </div>
 

@@ -68,7 +68,7 @@ export default function LeadsPage() {
 
   return (
     <Sheet title="Interested" sub={!loading && !error && data?.length ? `${data.length.toLocaleString()} ${data.length === 1 ? "person" : "people"} at ${companies.size.toLocaleString()} ${companies.size === 1 ? "company" : "companies"}, from ${campaigns.size.toLocaleString()} ${campaigns.size === 1 ? "campaign" : "campaigns"}.` : "\u00a0"}
-      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export visible people" disabled={!shown.length}><Icon name="export" size="sm" />Export CSV</button>}>
+      actions={<button className="btn btn-ghost btn-sm" onClick={exportCsv} title="Export visible people" disabled={!shown.length}><Icon name="export" size="sm" />Export</button>}>
       <DemoBanner show={demo} />
       <Section>
         <Panel>
